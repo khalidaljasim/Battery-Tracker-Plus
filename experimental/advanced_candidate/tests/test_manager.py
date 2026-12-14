@@ -205,3 +205,28 @@ class ManagerTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(result['total_duration_seconds_candidate'],120)
         self.assertFalse(result['timestamps_hardware_validated'])
         self.assertEqual(self.calls,[])
+
+    async def test_journey_archive_survives_capture_and_reload(self):
+        from datetime import datetime, timezone
+        payload=bytes.fromhex('5325e1525325e1505325e15400030005')
+        self.client.frames=[encode_blocks(bytes.fromhex('d155050003')),
+            encode_blocks(payload+bytes.fromhex('fffefe'))]
+        await self.manager.run('history',enable=True,history_records=10,timeout=.1)
+        anchor=datetime(2026,1,1,tzinfo=timezone.utc)
+        for _ in range(2):
+            await self.manager.analyze_history(payload,first_timestamp=anchor,newest_first=False)
+        self.assertEqual((await self.manager.journey_summary())['journey_count_candidate'],1)
+        self.client.frames=[encode_blocks(bytes.fromhex('d155050000'))]
+        await self.manager.run('history',enable=True,history_records=10,timeout=.1)
+        self.manager.journey_candidate={}
+        await self.manager.load()
+        self.assertEqual((await self.manager.journey_summary())['journey_count_candidate'],1)
+
+    async def test_capture_save_failure_rolls_back_memory(self):
+        async def fail(data):
+            raise OSError('fixture')
+        self.storage.async_save=fail
+        with self.assertRaises(OSError):
+            await self.manager.run('version',enable=True,timeout=.1)
+        self.assertEqual(self.manager.latest,{})
+        self.assertEqual(self.manager.last_candidate,{})

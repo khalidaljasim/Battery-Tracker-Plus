@@ -24,12 +24,18 @@ class AdvancedManager:
         self._history_task = None
         self._history_interval = None
         self._history_result = None
+        self.journey_candidate = {}
 
     async def load(self):
         data = await self.storage.async_load()
         if isinstance(data, dict):
             latest = data.get('latest', data)
             candidates = data.get('last_candidate', {})
+            latest = latest if isinstance(latest, dict) else {}
+            candidates = candidates if isinstance(candidates, dict) else {}
+            journeys = data.get('journey_candidate', {})
+            if isinstance(journeys, dict) and len(journeys) <= MAX_HISTORY_RECORDS:
+                self.journey_candidate = {k:v for k,v in journeys.items() if isinstance(v,dict)}
             self.latest = {k:v for k,v in latest.items() if k in REQUESTS and isinstance(v,dict)}
             self.last_candidate = {k:v for k,v in candidates.items() if k in REQUESTS and isinstance(v,dict)}
             archive = data.get('history_candidate', {})
@@ -100,19 +106,26 @@ class AdvancedManager:
                     record['report'] = replay(capture)
             except (ValueError, KeyError, TypeError) as exc:
                 record['decode_error'] = type(exc).__name__
+            previous_latest = dict(self.latest)
+            previous_candidates = dict(self.last_candidate)
             self.latest[kind] = record
             if (capture['outcome'] in ('response_candidate','end_marker_candidate','no_data_candidate')
                     and not session_error and not capture.get('transport_error')
                     and not capture.get('notification_cleanup_error') and not capture.get('invalid_frames')):
                 self.last_candidate[kind] = record
-            await self._save()
+            try:
+                await self._save()
+            except BaseException:
+                self.latest = previous_latest
+                self.last_candidate = previous_candidates
+                raise
             self.notify()
             if cancelled is not None:
                 raise cancelled
             return record
 
     async def _save(self):
-        await self.storage.async_save({'latest':self.latest,'last_candidate':self.last_candidate,'history_candidate':self.history_candidate})
+        await self.storage.async_save({'latest':self.latest,'last_candidate':self.last_candidate,'history_candidate':self.history_candidate,'journey_candidate':self.journey_candidate})
 
     def read(self, kind, *, candidate=False):
         return (self.last_candidate if candidate else self.latest).get(kind)
@@ -131,11 +144,31 @@ class AdvancedManager:
             # HA Store requires JSON-compatible values. Timestamp anchors
             # remain explicitly caller-supplied, never hardware-validated.
             report=json.loads(json.dumps(report,default=lambda x:x.isoformat()))
+            if not isinstance(report.get('decoded'),dict):
+                raise ValueError('No usable decoded history')
+            previous_latest = dict(self.latest)
+            previous_candidates = dict(self.last_candidate)
+            previous_journeys = self.journey_candidate
+            journeys = dict(previous_journeys)
+            if first_timestamp is not None:
+                for trip in report['decoded']['trips']:
+                    key = trip['start'] + '/' + trip['end']
+                    journeys.setdefault(key, {**trip, 'source_capture':record.get('received_at'),
+                        'timestamps_hardware_validated':False})
+                if len(journeys) > MAX_HISTORY_RECORDS:
+                    raise ValueError('Candidate journey archive capacity exceeded')
+            self.journey_candidate = journeys
             updated={**record,'report':report}
             self.last_candidate['history']=updated
             if self.latest.get('history') == record:
                 self.latest['history']=updated
-            await self._save()
+            try:
+                await self._save()
+            except BaseException:
+                self.latest = previous_latest
+                self.last_candidate = previous_candidates
+                self.journey_candidate = previous_journeys
+                raise
             self.notify()
             return report
 
@@ -223,6 +256,8 @@ class AdvancedManager:
             raise RuntimeError('Capture manager is closed')
         if self._history_task is not None and not self._history_task.done():
             raise RuntimeError('History schedule already running')
+        if interval_seconds > 1200:
+            _LOGGER.warning('Scheduled history interval exceeds ten nominal samples; gaps may occur')
         self._history_interval = interval_seconds
         self._history_result = 'waiting'
         self._history_task = asyncio.create_task(self._history_loop())
@@ -256,6 +291,8 @@ class AdvancedManager:
                 # have been demonstrated on hardware. Preserve raw evidence.
                 record = await self.run('history', enable=True, history_records=10)
                 self._history_result = ('session_error' if record.get('session_error')
+                    else 'cleanup_or_transport_error' if (record['capture'].get('notification_cleanup_error')
+                        or record['capture'].get('transport_error') or record['capture'].get('invalid_frames'))
                     else record['capture']['outcome'])
             except Exception as exc:
                 self._history_result = type(exc).__name__
@@ -268,15 +305,20 @@ class AdvancedManager:
                 raise RuntimeError('Capture manager is closed')
             record = self.last_candidate.get('history') or {}
             decoded = (record.get('report') or {}).get('decoded') or {}
-            if decoded.get('anchor_source') != 'caller_supplied':
+            if not self.journey_candidate and decoded.get('anchor_source') != 'caller_supplied':
                 return {'available': False, 'reason': 'explicit_timestamp_anchor_required',
                         'timestamps_hardware_validated': False}
-            trips = decoded.get('trips', [])
+            trips = sorted(self.journey_candidate.values(), key=lambda t:t['start'])
+            # Existing beta 10 analyses can still be viewed before re-analysis.
+            source = 'persistent_candidate_archive'
+            if not trips:
+                trips = decoded.get('trips', [])
+                source = 'single_candidate_capture'
             return {'available': True, 'capture_received_at': record.get('received_at'),
                     'journey_count_candidate': len(trips),
                     'total_duration_seconds_candidate': sum(t['duration_seconds'] for t in trips),
                     'journeys': trips[-100:], 'truncated': len(trips) > 100,
-                    'source': 'single_candidate_capture', 'timestamps_hardware_validated': False}
+                    'source': source, 'timestamps_hardware_validated': False}
 
     def summary(self):
         return {kind:{'received_at':record.get('received_at'),

@@ -17,7 +17,7 @@ def replay(report: dict, *, history_payload: bytes | None = None,
     kind = report['kind']
     if kind not in REQUESTS:
         raise ValueError('Unsupported capture kind')
-    capture = Capture(kind, max_bytes=1048576)
+    capture = Capture(kind, max_bytes=1048576, requested_records=report.get('requested_records'))
     frames = report['frames_hex']
     if sum(len(frame) for frame in frames) > 2097152:
         raise ValueError('Capture exceeds replay limit')
@@ -58,8 +58,10 @@ def replay(report: dict, *, history_payload: bytes | None = None,
     elif kind == 'version' and capture.outcome == 'response_candidate':
         output['decoded'] = version_response(payload)
     elif kind == 'history' and history_payload is not None:
-        if history_payload not in payload:
-            raise ValueError('Extracted history must occur in captured payload')
+        if (capture.outcome != 'end_marker_candidate' or not payload.startswith(history_payload)
+                or payload[len(history_payload):len(history_payload)+3] != END
+                or any(payload[len(history_payload)+3:])):
+            raise ValueError('Extracted history must match the complete captured body and terminal padding')
         records = decode_records(history_payload, newest_first=newest_first,
                                  first_timestamp=first_timestamp)
         output['decoded'] = {'records': [asdict(record) for record in records],

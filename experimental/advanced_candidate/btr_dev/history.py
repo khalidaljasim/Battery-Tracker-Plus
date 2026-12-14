@@ -5,7 +5,7 @@ flags, a two-minute nominal step, and additional data following some events.
 Do not guess absolute timestamps when a power discontinuity is present.
 """
 from dataclasses import dataclass
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from .protocol import history_measurement, crank_header, charge_result
 
 END = bytes.fromhex('fffefe')
@@ -46,7 +46,7 @@ def decode_records(payload: bytes, *, newest_first: bool, first_timestamp: datet
     if first_timestamp is not None and first_timestamp.utcoffset() is None:
         raise ValueError('Timestamp anchor must be timezone-aware')
     results = []
-    timestamp = first_timestamp
+    timestamp = first_timestamp.astimezone(timezone.utc) if first_timestamp is not None else None
     step = timedelta(minutes=-2 if newest_first else 2)
     offset = 0
     while offset < len(payload):
