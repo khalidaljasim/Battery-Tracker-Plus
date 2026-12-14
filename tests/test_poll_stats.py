@@ -37,10 +37,18 @@ class PollStatsTests(unittest.TestCase):
         stats.record(True, 2, now + timedelta(minutes=10))
         self.assertEqual(stats.consecutive_failures, 0)
         self.assertEqual(stats.success_rate, 33.3)
-        self.assertEqual(stats.diagnostics()["scope"], "since_config_entry_load")
+        self.assertEqual(stats.diagnostics()["scope"], "since_statistics_storage_created")
         self.assertEqual(stats.last_outcome, "success")
         self.assertEqual(stats.successful, 1)
         self.assertEqual(stats.failed, 2)
+
+    def test_storage_roundtrip(self):
+        stats = PollStats()
+        stats.record(True, 1)
+        stats.record(False, 2)
+        restored = PollStats.restore(stats.diagnostics())
+        self.assertEqual(restored.diagnostics(), stats.diagnostics())
+        self.assertEqual(PollStats.restore({"successful_polls": -1}).successful, 0)
 
     def test_devices_are_independent(self):
         a, b = PollStats(), PollStats()
