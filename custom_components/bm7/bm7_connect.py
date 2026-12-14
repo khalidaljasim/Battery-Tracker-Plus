@@ -7,7 +7,7 @@ from dataclasses import dataclass
 import logging
 from enum import Enum
 from typing import Optional
-from bleak import BleakClient
+from bleak_retry_connector import BleakClientWithServiceCache, establish_connection
 from bleak.backends.characteristic import BleakGATTCharacteristic
 from bleak.backends.scanner import AdvertisementData
 from Crypto.Cipher import AES
@@ -166,6 +166,9 @@ class BM7Connector:
         if len(data) != 16:
             return
         message = self._decrypt(data).hex()
+        if message == "d15507ff" + "00" * 12:
+            _LOGGER.debug("Ignoring observed startup sentinel")
+            return
         _LOGGER.debug("Received data from BM7 at %s: %s", self._address, message)
         if message.startswith(GATT_NOTIFY_REALTIME_PREFIX):
             try:
@@ -198,13 +201,14 @@ class BM7Connector:
                     scanner.advertisement,
                     scanner.scanner
                 )
-                async with BleakClient(
-                    scanner.ble_device,
-                    timeout=BLEAK_CLIENT_TIMEOUT
-                ) as client:
-                    await client.start_notify(
+                client = await establish_connection(
+                    BleakClientWithServiceCache, scanner.ble_device,
+                    self._address, max_attempts=2,
+                )
+                try:
+                    await asyncio.wait_for(client.start_notify(
                         CHARACTERISTIC_UUID_NOTIFY, self._notify_callback
-                    )
+                    ), timeout=BLEAK_CLIENT_TIMEOUT)
                     try:
                         characteristic = client.services.get_characteristic(
                             CHARACTERISTIC_UUID_WRITE
@@ -234,6 +238,8 @@ class BM7Connector:
                             client.stop_notify(CHARACTERISTIC_UUID_NOTIFY),
                             timeout=BLEAK_CLIENT_TIMEOUT,
                         )
+                finally:
+                    await asyncio.wait_for(client.disconnect(), timeout=BLEAK_CLIENT_TIMEOUT)
                 return self._data
             except Exception as e:
                 exceptions.append(e)
