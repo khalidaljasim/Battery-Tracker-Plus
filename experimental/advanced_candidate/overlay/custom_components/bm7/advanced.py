@@ -161,3 +161,33 @@ async def register_services(hass):
             schema=vol.Schema({vol.Required('entry_id'):str,vol.Required('now'):str,
                 vol.Optional('cap',default=10):vol.All(int,vol.Range(min=1,max=10))}),
             supports_response=SupportsResponse.ONLY)
+
+    if not hass.services.has_service(DOMAIN,'experimental_history_schedule'):
+        async def schedule(call):
+            manager = await get_manager(hass,call)
+            try:
+                action = call.data['action']
+                if action == 'start':
+                    return await manager.start_history_schedule(enable=call.data['enable'],
+                        interval_seconds=call.data['interval_seconds'])
+                if action == 'stop':
+                    return await manager.stop_history_schedule()
+                return manager.history_schedule_status()
+            except (ValueError,PermissionError,RuntimeError) as exc:
+                raise HomeAssistantError(str(exc)) from exc
+        hass.services.async_register(DOMAIN,'experimental_history_schedule',schedule,
+            schema=vol.Schema({vol.Required('entry_id'):str,
+                vol.Required('action'):vol.In(('start','stop','status')),
+                vol.Optional('enable',default=False):bool,
+                vol.Optional('interval_seconds',default=1800):vol.All(int,vol.Range(min=900,max=86400))}),
+            supports_response=SupportsResponse.ONLY)
+
+    if not hass.services.has_service(DOMAIN,'experimental_journey_summary'):
+        async def journeys(call):
+            manager = await get_manager(hass,call)
+            try:
+                return await manager.journey_summary()
+            except RuntimeError as exc:
+                raise HomeAssistantError(str(exc)) from exc
+        hass.services.async_register(DOMAIN,'experimental_journey_summary',journeys,
+            schema=vol.Schema({vol.Required('entry_id'):str}),supports_response=SupportsResponse.ONLY)

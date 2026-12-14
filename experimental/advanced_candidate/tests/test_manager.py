@@ -180,3 +180,28 @@ class ManagerTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(plan['requested_count'],10)
         self.assertIsNone(plan['latest_candidate_utc'])
         self.assertEqual(self.calls,[])
+
+    async def test_schedule_requires_opt_in_and_stops(self):
+        with self.assertRaises(PermissionError):
+            await self.manager.start_history_schedule()
+        with self.assertRaises(ValueError):
+            await self.manager.start_history_schedule(enable=True,interval_seconds=899)
+        result = await self.manager.start_history_schedule(enable=True)
+        self.assertTrue(result['running'])
+        self.assertFalse(result['automatic_import'])
+        with self.assertRaises(RuntimeError):
+            await self.manager.start_history_schedule(enable=True)
+        await self.manager.close()
+        self.assertFalse(self.manager.history_schedule_status()['running'])
+        self.assertEqual(self.calls,[])
+
+    async def test_journey_summary_requires_anchor(self):
+        result = await self.manager.journey_summary()
+        self.assertFalse(result['available'])
+        self.manager.last_candidate['history'] = {'report':{'decoded':{
+            'anchor_source':'caller_supplied','trips':[{'duration_seconds':120}]}}}
+        result = await self.manager.journey_summary()
+        self.assertEqual(result['journey_count_candidate'],1)
+        self.assertEqual(result['total_duration_seconds_candidate'],120)
+        self.assertFalse(result['timestamps_hardware_validated'])
+        self.assertEqual(self.calls,[])

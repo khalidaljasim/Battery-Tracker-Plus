@@ -15,7 +15,7 @@ The suite includes synthetic transport tests and fixtures derived from observed 
 
 ## Build for controlled validation
 
-The overlay identifies this experimental build as version `1.0.4-beta.7`. Always record the immutable Git commit and package SHA-256 as well. The core manifest is unchanged. Tracker identity is derived from the exact Battery Tracker+ advertisement; local battery calculation profile is not detected chemistry. No existing battery profile, entry ID or entity ID is rewritten.
+The overlay identifies this experimental build as version `1.0.4-beta.10`. Always record the immutable Git commit and package SHA-256 as well. The core manifest is unchanged. Tracker identity is derived from the exact Battery Tracker+ advertisement; local battery calculation profile is not detected chemistry. No existing battery profile, entry ID or entity ID is rewritten.
 
 Use a disposable checkout of the existing development branch with persistent PollStats. From this directory run:
 
@@ -59,3 +59,6 @@ Beta 5 adds a persistent ordinary candidate archive. Beta 6 exposes the manager 
 
 ## Beta 7 — archive retrieval and bounded synchronization preview
 Admin-only `bm7.experimental_history_archive` provides newest-first pages of up to 500 candidate rows; pass the returned next_before cursor to continue. `bm7.experimental_plan_history` uses the previously audited APK Lbg;.i count calculation (two-minute divisor, ten-record overlap, 51840 ceiling) with a local cap of ten, using the newest stored candidate timestamp. Neither service initiates BLE traffic or writes storage or the HA recorder. Candidate timestamps, event gaps and sample cadence remain unvalidated. The archive is not a guaranteed complete history and no automatic synchronization is enabled.
+
+## Combined Beta 9–10 candidate (Beta 8 unresolved)
+Explicit admin opt-in enables a per-entry delayed periodic ten-record capture through `bm7.experimental_history_schedule`. Default 1800 seconds, range 900–86400. Busy polling is skipped, failures wait for the next interval, and unloading stops the task. The schedule is intentionally not persisted; automatic import is disabled. Only the latest attempt and last candidate are retained as before. `bm7.experimental_journey_summary` reports candidates from the latest explicitly anchored analysis; trip pairing now rejects non-contiguous timestamps. No automatic journey database, gap timestamp correction, or recorder backfill. APK Lbg;.d ordinary engine event and motion extensions remain the basis for existing event decoding; gap variants are not resolved. Runtime and hardware testing required before use.

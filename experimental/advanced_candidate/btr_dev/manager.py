@@ -21,6 +21,9 @@ class AdvancedManager:
         self.history_candidate = {}
         self._listeners = set()
         self._closed = False
+        self._history_task = None
+        self._history_interval = None
+        self._history_result = None
 
     async def load(self):
         data = await self.storage.async_load()
@@ -46,6 +49,7 @@ class AdvancedManager:
 
     async def close(self):
         self._closed = True
+        await self.stop_history_schedule()
         # Wait for an active capture to release its connection. Pending
         # requests recheck the closed flag inside the shared lock.
         async with self.lock:
@@ -201,6 +205,78 @@ class AdvancedManager:
                     'latest_candidate_utc': latest.astimezone(timezone.utc).isoformat()
                         if latest is not None else None,
                     'archive_timestamps_hardware_validated': False}
+
+
+    def history_schedule_status(self):
+        task = self._history_task
+        return {'running': task is not None and not task.done(),
+                'interval_seconds': self._history_interval,
+                'last_result': self._history_result,
+                'automatic_import': False, 'restart_persistence': False}
+
+    async def start_history_schedule(self, *, enable=False, interval_seconds=1800):
+        if enable is not True:
+            raise PermissionError('Scheduled candidate acquisition requires explicit opt-in')
+        if type(interval_seconds) is not int or not 900 <= interval_seconds <= 86400:
+            raise ValueError('Interval must be 900 to 86400 seconds')
+        if self._closed:
+            raise RuntimeError('Capture manager is closed')
+        if self._history_task is not None and not self._history_task.done():
+            raise RuntimeError('History schedule already running')
+        self._history_interval = interval_seconds
+        self._history_result = 'waiting'
+        self._history_task = asyncio.create_task(self._history_loop())
+        return self.history_schedule_status()
+
+    async def stop_history_schedule(self):
+        task = self._history_task
+        if task is not None:
+            task.cancel()
+            try:
+                await task
+            except asyncio.CancelledError:
+                pass
+            finally:
+                if self._history_task is task:
+                    self._history_task = None
+        return self.history_schedule_status()
+
+    async def _history_loop(self):
+        # Deliberately delay first run and never issue catch-up bursts.
+        # An unknown anchor or mixed event transfer cannot be auto-imported.
+        while not self._closed:
+            await asyncio.sleep(self._history_interval)
+            if self._closed:
+                break
+            if self.lock.locked():
+                self._history_result = 'busy_skipped'
+                continue
+            try:
+                # The APK requests a ten-record overlap; only ten records
+                # have been demonstrated on hardware. Preserve raw evidence.
+                record = await self.run('history', enable=True, history_records=10)
+                self._history_result = ('session_error' if record.get('session_error')
+                    else record['capture']['outcome'])
+            except Exception as exc:
+                self._history_result = type(exc).__name__
+                _LOGGER.warning('Scheduled candidate history capture failed', exc_info=True)
+
+    async def journey_summary(self):
+        """Summarize the most recent explicitly analyzed capture, not a trip database."""
+        async with self.lock:
+            if self._closed:
+                raise RuntimeError('Capture manager is closed')
+            record = self.last_candidate.get('history') or {}
+            decoded = (record.get('report') or {}).get('decoded') or {}
+            if decoded.get('anchor_source') != 'caller_supplied':
+                return {'available': False, 'reason': 'explicit_timestamp_anchor_required',
+                        'timestamps_hardware_validated': False}
+            trips = decoded.get('trips', [])
+            return {'available': True, 'capture_received_at': record.get('received_at'),
+                    'journey_count_candidate': len(trips),
+                    'total_duration_seconds_candidate': sum(t['duration_seconds'] for t in trips),
+                    'journeys': trips[-100:], 'truncated': len(trips) > 100,
+                    'source': 'single_candidate_capture', 'timestamps_hardware_validated': False}
 
     def summary(self):
         return {kind:{'received_at':record.get('received_at'),

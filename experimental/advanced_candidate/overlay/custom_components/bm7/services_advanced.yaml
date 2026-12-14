@@ -156,3 +156,40 @@ experimental_plan_history:
           max: 10
           step: 1
           mode: box
+
+experimental_history_schedule:
+  name: Control experimental history acquisition schedule
+  description: Explicitly start, stop or inspect bounded candidate capture. No automatic import or restart persistence.
+  fields:
+    entry_id:
+      required: true
+      selector:
+        text:
+    action:
+      required: true
+      selector:
+        select:
+          options:
+            - start
+            - stop
+            - status
+    enable:
+      default: false
+      selector:
+        boolean:
+    interval_seconds:
+      default: 1800
+      selector:
+        number:
+          min: 900
+          max: 86400
+          step: 1
+          mode: box
+experimental_journey_summary:
+  name: Experimental journey summary
+  description: Return journey candidates from the last explicitly anchored history analysis.
+  fields:
+    entry_id:
+      required: true
+      selector:
+        text:

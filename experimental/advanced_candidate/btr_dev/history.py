@@ -96,11 +96,16 @@ def reconstruct_trips(records: tuple[Record, ...]) -> tuple[Trip, ...]:
     times = [r.timestamp for r in records if r.timestamp is not None]
     chronological = reversed(records) if len(times) > 1 and times[0] > times[-1] else iter(records)
     start = None
+    previous = None
     trips = []
     for record in chronological:
         if record.timestamp is None or record.kind not in ('measurement','engine_start','engine_stop'):
             start = None
+            previous = None
             continue
+        if previous is not None and record.timestamp - previous != timedelta(minutes=2):
+            start = None
+        previous = record.timestamp
         if record.kind == 'engine_start':
             start = record.timestamp
         elif record.kind == 'engine_stop':
