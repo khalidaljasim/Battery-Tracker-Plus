@@ -312,7 +312,7 @@ class BM7ConfigFlow(ConfigFlow, domain=DOMAIN):
             "Checking if device %s exist in %s", service_info, bluetooth_config
         )
         is_valid: bool = any(
-            any(item.get("service_data_uuid") == uuid for item in bluetooth_config)
+            any(item.get("service_uuid") == uuid for item in bluetooth_config)
             for uuid in service_info.service_uuids
         ) or any(
             item.get("local_name")
@@ -348,6 +348,8 @@ class BM7ConfigFlow(ConfigFlow, domain=DOMAIN):
     ) -> FlowResult:
         """Handle Bluetooth discovery."""
         _LOGGER.debug("Starting Bluetooth step with discovery info: %s", discovery_info)
+        if not await self._is_valid_device(discovery_info):
+            return self.async_abort(reason="no_devices_found")
         await self.async_set_unique_id(discovery_info.address)
         self._abort_if_unique_id_configured()
         self.context["title_placeholders"] = {"name": self._get_name(discovery_info)}
