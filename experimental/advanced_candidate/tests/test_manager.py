@@ -122,3 +122,21 @@ class ManagerTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(self.storage.value['last_candidate']['version'],previous)
         self.assertFalse(self.lock.locked())
         self.assertEqual(self.client.operations[-1],'unsubscribe')
+
+    async def test_persistent_candidate_archive(self):
+        from datetime import datetime, timezone
+        self.client.frames=[encode_blocks(bytes.fromhex('d155050002')),
+            encode_blocks(bytes.fromhex('5315e1805325e180fffefe'))]
+        await self.manager.run('history',enable=True,history_records=2,timeout=.1)
+        anchor=datetime(2026,12,14,16,4,tzinfo=timezone.utc)
+        preview=await self.manager.reconcile_history(anchor,reference_source='fixture')
+        self.assertFalse(preview['persisted'])
+        self.assertEqual(self.manager.history_candidate,{})
+        saved=await self.manager.reconcile_history(anchor,reference_source='fixture',commit=True)
+        self.assertTrue(saved['persisted'])
+        self.assertEqual(saved['inserted'],2)
+        self.manager.history_candidate={}
+        await self.manager.load()
+        self.assertEqual(len(self.manager.history_candidate),2)
+        duplicate=await self.manager.reconcile_history(anchor,reference_source='fixture',commit=True)
+        self.assertEqual(duplicate['duplicates'],2)

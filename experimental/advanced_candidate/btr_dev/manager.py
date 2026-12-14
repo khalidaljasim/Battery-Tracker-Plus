@@ -5,6 +5,8 @@ import logging
 from datetime import datetime, timezone
 from .capture import capture_session, capture_request, CaptureCancelled, REQUESTS
 from .report import replay
+from .reconcile import merge_ordinary
+from .protocol import MAX_HISTORY_RECORDS
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -16,6 +18,7 @@ class AdvancedManager:
         self.settle_seconds = settle_seconds
         self.latest = {}
         self.last_candidate = {}
+        self.history_candidate = {}
         self._listeners = set()
         self._closed = False
 
@@ -26,6 +29,9 @@ class AdvancedManager:
             candidates = data.get('last_candidate', {})
             self.latest = {k:v for k,v in latest.items() if k in REQUESTS and isinstance(v,dict)}
             self.last_candidate = {k:v for k,v in candidates.items() if k in REQUESTS and isinstance(v,dict)}
+            archive = data.get('history_candidate', {})
+            if isinstance(archive,dict) and len(archive)<=MAX_HISTORY_RECORDS:
+                self.history_candidate = archive
 
     def subscribe(self, callback):
         self._listeners.add(callback)
@@ -102,7 +108,7 @@ class AdvancedManager:
             return record
 
     async def _save(self):
-        await self.storage.async_save({'latest':self.latest,'last_candidate':self.last_candidate})
+        await self.storage.async_save({'latest':self.latest,'last_candidate':self.last_candidate,'history_candidate':self.history_candidate})
 
     def read(self, kind, *, candidate=False):
         return (self.last_candidate if candidate else self.latest).get(kind)
@@ -128,6 +134,32 @@ class AdvancedManager:
             await self._save()
             self.notify()
             return report
+
+    async def reconcile_history(self, reference, *, reference_source, commit=False):
+        """Explicit offline import of ordinary candidate records."""
+        async with self.lock:
+            if self._closed:
+                raise RuntimeError('Capture manager is closed')
+            record = self.last_candidate.get('history')
+            if not record or record.get('session_error'):
+                raise ValueError('No usable candidate history capture')
+            result = merge_ordinary(self.history_candidate, record['capture'], reference,
+                                    reference_source=reference_source)
+            rows = result.pop('records')
+            accepted = result.pop('committed')
+            if len(rows) > MAX_HISTORY_RECORDS:
+                raise ValueError('Candidate archive capacity exceeded')
+            if accepted and commit:
+                previous = self.history_candidate
+                self.history_candidate = rows
+                try:
+                    await self._save()
+                except BaseException:
+                    self.history_candidate = previous
+                    raise
+                self.notify()
+            return {**result, 'accepted':accepted, 'persisted':bool(accepted and commit),
+                    'candidate_record_count':len(rows), 'timestamps_hardware_validated':False}
 
     def summary(self):
         return {kind:{'received_at':record.get('received_at'),
