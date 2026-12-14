@@ -1,4 +1,4 @@
-"""Session-scoped polling statistics, independent of Home Assistant."""
+"""Persistent polling statistics, independent of Home Assistant."""
 from dataclasses import dataclass
 from datetime import datetime, timezone
 
@@ -31,6 +31,27 @@ class PollStats:
         total = self.successful + self.failed
         return round(100 * self.successful / total, 1) if total else None
 
+    @classmethod
+    def restore(cls, data: dict) -> "PollStats":
+        """Restore previously saved counters without manufacturing a fresh poll."""
+        def timestamp(key):
+            value = data.get(key)
+            if value is None:
+                return None
+            parsed = datetime.fromisoformat(value)
+            if parsed.tzinfo is None:
+                raise ValueError("Timestamp must be timezone-aware")
+            return parsed
+        counts = [data.get(k, 0) for k in
+                  ("successful_polls", "failed_polls", "consecutive_failures")]
+        if any(type(n) is not int or n < 0 for n in counts) or counts[2] > counts[1]:
+            raise ValueError("Invalid poll counters")
+        outcome = data.get("last_outcome", "not_polled")
+        if outcome not in ("success", "failed", "not_polled"):
+            raise ValueError("Invalid outcome")
+        return cls(*counts, timestamp("last_success"), timestamp("last_attempt"),
+                   data.get("last_duration_seconds"), outcome)
+
     def diagnostics(self) -> dict:
         return {
             "successful_polls": self.successful,
@@ -41,5 +62,5 @@ class PollStats:
             "last_attempt": self.last_attempt.isoformat() if self.last_attempt else None,
             "last_duration_seconds": self.last_duration,
             "last_outcome": self.last_outcome,
-            "scope": "since_config_entry_load",
+            "scope": "since_statistics_storage_created",
         }
