@@ -130,7 +130,7 @@ class BM7DataUpdateCoordinator(DataUpdateCoordinator):
                 KEY_DEVICE_STATE: data.RealTime.State,
                 KEY_RAPID_ACCELERATION: data.RealTime.RapidAcceleration,
                 KEY_RAPID_DECELERATION: data.RealTime.RapidDeceleration,
-                KEY_BLUETOOTH_SCANNER: data.Advertisement.Scanner,
+                KEY_BLUETOOTH_SCANNER: data.Advertisement.Scanner if data.Advertisement else None,
             }
             # Mark fresh success
             self._last_good_data = result
@@ -166,7 +166,6 @@ class BM7DataUpdateCoordinator(DataUpdateCoordinator):
                 raise UpdateFailed(
                     f"BM7 {self.device_address} unavailable (misses={self._consecutive_failures}, age={age})"
                 ) from e
-        except BM7DeviceError as e:
             _LOGGER.error("BM7 device error at %s: %s", self.device_address, e)
             raise UpdateFailed(f"BM7 device error: {e}") from e
         except Exception as e:
