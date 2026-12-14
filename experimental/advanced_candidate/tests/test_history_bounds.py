@@ -17,6 +17,8 @@ class HistoryBoundsTests(unittest.IsolatedAsyncioTestCase):
         report=await capture_session(client,'history',explicitly_enabled=True,history_records=10,timeout=.1)
         self.assertEqual(report['outcome'],'limit')
         self.assertEqual(report['rejected_notification_bytes'],320)
+        self.assertEqual(len(bytes.fromhex(report['rejected_notification_prefix_hex'])),256)
+        self.assertIsNotNone(report['rejected_notification_offset_ms'])
     async def test_disconnect(self):
         client=FakeClient([])
         client.is_connected=False

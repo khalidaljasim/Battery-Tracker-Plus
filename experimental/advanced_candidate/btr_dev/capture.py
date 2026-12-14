@@ -48,12 +48,17 @@ class Capture:
     requested_records: int | None = None
     advertised_count: int | None = None
     rejected_notification_bytes: int = 0
+    rejected_notification_prefix_hex: str = ''
+    rejected_notification_offset_ms: int | None = None
 
     def feed(self, ciphertext: bytes, elapsed_ms: int = 0) -> None:
         if self.outcome in ('limit', 'history_bound_mismatch', 'remote_disconnect'):
             return
         if self._size + len(ciphertext) > self.max_bytes or len(self.frames) >= 16384:
             self.rejected_notification_bytes = len(ciphertext)
+            remaining = max(0, self.max_bytes - self._size)
+            self.rejected_notification_prefix_hex = ciphertext[:min(remaining, 256)].hex()
+            self.rejected_notification_offset_ms = elapsed_ms
             self.outcome = 'limit'
             return
         self._size += len(ciphertext)
@@ -116,6 +121,8 @@ class Capture:
                 'requested_records': self.requested_records,
                 'advertised_count_candidate': self.advertised_count,
                 'rejected_notification_bytes': self.rejected_notification_bytes,
+                'rejected_notification_prefix_hex': self.rejected_notification_prefix_hex,
+                'rejected_notification_offset_ms': self.rejected_notification_offset_ms,
                 'hardware_validated': False}
 
 

@@ -4,6 +4,7 @@ from datetime import datetime
 from .capture import Capture, REQUESTS
 from .history import decode_records, decode_crank_transfer, reconstruct_trips, END
 from .protocol import charge_result, version_response
+from .sync import ordinary_history_span
 
 
 def replay(report: dict, *, history_payload: bytes | None = None,
@@ -34,6 +35,7 @@ def replay(report: dict, *, history_payload: bytes | None = None,
     # Source acquisition outcome cannot be reconstructed from saved frames alone.
     output['reconstructed_outcome'] = capture.outcome
     for field in ('requested_records','advertised_count_candidate','rejected_notification_bytes',
+                  'rejected_notification_prefix_hex','rejected_notification_offset_ms',
                   'transport_error','notification_cleanup_error','command_started_at',
                   'acquisition_ms','notification_cleanup_ms','request_hex'):
         if field in report:
@@ -45,6 +47,10 @@ def replay(report: dict, *, history_payload: bytes | None = None,
             or report.get('invalid_frames')):
         return output
     payload = bytes(capture.payload)
+    framing = 'caller_supplied'
+    if kind == 'history' and history_payload is None:
+        history_payload = ordinary_history_span(report)
+        framing = 'ordinary_count_and_marker_candidate'
     if kind == 'cranking' and capture.outcome in ('no_data_candidate', 'end_marker_candidate'):
         output['decoded'] = decode_crank_transfer(payload)
     elif kind == 'charging_stage_3' and capture.outcome == 'response_candidate':
@@ -59,5 +65,7 @@ def replay(report: dict, *, history_payload: bytes | None = None,
         output['decoded'] = {'records': [asdict(record) for record in records],
                              'trips': [asdict(trip) for trip in reconstruct_trips(records)],
                              'anchor_source': 'caller_supplied' if first_timestamp else 'unknown',
+                             'framing_source': framing,
+                             'measurement_order_verified': False,
                              'timestamps_hardware_validated': False}
     return output

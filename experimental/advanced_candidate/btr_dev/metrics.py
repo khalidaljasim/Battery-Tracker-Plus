@@ -26,6 +26,8 @@ def metric(manager,key):
         if not capture or capture.get('outcome') != 'response_candidate':
             return None
         return value if isinstance(value,str) and value else None
+    if key == 'history_trip_count' and decoded.get('anchor_source') == 'unknown':
+        return None
     if key.endswith('_count'):
         return len(value) if isinstance(value,list) else None
     return value if type(value) in (int,float) else None
