@@ -4,6 +4,7 @@ from datetime import datetime, timezone
 
 @dataclass
 class PollStats:
+    restored: bool = False
     successful: int = 0
     failed: int = 0
     consecutive_failures: int = 0
@@ -64,3 +65,49 @@ class PollStats:
             "last_outcome": self.last_outcome,
             "scope": "since_statistics_storage_created",
         }
+
+    @classmethod
+    def restore(cls, data: dict | None) -> "PollStats":
+        """Restore trusted local storage, rejecting invalid or incompatible data."""
+        if not isinstance(data, dict):
+            return cls()
+        try:
+            successful = data["successful_polls"]
+            failed = data["failed_polls"]
+            consecutive = data["consecutive_failures"]
+            if any(type(v) is not int or v < 0 for v in (successful, failed, consecutive)):
+                raise ValueError("Invalid counters")
+            if consecutive > failed:
+                raise ValueError("Invalid consecutive failures")
+            def parse_time(value):
+                if value is None:
+                    return None
+                result = datetime.fromisoformat(value)
+                if result.tzinfo is None:
+                    raise ValueError("Naive timestamp")
+                return result.astimezone(timezone.utc)
+            last_success = parse_time(data["last_success"])
+            last_attempt = parse_time(data["last_attempt"])
+            outcome = data["last_outcome"]
+            if outcome not in ("not_polled", "success", "failed"):
+                raise ValueError("Invalid outcome")
+            duration = data["last_duration_seconds"]
+            if duration is not None:
+                import math
+                if type(duration) not in (float, int) or not math.isfinite(duration) or duration < 0:
+                    raise ValueError("Invalid duration")
+            if bool(successful) != bool(last_success) or bool(successful + failed) != bool(last_attempt):
+                raise ValueError("Missing timestamp")
+            if last_success and last_attempt and last_success > last_attempt:
+                raise ValueError("Invalid timestamp order")
+            if outcome == "success" and (consecutive or last_success != last_attempt or not successful):
+                raise ValueError("Inconsistent success")
+            if outcome == "failed" and (not consecutive or not failed):
+                raise ValueError("Inconsistent failure")
+            if outcome == "not_polled" and successful + failed:
+                raise ValueError("Inconsistent initial state")
+            return cls(restored=True, successful=successful, failed=failed,
+                       consecutive_failures=consecutive, last_success=last_success,
+                       last_attempt=last_attempt, last_duration=duration, last_outcome=outcome)
+        except (KeyError, TypeError, ValueError, OverflowError):
+            return cls()
