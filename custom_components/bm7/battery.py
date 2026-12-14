@@ -403,7 +403,10 @@ class Battery:
             BM7RealTimeState.LowVoltage: BatteryState.LowVoltage,
             BM7RealTimeState.Charging: BatteryState.Charging,
         }
-        return state_mapping.get(state, BatteryState.Unknown)
+        try:
+            return state_mapping.get(BM7RealTimeState(state), BatteryState.Unknown)
+        except ValueError:
+            return BatteryState.Unknown
 
     def _update_percent(self):
         """Get the percentage of SoC or SoD or CVR or DVR depending on the algorithm and current state."""
@@ -441,11 +444,11 @@ class Battery:
 
     @staticmethod
     def config_to_battery_info(config_dict: dict[str, Any]) -> BatteryInfo:
-        voltage = config_dict.get(CONF_BATTERY_VOLTAGE)
+        voltage = config_dict.get(CONF_BATTERY_VOLTAGE, BatteryVoltage.V12.value)
         if voltage not in BatteryVoltage._value2member_map_:
             raise ValueError(f"Invalid battery voltage: {voltage}")
 
-        battery_type = config_dict.get(CONF_BATTERY_TYPE)
+        battery_type = config_dict.get(CONF_BATTERY_TYPE, BatteryType.AGM.value)
         if battery_type not in BatteryType._value2member_map_:
             raise ValueError(f"Invalid battery type: {battery_type}")
 
