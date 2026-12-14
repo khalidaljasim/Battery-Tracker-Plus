@@ -167,10 +167,10 @@ class BM7TemperatureSensor(BM7SensorEntity):
     def native_value(self):
         if self.coordinator.data is None:
             return None
-        return self.coordinator.data.get(KEY_TEMPERATURE_DEVICE)
+        return self.coordinator.data.get(KEY_TEMPERATURE_CORRECTED)
 
     @property
-    def unit_of_measurement(self):
+    def native_unit_of_measurement(self):
         if self.coordinator.data is None:
             return None
         return self.coordinator.data.get(KEY_TEMPERATURE_UNIT)
@@ -178,7 +178,7 @@ class BM7TemperatureSensor(BM7SensorEntity):
     @property
     def extra_state_attributes(self) -> Dict[str, Any]:
         return {
-            key: self.coordinator.data.get(key)
+            key: (self.coordinator.data or {}).get(key)
             for key in [
                 KEY_TEMPERATURE_DEVICE,
                 KEY_TEMPERATURE_CORRECTED,
@@ -199,19 +199,19 @@ class BM7PercentageSensor(BM7SensorEntity):
     _attr_state_class = SensorStateClass.MEASUREMENT
 
     @property
-    def state(self) -> Optional[int]:
+    def native_value(self) -> Optional[int]:
         if self.coordinator.data is None:
             return None
         return self.coordinator.data.get(KEY_PERCENTAGE)
 
     @property
     def icon(self) -> str:
-        return Battery.percent_to_icon(self.state)
+        return Battery.percent_to_icon(self.native_value)
 
     @property
     def extra_state_attributes(self) -> Dict[str, Any]:
         return {
-            key: self.coordinator.data.get(key)
+            key: (self.coordinator.data or {}).get(key)
             for key in [
                 KEY_VOLTAGE_CORRECTED,
                 KEY_STATE_ALGORITHM,
@@ -332,11 +332,10 @@ class BM7DeviceStateSensor(BM7SensorEntity):
                     return BatteryState.LowVoltage.value
                 elif device_state == BM7RealTimeState.Charging:
                     return BatteryState.Charging.value
-                elif isinstance(device_state, int):
-                    return str(device_state)
+                elif isinstance(self.native_value, int):
+                    return str(self.native_value)
             except ValueError:
-                if isinstance(device_state, int):
-                    return str(device_state)
+                return str(self.native_value)
         return BatteryState.Unknown.value
 
     @property
