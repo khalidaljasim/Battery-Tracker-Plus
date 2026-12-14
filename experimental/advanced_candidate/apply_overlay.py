@@ -49,7 +49,7 @@ def apply(repo):
     # Keep the standard runtime dependency declared by HA; the toolkit uses
     # cryptography, already a core dependency of HA. No new pinned package.
     if m.get('domain')!='bm7': raise ValueError('Unexpected domain')
-    m['version'] = '1.0.4-beta.1'
+    m['version'] = '1.0.4-beta.2'
     target=path/'advanced_toolkit'
     if target.exists() or (path/'advanced.py').exists(): raise ValueError('Overlay already present')
     compile(c,str(coordinator),'exec'); compile(i,str(init),'exec'); compile(se,str(sensor),'exec')

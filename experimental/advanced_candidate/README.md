@@ -15,7 +15,7 @@ The suite includes synthetic transport tests and fixtures derived from observed 
 
 ## Build for controlled validation
 
-The overlay identifies this experimental build as version `1.0.4-beta.1`. Always record the immutable Git commit and package SHA-256 as well. The core manifest is unchanged. Tracker identity is derived from the exact Battery Tracker+ advertisement; local battery calculation profile is not detected chemistry. No existing battery profile, entry ID or entity ID is rewritten.
+The overlay identifies this experimental build as version `1.0.4-beta.2`. Always record the immutable Git commit and package SHA-256 as well. The core manifest is unchanged. Tracker identity is derived from the exact Battery Tracker+ advertisement; local battery calculation profile is not detected chemistry. No existing battery profile, entry ID or entity ID is rewritten.
 
 Use a disposable checkout of the existing development branch with persistent PollStats. From this directory run:
 
@@ -44,3 +44,6 @@ History capture requires an explicit integer `history_records` from 1 to 51840. 
 ## Corrected history and capture reliability candidate
 
 The static audit indicates a big-endian three-byte count at offsets 6–8. A ten-record request is `D1550500000000000A`. The earlier little-endian encoding is superseded. The corrected format is not hardware-validated yet. Host-side capture bounds and a conservative header mismatch stop protect against excessive acquisition; they do not prove device-side transfer limits. Remote disconnect, timeout, cancellation and cleanup errors remain distinct. Cancellation during acquisition retains bounded partial frames and re-raises cancellation after saving in the manager; repeated cancellation or storage failure may prevent persistence. Replay retains the source outcome and suppresses decoded diagnostics for failed acquisitions. The firmware version candidate sensor is disabled by default and uses persisted successful capture evidence, without automatic Bluetooth traffic. Absolute timestamps, history transfer completion and charging units remain unverified. No APK or private capture dataset is published.
+
+## Beta 2
+Battery voltage and chemistry selection is available regardless of state algorithm. These are local calculation profiles, not tracker configuration writes. Unsupported voltage/type combinations are rejected. Firmware diagnostics project the last successful candidate, with latest acquisition outcome and errors separately exposed. Beta 1 hardware observations demonstrated ten-record big-endian history requests on two trackers. Absolute timestamps and sample ordering remain unverified; no automatic history synchronization is enabled.

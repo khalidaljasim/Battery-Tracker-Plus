@@ -2,7 +2,7 @@ import unittest
 from btr_dev.metrics import metric
 class Manager:
     def __init__(self,value):self.value=value
-    def read(self,kind):return self.value
+    def read(self,kind,*,candidate=False):return self.value
 class MetricTests(unittest.TestCase):
     def test_no_fabricated_zero(self):
         self.assertIsNone(metric(Manager(None),'cranking_voltage'))
@@ -22,3 +22,11 @@ class MetricTests(unittest.TestCase):
         self.assertEqual(metric(Manager(record),'firmware_version_candidate'),'2.1')
         record['capture']['outcome']='timeout'
         self.assertIsNone(metric(Manager(record),'firmware_version_candidate'))
+
+    def test_firmware_retains_success_after_failure(self):
+        class Archive:
+            def read(self,kind,*,candidate=False):
+                if candidate:
+                    return {'capture':{'outcome':'response_candidate'},'report':{'decoded':{'version_candidate':'2.1'}}}
+                return {'capture':{'outcome':'timeout'}}
+        self.assertEqual(metric(Archive(),'firmware_version_candidate'),'2.1')

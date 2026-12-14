@@ -387,17 +387,7 @@ class BM7ConfigFlow(ConfigFlow, domain=DOMAIN):
             await self.async_set_unique_id(device_address, raise_on_progress=False)
             self._abort_if_unique_id_configured()
             #            self.context["title_placeholders"] = {"name": discovery.title}
-            if (
-                BatteryStateAlgorithm(user_input[CONF_STATE_ALGORITHM])
-                != BatteryStateAlgorithm.By_Device
-            ):
-                return await self.async_step_custom_calculation()
-            else:
-                return self.async_create_entry(
-                    title=f"BM7 {user_input[CONF_DEVICE_ADDRESS]}",
-                    description="BM7 battery monitor",
-                    data=self._data,
-                )
+            return await self.async_step_custom_calculation()
         if self.context.get("unique_id"):
             self._data[CONF_DEVICE_ADDRESS] = self.context["unique_id"]
             devices = {self.context["unique_id"]: self.context["title_placeholders"]["name"]}
@@ -428,6 +418,8 @@ class BM7ConfigFlow(ConfigFlow, domain=DOMAIN):
             _LOGGER.debug("Updated data: %s", self._data)
             if BatteryType(user_input[CONF_BATTERY_TYPE]) == BatteryType.Custom:
                 return await self.async_step_custom_voltage()
+            elif (BatteryType(user_input[CONF_BATTERY_TYPE]), BatteryVoltage(user_input[CONF_BATTERY_VOLTAGE])) not in battery_voltage_ranges:
+                errors[CONF_BATTERY_VOLTAGE] = "invalid_battery_profile"
             else:
                 return self.async_create_entry(
                     title=f"BM7 {self._data[CONF_DEVICE_ADDRESS]}",
@@ -503,20 +495,7 @@ class BM7OptionsFlow(OptionsFlow):
         if user_input is not None:
             self._data.update(user_input)
             _LOGGER.debug("Updated data: %s", self._data)
-            if (
-                BatteryStateAlgorithm(user_input[CONF_STATE_ALGORITHM])
-                != BatteryStateAlgorithm.By_Device
-            ):
-                return await self.async_step_custom_calculation()
-            else:
-                self.hass.config_entries.async_update_entry(
-                    self._config_entry, data=self._data
-                )
-                return self.async_create_entry(
-                    title=f"BM7 {self._data[CONF_DEVICE_ADDRESS]}",
-                    description="BM7 battery monitor",
-                    data=self._data,
-                )
+            return await self.async_step_custom_calculation()
         schema = await build_schema(
             self.hass,
             self._data,
@@ -538,6 +517,8 @@ class BM7OptionsFlow(OptionsFlow):
             _LOGGER.debug("Updated data: %s", self._data)
             if BatteryType(user_input[CONF_BATTERY_TYPE]) == BatteryType.Custom:
                 return await self.async_step_custom_voltage()
+            elif (BatteryType(user_input[CONF_BATTERY_TYPE]), BatteryVoltage(user_input[CONF_BATTERY_VOLTAGE])) not in battery_voltage_ranges:
+                errors[CONF_BATTERY_VOLTAGE] = "invalid_battery_profile"
             else:
                 self.hass.config_entries.async_update_entry(
                     self._config_entry, data=self._data

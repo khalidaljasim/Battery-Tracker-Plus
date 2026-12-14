@@ -31,9 +31,15 @@ class AdvancedCandidateSensor(SensorEntity):
     @property
     def extra_state_attributes(self):
         kind,_=METRICS[self.key]
-        record=self.manager.read(kind) or {}
+        latest=self.manager.read(kind) or {}
+        record=(self.manager.read(kind,candidate=True) or {}) if self.key == 'firmware_version_candidate' else latest
         return {'hardware_validated':False,'capture_received_at':record.get('received_at'),
-                'capture_outcome':record.get('capture',{}).get('outcome')}
+                'capture_outcome':record.get('capture',{}).get('outcome'),
+                'latest_capture_received_at':latest.get('received_at'),
+                'latest_capture_outcome':latest.get('capture',{}).get('outcome'),
+                'latest_session_error':latest.get('session_error'),
+                'latest_transport_error':latest.get('capture',{}).get('transport_error'),
+                'latest_notification_cleanup_error':latest.get('capture',{}).get('notification_cleanup_error')}
 
 def candidate_sensors(coordinator):
     return [AdvancedCandidateSensor(coordinator,key) for key in METRICS]

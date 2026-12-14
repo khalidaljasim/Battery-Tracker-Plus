@@ -12,7 +12,7 @@ METRICS={
 
 def metric(manager,key):
     kind,field=METRICS[key]
-    record=manager.read(kind)
+    record=manager.read(kind, candidate=True) if key == 'firmware_version_candidate' else manager.read(kind)
     if not record or record.get('session_error') or record.get('capture',{}).get('notification_cleanup_error') or record.get('capture',{}).get('transport_error') or record.get('capture',{}).get('invalid_frames'):
         return None
     capture=record.get('capture')

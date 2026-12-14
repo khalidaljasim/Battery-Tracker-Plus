@@ -16,7 +16,7 @@
             },
             "custom_calculation": {
                 "title": "Configuration of the new BM7 monitor",
-                "description": "Battery configuration parameters.",
+                "description": "Local battery profile only. By Device retains tracker-reported charge and state. No tracker configuration is written.",
                 "data": {
                     "battery_voltage": "Battery voltage",
                     "battery_type": "Battery type"
@@ -43,7 +43,8 @@
         "error": {
             "max_less_than_min": "The maximum voltage value must be greater than the minimum.",
             "cvr_less_than_dvr": "The CVR value must be higher than the DVR value.",
-            "soc_less_than_sod": "SOC value must be greater than the value of SOD."
+            "soc_less_than_sod": "SOC value must be greater than the value of SOD.",
+            "invalid_battery_profile": "This battery chemistry and voltage combination is not supported."
         }
     },
     "options": {
@@ -61,7 +62,7 @@
             },
             "custom_calculation": {
                 "title": "Configuration of the new BM7 monitor",
-                "description": "Battery configuration parameters.",
+                "description": "Local battery profile only. By Device retains tracker-reported charge and state. No tracker configuration is written.",
                 "data": {
                     "battery_voltage": "Battery voltage",
                     "battery_type": "Battery type"
@@ -87,7 +88,8 @@
             "required_field": "This field is required.",
             "max_less_than_min": "The maximum voltage value must be greater than the minimum.",
             "cvr_less_than_dvr": "The CVR value must be higher than the DVR value.",
-            "soc_less_than_sod": "SOC value must be greater than the value of SOD."
+            "soc_less_than_sod": "SOC value must be greater than the value of SOD.",
+            "invalid_battery_profile": "This battery chemistry and voltage combination is not supported."
         }
     },
     "entity": {
