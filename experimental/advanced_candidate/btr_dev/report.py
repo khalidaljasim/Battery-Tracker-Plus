@@ -4,7 +4,7 @@ from datetime import datetime
 from .capture import Capture, REQUESTS
 from .history import decode_records, decode_crank_transfer, reconstruct_trips, END
 from .protocol import charge_result, version_response
-from .sync import ordinary_history_span
+from .sync import ordinary_history_span, apk_request_reference
 
 
 def replay(report: dict, *, history_payload: bytes | None = None,
@@ -68,4 +68,11 @@ def replay(report: dict, *, history_payload: bytes | None = None,
                              'framing_source': framing,
                              'measurement_order_verified': False,
                              'timestamps_hardware_validated': False}
+        if framing == 'ordinary_count_and_marker_candidate' and report.get('command_started_at'):
+            try:
+                reference = apk_request_reference(datetime.fromisoformat(report['command_started_at']))
+                output['decoded']['request_reference_candidate_utc'] = reference.isoformat()
+                output['decoded']['request_reference_is_tracker_verified'] = False
+            except (ValueError, TypeError, OverflowError):
+                pass
     return output

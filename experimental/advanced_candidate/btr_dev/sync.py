@@ -2,9 +2,10 @@
 
 APK 1.4.4 Lbg;.i offsets 0012-0097: latest stored time, minute alignment,
 120000 ms division, +10 overlap, 51840 ceiling. Lbg;.j is a ten-point test.
-This planner does not reproduce the app's no-history branch or send commands.
+The no-history branch requests 51840 before our independent safety cap.
+No commands are sent.
 """
-from datetime import datetime, timezone
+from datetime import datetime, timezone, timedelta
 from .protocol import MAX_HISTORY_RECORDS, history_request, history_measurement, decrypt_notification
 from .history import HISTORY_HEADER, END
 
@@ -15,8 +16,7 @@ def plan_history(now: datetime, latest: datetime | None, *, cap: int = 10) -> di
         raise ValueError('Timezone-aware timestamps required')
     if latest is not None and latest > now:
         raise ValueError('Latest history is in the future')
-    minute = now.replace(second=0, microsecond=0)
-    aligned = minute.replace(minute=minute.minute - minute.minute % 2)
+    aligned = apk_request_reference(now)
     desired = MAX_HISTORY_RECORDS if latest is None else min(MAX_HISTORY_RECORDS,
         max(0, int((aligned - latest).total_seconds() / 120)) + 10)
     count = min(cap, desired)
@@ -58,3 +58,30 @@ def ordinary_history_span(report: dict) -> bytes | None:
                 return None
         return raw
     return None
+
+
+def apk_request_reference(now: datetime) -> datetime:
+    """Lbg;.i 0038-0062: truncate epoch milliseconds to minute,
+    then subtract one minute when the local formatted minute is odd.
+    This is a request-time reference, not proof of tracker clock alignment.
+    """
+    if now.utcoffset() is None:
+        raise ValueError('Timezone-aware reference required')
+    epoch_minute = int(now.timestamp() // 60) * 60
+    truncated = datetime.fromtimestamp(epoch_minute, now.tzinfo)
+    return datetime.fromtimestamp(epoch_minute - 60 * (truncated.minute % 2), timezone.utc)
+
+def ordinary_timestamp_candidate(report: dict, request_reference: datetime) -> tuple:
+    """Lbg;.d 011f-0124 subtracts index * 120000 from Lbg;.g.
+    Lo7.run 02c1-02c3 passes that stored reference to the parser.
+    Only apply to ordinary count-checked frames, never gap/event records.
+    Caller must establish that reference belongs to this request.
+    """
+    from .history import decode_records
+    if request_reference.utcoffset() is None:
+        raise ValueError('Timezone-aware reference required')
+    raw = ordinary_history_span(report)
+    if raw is None:
+        raise ValueError('Ordinary history framing not established')
+    anchor = request_reference.astimezone(timezone.utc)
+    return decode_records(raw, newest_first=True, first_timestamp=anchor)
