@@ -25,6 +25,14 @@ experimental_capture:
       default: false
       selector:
         boolean:
+    history_records:
+      description: Required for history requests; explicit number of two-minute slots.
+      selector:
+        number:
+          min: 1
+          max: 51840
+          step: 1
+          mode: box
     timeout:
       default: 45
       selector:

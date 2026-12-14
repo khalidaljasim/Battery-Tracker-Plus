@@ -94,13 +94,13 @@ class FakeClient:
 class TransportTests(unittest.IsolatedAsyncioTestCase):
     async def test_capture(self):
         client=FakeClient([encode_blocks(bytes.fromhex('d155050001')),encode_blocks(bytes.fromhex('5325e150fffefe'))])
-        report=await capture_session(client,'history',explicitly_enabled=True,timeout=.1)
+        report=await capture_session(client,'history',explicitly_enabled=True,history_records=10,timeout=.1)
         self.assertEqual(report['outcome'],'end_marker_candidate')
-        self.assertEqual(client.operations,['subscribe',('write',bytes.fromhex('d15505'),True),'unsubscribe'])
+        self.assertEqual(client.operations,['subscribe',('write',bytes.fromhex('d155050000000a'),True),'unsubscribe'])
         self.assertEqual(len(report['frames_hex']),2)
     async def test_timeout(self):
         client=FakeClient([])
-        report=await capture_session(client,'history',explicitly_enabled=True,timeout=.01)
+        report=await capture_session(client,'history',explicitly_enabled=True,history_records=10,timeout=.01)
         self.assertEqual(report['outcome'],'timeout')
         self.assertEqual(client.operations[-1],'unsubscribe')
     async def test_opt_in(self):
@@ -113,7 +113,7 @@ class TransportTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(report['outcome'],'no_data_candidate')
     async def test_cancellation_cleanup(self):
         client=FakeClient([])
-        task=asyncio.create_task(capture_session(client,'history',explicitly_enabled=True,timeout=5))
+        task=asyncio.create_task(capture_session(client,'history',explicitly_enabled=True,history_records=10,timeout=5))
         await asyncio.sleep(.01)
         task.cancel()
         with self.assertRaises(asyncio.CancelledError): await task

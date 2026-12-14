@@ -33,3 +33,8 @@ Historical transfer boundaries, request parameters, timestamps, power-gap handli
 2. Back up HA and install only after approval. Check existing telemetry and persistent diagnostics, session cleanup, and reload behavior.
 3. Capture version, history and cranking independently using the admin-only service. Preserve notification boundaries and raw evidence locally, and compare against the official mobile app in mutually exclusive sessions.
 4. Use real responses to resolve unknown protocol behavior before implementing automatic synchronization or publishing a stable release. HACS and full HA runtime validation remain pending.
+
+
+## Parameterized history validation candidate
+
+History capture requires an explicit integer `history_records` from 1 to 51840. For an initial bounded probe use 10. The request count is encoded at offsets 6–8, little-endian, with offsets 3–5 zero in this candidate. This is a static-audit-derived request format, not hardware-validated synchronization. The CLI accepts `--history-records 10`. The service requires `history_records: 10` alongside administrator opt-in. Firmware replay adds a version candidate and retains raw bytes. Replay retains recorded notification offsets; older reports without offsets report unknown timing. Actual version and empty history/cranking responses have been obtained on two trackers; positive history and cranking responses remain unvalidated. No automatic synchronization or active charging tests are enabled.

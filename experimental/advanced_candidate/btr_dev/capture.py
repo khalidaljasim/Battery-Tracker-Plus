@@ -7,13 +7,23 @@ actual device-side behavior is not hardware validated. Caller owns disconnect.
 import asyncio
 import time
 from dataclasses import dataclass, field
-from .protocol import encrypt_command, decrypt_notification
+from .protocol import encrypt_command, decrypt_notification, history_request
 from .history import END, CRANK_CURVE_START, EMPTY, HISTORY_HEADER, CRANK_HEADER
 
 REQUESTS = {'history': HISTORY_HEADER, 'cranking': CRANK_HEADER, 'version': bytes.fromhex('d15501'),
             'charging_stage_1': bytes.fromhex('d1550401'),
             'charging_stage_2': bytes.fromhex('d1550402'),
             'charging_stage_3': bytes.fromhex('d1550403')}
+
+def capture_request(kind: str, history_records: int | None = None) -> bytes:
+    if kind not in REQUESTS:
+        raise ValueError('Unsupported experimental request')
+    if kind == 'history':
+        return history_request(history_records)
+    if history_records is not None:
+        raise ValueError('History record count is only valid for history')
+    return REQUESTS[kind]
+
 
 @dataclass
 class Capture:
@@ -92,7 +102,8 @@ class Capture:
 
 async def capture_session(client, kind: str, *, explicitly_enabled: bool = False,
                           timeout: float = 45, max_bytes: int = 262144,
-                          allow_active_test: bool = False, settle_seconds: float = 0) -> dict:
+                          allow_active_test: bool = False, settle_seconds: float = 0,
+                          history_records: int | None = None) -> dict:
     """Subscribe before sending one approved request; bound all waits.
 
     The candidate end marker is not a proof of complete transfer. No stop or
@@ -108,6 +119,7 @@ async def capture_session(client, kind: str, *, explicitly_enabled: bool = False
         raise ValueError('Capture limits out of range')
     if not 0 <= settle_seconds <= 5:
         raise ValueError("Invalid observation settling time")
+    request = capture_request(kind, history_records)
     capture = Capture(kind, max_bytes)
     done = asyncio.Event()
     armed = False
@@ -137,7 +149,7 @@ async def capture_session(client, kind: str, *, explicitly_enabled: bool = False
         # Arm just before write so immediate replies are not lost.
         started = time.monotonic()
         armed = True
-        await asyncio.wait_for(client.write_gatt_char(characteristic, encrypt_command(REQUESTS[kind]), response=response), 10)
+        await asyncio.wait_for(client.write_gatt_char(characteristic, encrypt_command(request), response=response), 10)
         try:
             remaining = max(0,timeout-(time.monotonic()-started))
             await asyncio.wait_for(done.wait(), remaining)
@@ -154,6 +166,6 @@ async def capture_session(client, kind: str, *, explicitly_enabled: bool = False
                 await asyncio.wait_for(client.stop_notify('FFF4'), 10)
             except Exception as exc:
                 cleanup_error = type(exc).__name__
-    return {**capture.export(), 'request_hex':REQUESTS[kind].hex(),
+    return {**capture.export(), 'request_hex':request.hex(),
             'write_with_response':response,'write_properties':list(properties),
             'transport_error':transport_error,'notification_cleanup_error':cleanup_error}

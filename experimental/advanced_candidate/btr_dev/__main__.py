@@ -4,7 +4,7 @@ import asyncio
 import json
 from pathlib import Path
 from datetime import datetime
-from .capture import REQUESTS, capture_session
+from .capture import REQUESTS, capture_session, capture_request
 from .report import replay
 from .store import CaptureStore
 
@@ -23,7 +23,7 @@ async def collect(args):
     async with BleakClient(args.address, timeout=20) as client:
         report = await capture_session(client, args.kind, explicitly_enabled=args.enable,
                                        allow_active_test=args.allow_active_test,
-                                       timeout=args.timeout)
+                                       timeout=args.timeout, history_records=args.history_records)
     dump(args.output, report)
 
 
@@ -37,12 +37,17 @@ def main():
     collect_parser = sub.add_parser('capture')
     collect_parser.add_argument('address'); collect_parser.add_argument('kind', choices=REQUESTS)
     collect_parser.add_argument('output'); collect_parser.add_argument('--timeout', type=float, default=45)
+    collect_parser.add_argument('--history-records', type=int)
     collect_parser.add_argument('--enable', action='store_true'); collect_parser.add_argument('--allow-active-test', action='store_true')
     archive = sub.add_parser('archive'); archive.add_argument('database'); archive.add_argument('device'); archive.add_argument('input')
     args = parser.parse_args()
     if args.action == 'capture':
         if not args.enable or (args.kind.startswith('charging_stage_') and not args.allow_active_test):
             parser.error('Explicit capture opt-in required; charging also requires --allow-active-test')
+        try:
+            capture_request(args.kind, args.history_records)
+        except ValueError as exc:
+            parser.error(str(exc))
         if Path(args.output).exists():
             parser.error('Output already exists')
         asyncio.run(collect(args))

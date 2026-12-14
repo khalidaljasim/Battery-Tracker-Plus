@@ -77,7 +77,7 @@ class ManagerTests(unittest.IsolatedAsyncioTestCase):
         from datetime import datetime, timezone
         payload=bytes.fromhex('5325e1525325e1505325e15400030005')
         self.client.frames=[encode_blocks(bytes.fromhex('d155050003')),encode_blocks(payload+bytes.fromhex('fffefe'))]
-        await self.manager.run('history',enable=True,timeout=.1)
+        await self.manager.run('history',enable=True,history_records=10,timeout=.1)
         report=await self.manager.analyze_history(payload,first_timestamp=datetime(2026,1,1,tzinfo=timezone.utc),newest_first=False)
         self.assertEqual(report['decoded']['trips'][0]['duration_seconds'],240)
         self.assertFalse(report['decoded']['timestamps_hardware_validated'])

@@ -42,6 +42,21 @@ def crank_header(p):
     if len(p)<12 or p[:3]!=bytes.fromhex('D15503') or p[3]==255: raise ValueError('Not cranking data')
     return dict(status_raw=p[3],voltage_v=uint(p[4:6])/100,duration_raw=uint(p[6:8]),timestamp_raw=uint(p[8:12]))
 
+MAX_HISTORY_RECORDS = 51840
+
+def history_request(record_count: int) -> bytes:
+    """Build the nine-byte APK-derived request; no timestamp or state write."""
+    if type(record_count) is not int or not 1 <= record_count <= MAX_HISTORY_RECORDS:
+        raise ValueError('History record count must be an integer from 1 to 51840')
+    return bytes.fromhex('d15505000000') + record_count.to_bytes(3, 'little')
+
+def version_response(p: bytes) -> dict:
+    """Application version mapping; retain unknown fields as raw bytes."""
+    if len(p) != 16 or p[:3] != bytes.fromhex('d15501'):
+        raise ValueError('Not a version response')
+    return {'version_candidate': f'{p[3] + p[4] / 10:.1f}',
+            'version_response_raw_hex': p.hex()}
+
 if __name__=='__main__':
     p=bytes.fromhex('d155070015005e053200000000000000')
     assert telemetry(p)['voltage_v']==13.30

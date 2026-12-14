@@ -3,7 +3,7 @@ import asyncio
 import json
 import logging
 from datetime import datetime, timezone
-from .capture import capture_session, REQUESTS
+from .capture import capture_session, capture_request, REQUESTS
 from .report import replay
 
 _LOGGER = logging.getLogger(__name__)
@@ -48,7 +48,7 @@ class AdvancedManager:
     def reopen(self):
         self._closed = False
 
-    async def run(self, kind, *, enable=False, allow_active_test=False, timeout=45):
+    async def run(self, kind, *, enable=False, allow_active_test=False, timeout=45, history_records=None):
         if not enable:
             raise PermissionError('Experimental capture requires explicit opt-in')
         if kind not in REQUESTS:
@@ -57,6 +57,7 @@ class AdvancedManager:
             raise PermissionError('Charging stage requires explicit active-test approval')
         if not 0 < timeout <= 120:
             raise ValueError('Invalid timeout')
+        capture_request(kind, history_records)
         async with self.lock:
             if self._closed:
                 raise RuntimeError("Capture manager is closed")
@@ -66,7 +67,7 @@ class AdvancedManager:
                 async with self.connect() as client:
                     capture = await capture_session(client, kind, explicitly_enabled=True,
                         allow_active_test=allow_active_test, timeout=timeout,
-                        settle_seconds=self.settle_seconds)
+                        settle_seconds=self.settle_seconds, history_records=history_records)
             except Exception as exc:
                 session_error = type(exc).__name__
                 if capture is None:

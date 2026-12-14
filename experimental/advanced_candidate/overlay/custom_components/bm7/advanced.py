@@ -22,6 +22,7 @@ ANALYZE_SERVICE = 'experimental_analyze_history'
 SCHEMA = vol.Schema({vol.Required('entry_id'):str, vol.Required('kind'):vol.In(tuple(REQUESTS)),
                      vol.Required('enable'):vol.In([True]),
                      vol.Optional('allow_active_test',default=False):bool,
+                     vol.Optional('history_records'):vol.All(int,vol.Range(min=1,max=51840)),
                      vol.Optional('timeout',default=45):vol.All(vol.Coerce(float),vol.Range(min=1,max=120))})
 
 @asynccontextmanager
@@ -75,7 +76,8 @@ async def register_services(hass):
             manager = await get_manager(hass,call)
             try:
                 return await manager.run(call.data['kind'],enable=call.data['enable'],
-                    allow_active_test=call.data['allow_active_test'],timeout=call.data['timeout'])
+                    allow_active_test=call.data['allow_active_test'],timeout=call.data['timeout'],
+                    history_records=call.data.get('history_records'))
             except (ValueError,PermissionError,TimeoutError,RuntimeError) as exc:
                 raise HomeAssistantError(str(exc)) from exc
         hass.services.async_register(DOMAIN,SERVICE,run,schema=SCHEMA,supports_response=SupportsResponse.ONLY)
@@ -112,6 +114,6 @@ async def register_services(hass):
             except (ValueError,RuntimeError) as exc:
                 raise HomeAssistantError(str(exc)) from exc
         hass.services.async_register(DOMAIN,ANALYZE_SERVICE,analyze,
-            schema=vol.Schema({vol.Required('entry_id'):str,vol.Required('history_hex'):str,
+            schema=vol.Schema({vol.Required('entry_id'):str,vol.Required('history_hex'):vol.All(str,vol.Length(min=2,max=2097152)),
                                vol.Optional('first_timestamp'):str,vol.Optional('newest_first',default=True):bool}),
             supports_response=SupportsResponse.ONLY)

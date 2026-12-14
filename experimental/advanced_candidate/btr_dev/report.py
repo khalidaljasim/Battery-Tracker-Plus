@@ -3,7 +3,7 @@ from dataclasses import asdict
 from datetime import datetime
 from .capture import Capture, REQUESTS
 from .history import decode_records, decode_crank_transfer, reconstruct_trips, END
-from .protocol import charge_result
+from .protocol import charge_result, version_response
 
 
 def replay(report: dict, *, history_payload: bytes | None = None,
@@ -20,17 +20,24 @@ def replay(report: dict, *, history_payload: bytes | None = None,
     frames = report['frames_hex']
     if sum(len(frame) for frame in frames) > 2097152:
         raise ValueError('Capture exceeds replay limit')
-    for frame in frames:
-        capture.feed(bytes.fromhex(frame))
+    offsets = report.get('frame_times_ms')
+    if offsets is not None and (not isinstance(offsets, list) or len(offsets) != len(frames)
+            or any(type(t) is not int or t < 0 for t in offsets)
+            or any(a > b for a, b in zip(offsets, offsets[1:]))):
+        raise ValueError('Invalid capture notification timing')
+    for index, frame in enumerate(frames):
+        capture.feed(bytes.fromhex(frame), offsets[index] if offsets is not None else 0)
     output = {'capture': capture.export(), 'source_outcome': report.get('outcome'),
               'hardware_validated': False, 'decoded': None}
+    if offsets is None:
+        output['capture']['frame_times_ms'] = None
     payload = bytes(capture.payload)
     if kind == 'cranking' and capture.outcome in ('no_data_candidate', 'end_marker_candidate'):
         output['decoded'] = decode_crank_transfer(payload)
     elif kind == 'charging_stage_3' and capture.outcome == 'response_candidate':
         output['decoded'] = charge_result(payload)
     elif kind == 'version' and capture.outcome == 'response_candidate':
-        output['decoded'] = {'version_response_raw_hex': payload.hex()}
+        output['decoded'] = version_response(payload)
     elif kind == 'history' and history_payload is not None:
         if history_payload not in payload:
             raise ValueError('Extracted history must occur in captured payload')
