@@ -90,6 +90,7 @@ class BM7Advertisement:
         ha_scanner: Optional[BaseHaScanner],
     ):
         """Initialize BM7Advertisement with advertisement data."""
+        self.LocalName = advertisement_data.local_name if advertisement_data else None
         self.RSSI = advertisement_data.rssi if advertisement_data else None
         self.Scanner = ha_scanner.name if ha_scanner else None
 

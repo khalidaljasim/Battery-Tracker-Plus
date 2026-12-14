@@ -185,6 +185,8 @@ class BatteryInfo:
         return {
             "voltage": self.voltage.value,
             "type": self.type.value,
+            "type_semantics": "local_calculation_profile_not_detected_chemistry",
+            "profile_active": self.state_algorithm != BatteryStateAlgorithm.By_Device,
             "custom": self.custom.get_diagnostic_data(),
             "state_algorithm": self.state_algorithm.value,
             "is_valid": self.is_valid,

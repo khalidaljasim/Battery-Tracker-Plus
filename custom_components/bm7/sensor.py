@@ -106,11 +106,12 @@ class BM7SensorEntity(CoordinatorEntity, SensorEntity):
     @property
     def device_info(self) -> DeviceInfo:
         """Return device information."""
+        identity = self.coordinator.tracker_identity
         return DeviceInfo(
             identifiers={(DOMAIN, self._device_address)},
             name=f"BM7 {self._device_address}",
-            manufacturer="BM7",
-            model="Battery Monitor BM7",
+            manufacturer=identity[0] if identity else "BM7",
+            model=identity[1] if identity else "Battery Monitor BM7",
         )
 
     @property

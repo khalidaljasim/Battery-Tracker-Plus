@@ -16,8 +16,8 @@ A Bluetooth Low Energy battery monitoring integration for Home Assistant, forked
 | Multiple trackers, discovery and automatic polling | Hardware tested |
 | Bluetooth retry handling and session cleanup | Hardware tested |
 | Last successful poll and persistent communication counters | Runtime tested, including entry reload |
-| Firmware response retrieval | Experimental; raw response obtained |
-| Stored history and cranking retrieval | Experimental; empty responses observed |
+| Firmware response retrieval | APK-derived version candidate; persistent optional diagnostic in advanced overlay |
+| Stored history and cranking retrieval | Experimental; incomplete non-empty history and empty cranking responses observed |
 | Charging diagnostics and trip reconstruction | Experimental; not hardware validated |
 | Legacy BM7 / BM300 Pro support | Inherited from upstream; not comprehensively retested in this fork |
 

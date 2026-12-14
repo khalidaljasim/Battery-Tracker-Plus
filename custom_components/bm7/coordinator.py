@@ -14,6 +14,7 @@ from homeassistant.helpers.storage import Store
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 
 from .utils import convert_temperature
+from .device_metadata import identify_tracker
 from .poll_stats import PollStats
 from .battery import Battery
 from .bm7_connect import BM7Connector, BM7Data, BM7DeviceError
@@ -63,6 +64,7 @@ class BM7DataUpdateCoordinator(DataUpdateCoordinator):
         self.config_entry = config_entry
         self.device_address = config_entry.data[CONF_DEVICE_ADDRESS]
         self._battery = Battery(config_entry.data)
+        self.tracker_identity = None
         self.poll_stats = PollStats()
         self._stats_store = Store(hass, 1, f"{DOMAIN}.poll_stats.{config_entry.entry_id}")
         super().__init__(
@@ -92,6 +94,9 @@ class BM7DataUpdateCoordinator(DataUpdateCoordinator):
                 hass=self.hass, address=self.device_address
             )
             data: BM7Data = await connector.get_data()
+            identity = identify_tracker(getattr(data.Advertisement, 'LocalName', None))
+            if identity is not None:
+                self.tracker_identity = identity
             _LOGGER.debug(
                 "BM7 %s got data: RealTime=%s Adv=%s",
                 self.device_address,
@@ -155,6 +160,7 @@ class BM7DataUpdateCoordinator(DataUpdateCoordinator):
         return {
             "device_address": self.device_address,
             "battery": self._battery.get_diagnostic_data(),
+            "tracker_identity": self.tracker_identity,
             "data": self.data,
             "polling": self.poll_stats.diagnostics(),
             "last_update_success": self.last_update_success,

@@ -15,6 +15,8 @@ The suite includes synthetic transport tests and fixtures derived from observed 
 
 ## Build for controlled validation
 
+The overlay identifies this experimental build as version `1.0.4-beta.1`. Always record the immutable Git commit and package SHA-256 as well. The core manifest is unchanged. Tracker identity is derived from the exact Battery Tracker+ advertisement; local battery calculation profile is not detected chemistry. No existing battery profile, entry ID or entity ID is rewritten.
+
 Use a disposable checkout of the existing development branch with persistent PollStats. From this directory run:
 
 ```sh
