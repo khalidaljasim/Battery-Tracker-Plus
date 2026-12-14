@@ -15,7 +15,7 @@ The suite includes synthetic transport tests and fixtures derived from observed 
 
 ## Build for controlled validation
 
-The overlay identifies this experimental build as version `1.0.4-beta.6`. Always record the immutable Git commit and package SHA-256 as well. The core manifest is unchanged. Tracker identity is derived from the exact Battery Tracker+ advertisement; local battery calculation profile is not detected chemistry. No existing battery profile, entry ID or entity ID is rewritten.
+The overlay identifies this experimental build as version `1.0.4-beta.7`. Always record the immutable Git commit and package SHA-256 as well. The core manifest is unchanged. Tracker identity is derived from the exact Battery Tracker+ advertisement; local battery calculation profile is not detected chemistry. No existing battery profile, entry ID or entity ID is rewritten.
 
 Use a disposable checkout of the existing development branch with persistent PollStats. From this directory run:
 
@@ -56,3 +56,6 @@ APK 1.4.4 Lbg;.i offsets 0038–0062 stores an aligned reference in g. Lo7.run 0
 
 ## Beta 5–6 — persistent candidate reconciliation
 Beta 5 adds a persistent ordinary candidate archive. Beta 6 exposes the manager operation through admin-only response service `bm7.experimental_reconcile_history`. Preview is the default; persistence requires `commit: true`. Supply a timezone-aware ISO 8601 reference and provenance. No Bluetooth traffic, recorder backfill or automatic synchronization is introduced. Timestamp semantics remain unvalidated on hardware. Full HA runtime validation is required.
+
+## Beta 7 — archive retrieval and bounded synchronization preview
+Admin-only `bm7.experimental_history_archive` provides newest-first pages of up to 500 candidate rows; pass the returned next_before cursor to continue. `bm7.experimental_plan_history` uses the previously audited APK Lbg;.i count calculation (two-minute divisor, ten-record overlap, 51840 ceiling) with a local cap of ten, using the newest stored candidate timestamp. Neither service initiates BLE traffic or writes storage or the HA recorder. Candidate timestamps, event gaps and sample cadence remain unvalidated. The archive is not a guaranteed complete history and no automatic synchronization is enabled.

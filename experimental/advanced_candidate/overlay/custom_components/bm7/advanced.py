@@ -135,3 +135,29 @@ async def register_services(hass):
                 vol.Required('reference_source'):vol.All(str,vol.Length(min=1,max=512)),
                 vol.Optional('commit',default=False):bool}),
             supports_response=SupportsResponse.ONLY)
+
+    if not hass.services.has_service(DOMAIN,'experimental_history_archive'):
+        async def archive(call):
+            manager = await get_manager(hass,call)
+            try:
+                before = datetime.fromisoformat(call.data['before']) if 'before' in call.data else None
+                return await manager.read_history_archive(limit=call.data['limit'],before=before)
+            except (ValueError,RuntimeError) as exc:
+                raise HomeAssistantError(str(exc)) from exc
+        hass.services.async_register(DOMAIN,'experimental_history_archive',archive,
+            schema=vol.Schema({vol.Required('entry_id'):str,
+                vol.Optional('limit',default=100):vol.All(int,vol.Range(min=1,max=500)),
+                vol.Optional('before'):str}),supports_response=SupportsResponse.ONLY)
+
+    if not hass.services.has_service(DOMAIN,'experimental_plan_history'):
+        async def plan(call):
+            manager = await get_manager(hass,call)
+            try:
+                return await manager.plan_history_sync(datetime.fromisoformat(call.data['now']),
+                    cap=call.data['cap'])
+            except (ValueError,RuntimeError) as exc:
+                raise HomeAssistantError(str(exc)) from exc
+        hass.services.async_register(DOMAIN,'experimental_plan_history',plan,
+            schema=vol.Schema({vol.Required('entry_id'):str,vol.Required('now'):str,
+                vol.Optional('cap',default=10):vol.All(int,vol.Range(min=1,max=10))}),
+            supports_response=SupportsResponse.ONLY)

@@ -161,6 +161,47 @@ class AdvancedManager:
             return {**result, 'accepted':accepted, 'persisted':bool(accepted and commit),
                     'candidate_record_count':len(rows), 'timestamps_hardware_validated':False}
 
+
+    async def read_history_archive(self, *, limit=100, before=None):
+        """Return a bounded newest-first page; before is an exclusive UTC cursor."""
+        if type(limit) is not int or not 1 <= limit <= 500:
+            raise ValueError('Limit must be an integer from 1 to 500')
+        if before is not None and before.utcoffset() is None:
+            raise ValueError('Cursor must include a timezone')
+        async with self.lock:
+            if self._closed:
+                raise RuntimeError('Capture manager is closed')
+            rows = []
+            for key, row in self.history_candidate.items():
+                stamp = datetime.fromisoformat(key)
+                if stamp.utcoffset() is None or not isinstance(row, dict):
+                    raise ValueError('Invalid candidate archive record')
+                if before is None or stamp < before:
+                    rows.append((stamp, row))
+            rows.sort(key=lambda pair: pair[0], reverse=True)
+            page = rows[:limit]
+            return {'records': [dict(row) for _, row in page],
+                    'archive_count': len(self.history_candidate),
+                    'next_before': page[-1][0].astimezone(timezone.utc).isoformat()
+                        if len(rows) > limit else None,
+                    'timestamps_hardware_validated': False}
+
+    async def plan_history_sync(self, now, *, cap=10):
+        """Preview the APK-derived count calculation without sending a request."""
+        from .sync import plan_history
+        if type(cap) is not int or not 1 <= cap <= 10:
+            raise ValueError('Experimental planning cap must be 1 to 10')
+        async with self.lock:
+            if self._closed:
+                raise RuntimeError('Capture manager is closed')
+            latest = max((datetime.fromisoformat(k) for k in self.history_candidate),
+                         default=None)
+            result = plan_history(now, latest, cap=cap)
+            return {**result, 'archive_count': len(self.history_candidate),
+                    'latest_candidate_utc': latest.astimezone(timezone.utc).isoformat()
+                        if latest is not None else None,
+                    'archive_timestamps_hardware_validated': False}
+
     def summary(self):
         return {kind:{'received_at':record.get('received_at'),
                       'outcome':record.get('capture',{}).get('outcome'),

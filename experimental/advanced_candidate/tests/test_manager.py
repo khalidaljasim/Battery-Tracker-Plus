@@ -140,3 +140,43 @@ class ManagerTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(len(self.manager.history_candidate),2)
         duplicate=await self.manager.reconcile_history(anchor,reference_source='fixture',commit=True)
         self.assertEqual(duplicate['duplicates'],2)
+
+    async def test_archive_pagination_and_planning_are_offline(self):
+        from datetime import datetime, timezone, timedelta
+        anchor = datetime(2026,12,14,16,4,tzinfo=timezone.utc)
+        self.manager.history_candidate = {
+            (anchor-timedelta(minutes=2*i)).isoformat():
+                {'timestamp':(anchor-timedelta(minutes=2*i)).isoformat(),
+                 'raw_hex':'5315e180','timestamps_hardware_validated':False}
+            for i in range(3)}
+        first = await self.manager.read_history_archive(limit=2)
+        self.assertEqual(len(first['records']),2)
+        self.assertEqual(first['archive_count'],3)
+        second = await self.manager.read_history_archive(
+            limit=2,before=datetime.fromisoformat(first['next_before']))
+        self.assertEqual(len(second['records']),1)
+        self.assertIsNone(second['next_before'])
+        self.assertNotEqual(first['records'][-1],second['records'][0])
+        plan = await self.manager.plan_history_sync(anchor+timedelta(minutes=6))
+        self.assertEqual(plan['desired_count_candidate'],13)
+        self.assertEqual(plan['requested_count'],10)
+        self.assertFalse(plan['automatic_execution'])
+        self.assertEqual(self.calls,[])
+        with self.assertRaises(ValueError):
+            await self.manager.plan_history_sync(anchor,cap=11)
+        with self.assertRaises(ValueError):
+            await self.manager.read_history_archive(limit=501)
+        with self.assertRaises(ValueError):
+            await self.manager.read_history_archive(before=datetime(2026,12,14))
+        await self.manager.close()
+        with self.assertRaises(RuntimeError):
+            await self.manager.read_history_archive()
+
+    async def test_empty_archive_plan(self):
+        from datetime import datetime, timezone
+        self.assertEqual((await self.manager.read_history_archive())['records'],[])
+        plan = await self.manager.plan_history_sync(datetime(2026,12,14,tzinfo=timezone.utc))
+        self.assertEqual(plan['desired_count_candidate'],51840)
+        self.assertEqual(plan['requested_count'],10)
+        self.assertIsNone(plan['latest_candidate_utc'])
+        self.assertEqual(self.calls,[])

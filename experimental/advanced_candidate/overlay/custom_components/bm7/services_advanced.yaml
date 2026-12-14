@@ -114,3 +114,45 @@ experimental_reconcile_history:
       default: false
       selector:
         boolean:
+
+experimental_history_archive:
+  name: Read candidate history archive
+  description: Read a bounded newest-first page of unvalidated historical records without Bluetooth traffic.
+  fields:
+    entry_id:
+      required: true
+      selector:
+        text:
+    limit:
+      default: 100
+      selector:
+        number:
+          min: 1
+          max: 500
+          step: 1
+          mode: box
+    before:
+      description: Exclusive ISO 8601 cursor with timezone from the previous page.
+      selector:
+        text:
+experimental_plan_history:
+  name: Preview experimental history synchronization
+  description: Calculate a bounded request using the latest candidate archive timestamp; does not send the request.
+  fields:
+    entry_id:
+      required: true
+      selector:
+        text:
+    now:
+      required: true
+      description: ISO 8601 planning time including timezone.
+      selector:
+        text:
+    cap:
+      default: 10
+      selector:
+        number:
+          min: 1
+          max: 10
+          step: 1
+          mode: box
