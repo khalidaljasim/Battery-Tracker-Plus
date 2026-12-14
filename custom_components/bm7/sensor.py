@@ -88,6 +88,8 @@ async def async_setup_entry(
         BM7RapidAccelerationSensor(coordinator),
         BM7RapidDecelerationSensor(coordinator),
         BM7BluetoothScannerSensor(coordinator),
+        BM7LastSuccessfulPollSensor(coordinator),
+        BM7PollOutcomeSensor(coordinator),
     ]
     async_add_entities(entities)
 
@@ -407,3 +409,47 @@ class BM7RapidDecelerationSensor(BM7SensorEntity):
         if self.coordinator.data is None:
             return None
         return self.coordinator.data.get(KEY_RAPID_DECELERATION)
+
+
+class BM7PollDiagnosticSensor(BM7SensorEntity):
+    """Local diagnostic state remains readable when the tracker is out of range."""
+
+    _attr_has_entity_name = True
+    _attr_entity_category = EntityCategory.DIAGNOSTIC
+
+    @property
+    def available(self) -> bool:
+        return True
+
+    @property
+    def unique_id(self) -> str:
+        return f"{DOMAIN}_{self._diagnostic_key}_{self._device_address}"
+
+
+class BM7LastSuccessfulPollSensor(BM7PollDiagnosticSensor):
+    """UTC time of last successful fresh poll in this config-entry session."""
+
+    _diagnostic_key = "last_successful_poll"
+    _attr_name = "Last successful poll"
+    _attr_device_class = SensorDeviceClass.TIMESTAMP
+    _attr_icon = "mdi:clock-check-outline"
+
+    @property
+    def native_value(self):
+        return self.coordinator.poll_stats.last_success
+
+
+class BM7PollOutcomeSensor(BM7PollDiagnosticSensor):
+    """Outcome of last completed coordinator poll, not an active BLE connection."""
+
+    _diagnostic_key = "poll_outcome"
+    _attr_name = "Poll outcome"
+    _attr_icon = "mdi:bluetooth"
+
+    @property
+    def native_value(self):
+        return self.coordinator.poll_stats.last_outcome
+
+    @property
+    def extra_state_attributes(self):
+        return self.coordinator.poll_stats.diagnostics()
