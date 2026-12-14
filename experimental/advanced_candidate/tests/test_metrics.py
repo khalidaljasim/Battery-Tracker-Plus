@@ -16,3 +16,9 @@ class MetricTests(unittest.TestCase):
     def test_transport_failure_not_published(self):
         record={'capture':{'outcome':'transport_error'},'report':{'decoded':{'voltage_v':10}}}
         self.assertIsNone(metric(Manager(record),'cranking_voltage'))
+
+    def test_firmware_version_candidate(self):
+        record={'capture':{'outcome':'response_candidate'},'report':{'decoded':{'version_candidate':'2.1'}}}
+        self.assertEqual(metric(Manager(record),'firmware_version_candidate'),'2.1')
+        record['capture']['outcome']='timeout'
+        self.assertIsNone(metric(Manager(record),'firmware_version_candidate'))

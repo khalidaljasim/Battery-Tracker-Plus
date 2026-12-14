@@ -96,7 +96,7 @@ class TransportTests(unittest.IsolatedAsyncioTestCase):
         client=FakeClient([encode_blocks(bytes.fromhex('d155050001')),encode_blocks(bytes.fromhex('5325e150fffefe'))])
         report=await capture_session(client,'history',explicitly_enabled=True,history_records=10,timeout=.1)
         self.assertEqual(report['outcome'],'end_marker_candidate')
-        self.assertEqual(client.operations,['subscribe',('write',bytes.fromhex('d155050000000a'),True),'unsubscribe'])
+        self.assertEqual(client.operations,['subscribe',('write',bytes.fromhex('d1550500000000000a'),True),'unsubscribe'])
         self.assertEqual(len(report['frames_hex']),2)
     async def test_timeout(self):
         client=FakeClient([])

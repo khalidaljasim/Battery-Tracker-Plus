@@ -31,6 +31,19 @@ def replay(report: dict, *, history_payload: bytes | None = None,
               'hardware_validated': False, 'decoded': None}
     if offsets is None:
         output['capture']['frame_times_ms'] = None
+    # Source acquisition outcome cannot be reconstructed from saved frames alone.
+    output['reconstructed_outcome'] = capture.outcome
+    for field in ('requested_records','advertised_count_candidate','rejected_notification_bytes',
+                  'transport_error','notification_cleanup_error','command_started_at',
+                  'acquisition_ms','notification_cleanup_ms','request_hex'):
+        if field in report:
+            output['capture'][field] = report[field]
+    if report.get('outcome') is not None:
+        output['capture']['outcome'] = report['outcome']
+    if (output['capture']['outcome'] not in ('response_candidate','end_marker_candidate','no_data_candidate')
+            or report.get('transport_error') or report.get('notification_cleanup_error')
+            or report.get('invalid_frames')):
+        return output
     payload = bytes(capture.payload)
     if kind == 'cranking' and capture.outcome in ('no_data_candidate', 'end_marker_candidate'):
         output['decoded'] = decode_crank_transfer(payload)

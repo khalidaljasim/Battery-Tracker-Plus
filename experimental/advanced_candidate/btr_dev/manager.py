@@ -3,7 +3,7 @@ import asyncio
 import json
 import logging
 from datetime import datetime, timezone
-from .capture import capture_session, capture_request, REQUESTS
+from .capture import capture_session, capture_request, CaptureCancelled, REQUESTS
 from .report import replay
 
 _LOGGER = logging.getLogger(__name__)
@@ -63,11 +63,19 @@ class AdvancedManager:
                 raise RuntimeError("Capture manager is closed")
             capture = None
             session_error = None
+            cancelled = None
             try:
                 async with self.connect() as client:
                     capture = await capture_session(client, kind, explicitly_enabled=True,
                         allow_active_test=allow_active_test, timeout=timeout,
                         settle_seconds=self.settle_seconds, history_records=history_records)
+            except asyncio.CancelledError as exc:
+                cancelled = exc
+                if isinstance(exc, CaptureCancelled):
+                    capture = exc.capture
+                if capture is None:
+                    capture = {'kind':kind,'frames_hex':[], 'hardware_validated':False}
+                capture = {**capture, 'outcome':'cancelled'}
             except Exception as exc:
                 session_error = type(exc).__name__
                 if capture is None:
@@ -83,10 +91,14 @@ class AdvancedManager:
             except (ValueError, KeyError, TypeError) as exc:
                 record['decode_error'] = type(exc).__name__
             self.latest[kind] = record
-            if capture['outcome'] in ('response_candidate','end_marker_candidate','no_data_candidate'):
+            if (capture['outcome'] in ('response_candidate','end_marker_candidate','no_data_candidate')
+                    and not session_error and not capture.get('transport_error')
+                    and not capture.get('notification_cleanup_error') and not capture.get('invalid_frames')):
                 self.last_candidate[kind] = record
             await self._save()
             self.notify()
+            if cancelled is not None:
+                raise cancelled
             return record
 
     async def _save(self):

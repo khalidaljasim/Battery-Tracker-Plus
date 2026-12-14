@@ -7,6 +7,7 @@ actual device-side behavior is not hardware validated. Caller owns disconnect.
 import asyncio
 import time
 from dataclasses import dataclass, field
+from datetime import datetime, timezone
 from .protocol import encrypt_command, decrypt_notification, history_request
 from .history import END, CRANK_CURVE_START, EMPTY, HISTORY_HEADER, CRANK_HEADER
 
@@ -25,6 +26,13 @@ def capture_request(kind: str, history_records: int | None = None) -> bytes:
     return REQUESTS[kind]
 
 
+class CaptureCancelled(asyncio.CancelledError):
+    """Cancellation carrying the bounded partial capture after cleanup."""
+    def __init__(self, capture):
+        super().__init__('Experimental capture cancelled')
+        self.capture = capture
+
+
 @dataclass
 class Capture:
     kind: str
@@ -37,11 +45,15 @@ class Capture:
     frame_times_ms: list[int] = field(default_factory=list)
     _size: int = 0
     _started: bool = False
+    requested_records: int | None = None
+    advertised_count: int | None = None
+    rejected_notification_bytes: int = 0
 
     def feed(self, ciphertext: bytes, elapsed_ms: int = 0) -> None:
-        if self.outcome == 'limit':
+        if self.outcome in ('limit', 'history_bound_mismatch', 'remote_disconnect'):
             return
         if self._size + len(ciphertext) > self.max_bytes or len(self.frames) >= 16384:
+            self.rejected_notification_bytes = len(ciphertext)
             self.outcome = 'limit'
             return
         self._size += len(ciphertext)
@@ -76,6 +88,10 @@ class Capture:
                 # separate subsequent notifications for the history data.
                 # Keep the whole header in raw frames, not as measurements.
                 count = int.from_bytes(plain[3:5], 'big')
+                self.advertised_count = count
+                if self.requested_records is not None and count > self.requested_records:
+                    self.outcome = 'history_bound_mismatch'
+                    return
                 if count == 0:
                     self.outcome = 'no_data_candidate'
                 return
@@ -97,6 +113,9 @@ class Capture:
                 'invalid_frames': self.invalid_frames,
                 'invalid_frame_samples_hex': self.invalid_frame_samples,
                 'frame_times_ms': self.frame_times_ms,
+                'requested_records': self.requested_records,
+                'advertised_count_candidate': self.advertised_count,
+                'rejected_notification_bytes': self.rejected_notification_bytes,
                 'hardware_validated': False}
 
 
@@ -120,12 +139,20 @@ async def capture_session(client, kind: str, *, explicitly_enabled: bool = False
     if not 0 <= settle_seconds <= 5:
         raise ValueError("Invalid observation settling time")
     request = capture_request(kind, history_records)
-    capture = Capture(kind, max_bytes)
+    # Bound retained bytes independently of the device header. Allow eight
+    # bytes per logical record, AES padding, header and limited framing overhead.
+    if kind == 'history':
+        max_bytes = min(max_bytes, 16 + ((8 * history_records + 15) // 16) * 16 + 176)
+    capture = Capture(kind, max_bytes, requested_records=history_records)
     done = asyncio.Event()
     armed = False
     started = 0.0
     cleanup_error = None
     transport_error = None
+    cancelled = False
+    command_started_at = None
+    acquisition_ms = None
+    cleanup_ms = None
     def callback(_sender, data):
         if not armed:
             return
@@ -148,24 +175,53 @@ async def capture_session(client, kind: str, *, explicitly_enabled: bool = False
         subscribed = True
         # Arm just before write so immediate replies are not lost.
         started = time.monotonic()
+        command_started_at = datetime.now(timezone.utc).isoformat()
         armed = True
         await asyncio.wait_for(client.write_gatt_char(characteristic, encrypt_command(request), response=response), 10)
         try:
             remaining = max(0,timeout-(time.monotonic()-started))
-            await asyncio.wait_for(done.wait(), remaining)
-            if capture.outcome != "limit" and settle_seconds:
+            deadline = time.monotonic() + remaining
+            while not done.is_set():
+                if getattr(client, 'is_connected', True) is False:
+                    capture.outcome = 'remote_disconnect'
+                    break
+                remaining = deadline - time.monotonic()
+                if remaining <= 0:
+                    raise TimeoutError
+                try:
+                    await asyncio.wait_for(done.wait(), min(.25, remaining))
+                except TimeoutError:
+                    pass
+            if capture.outcome in ('response_candidate', 'end_marker_candidate', 'no_data_candidate') and settle_seconds:
                 await asyncio.sleep(min(settle_seconds,max(0,timeout-(time.monotonic()-started))))
         except TimeoutError:
             capture.outcome = 'timeout'
+    except asyncio.CancelledError:
+        cancelled = True
+        capture.outcome = 'cancelled'
     except Exception as exc:
         transport_error = type(exc).__name__
         capture.outcome = 'transport_error'
     finally:
+        armed = False
+        if command_started_at is not None:
+            acquisition_ms = round((time.monotonic()-started)*1000)
+        cleanup_started = time.monotonic()
         if subscribed:
             try:
                 await asyncio.wait_for(client.stop_notify('FFF4'), 10)
+            except asyncio.CancelledError:
+                cancelled = True
+                capture.outcome = 'cancelled'
+                cleanup_error = 'CancelledError'
             except Exception as exc:
                 cleanup_error = type(exc).__name__
-    return {**capture.export(), 'request_hex':request.hex(),
+        cleanup_ms = round((time.monotonic()-cleanup_started)*1000)
+    result = {**capture.export(), 'request_hex':request.hex(),
             'write_with_response':response,'write_properties':list(properties),
-            'transport_error':transport_error,'notification_cleanup_error':cleanup_error}
+            'transport_error':transport_error,'notification_cleanup_error':cleanup_error,
+            'command_started_at':command_started_at,'acquisition_ms':acquisition_ms,
+            'notification_cleanup_ms':cleanup_ms}
+    if cancelled:
+        raise CaptureCancelled(result)
+    return result

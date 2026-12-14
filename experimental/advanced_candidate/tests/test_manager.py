@@ -105,3 +105,20 @@ class ManagerTests(unittest.IsolatedAsyncioTestCase):
         result=await self.manager.run('version',enable=True,timeout=.1)
         self.assertEqual(result['capture']['outcome'],'session_error')
         self.assertEqual(result['session_error'],'TimeoutError')
+
+    async def test_cancel_preserves_partial_and_previous_candidate(self):
+        await self.manager.run('version',enable=True,timeout=.1)
+        previous=self.manager.read('version',candidate=True)
+        self.client.frames=[encode_blocks(bytes.fromhex('d155070018005e053100000000000000'))]
+        task=asyncio.create_task(self.manager.run('version',enable=True,timeout=5))
+        while len(self.client.operations)<5:
+            await asyncio.sleep(.001)
+        task.cancel()
+        with self.assertRaises(asyncio.CancelledError): await task
+        latest=self.storage.value['latest']['version']
+        self.assertEqual(latest['capture']['outcome'],'cancelled')
+        self.assertEqual(len(latest['capture']['frames_hex']),1)
+        self.assertIsNone(latest['report']['decoded'])
+        self.assertEqual(self.storage.value['last_candidate']['version'],previous)
+        self.assertFalse(self.lock.locked())
+        self.assertEqual(self.client.operations[-1],'unsubscribe')

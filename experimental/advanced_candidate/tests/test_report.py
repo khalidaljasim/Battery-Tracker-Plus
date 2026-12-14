@@ -41,3 +41,13 @@ class ChargingTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(client.operations,['subscribe',('write',bytes.fromhex('d1550401'),True),'unsubscribe'])
 
 if __name__=='__main__': unittest.main()
+
+class AcquisitionOutcomeTests(unittest.TestCase):
+    def test_incomplete_or_failed_capture_not_decoded(self):
+        capture=Capture('version')
+        capture.feed(encode_blocks(bytes.fromhex('d1550102010025')),316)
+        for fields in ({'outcome':'cancelled'},{'outcome':'timeout'},
+                       {'notification_cleanup_error':'BleakError'}, {'invalid_frames':1}):
+            report=replay({**capture.export(),**fields})
+            self.assertIsNone(report['decoded'])
+            self.assertEqual(report['capture']['frame_times_ms'],[316])

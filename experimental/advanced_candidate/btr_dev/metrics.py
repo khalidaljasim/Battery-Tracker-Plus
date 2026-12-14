@@ -1,5 +1,6 @@
 """Projection of candidate results; no guessing units or values."""
 METRICS={
+    'firmware_version_candidate':('version','version_candidate'),
     'cranking_voltage':('cranking','voltage_v'),
     'cranking_duration_raw':('cranking','duration_raw'),
     'charging_no_load_voltage':('charging_stage_3','no_load_v'),
@@ -12,7 +13,7 @@ METRICS={
 def metric(manager,key):
     kind,field=METRICS[key]
     record=manager.read(kind)
-    if not record or record.get('session_error') or record.get('capture',{}).get('notification_cleanup_error'):
+    if not record or record.get('session_error') or record.get('capture',{}).get('notification_cleanup_error') or record.get('capture',{}).get('transport_error') or record.get('capture',{}).get('invalid_frames'):
         return None
     capture=record.get('capture')
     if capture is not None and capture.get('outcome') not in ('response_candidate','end_marker_candidate','no_data_candidate'):
@@ -21,6 +22,10 @@ def metric(manager,key):
     if not isinstance(decoded,dict) or field not in decoded:
         return None
     value=decoded[field]
+    if key == 'firmware_version_candidate':
+        if not capture or capture.get('outcome') != 'response_candidate':
+            return None
+        return value if isinstance(value,str) and value else None
     if key.endswith('_count'):
         return len(value) if isinstance(value,list) else None
     return value if type(value) in (int,float) else None

@@ -6,7 +6,7 @@ from test_local import encode_blocks
 
 class ApkAuditTests(unittest.TestCase):
     def test_history_request_byte_order(self):
-        for count, expected in [(1,'d15505000000010000'), (10,'d155050000000a0000'), (256,'d15505000000000100'), (51840,'d1550500000080ca00')]:
+        for count, expected in [(1,'d15505000000000001'), (10,'d1550500000000000a'), (256,'d15505000000000100'), (51840,'d1550500000000ca80')]:
             self.assertEqual(history_request(count).hex(), expected)
         for invalid in (None, 0, -1, 51841, True, 1.0):
             with self.assertRaises(ValueError):

@@ -48,7 +48,7 @@ def history_request(record_count: int) -> bytes:
     """Build the nine-byte APK-derived request; no timestamp or state write."""
     if type(record_count) is not int or not 1 <= record_count <= MAX_HISTORY_RECORDS:
         raise ValueError('History record count must be an integer from 1 to 51840')
-    return bytes.fromhex('d15505000000') + record_count.to_bytes(3, 'little')
+    return bytes.fromhex('d15505000000') + record_count.to_bytes(3, 'big')
 
 def version_response(p: bytes) -> dict:
     """Application version mapping; retain unknown fields as raw bytes."""
