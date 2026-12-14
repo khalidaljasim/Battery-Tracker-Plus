@@ -1,0 +1,117 @@
+"""Experimental, admin-only advanced diagnostics for the existing BM7 domain."""
+import asyncio
+from contextlib import asynccontextmanager
+import logging
+from datetime import datetime
+import voluptuous as vol
+from bleak_retry_connector import BleakClientWithServiceCache, establish_connection
+from homeassistant.components.bluetooth import async_scanner_devices_by_address
+from homeassistant.core import SupportsResponse
+from homeassistant.config_entries import ConfigEntryState
+from homeassistant.exceptions import HomeAssistantError
+from homeassistant.helpers.storage import Store
+from .advanced_toolkit.manager import AdvancedManager
+from .advanced_toolkit.capture import REQUESTS
+from .const import DOMAIN
+
+_LOGGER = logging.getLogger(__name__)
+SERVICE = 'experimental_capture'
+SUMMARY_SERVICE = 'experimental_capture_summary'
+READ_SERVICE = 'experimental_read_capture'
+ANALYZE_SERVICE = 'experimental_analyze_history'
+SCHEMA = vol.Schema({vol.Required('entry_id'):str, vol.Required('kind'):vol.In(tuple(REQUESTS)),
+                     vol.Required('enable'):vol.In([True]),
+                     vol.Optional('allow_active_test',default=False):bool,
+                     vol.Optional('timeout',default=45):vol.All(vol.Coerce(float),vol.Range(min=1,max=120))})
+
+@asynccontextmanager
+async def connect(coordinator):
+    scanners = sorted(async_scanner_devices_by_address(coordinator.hass, coordinator.device_address,
+                     connectable=True),key=lambda s:s.advertisement.rssi,reverse=True)
+    client = None
+    async with asyncio.timeout(45):
+        for scanner in scanners:
+            try:
+                client = await establish_connection(BleakClientWithServiceCache,scanner.ble_device,
+                    coordinator.device_address,max_attempts=2)
+                break
+            except Exception:
+                _LOGGER.debug('Experimental scanner connection failed',exc_info=True)
+    if client is None:
+        raise HomeAssistantError('No scanner connected to tracker')
+    try:
+        yield client
+    finally:
+        await asyncio.wait_for(client.disconnect(),10)
+
+async def setup_manager(coordinator):
+    manager = AdvancedManager(coordinator.operation_lock,lambda:connect(coordinator),
+              Store(coordinator.hass,1,f'{DOMAIN}.advanced.{coordinator.config_entry.entry_id}'),
+              settle_seconds=1.0)
+    try:
+        await manager.load()
+    except Exception:
+        _LOGGER.warning('Could not restore experimental capture archive',exc_info=True)
+    coordinator.advanced_manager = manager
+
+async def require_admin(hass, call):
+    user = await hass.auth.async_get_user(call.context.user_id) if call.context.user_id else None
+    if user is None or not user.is_admin:
+        raise HomeAssistantError('An authenticated administrator must explicitly request capture')
+
+async def get_manager(hass, call):
+    await require_admin(hass,call)
+    entry = hass.config_entries.async_get_entry(call.data['entry_id'])
+    if entry is None or entry.domain != DOMAIN or entry.state != ConfigEntryState.LOADED or not getattr(entry,'runtime_data',None):
+        raise HomeAssistantError('Select a loaded BM7 configuration entry')
+    manager = getattr(entry.runtime_data.coordinator,'advanced_manager',None)
+    if manager is None:
+        raise HomeAssistantError('Advanced capture is unavailable')
+    return manager
+
+async def register_services(hass):
+    if not hass.services.has_service(DOMAIN,SERVICE):
+        async def run(call):
+            manager = await get_manager(hass,call)
+            try:
+                return await manager.run(call.data['kind'],enable=call.data['enable'],
+                    allow_active_test=call.data['allow_active_test'],timeout=call.data['timeout'])
+            except (ValueError,PermissionError,TimeoutError,RuntimeError) as exc:
+                raise HomeAssistantError(str(exc)) from exc
+        hass.services.async_register(DOMAIN,SERVICE,run,schema=SCHEMA,supports_response=SupportsResponse.ONLY)
+    if not hass.services.has_service(DOMAIN,SUMMARY_SERVICE):
+        async def summary(call):
+            manager = await get_manager(hass,call)
+            return manager.summary()
+        hass.services.async_register(DOMAIN,SUMMARY_SERVICE,summary,
+            schema=vol.Schema({vol.Required('entry_id'):str}),supports_response=SupportsResponse.ONLY)
+
+    if not hass.services.has_service(DOMAIN,READ_SERVICE):
+        async def read(call):
+            manager = await get_manager(hass,call)
+            record = manager.read(call.data['kind'],candidate=call.data['candidate'])
+            if record is None:
+                raise HomeAssistantError('No capture has been recorded for this command')
+            return record
+        hass.services.async_register(DOMAIN,READ_SERVICE,read,
+            schema=vol.Schema({vol.Required('entry_id'):str,
+                               vol.Required('kind'):vol.In(tuple(REQUESTS)),
+                               vol.Optional('candidate',default=False):bool}),
+            supports_response=SupportsResponse.ONLY)
+
+    if not hass.services.has_service(DOMAIN,ANALYZE_SERVICE):
+        async def analyze(call):
+            manager=await get_manager(hass,call)
+            try:
+                raw=call.data['history_hex']
+                if len(raw)>2097152:
+                    raise ValueError('History payload exceeds limit')
+                anchor=datetime.fromisoformat(call.data['first_timestamp']) if 'first_timestamp' in call.data else None
+                return await manager.analyze_history(bytes.fromhex(raw),first_timestamp=anchor,
+                    newest_first=call.data['newest_first'])
+            except (ValueError,RuntimeError) as exc:
+                raise HomeAssistantError(str(exc)) from exc
+        hass.services.async_register(DOMAIN,ANALYZE_SERVICE,analyze,
+            schema=vol.Schema({vol.Required('entry_id'):str,vol.Required('history_hex'):str,
+                               vol.Optional('first_timestamp'):str,vol.Optional('newest_first',default=True):bool}),
+            supports_response=SupportsResponse.ONLY)

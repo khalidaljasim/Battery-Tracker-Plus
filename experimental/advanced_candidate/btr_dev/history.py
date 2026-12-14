@@ -1,0 +1,138 @@
+"""Offline framing and history decoding. APK-derived, not hardware verified.
+
+The DEX parser uses a 4-byte measurement, sign bit 3, low-three-bit event
+flags, a two-minute nominal step, and additional data following some events.
+Do not guess absolute timestamps when a power discontinuity is present.
+"""
+from dataclasses import dataclass
+from datetime import datetime, timedelta
+from .protocol import history_measurement, crank_header, charge_result
+
+END = bytes.fromhex('fffefe')
+CRANK_CURVE_START = bytes.fromhex('fffffe')
+EMPTY = bytes.fromhex('fefefe')
+HISTORY_HEADER = bytes.fromhex('d15505')
+CRANK_HEADER = bytes.fromhex('d15503')
+
+@dataclass(frozen=True)
+class Record:
+    index: int
+    raw_hex: str
+    kind: str
+    voltage_v: float | None = None
+    soc_percent: int | None = None
+    temperature_c: int | None = None
+    flags: int | None = None
+    motion_a_raw: int | None = None
+    motion_b_raw: int | None = None
+    timestamp: datetime | None = None
+
+@dataclass(frozen=True)
+class Trip:
+    start: datetime
+    end: datetime
+    duration_seconds: int
+
+
+def decode_records(payload: bytes, *, newest_first: bool, first_timestamp: datetime | None = None) -> tuple[Record, ...]:
+    """Parse an explicitly extracted history payload, not raw BLE traffic.
+
+    The optional anchor is caller-supplied and applies to the first physical
+    measurement. No timestamps are inferred after a discontinuity. Motion
+    extension records do not consume a two-minute measurement slot.
+    """
+    if len(payload) % 4:
+        raise ValueError('History payload is not aligned to 4-byte records')
+    if first_timestamp is not None and first_timestamp.utcoffset() is None:
+        raise ValueError('Timestamp anchor must be timezone-aware')
+    results = []
+    timestamp = first_timestamp
+    step = timedelta(minutes=-2 if newest_first else 2)
+    offset = 0
+    while offset < len(payload):
+        raw = payload[offset:offset+4]
+        index = offset // 4
+        offset += 4
+        if raw == bytes(4):
+            # App treats all-zero record as a sentinel. Preserve it and refuse
+            # to infer a time through it rather than assuming it is a sample.
+            results.append(Record(index, raw.hex(), 'zero_marker'))
+            timestamp = None
+            continue
+        if raw[:3] in (END, EMPTY, CRANK_CURVE_START):
+            results.append(Record(index, raw.hex(), 'control_marker'))
+            timestamp = None
+            continue
+        data = history_measurement(raw)
+        flags = data['flags_raw']
+        kind = {0:'measurement', 2:'engine_start', 4:'engine_stop', 1:'power_gap', 3:'power_gap_start', 5:'power_gap_stop'}.get(flags & 7, 'unknown_flag')
+        motion_a = motion_b = None
+        if kind == 'engine_stop':
+            if offset + 4 > len(payload):
+                raise ValueError('Engine-stop extension is missing')
+            extension = payload[offset:offset+4]
+            offset += 4
+            motion_a = int.from_bytes(extension[:2], 'big')
+            motion_b = int.from_bytes(extension[2:], 'big')
+            raw += extension
+        elif kind not in ('measurement', 'engine_start'):
+            # The app's special gap records may consume extra records. We do
+            # not guess how many: preserve the remainder as one unresolved span.
+            results.append(Record(index, (raw + payload[offset:]).hex(), kind, flags=flags))
+            break
+        if data['soc_percent'] > 100:
+            raise ValueError('Invalid history percentage')
+        results.append(Record(index, raw.hex(), kind, data['voltage_v'], data['soc_percent'], data['temperature_c'], flags, motion_a, motion_b, timestamp))
+        if timestamp is not None:
+            timestamp += step
+    return tuple(results)
+
+
+def reconstruct_trips(records: tuple[Record, ...]) -> tuple[Trip, ...]:
+    """Pair confirmed, timestamped start/stop markers; never bridge gaps."""
+    if not records:
+        return ()
+    # Reverse the physical order when timestamp evidence indicates newest-first.
+    times = [r.timestamp for r in records if r.timestamp is not None]
+    chronological = reversed(records) if len(times) > 1 and times[0] > times[-1] else iter(records)
+    start = None
+    trips = []
+    for record in chronological:
+        if record.timestamp is None or record.kind not in ('measurement','engine_start','engine_stop'):
+            start = None
+            continue
+        if record.kind == 'engine_start':
+            start = record.timestamp
+        elif record.kind == 'engine_stop':
+            if start is not None and record.timestamp > start:
+                trips.append(Trip(start, record.timestamp, int((record.timestamp-start).total_seconds())))
+            start = None
+    return tuple(trips)
+
+
+def decode_crank_transfer(payload: bytes) -> dict:
+    """Decode APK-derived crank header and marker-delimited packed curve.
+
+    The original parser takes three hex digits per sample and removes zero
+    padding; retain zero count explicitly. Duration remains raw.
+    """
+    if not payload.startswith(CRANK_HEADER):
+        raise ValueError('No cranking header')
+    if len(payload) >= 4 and payload[3] == 255:
+        return {'no_data': True}
+    header = crank_header(payload)
+    start = payload.find(CRANK_CURVE_START, 12)
+    end = payload.find(END, start+3) if start >= 0 else -1
+    if start < 0 or end < 0:
+        raise ValueError('Incomplete cranking curve framing')
+    # APK loops over complete 12-bit values; refuse nonzero dangling nibbles.
+    packed = payload[start+3:end].hex()
+    rem = len(packed) % 3
+    if rem:
+        if any(c != '0' for c in packed[-rem:]):
+            raise ValueError('Unresolved trailing curve nibble')
+        packed = packed[:-rem]
+    values = [int(packed[i:i+3], 16) for i in range(0,len(packed),3)]
+    if 4095 in values:
+        raise ValueError('Unexpected curve control value')
+    return {**header, 'no_data': False, 'curve_voltage_v': [v/100 for v in values if v], 'zero_samples_removed': values.count(0), 'unparsed_header_extension_hex': payload[12:start].hex()}

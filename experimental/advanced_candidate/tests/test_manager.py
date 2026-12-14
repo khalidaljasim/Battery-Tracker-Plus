@@ -1,0 +1,107 @@
+import asyncio
+from contextlib import asynccontextmanager
+import json
+import unittest
+from btr_dev.manager import AdvancedManager
+from test_local import FakeClient, encode_blocks
+
+class Store:
+    def __init__(self): self.value=None
+    async def async_load(self): return self.value
+    async def async_save(self, data): self.value=json.loads(json.dumps(data))
+
+class ManagerTests(unittest.IsolatedAsyncioTestCase):
+    async def asyncSetUp(self):
+        self.lock=asyncio.Lock(); self.storage=Store(); self.calls=[]
+        self.client=FakeClient([encode_blocks(bytes.fromhex('d155010123'))])
+        @asynccontextmanager
+        async def connect():
+            self.calls.append('connect')
+            try: yield self.client
+            finally: self.calls.append('disconnect')
+        self.manager=AdvancedManager(self.lock,connect,self.storage)
+    async def test_capture_persistence(self):
+        result=await self.manager.run('version',enable=True,timeout=.1)
+        self.assertEqual(result['capture']['outcome'],'response_candidate')
+        self.assertEqual(self.calls,['connect','disconnect'])
+        self.assertFalse(self.manager.summary()['version']['hardware_validated'])
+        self.manager.latest={}; await self.manager.load()
+        self.assertEqual(self.manager.latest['version'],result)
+    async def test_guard_before_connect(self):
+        for kwargs in ({'kind':'version'}, {'kind':'charging_stage_1','enable':True}):
+            with self.assertRaises(PermissionError): await self.manager.run(**kwargs)
+        self.assertEqual(self.calls,[])
+    async def test_serializes_against_normal_poll(self):
+        async with self.lock:
+            task=asyncio.create_task(self.manager.run('version',enable=True,timeout=.1))
+            await asyncio.sleep(.01)
+            self.assertEqual(self.calls,[])
+        await task
+        self.assertEqual(self.calls,['connect','disconnect'])
+    async def test_cancel_releases_lock(self):
+        self.client.frames=[]
+        task=asyncio.create_task(self.manager.run('version',enable=True,timeout=5))
+        await asyncio.sleep(.01);task.cancel()
+        with self.assertRaises(asyncio.CancelledError): await task
+        self.assertFalse(self.lock.locked());self.assertEqual(self.calls,['connect','disconnect'])
+    async def test_timeout_preserved(self):
+        self.client.frames=[]
+        result=await self.manager.run('version',enable=True,timeout=.01)
+        self.assertEqual(result['capture']['outcome'],'timeout')
+        self.assertEqual(self.storage.value['latest']['version']['capture']['outcome'],'timeout')
+    async def test_closed_manager_rejects_queued_requests(self):
+        async with self.lock:
+            close_task=asyncio.create_task(self.manager.close())
+            await asyncio.sleep(.01)
+            run_task=asyncio.create_task(self.manager.run('version',enable=True,timeout=.1))
+        await close_task
+        with self.assertRaises(RuntimeError): await run_task
+        self.assertEqual(self.calls,[])
+        self.manager.reopen()
+        await self.manager.run('version',enable=True,timeout=.1)
+    async def test_listener_after_save(self):
+        called=[]
+        unsubscribe=self.manager.subscribe(lambda:called.append(self.storage.value is not None))
+        await self.manager.run('version',enable=True,timeout=.1)
+        unsubscribe()
+        await self.manager.run('version',enable=True,timeout=.1)
+        self.assertEqual(called,[True])
+
+    async def test_timeout_retains_previous_candidate(self):
+        await self.manager.run('version',enable=True,timeout=.1)
+        self.client.frames=[]
+        await self.manager.run('version',enable=True,timeout=.01)
+        self.assertEqual(self.manager.read('version')['capture']['outcome'],'timeout')
+        self.assertEqual(self.manager.read('version',candidate=True)['capture']['outcome'],'response_candidate')
+    async def test_history_analysis_with_explicit_anchor(self):
+        from datetime import datetime, timezone
+        payload=bytes.fromhex('5325e1525325e1505325e15400030005')
+        self.client.frames=[encode_blocks(bytes.fromhex('d155050003')),encode_blocks(payload+bytes.fromhex('fffefe'))]
+        await self.manager.run('history',enable=True,timeout=.1)
+        report=await self.manager.analyze_history(payload,first_timestamp=datetime(2026,1,1,tzinfo=timezone.utc),newest_first=False)
+        self.assertEqual(report['decoded']['trips'][0]['duration_seconds'],240)
+        self.assertFalse(report['decoded']['timestamps_hardware_validated'])
+        self.assertEqual(self.storage.value['last_candidate']['history']['report'],report)
+    async def test_late_frames_preserved(self):
+        self.client.frames=[encode_blocks(bytes.fromhex('d155010123')),encode_blocks(bytes.fromhex('d155070018005e053100000000000000'))]
+        result=await self.manager.run('version',enable=True,timeout=.1)
+        self.assertEqual(len(result['capture']['frames_hex']),2)
+        self.assertEqual(len(result['capture']['frame_times_ms']),2)
+    async def test_disconnect_failure_preserves_capture(self):
+        @asynccontextmanager
+        async def connect():
+            yield self.client
+            raise TimeoutError('simulated disconnect failure')
+        self.manager.connect=connect
+        result=await self.manager.run('version',enable=True,timeout=.1)
+        self.assertEqual(result['session_error'],'TimeoutError')
+        self.assertTrue(result['capture']['frames_hex'])
+    async def test_connection_failure_recorded(self):
+        @asynccontextmanager
+        async def connect():
+            raise TimeoutError('simulated connection failure')
+            yield
+        self.manager.connect=connect
+        result=await self.manager.run('version',enable=True,timeout=.1)
+        self.assertEqual(result['capture']['outcome'],'session_error')
+        self.assertEqual(result['session_error'],'TimeoutError')

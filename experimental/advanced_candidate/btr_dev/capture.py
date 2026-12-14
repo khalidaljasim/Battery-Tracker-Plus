@@ -1,0 +1,159 @@
+"""Opt-in experimental GATT capture, never called from normal HA polling.
+
+Pass an already connected Bleak-compatible client. No clock/chemistry writes,
+no device state changes requested. History/crank requests are APK-derived;
+actual device-side behavior is not hardware validated. Caller owns disconnect.
+"""
+import asyncio
+import time
+from dataclasses import dataclass, field
+from .protocol import encrypt_command, decrypt_notification
+from .history import END, CRANK_CURVE_START, EMPTY, HISTORY_HEADER, CRANK_HEADER
+
+REQUESTS = {'history': HISTORY_HEADER, 'cranking': CRANK_HEADER, 'version': bytes.fromhex('d15501'),
+            'charging_stage_1': bytes.fromhex('d1550401'),
+            'charging_stage_2': bytes.fromhex('d1550402'),
+            'charging_stage_3': bytes.fromhex('d1550403')}
+
+@dataclass
+class Capture:
+    kind: str
+    max_bytes: int = 262144
+    frames: list[bytes] = field(default_factory=list)
+    payload: bytearray = field(default_factory=bytearray)
+    outcome: str = 'pending'
+    invalid_frames: int = 0
+    invalid_frame_samples: list[str] = field(default_factory=list)
+    frame_times_ms: list[int] = field(default_factory=list)
+    _size: int = 0
+    _started: bool = False
+
+    def feed(self, ciphertext: bytes, elapsed_ms: int = 0) -> None:
+        if self.outcome == 'limit':
+            return
+        if self._size + len(ciphertext) > self.max_bytes or len(self.frames) >= 16384:
+            self.outcome = 'limit'
+            return
+        self._size += len(ciphertext)
+        if not ciphertext or len(ciphertext) % 16:
+            self.invalid_frames += 1
+            if len(self.invalid_frame_samples)<16:
+                self.invalid_frame_samples.append(ciphertext[:256].hex())
+            return
+        self.frames.append(bytes(ciphertext))
+        self.frame_times_ms.append(elapsed_ms)
+        # Preserve evidence arriving after a candidate boundary; do not treat
+        # those bytes as proven continuation of the same logical record.
+        if self.outcome != 'pending':
+            return
+        plain = decrypt_notification(ciphertext)
+        header = REQUESTS[self.kind]
+        if not self._started:
+            if not plain.startswith(header):
+                return
+            self._started = True
+            if self.kind == 'version' or self.kind.startswith('charging_stage_'):
+                self.payload.extend(plain)
+                self.outcome = 'response_candidate'
+                return
+            if self.kind == 'cranking':
+                self.payload.extend(plain)
+                if plain[3] == 255:
+                    self.outcome = 'no_data_candidate'
+                    return
+            else:
+                # History header includes advertised count; the APK uses
+                # separate subsequent notifications for the history data.
+                # Keep the whole header in raw frames, not as measurements.
+                count = int.from_bytes(plain[3:5], 'big')
+                if count == 0:
+                    self.outcome = 'no_data_candidate'
+                return
+        else:
+            self.payload.extend(plain)
+        if self.kind == 'history' and EMPTY in plain:
+            # Preserve empty markers and all raw frames. Do not silently drop
+            # potential data or assert that an entire transfer is empty.
+            pass
+        if END in self.payload:
+            if self.kind == 'cranking' and CRANK_CURVE_START not in self.payload:
+                return
+            self.outcome = 'end_marker_candidate'
+
+    def export(self) -> dict:
+        return {'kind': self.kind, 'outcome': self.outcome,
+                'frames_hex': [f.hex() for f in self.frames],
+                'candidate_payload_hex': self.payload.hex(),
+                'invalid_frames': self.invalid_frames,
+                'invalid_frame_samples_hex': self.invalid_frame_samples,
+                'frame_times_ms': self.frame_times_ms,
+                'hardware_validated': False}
+
+
+async def capture_session(client, kind: str, *, explicitly_enabled: bool = False,
+                          timeout: float = 45, max_bytes: int = 262144,
+                          allow_active_test: bool = False, settle_seconds: float = 0) -> dict:
+    """Subscribe before sending one approved request; bound all waits.
+
+    The candidate end marker is not a proof of complete transfer. No stop or
+    additional request is sent automatically. Preserve capture on timeout.
+    """
+    if not explicitly_enabled:
+        raise PermissionError('Experimental capture requires explicit opt-in')
+    if kind not in REQUESTS:
+        raise ValueError('Unsupported experimental request')
+    if kind.startswith('charging_stage_') and not allow_active_test:
+        raise PermissionError('Charging stage requires separate active-test opt-in')
+    if not 0 < timeout <= 120 or not 16 <= max_bytes <= 1048576:
+        raise ValueError('Capture limits out of range')
+    if not 0 <= settle_seconds <= 5:
+        raise ValueError("Invalid observation settling time")
+    capture = Capture(kind, max_bytes)
+    done = asyncio.Event()
+    armed = False
+    started = 0.0
+    cleanup_error = None
+    transport_error = None
+    def callback(_sender, data):
+        if not armed:
+            return
+        capture.feed(bytes(data), round((time.monotonic()-started)*1000))
+        if capture.outcome != 'pending':
+            done.set()
+    characteristic = client.services.get_characteristic('FFF3')
+    if characteristic is None:
+        raise ValueError('Missing FFF3')
+    properties = characteristic.properties
+    if 'write' in properties:
+        response = True
+    elif 'write-without-response' in properties:
+        response = False
+    else:
+        raise ValueError('Unsupported FFF3 properties')
+    subscribed = False
+    try:
+        await asyncio.wait_for(client.start_notify('FFF4', callback), 10)
+        subscribed = True
+        # Arm just before write so immediate replies are not lost.
+        started = time.monotonic()
+        armed = True
+        await asyncio.wait_for(client.write_gatt_char(characteristic, encrypt_command(REQUESTS[kind]), response=response), 10)
+        try:
+            remaining = max(0,timeout-(time.monotonic()-started))
+            await asyncio.wait_for(done.wait(), remaining)
+            if capture.outcome != "limit" and settle_seconds:
+                await asyncio.sleep(min(settle_seconds,max(0,timeout-(time.monotonic()-started))))
+        except TimeoutError:
+            capture.outcome = 'timeout'
+    except Exception as exc:
+        transport_error = type(exc).__name__
+        capture.outcome = 'transport_error'
+    finally:
+        if subscribed:
+            try:
+                await asyncio.wait_for(client.stop_notify('FFF4'), 10)
+            except Exception as exc:
+                cleanup_error = type(exc).__name__
+    return {**capture.export(), 'request_hex':REQUESTS[kind].hex(),
+            'write_with_response':response,'write_properties':list(properties),
+            'transport_error':transport_error,'notification_cleanup_error':cleanup_error}

@@ -1,0 +1,122 @@
+import asyncio
+from datetime import datetime, timezone, timedelta
+import tempfile
+import unittest
+from pathlib import Path
+from btr_dev.protocol import encrypt_command, decrypt_notification, telemetry
+from btr_dev.history import decode_records, reconstruct_trips, decode_crank_transfer
+from btr_dev.capture import capture_session, Capture
+from btr_dev.store import CaptureStore
+
+
+def encode_blocks(raw):
+    raw = raw + bytes((-len(raw)) % 16)
+    return b''.join(encrypt_command(raw[i:i+16]) for i in range(0,len(raw),16))
+
+class ProtocolTests(unittest.TestCase):
+    def test_observed_live(self):
+        for encrypted,voltage,soc,temp in [('8981b8da342ae43c31e9f08a546fc0ff',13.29,94,24),('0f20d70c3d0bbb1183374e48cd8a3939',13.27,90,21)]:
+            data=telemetry(decrypt_notification(bytes.fromhex(encrypted)))
+            self.assertEqual((data['voltage_v'],data['soc_percent'],data['temperature_c']),(voltage,soc,temp))
+
+    def test_history_flags_and_trip(self):
+        now=datetime(2026,1,1,tzinfo=timezone.utc)
+        # Synthetic: start, ordinary reading, stop, two raw motion counters.
+        records=decode_records(bytes.fromhex('5325e1525325e1505325e15400030005'), newest_first=False,first_timestamp=now)
+        self.assertEqual([x.kind for x in records],['engine_start','measurement','engine_stop'])
+        self.assertEqual((records[-1].motion_a_raw,records[-1].motion_b_raw),(3,5))
+        self.assertEqual(reconstruct_trips(records)[0].duration_seconds,240)
+
+    def test_newest_first(self):
+        now=datetime(2026,1,1,tzinfo=timezone.utc)
+        records=decode_records(bytes.fromhex('5325e154000300055325e1505325e152'), newest_first=True,first_timestamp=now)
+        self.assertEqual(reconstruct_trips(records)[0].start,now-timedelta(minutes=4))
+
+    def test_power_gap_preserves_raw(self):
+        raw=bytes.fromhex('5325e1525325e151123456785325e15400030005')
+        records=decode_records(raw,newest_first=False,first_timestamp=datetime.now(timezone.utc))
+        self.assertEqual(records[-1].kind,'power_gap')
+        self.assertEqual(records[-1].raw_hex,raw[4:].hex())
+        self.assertEqual(reconstruct_trips(records),())
+
+    def test_invalid_history(self):
+        for raw in ('1234','5325e154','532ff150'):
+            with self.subTest(raw=raw),self.assertRaises(ValueError):
+                decode_records(bytes.fromhex(raw),newest_first=True)
+
+    def test_crank(self):
+        data=bytes.fromhex('d155030003e8007800000001fffffe3e8532200000fffefe')
+        decoded=decode_crank_transfer(data)
+        self.assertEqual(decoded['curve_voltage_v'],[10,13.3,5.12])
+        self.assertEqual(decoded['duration_raw'],120)
+        self.assertEqual(decoded['zero_samples_removed'],1)
+        self.assertEqual(decode_crank_transfer(bytes.fromhex('d15503ff')),{'no_data':True})
+        with self.assertRaises(ValueError): decode_crank_transfer(data[:-3])
+
+    def test_capture_limit(self):
+        capture=Capture('history',max_bytes=16)
+        capture.feed(encode_blocks(bytes.fromhex('d155050001')))
+        capture.feed(bytes(16))
+        self.assertEqual(capture.outcome,'limit')
+
+    def test_store(self):
+        capture=Capture('history')
+        capture.feed(encode_blocks(bytes.fromhex('d155050001')))
+        capture.feed(encode_blocks(bytes.fromhex('5325e150fffefe')))
+        with tempfile.TemporaryDirectory() as d:
+            store=CaptureStore(Path(d)/'captures.sqlite')
+            self.assertTrue(store.save('Ducati',capture.export()))
+            self.assertFalse(store.save('Ducati',capture.export()))
+            self.assertTrue(store.save('Honda',capture.export()))
+            store.close()
+            store=CaptureStore(Path(d)/'captures.sqlite')
+            self.assertEqual(len(store.list('Ducati')),1)
+            self.assertEqual(len(store.list('Honda')),1)
+            store.close()
+
+class FakeClient:
+    def __init__(self,frames):
+        self.frames=frames
+        self.services=self
+        self.properties=['write']
+        self.operations=[]
+    def get_characteristic(self,uuid): return self
+    async def start_notify(self,uuid,callback):
+        self.operations.append('subscribe')
+        self.callback=callback
+        # A startup notification that must not start an experimental session.
+        callback(None,encode_blocks(bytes.fromhex('d155050000')))
+    async def write_gatt_char(self,char,data,*,response):
+        self.operations.append(('write',decrypt_notification(data).rstrip(b'\0'),response))
+        for frame in self.frames: self.callback(None,frame)
+    async def stop_notify(self,uuid): self.operations.append('unsubscribe')
+
+class TransportTests(unittest.IsolatedAsyncioTestCase):
+    async def test_capture(self):
+        client=FakeClient([encode_blocks(bytes.fromhex('d155050001')),encode_blocks(bytes.fromhex('5325e150fffefe'))])
+        report=await capture_session(client,'history',explicitly_enabled=True,timeout=.1)
+        self.assertEqual(report['outcome'],'end_marker_candidate')
+        self.assertEqual(client.operations,['subscribe',('write',bytes.fromhex('d15505'),True),'unsubscribe'])
+        self.assertEqual(len(report['frames_hex']),2)
+    async def test_timeout(self):
+        client=FakeClient([])
+        report=await capture_session(client,'history',explicitly_enabled=True,timeout=.01)
+        self.assertEqual(report['outcome'],'timeout')
+        self.assertEqual(client.operations[-1],'unsubscribe')
+    async def test_opt_in(self):
+        client=FakeClient([])
+        with self.assertRaises(PermissionError): await capture_session(client,'history')
+        self.assertEqual(client.operations,[])
+    async def test_crank_empty(self):
+        client=FakeClient([encode_blocks(bytes.fromhex('d15503ff'))])
+        report=await capture_session(client,'cranking',explicitly_enabled=True,timeout=.1)
+        self.assertEqual(report['outcome'],'no_data_candidate')
+    async def test_cancellation_cleanup(self):
+        client=FakeClient([])
+        task=asyncio.create_task(capture_session(client,'history',explicitly_enabled=True,timeout=5))
+        await asyncio.sleep(.01)
+        task.cancel()
+        with self.assertRaises(asyncio.CancelledError): await task
+        self.assertEqual(client.operations[-1],'unsubscribe')
+
+if __name__=='__main__': unittest.main()

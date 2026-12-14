@@ -1,0 +1,85 @@
+experimental_capture:
+  name: Experimental tracker capture
+  description: Run one explicitly enabled APK-derived request; the returned fields are unvalidated candidates.
+  fields:
+    entry_id:
+      required: true
+      selector:
+        text:
+    kind:
+      required: true
+      selector:
+        select:
+          options:
+            - version
+            - history
+            - cranking
+            - charging_stage_1
+            - charging_stage_2
+            - charging_stage_3
+    enable:
+      required: true
+      selector:
+        boolean:
+    allow_active_test:
+      default: false
+      selector:
+        boolean:
+    timeout:
+      default: 45
+      selector:
+        number:
+          min: 1
+          max: 120
+          unit_of_measurement: s
+experimental_capture_summary:
+  name: Experimental capture summary
+  description: Retrieve recorded capture outcomes without contacting the tracker.
+  fields:
+    entry_id:
+      required: true
+      selector:
+        text:
+experimental_read_capture:
+  name: Read experimental capture
+  description: Retrieve the latest attempt or last candidate response without contacting the tracker.
+  fields:
+    entry_id:
+      required: true
+      selector:
+        text:
+    kind:
+      required: true
+      selector:
+        select:
+          options:
+            - version
+            - history
+            - cranking
+            - charging_stage_1
+            - charging_stage_2
+            - charging_stage_3
+    candidate:
+      default: false
+      selector:
+        boolean:
+experimental_analyze_history:
+  name: Analyze experimental history
+  description: Decode a manually verified aligned payload from a saved capture. Timestamps require an explicit independently established anchor.
+  fields:
+    entry_id:
+      required: true
+      selector:
+        text:
+    history_hex:
+      required: true
+      selector:
+        text:
+          multiline: true
+    first_timestamp:
+      selector:
+        text:
+    newest_first:
+      default: true
+      selector:
+        boolean:
