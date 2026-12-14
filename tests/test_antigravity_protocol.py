@@ -23,7 +23,7 @@ def load_connector():
     const.GATT_NOTIFY_VERSION_PREFIX = "d15501"
     stubs = {"bm7_test": package, "bm7_test.const": const}
     for name, attrs in {
-        "bleak": {"BleakClient": object},
+        "bleak_retry_connector": {"BleakClientWithServiceCache": object, "establish_connection": AsyncMock()},
         "bleak.backends.characteristic": {"BleakGATTCharacteristic": object},
         "bleak.backends.scanner": {"AdvertisementData": object},
         "habluetooth": {"BaseHaScanner": object, "BluetoothScannerDevice": object},
@@ -47,6 +47,16 @@ class ProtocolTests(unittest.TestCase):
     def test_telemetry(self):
         result = M.BM7RealTimeData(PACKET)
         self.assertEqual((result.Voltage, result.Temperature, result.Percent, result.State), (13.30, 21, 94, 0))
+
+    def test_observed_hardware_packets(self):
+        connector = object.__new__(M.BM7Connector)
+        for encrypted, plaintext, voltage, temperature, soc in (
+            ("8981b8da342ae43c31e9f08a546fc0ff", "d155070018005e053100000000000000", 13.29, 24, 94),
+            ("0f20d70c3d0bbb1183374e48cd8a3939", "d155070015005a052f00000000000000", 13.27, 21, 90),
+        ):
+            self.assertEqual(connector._decrypt(bytes.fromhex(encrypted)).hex(), plaintext)
+            data = M.BM7RealTimeData(plaintext)
+            self.assertEqual((data.Voltage, data.Temperature, data.Percent), (voltage, temperature, soc))
 
     def test_negative_temperature(self):
         self.assertEqual(M.BM7RealTimeData(PACKET[:6] + "01" + PACKET[8:]).Temperature, -21)
@@ -74,8 +84,7 @@ class TransportTests(unittest.IsolatedAsyncioTestCase):
             def __init__(self, device, **kwargs):
                 self.device = device
                 self.services = types.SimpleNamespace(get_characteristic=lambda _: types.SimpleNamespace(properties=["write-without-response"]))
-            async def __aenter__(self): return self
-            async def __aexit__(self, *args): events.append((self.device, "disconnect"))
+            async def disconnect(self): events.append((self.device, "disconnect"))
             async def start_notify(self, uuid, cb):
                 events.append((self.device, "subscribe"))
                 self.cb = cb
@@ -85,7 +94,9 @@ class TransportTests(unittest.IsolatedAsyncioTestCase):
                 if self.device == "working":
                     await self.cb(None, connector._encrypt(bytes.fromhex(PACKET)))
             async def stop_notify(self, uuid): events.append((self.device, "unsubscribe"))
-        with patch.object(M, "BleakClient", Client):
+        async def connect(cls, device, name, **kwargs):
+            return Client(device)
+        with patch.object(M, "establish_connection", connect):
             data = await connector.get_data()
         self.assertEqual(data.RealTime.Percent, 94)
         self.assertEqual(events, [(name, event) for name in ("timeout", "working") for event in ("subscribe", "write", "unsubscribe", "disconnect")])
