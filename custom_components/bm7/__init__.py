@@ -65,6 +65,7 @@ async def async_setup_entry(
     if not is_ha_supported():
         return False
     coordinator = BM7DataUpdateCoordinator(hass, entry)
+    await coordinator.async_load_poll_stats()
     entry.runtime_data = BM7Data(coordinator)
     if hass.data.get(DOMAIN) is None:
         hass.data.setdefault(
