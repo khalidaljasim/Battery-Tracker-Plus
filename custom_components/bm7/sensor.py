@@ -427,7 +427,7 @@ class BM7PollDiagnosticSensor(BM7SensorEntity):
 
 
 class BM7LastSuccessfulPollSensor(BM7PollDiagnosticSensor):
-    """UTC time of last successful fresh poll in this config-entry session."""
+    """UTC time of last successful fresh poll including restored statistics."""
 
     _diagnostic_key = "last_successful_poll"
     _attr_name = "Last successful poll"
