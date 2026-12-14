@@ -15,7 +15,7 @@ The suite includes synthetic transport tests and fixtures derived from observed 
 
 ## Build for controlled validation
 
-The overlay identifies this experimental build as version `1.0.4-beta.2`. Always record the immutable Git commit and package SHA-256 as well. The core manifest is unchanged. Tracker identity is derived from the exact Battery Tracker+ advertisement; local battery calculation profile is not detected chemistry. No existing battery profile, entry ID or entity ID is rewritten.
+The overlay identifies this experimental build as version `1.0.4-beta.6`. Always record the immutable Git commit and package SHA-256 as well. The core manifest is unchanged. Tracker identity is derived from the exact Battery Tracker+ advertisement; local battery calculation profile is not detected chemistry. No existing battery profile, entry ID or entity ID is rewritten.
 
 Use a disposable checkout of the existing development branch with persistent PollStats. From this directory run:
 
@@ -53,3 +53,6 @@ The ordinary ten-record framing demonstrated on both physical trackers is recogn
 
 ## Beta 4 — timestamp reference and candidate reconciliation
 APK 1.4.4 Lbg;.i offsets 0038–0062 stores an aligned reference in g. Lo7.run 02c1–02c3 passes g into Lbg;.d, whose ordinary-record branch 011f–0124 subtracts record position times 120000 ms. The no-history branch 0064–0078 uses 51840. The gap branches 0189–01e9 consume additional bytes and adjust time; these are deliberately not automatically interpreted. The new offline reference helper and explicit ordinary timestamp candidate implement the ordinary path only. A command-start reference is exposed as candidate metadata, not assigned to measurement entities or used as verified tracker time. Candidate reconciliation requires explicit reference provenance, preserves identical overlaps and rejects conflicting records atomically. It is not wired to automatic HA synchronization or recorder persistence. No device writes are added.
+
+## Beta 5–6 — persistent candidate reconciliation
+Beta 5 adds a persistent ordinary candidate archive. Beta 6 exposes the manager operation through admin-only response service `bm7.experimental_reconcile_history`. Preview is the default; persistence requires `commit: true`. Supply a timezone-aware ISO 8601 reference and provenance. No Bluetooth traffic, recorder backfill or automatic synchronization is introduced. Timestamp semantics remain unvalidated on hardware. Full HA runtime validation is required.

@@ -91,3 +91,26 @@ experimental_analyze_history:
       default: true
       selector:
         boolean:
+
+experimental_reconcile_history:
+  name: Reconcile experimental history
+  description: Preview or explicitly persist ordinary candidate records. No Bluetooth traffic or recorder backfill.
+  fields:
+    entry_id:
+      required: true
+      selector:
+        text:
+    reference:
+      required: true
+      description: ISO 8601 reference including timezone.
+      selector:
+        text:
+    reference_source:
+      required: true
+      description: Provenance of the independently established reference.
+      selector:
+        text:
+    commit:
+      default: false
+      selector:
+        boolean:

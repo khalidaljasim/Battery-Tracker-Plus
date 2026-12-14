@@ -117,3 +117,21 @@ async def register_services(hass):
             schema=vol.Schema({vol.Required('entry_id'):str,vol.Required('history_hex'):vol.All(str,vol.Length(min=2,max=2097152)),
                                vol.Optional('first_timestamp'):str,vol.Optional('newest_first',default=True):bool}),
             supports_response=SupportsResponse.ONLY)
+
+    if not hass.services.has_service(DOMAIN,'experimental_reconcile_history'):
+        async def reconcile(call):
+            manager = await get_manager(hass,call)
+            try:
+                reference = datetime.fromisoformat(call.data['reference'])
+                if reference.utcoffset() is None:
+                    raise ValueError('Reference must include a timezone')
+                return await manager.reconcile_history(reference,
+                    reference_source=call.data['reference_source'],commit=call.data['commit'])
+            except (ValueError,RuntimeError) as exc:
+                raise HomeAssistantError(str(exc)) from exc
+        hass.services.async_register(DOMAIN,'experimental_reconcile_history',reconcile,
+            schema=vol.Schema({vol.Required('entry_id'):str,
+                vol.Required('reference'):str,
+                vol.Required('reference_source'):vol.All(str,vol.Length(min=1,max=512)),
+                vol.Optional('commit',default=False):bool}),
+            supports_response=SupportsResponse.ONLY)
