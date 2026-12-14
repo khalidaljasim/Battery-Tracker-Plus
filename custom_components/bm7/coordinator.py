@@ -10,6 +10,7 @@ from datetime import timedelta
 from typing import TYPE_CHECKING
 
 from homeassistant.core import HomeAssistant
+from homeassistant.helpers.storage import Store
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 
 from .utils import convert_temperature
@@ -63,12 +64,25 @@ class BM7DataUpdateCoordinator(DataUpdateCoordinator):
         self.device_address = config_entry.data[CONF_DEVICE_ADDRESS]
         self._battery = Battery(config_entry.data)
         self.poll_stats = PollStats()
+        self._stats_store = Store(hass, 1, f"{DOMAIN}.poll_stats.{config_entry.entry_id}")
         super().__init__(
             hass,
             _LOGGER,
             name=DOMAIN,
             update_interval=timedelta(seconds=config_entry.data[CONF_UPDATE_INTERVAL]),
         )
+
+    async def async_load_poll_stats(self) -> None:
+        try:
+            self.poll_stats = PollStats.restore(await self._stats_store.async_load())
+        except Exception:
+            _LOGGER.warning("Could not restore BM7 polling statistics", exc_info=True)
+
+    async def async_save_poll_stats(self) -> None:
+        try:
+            await self._stats_store.async_save(self.poll_stats.diagnostics())
+        except Exception:
+            _LOGGER.warning("Could not save BM7 polling statistics", exc_info=True)
 
     async def _async_update_data(self) -> dict:
         """Fetch fresh data; never report cached data as a successful poll."""
@@ -133,6 +147,8 @@ class BM7DataUpdateCoordinator(DataUpdateCoordinator):
             self.poll_stats.record(False, time.monotonic() - started)
             _LOGGER.debug("BM7 poll failed: %s", type(exc).__name__)
             raise UpdateFailed(f"BM7 poll failed: {type(exc).__name__}") from exc
+        finally:
+            await self.async_save_poll_stats()
 
     def get_diagnostic_data(self) -> dict:
         """Return diagnostic data for the BM7 device."""
