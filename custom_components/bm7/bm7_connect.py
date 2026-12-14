@@ -51,12 +51,16 @@ class BM7RealTimeData:
 
     def __init__(self, data: str):
         """Initialize BM7ReadTimeData from a hex string."""
+        if len(data) != 32 or not data.startswith(GATT_NOTIFY_REALTIME_PREFIX):
+            raise ValueError("Invalid realtime packet")
         self.Voltage = int(data[14:18], 16) / 100
         temperature_sign = int(data[6:8], 16)
         self.Temperature = int(data[8:10], 16)
         if temperature_sign == 1:
             self.Temperature = -self.Temperature
         self.Percent = int(data[12:14], 16)
+        if self.Percent > 100 or temperature_sign not in (0, 1):
+            raise ValueError("Invalid realtime measurement")
         self.RapidAcceleration = int(data[18:22], 16)
         self.RapidDeceleration = int(data[22:26], 16)
         self.State = int(data[10:12], 16)
@@ -159,10 +163,16 @@ class BM7Connector:
             data: bytearray
     ):
         """Callback function to handle notifications from the BM7 device."""
+        if len(data) != 16:
+            return
         message = self._decrypt(data).hex()
         _LOGGER.debug("Received data from BM7 at %s: %s", self._address, message)
         if message.startswith(GATT_NOTIFY_REALTIME_PREFIX):
-            self._data.RealTime = BM7RealTimeData(message)
+            try:
+                self._data.RealTime = BM7RealTimeData(message)
+            except ValueError:
+                _LOGGER.debug("Ignoring invalid realtime packet")
+                return
             _LOGGER.debug(
                 "Decoded real-time data from BM7 at %s: %s",
                 self._address,
@@ -192,50 +202,44 @@ class BM7Connector:
                     scanner.ble_device,
                     timeout=BLEAK_CLIENT_TIMEOUT
                 ) as client:
-                    _LOGGER.debug(
-                        "Write to BM7 at %s characteristic %s",
-                        self._address,
-                        CHARACTERISTIC_UUID_WRITE,
-                    )
-                    await client.write_gatt_char(
-                        CHARACTERISTIC_UUID_WRITE,
-                        self._encrypt(bytearray.fromhex(GATT_DATA_REALTIME)),
-                        response=True,
-                    )
-                    _LOGGER.debug("Wait for data from BM7 at %s", self._address)
-                    self._data.RealTime = None
                     await client.start_notify(
                         CHARACTERISTIC_UUID_NOTIFY, self._notify_callback
                     )
-                    while self._data is None or self._data.RealTime is None:
-                        await asyncio.sleep(0.5)
-                    _LOGGER.debug("Finishing wait for data from BM7 at %s", self._address)
-                    await client.stop_notify(CHARACTERISTIC_UUID_NOTIFY)
-
-                    # The following code is commented out but can be used to get firmware version data
-                    # _LOGGER.debug("Write to BM7 at %s characteristic %s", device.address, CHARACTERISTIC_UUID_WRITE)
-                    # await client.write_gatt_char(CHARACTERISTIC_UUID_WRITE,
-                    #                              self._encrypt(bytearray.fromhex(GATT_DATA_VERSION)),
-                    #                              response=True)
-                    # _LOGGER.debug("Wait for data from BM7 at %s", device.address)
-                    # self._data.Firmware = None
-                    # await client.start_notify(CHARACTERISTIC_UUID_NOTIFY,
-                    #                           self._notify_callback)
-                    # while self._data is None or self._data.Firmware is None:
-                    #     await asyncio.sleep(0.5)
-                    # _LOGGER.debug("Finishing wait for data from BM7 at %s", device.address)
-                    # await client.stop_notify(CHARACTERISTIC_UUID_NOTIFY)
+                    try:
+                        characteristic = client.services.get_characteristic(
+                            CHARACTERISTIC_UUID_WRITE
+                        )
+                        if characteristic is None:
+                            raise BM7DeviceError("Missing write characteristic")
+                        properties = characteristic.properties
+                        if "write-without-response" in properties:
+                            response = False
+                        elif "write" in properties:
+                            response = True
+                        else:
+                            raise BM7DeviceError("No supported write method")
+                        await asyncio.wait_for(
+                            client.write_gatt_char(
+                                characteristic,
+                                self._encrypt(bytearray.fromhex(GATT_DATA_REALTIME)),
+                                response=response,
+                            ),
+                            timeout=BLEAK_CLIENT_TIMEOUT,
+                        )
+                        async with asyncio.timeout(BLEAK_CLIENT_TIMEOUT):
+                            while self._data.RealTime is None:
+                                await asyncio.sleep(0.1)
+                    finally:
+                        await asyncio.wait_for(
+                            client.stop_notify(CHARACTERISTIC_UUID_NOTIFY),
+                            timeout=BLEAK_CLIENT_TIMEOUT,
+                        )
+                return self._data
             except Exception as e:
-                e.add_note = f"Using scanner {scanner.scanner.name}"
                 exceptions.append(e)
-                _LOGGER.warning("Error while reading BM7 at %s: %s", self._address, e)
-            if not self._data.RealTime:
-                if len(exceptions) > 0:
-                    raise BM7DeviceError(
-                        f"Error while reading BM7 at {self._address}: {exceptions}"
-                    ) from exceptions[0]
-                else:
-                    raise BM7DeviceError(
-                        f"Error while reading BM7 at {self._address}"
-                    )
-        return self._data if self._data else None
+                _LOGGER.debug(
+                    "Read failed via %s: %s", scanner.scanner.name, e
+                )
+        raise BM7DeviceError(
+            f"No scanner returned telemetry: {exceptions}"
+        ) from (exceptions[-1] if exceptions else None)
