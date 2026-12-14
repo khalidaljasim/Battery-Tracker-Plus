@@ -77,7 +77,7 @@ _LOGGER = logging.getLogger(__name__)
 # Default values
 DEFAULT_BATTERY_VOLTAGE = BatteryVoltage.V12
 DEFAULT_BATTERY_TYPE = BatteryType.AGM
-DEFAULT_STATE_ALGORITHM = BatteryStateAlgorithm.SoC_SoD
+DEFAULT_STATE_ALGORITHM = BatteryStateAlgorithm.By_Device
 
 
 class ConfigPage(Enum):
@@ -317,7 +317,7 @@ class BM7ConfigFlow(ConfigFlow, domain=DOMAIN):
         ) or any(
             item.get("local_name")
             and service_info.name
-            and fnmatch.fnmatchcase(service_info.name, item["local_name"])
+            and fnmatch.fnmatchcase(service_info.name.casefold(), item["local_name"].casefold())
             for item in bluetooth_config
         ) or any(
             item.get("manufacturer_id")
