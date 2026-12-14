@@ -24,7 +24,7 @@ class AdvancedProtocolTests(unittest.TestCase):
         self.assertEqual((data.status, data.voltage, data.duration_raw, data.timestamp_raw), (0, 10.0, 120, 1))
         with self.assertRaises(ValueError):
             m.decode_cranking_header(bytes.fromhex("d15503ff") + bytes(12))
-        self.assertEqual(m.decode_cranking_curve("3e8053200"), (10.0, 13.30, 5.12))
+        self.assertEqual(m.decode_cranking_curve("3e8532200"), (10.0, 13.30, 5.12))
 
     def test_charge(self):
         data = m.decode_charging_result(bytes.fromhex("d15504030005780582000a0000000000"))
