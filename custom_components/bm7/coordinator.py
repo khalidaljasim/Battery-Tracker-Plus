@@ -10,9 +10,11 @@ from datetime import timedelta
 from typing import TYPE_CHECKING
 
 from homeassistant.core import HomeAssistant
+from homeassistant.helpers.storage import Store
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 
 from .utils import convert_temperature
+from .poll_stats import PollStats
 from .battery import Battery
 from .bm7_connect import BM7Connector, BM7Data, BM7DeviceError
 from .const import (
@@ -61,14 +63,8 @@ class BM7DataUpdateCoordinator(DataUpdateCoordinator):
         self.config_entry = config_entry
         self.device_address = config_entry.data[CONF_DEVICE_ADDRESS]
         self._battery = Battery(config_entry.data)
-        # Stale-data handling (Option 2)
-        self._last_good_data: dict | None = None
-        self._last_success_monotonic: float | None = None
-        self._consecutive_failures: int = 0
-
-        # Tunables
-        self._failures_before_unavailable = 3
-        self._stale_after_seconds = 300  # 5 minutes
+        self.poll_stats = PollStats()
+        self._stats_store = Store(hass, 1, f"{DOMAIN}.poll_stats.{config_entry.entry_id}")
         super().__init__(
             hass,
             _LOGGER,
@@ -76,8 +72,21 @@ class BM7DataUpdateCoordinator(DataUpdateCoordinator):
             update_interval=timedelta(seconds=config_entry.data[CONF_UPDATE_INTERVAL]),
         )
 
+    async def async_load_poll_stats(self) -> None:
+        try:
+            self.poll_stats = PollStats.restore(await self._stats_store.async_load())
+        except Exception:
+            _LOGGER.warning("Could not restore BM7 polling statistics", exc_info=True)
+
+    async def async_save_poll_stats(self) -> None:
+        try:
+            await self._stats_store.async_save(self.poll_stats.diagnostics())
+        except Exception:
+            _LOGGER.warning("Could not save BM7 polling statistics", exc_info=True)
+
     async def _async_update_data(self) -> dict:
-        """Fetch data from the BM7 device."""
+        """Fetch fresh data; never report cached data as a successful poll."""
+        started = time.monotonic()
         try:
             connector: BM7Connector = BM7Connector(
                 hass=self.hass, address=self.device_address
@@ -130,50 +139,16 @@ class BM7DataUpdateCoordinator(DataUpdateCoordinator):
                 KEY_DEVICE_STATE: data.RealTime.State,
                 KEY_RAPID_ACCELERATION: data.RealTime.RapidAcceleration,
                 KEY_RAPID_DECELERATION: data.RealTime.RapidDeceleration,
-                KEY_BLUETOOTH_SCANNER: data.Advertisement.Scanner,
+                KEY_BLUETOOTH_SCANNER: data.Advertisement.Scanner if data.Advertisement else None,
             }
-            # Mark fresh success
-            self._last_good_data = result
-            self._last_success_monotonic = time.monotonic()
-            self._consecutive_failures = 0
-
+            self.poll_stats.record(True, time.monotonic() - started)
             return result
-        except BM7DeviceError as e:
-            msg = str(e)
-            if "not found" in msg.lower():
-                self._consecutive_failures += 1
-                _LOGGER.debug(
-                    "BM7 %s not found (likely out of range/off): %s (miss %s)",
-                    self.device_address,
-                    e,
-                    self._consecutive_failures,
-                )
-
-                now = time.monotonic()
-                last_ok = self._last_success_monotonic
-                age = (now - last_ok) if last_ok is not None else None
-
-                # Soft fail: keep last good data briefly
-                if (
-                    self._last_good_data is not None
-                    and self._consecutive_failures < self._failures_before_unavailable
-                    and age is not None
-                    and age < self._stale_after_seconds
-                ):
-                    return self._last_good_data
-
-                # Hard fail: mark unavailable
-                raise UpdateFailed(
-                    f"BM7 {self.device_address} unavailable (misses={self._consecutive_failures}, age={age})"
-                ) from e
-        except BM7DeviceError as e:
-            _LOGGER.error("BM7 device error at %s: %s", self.device_address, e)
-            raise UpdateFailed(f"BM7 device error: {e}") from e
-        except Exception as e:
-            _LOGGER.error(
-                "Unexpected error while reading BM7 at %s: %s", self.device_address, e
-            )
-            raise UpdateFailed(f"Unexpected error: {e}") from e
+        except Exception as exc:
+            self.poll_stats.record(False, time.monotonic() - started)
+            _LOGGER.debug("BM7 poll failed: %s", type(exc).__name__)
+            raise UpdateFailed(f"BM7 poll failed: {type(exc).__name__}") from exc
+        finally:
+            await self.async_save_poll_stats()
 
     def get_diagnostic_data(self) -> dict:
         """Return diagnostic data for the BM7 device."""
@@ -181,8 +156,9 @@ class BM7DataUpdateCoordinator(DataUpdateCoordinator):
             "device_address": self.device_address,
             "battery": self._battery.get_diagnostic_data(),
             "data": self.data,
+            "polling": self.poll_stats.diagnostics(),
             "last_update_success": self.last_update_success,
-            "last_exception": self.last_exception,
+            "last_exception": type(self.last_exception).__name__ if self.last_exception else None,
             "update_interval": self.update_interval.seconds,
             "microsecond": self._microsecond,
         }

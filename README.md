@@ -1,136 +1,95 @@
-# Battery Monitor BM7 Integration
+# Battery Tracker Plus for Home Assistant
 
-![GitHub License](https://img.shields.io/github/license/derekpurdy/BM7)
-[![GitHub Release](https://img.shields.io/github/release/derekpurdy/BM7)](https://github.com/derekpurdy/BM7/releases)
-![GitHub Release Date](https://img.shields.io/github/release-date/derekpurdy/BM7)
-[![GitHub Issues](https://img.shields.io/github/issues/derekpurdy/BM7)](https://github.com/derekpurdy/BM7/issues)
-[![hacs_badge](https://img.shields.io/badge/HACS-Default-orange.svg?style=flat-square)](https://github.com/hacs)
-![GitHub Repo stars](https://img.shields.io/github/stars/derekpurdy/BM7)
-![GitHub Downloads (all assets, all releases)](https://img.shields.io/github/downloads/derekpurdy/BM7/total)
+[![License](https://img.shields.io/github/license/khalidaljasim/Battery-Tracker-Plus)](LICENSE)
+[![Core tests](https://github.com/khalidaljasim/Battery-Tracker-Plus/actions/workflows/antigravity-tests.yml/badge.svg?branch=feature%2Fantigravity-support)](https://github.com/khalidaljasim/Battery-Tracker-Plus/actions)
+[![Experimental tests](https://github.com/khalidaljasim/Battery-Tracker-Plus/actions/workflows/experimental-candidate.yml/badge.svg?branch=feature%2Fantigravity-support)](https://github.com/khalidaljasim/Battery-Tracker-Plus/actions)
 
-This custom component for [Home Assistant](https://www.home-assistant.io) to reads BLE Battery Monitor BM7 (BM300 Pro).
+A Bluetooth Low Energy battery monitoring integration for Home Assistant, forked from [derekpurdy/BM7](https://github.com/derekpurdy/BM7), with experimental support for Antigravity Battery Tracker Plus.
 
-## About
+> **Development preview:** The Antigravity implementation is available on the `feature/antigravity-support` branch. This fork is not yet a published stable HACS release. Advanced features are experimental and are not battery-health certifications.
 
-<table width="100%" style="border: none;">
-    <tr>
-        <td><img src="https://github.com/derekpurdy/BM7/blob/main/images/icon.png?raw=true" alt="Icon"></td>
-        <td valign="top">This is an integration that allows you to observe BM7 parameters on the Home Assistant platform. BM7 is monitored via a Bluetooth gateway, and its parameters such as temperature, voltage, percent, state are saved as entities by the HA platform.<br><br>
-        This integration allows you to add any number of such devices.
-        <td><img src="https://github.com/derekpurdy/BM7/blob/main/images/bm7_device.png?raw=true" alt="BM7" width="70%" height="70%"></td>
-    </tr>
-</table>
+## Features and validation
 
-**:warning: Warning! The author is not responsible for any damages related to the use of this integration. You use this integration at your own risk and responsibility.**
+| Feature | Status |
+| --- | --- |
+| Live voltage, temperature and device-reported charge percentage | Validated on two Antigravity trackers |
+| Multiple trackers, discovery and automatic polling | Hardware tested |
+| Bluetooth retry handling and session cleanup | Hardware tested |
+| Last successful poll and persistent communication counters | Runtime tested, including entry reload |
+| Firmware response retrieval | Experimental; raw response obtained |
+| Stored history and cranking retrieval | Experimental; empty responses observed |
+| Charging diagnostics and trip reconstruction | Experimental; not hardware validated |
+| Legacy BM7 / BM300 Pro support | Inherited from upstream; not comprehensively retested in this fork |
+
+The consolidated development candidate was tested on Home Assistant 2026.12.2 with two motorcycle trackers and the local Bluetooth adapter. Core and experimental suites passed 15 and 38 tests respectively. These results do not establish long-term reliability, calibrated measurement accuracy or compatibility with every hardware variant.
 
 ## Installation
 
-Before installing this integration, you must have [HACS](https://hacs.xyz/) integration installed first.
-Select 'HACS' (usual on the left bar), add then choose from menu 'Custom repositories' (on top at right). Put the address https://github.com/derekpurdy/BM7 at first and select repository type 'Integration' choose 'ADD'. Now you can add BM7 devices.
+### Development installation
 
-## Configuration
+1. Back up Home Assistant and any existing `custom_components/bm7` directory.
+2. Download a pinned revision of the [development branch](https://github.com/khalidaljasim/Battery-Tracker-Plus/tree/feature/antigravity-support).
+3. Copy its `custom_components/bm7` directory into Home Assistant's `custom_components` directory. Do not combine files from different revisions.
+4. Validate configuration, restart Home Assistant and open **Settings → Devices & services**.
+5. Add the discovered Battery Tracker Plus / BM7 integration, or retain existing BM7 entries when upgrading.
 
-Go to "Settings', next 'Devices & services', select 'Integration' and use 'ADD INTEGRATION'
+The integration domain remains `bm7`. Do not delete existing entries simply to upgrade. The default branch does not necessarily include these development changes.
 
-In the configuration process, you need to provide some information. This includes the battery voltage, type, method of calculating its condition or percentage. You can also specify the intervals at which data should be downloaded from the BM7 device. You can also correct the temperature and voltage provided by the BM7 device by providing their offset. It is also possible to change the temperature unit.
+HACS distribution is pending repository validation and release packaging. Do not assume that adding this repository in HACS installs the experimental overlay.
 
-### Battery Voltage supported
+### Configuration
 
-- 6 Volts
-- 12 Volts
-- Custom from device voltage 6-20V
+For Antigravity trackers, select **By Device** to use the reported battery percentage. A 300-second polling interval was used during hardware validation. Voltage and temperature offsets and temperature units are configurable. The inherited local chemistry metadata may default to AGM when By Device is selected; this does not change the physical tracker's chemistry.
 
-### Battery Types supported
+The upstream integration also provides local percentage/state algorithms and battery profiles for several chemistries. These are not independently calibrated for Antigravity hardware. See the upstream documentation for additional details.
 
-- Flooded Lead-Acid (**FLA**)
-- Absorbent Glass Mat (**AGM**)
-- Gel Cell (**GEL**)
-- Nickel-Cadmium (**NiCd**)
-- Nickel-Metal Hydride (**NiMH**)
-- Lithium-Ion (**Li-Ion**)
-- Lithium Iron Phosphate (**LiFePO4**)
-- Lithium Titanate (**LTO**)
-- Custom Battery - defined by user.
+## Entities
 
-### Battery States and Percentage
+- Voltage, temperature, battery percentage and reported state.
+- Diagnostic RSSI, scanner, device-reported percentage and state.
+- Last successful poll: timestamp of the most recent successful fresh telemetry operation.
+- Poll outcome: most recent completed polling result, with successful/failed totals, consecutive failures, success rate, last completed attempt and duration.
 
-#### Algorithms of battery status
+Communication counters include startup and reload operations, not individual Bluetooth retries. They persist in Home Assistant storage. A failed poll must not advance the last-success timestamp. Reported state is an inherited mapping, not a confirmed diagnosis of battery health.
 
-To calculate percentage of battery power and actual state, integration use algorithm configured by user.
+## Experimental advanced candidate
 
-- Calculated by BM7 Device (integration get information from BM7 device)
-- Calculated using State of Charge/Discharge (SoC/SoD)
-- Calculated using Charge/Discharge Voltage Range (CVR/DVR)
+The separate [advanced candidate](experimental/advanced_candidate/README.md) contains the protocol toolkit, guarded overlay, build script and tests. Copying the normal integration alone does not enable these services.
 
-#### States of battery
+Advanced captures require explicit administrator opt-in. Experimental sensors are disabled by default. Active charging stages require separate approval and appropriate physical operating conditions. History timestamps and non-empty records still require hardware verification; automatic synchronization and recorder backfill are not implemented. No clock synchronization, chemistry changes, resets, erase or firmware-update operations are included in the candidate.
 
-Each BM7 device have one calculated sensor presents actual battery state. It can take one of these values. Availability of this states is depending of used algorithms.
+## Troubleshooting
 
-| State name    | From BM7 | Calculated | Description                                                                 |
-|---------------|:--------:|:----------:|-----------------------------------------------------------------------------|
-| Ok            |    X     |            | Battery state Ok (1)                                                        |
-| Low Voltage   |    X     |            | Low voltage (1)                                                             |
-| Under Voltage |          |     X      | Voltage is under minimum of SoD or DVR                                      |
-| Discharging   |          |     X      | Charging process, voltage is between minimum and maximum of SoD or DVR      |
-| Idle          |          |     X      | Idle state, voltage is between maximum SoD or DVR and minimum of SoC or CVR |
-| Charging      |    X     |     X      | Charging process, voltage is between minimum and maximum of SoC or CVR      |
-| Over Voltage  |          |     X      | Voltage is over maximum of SoC or CVR                                       |
- (1) - Only the BM7 manufacturer knows the details
+- Close or disconnect the official mobile app before testing Home Assistant Bluetooth communication.
+- Weak reception can cause intermittent polling failures; advertisement reception alone does not guarantee a successful connection.
+- Use the last successful poll and polling outcome to distinguish unavailable or stale data from a depleted battery.
+- Review Bluetooth diagnostics and Home Assistant logs before changing polling intervals or purchasing hardware.
+- When reporting a defect, include the pinned commit, HA version, tracker model, sanitized logs and reproduction steps. Remove addresses, credentials and unrelated private data.
 
-## Integration Sensors
+## Development and testing
 
-- Sensor 'Temperature' it presents temperature measure by BM7 device. Value can by calibrated at integration configuration time.
-- Sensor 'Voltage' it presents battery voltage measure by BM7 device. Value can by calibrated too.
-- Sensor 'State' calculates the hypothetical battery state from the actual device voltage. Calculation can use parameters of battery configuration or can be get directly from BM7 device.
-- Sensor 'Percent' calculates the hypothetical charge or discharge percentage of the battery using one of these algorithms
+Run the core tests from the repository root:
 
-## Diagnostic Sensors
+```sh
+python -m pip install pycryptodome
+python -m unittest discover -s tests -v
+```
 
-- Sensor 'Signal Strength (RSSI)' - signal strength reported by Bluetooth gateway.
-- Sensor 'Percentage by device' - percentage value reported directly from BM7 device.
-- Sensor 'State by device' - battery state reported directly from BM7 device. Only 'Ok', 'Low Voltage' and 'Charging'.
-- Sensor 'Bluetooth scanner' - name and address of Bluetooth scanner/gateway who interact with BM7 device
+For the experimental suite:
 
-## Triggers
+```sh
+cd experimental/advanced_candidate
+python -m pip install -r requirements.txt
+python -m unittest discover -s tests -v
+```
 
-Triggers availability is depending on choose algorithm at configuration time. Their behavior corresponds to the change of the value 'State' sensor.
+Use Python 3.13 for the offline suites. Passing offline tests does not replace physical tracker or Home Assistant runtime validation.
 
-| Name                      | From BM7 | Calculated |
-|---------------------------|:--------:|:----------:|
-| Started OK state          |    X     |            |
-| Started Low Voltage state |    X     |            |
-| Under Voltage             |          |     X      |
-| Started Discharging       |          |     X      |
-| Started Idle              |          |     X      |
-| Started Charging          |    X     |     X      |
-| Over Voltage              |          |     X      |
-| State Changed             |    X     |     X      |
+See [GitHub Actions](https://github.com/khalidaljasim/Battery-Tracker-Plus/actions) and the [development pull request](https://github.com/khalidaljasim/Battery-Tracker-Plus/pull/1).
 
-## Known Issues:
+## Acknowledgements and license
 
-- BM7 device is unresponsive or not visible. It is likely that BM7 device cannot connect to multiple other devices at the same time. If you have a mobile app for BM7 running, your integration may not be able to connect to BM7 device at the same time.
-
-## Device Hardware BM7
-
-The Battery Monitor BM7 is a device designed to help you keep track of your car battery's health and performance. Here are some key features:
-
-- **Real-time Voltage Monitoring**: It allows you to monitor the voltage of your car battery in real-time.
-- **Battery Testing**: You can test the starting and charging system voltage to ensure your battery is functioning properly.
-- **Data Logging**: The device can accurately record the time of car starting and stopping, and all data can be displayed on your mobile phone via Bluetooth.
-- **Compatibility**: The BM7 is compatible with most 12V car batteries and can be easily installed in your vehicle.
-- **Bluetooth Connectivity**: It connects to your smartphone via Bluetooth, allowing you to monitor your battery's health and performance in real-time.
-
-Battery Monitor BM7 is also available under other names:
-
-- ANCEL BM300 Pro Car Battery Tester
-
-## Languages
-
-The integration has been automatically translated into several languages:
-
-![Image](https://flagcdn.com/w20/al.png) Albanian, ![Image](https://flagcdn.com/w20/hr.png) Croatian, ![Image](https://flagcdn.com/w20/cz.png) Czech, ![Image](https://flagcdn.com/w20/dk.png) Danish, ![Image](https://flagcdn.com/w20/nl.png) Dutch, ![Image](https://flagcdn.com/w20/us.png) English, ![Image](https://flagcdn.com/w20/fi.png) Finnish, ![Image](https://flagcdn.com/w20/fr.png) French, ![Image](https://flagcdn.com/w20/de.png) German, ![Image](https://flagcdn.com/w20/er.png) Greek, ![Image](https://flagcdn.com/w20/hu.png) Hungarian, ![Image](https://flagcdn.com/w20/is.png) Icelandic, ![Image](https://flagcdn.com/w20/ga.png) Irish, ![Image](https://flagcdn.com/w20/it.png) Italian, ![Image](https://flagcdn.com/w20/lv.png) Latvian, ![Image](https://flagcdn.com/w20/lt.png) Lithuanian, ![Image](https://flagcdn.com/w20/mk.png) Macedonian, ![Image](https://flagcdn.com/w20/mt.png) Maltese, ![Image](https://flagcdn.com/w20/no.png) Norwegian, ![Image](https://flagcdn.com/w20/pl.png) Polish, ![Image](https://flagcdn.com/w20/pt.png) Portuguese, ![Image](https://flagcdn.com/w20/ro.png) Romanian, ![Image](https://flagcdn.com/w20/rs.png) Serbian, ![Image](https://flagcdn.com/w20/sk.png) Slovak, ![Image](https://flagcdn.com/w20/sl.png) Slovenian, ![Image](https://flagcdn.com/w20/es.png) Spanish, ![Image](https://flagcdn.com/w20/sv.png) Swedish, ![Image](https://flagcdn.com/w20/tr.png) Turkish, ![Image](https://flagcdn.com/w20/ua.png) Ukrainian
-
-If you would like to correct any of them, please create an [issue](https://github.com/derekpurdy/BM7/issues).
+This project builds on the original [BM7 integration by derekpurdy](https://github.com/derekpurdy/BM7) and its contributors. The upstream license is retained. This is an independent community project, not an official Antigravity integration.
 
 # Thanks
 
@@ -143,82 +102,4 @@ This project is inspired and based on the hard work of other people and their pu
 - [BM6 fork with en translation fixes from bsrotten](https://github.com/bsrotten/BM6)
 - [BM7 Keys from slydiman](https://github.com/slydiman/bm7-battery-monitor)
 
-## Batteries information
 
-### Types of batteries
-
-#### Lead-Acid Batteries
-
-##### Flooded Lead-Acid Battery: FLA
-
-| Battery Type | DVR         | CVR         | SoD         | SoC         |
-|--------------|-------------|-------------|-------------|-------------|
-| 6V           | 5.8-6.3V    | 6.8-7.2V    | 5.8-6.0V    | 6.0-6.3V    |
-| 12V          | 10.5-12.7V  | 13.8-14.4V  | 10.5-12.0V  | 12.0-12.7V  |
-
-##### Sealed Lead-Acid Battery (VRLA)
-
-###### Absorbent Glass Mat: AGM
-
-| Battery Type | DVR         | CVR         | SoD         | SoC         |
-|--------------|-------------|-------------|-------------|-------------|
-| 6V           | 5.8-6.3V    | 6.8-7.2V    | 5.8-6.0V    | 6.0-6.3V    |
-| 12V          | 10.5-12.6V  | 14.4-14.7V  | 10.5-12.0V  | 12.0-12.6V  |
-
-###### Gel Cell: Gel
-
-| Battery Type | DVR         | CVR         | SoD         | SoC         |
-|--------------|-------------|-------------|-------------|-------------|
-| 6V           | 5.8-6.3V    | 6.8-7.2V    | 5.8-6.0V    | 6.0-6.3V    |
-| 12V          | 10.5-12.6V  | 13.8-14.4V  | 10.5-12.0V  | 12.0-12.6V  |
-
-#### Nickel-Based Batteries
-
-##### Nickel-Cadmium: NiCd
-
-| Battery Type | DVR         | CVR         | SoD         | SoC         |
-|--------------|-------------|-------------|-------------|-------------|
-| 6V           | 5.4-6.0V    | 6.8-7.2V    | 5.4-5.8V    | 5.8-6.0V    |
-| 12V          | 10.8-12.0V  | 13.6-14.4V  | 10.8-11.5V  | 11.5-12.0V  |
-
-##### Nickel-Metal Hydride: NiMH
-
-| Battery Type | DVR         | CVR         | SoD         | SoC         |
-|--------------|-------------|-------------|-------------|-------------|
-| 6V           | 5.4-6.0V    | 6.8-7.2V    | 5.4-5.8V    | 5.8-6.0V    |
-| 12V          | 10.8-12.0V  | 13.6-14.4V  | 10.8-11.5V  | 11.5-12.0V  |
-
-#### Lithium-Based Batteries
-
-##### Lithium-Ion: Li-Ion
-
-| Battery Type | DVR         | CVR         | SoD         | SoC         |
-|--------------|-------------|-------------|-------------|-------------|
-| 6V           | 6.0-7.2V    | 7.0-7.2V    | 6.0-6.5V    | 6.5-7.2V    |
-| 12V          | 10.0-13.5V  | 14.4-14.6V  | 10.0-12.0V  | 12.0-13.5V  |
-
-##### Lithium Iron Phosphate: LiFePO4
-
-| Battery Type | DVR         | CVR         | SoD         | SoC         |
-|--------------|-------------|-------------|-------------|-------------|
-| 12V          | 12.0-13.5V  | 14.6-15.0V  | 12.0-13.0V  | 13.0-13.5V  |
-
-##### Lithium Titanate: LTO
-
-| Battery Type | DVR         | CVR         | SoD         | SoC         |
-|--------------|-------------|-------------|-------------|-------------|
-| 6V           | 5.4-6.6V    | 6.0-6.6V    | 5.4-6.0V    | 6.0-6.6V    |
-| 12V          | 10.8-13.2V  | 12.0-13.2V  | 10.8-12.0V  | 12.0-13.2V  |
-
-## Shortcuts of battery process states
-
-- DVR = Discharging Voltage Range
-- CVR = Charging Voltage Range
-- SoC = State of Charge
-- SoD = State of Discharge
-
-## Images of Device
-
-![Image](images/bm7_device.png)
-![Image](images/bm7_box.png)
-![Image](images/bm7_with_battery.png)

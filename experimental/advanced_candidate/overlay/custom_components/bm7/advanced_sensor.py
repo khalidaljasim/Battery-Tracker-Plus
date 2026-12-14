@@ -1,0 +1,39 @@
+"""Disabled-by-default experimental candidate diagnostic sensors."""
+from homeassistant.components.sensor import SensorEntity, SensorDeviceClass
+from homeassistant.const import UnitOfElectricPotential
+from homeassistant.helpers.entity import DeviceInfo, EntityCategory
+from .advanced_toolkit.metrics import METRICS, metric
+from .const import DOMAIN
+
+class AdvancedCandidateSensor(SensorEntity):
+    _attr_has_entity_name=True
+    _attr_entity_category=EntityCategory.DIAGNOSTIC
+    _attr_entity_registry_enabled_default=False
+    _attr_should_poll=False
+    def __init__(self,coordinator,key):
+        self.manager=coordinator.advanced_manager
+        self.key=key
+        self._attr_name='Experimental '+key.replace('_',' ')
+        self._attr_unique_id=f'{DOMAIN}_experimental_{key}_{coordinator.device_address}'
+        self._attr_device_info=DeviceInfo(identifiers={(DOMAIN,coordinator.device_address)})
+        if key.endswith('_voltage'):
+            self._attr_device_class=SensorDeviceClass.VOLTAGE
+            self._attr_native_unit_of_measurement=UnitOfElectricPotential.VOLT
+    async def async_added_to_hass(self):
+        await super().async_added_to_hass()
+        self.async_on_remove(self.manager.subscribe(self.async_write_ha_state))
+    @property
+    def native_value(self):
+        return metric(self.manager,self.key)
+    @property
+    def available(self):
+        return self.native_value is not None
+    @property
+    def extra_state_attributes(self):
+        kind,_=METRICS[self.key]
+        record=self.manager.read(kind) or {}
+        return {'hardware_validated':False,'capture_received_at':record.get('received_at'),
+                'capture_outcome':record.get('capture',{}).get('outcome')}
+
+def candidate_sensors(coordinator):
+    return [AdvancedCandidateSensor(coordinator,key) for key in METRICS]

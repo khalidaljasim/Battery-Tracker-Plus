@@ -1,0 +1,123 @@
+"""Per-device experimental capture orchestration; independent of HA imports."""
+import asyncio
+import json
+import logging
+from datetime import datetime, timezone
+from .capture import capture_session, REQUESTS
+from .report import replay
+
+_LOGGER = logging.getLogger(__name__)
+
+class AdvancedManager:
+    def __init__(self, lock, connect, storage, *, settle_seconds=0):
+        self.lock = lock
+        self.connect = connect
+        self.storage = storage
+        self.settle_seconds = settle_seconds
+        self.latest = {}
+        self.last_candidate = {}
+        self._listeners = set()
+        self._closed = False
+
+    async def load(self):
+        data = await self.storage.async_load()
+        if isinstance(data, dict):
+            latest = data.get('latest', data)
+            candidates = data.get('last_candidate', {})
+            self.latest = {k:v for k,v in latest.items() if k in REQUESTS and isinstance(v,dict)}
+            self.last_candidate = {k:v for k,v in candidates.items() if k in REQUESTS and isinstance(v,dict)}
+
+    def subscribe(self, callback):
+        self._listeners.add(callback)
+        return lambda: self._listeners.discard(callback)
+
+    def notify(self):
+        for callback in tuple(self._listeners):
+            try:
+                callback()
+            except Exception:
+                _LOGGER.exception('Experimental diagnostic listener failed')
+
+    async def close(self):
+        self._closed = True
+        # Wait for an active capture to release its connection. Pending
+        # requests recheck the closed flag inside the shared lock.
+        async with self.lock:
+            pass
+
+    def reopen(self):
+        self._closed = False
+
+    async def run(self, kind, *, enable=False, allow_active_test=False, timeout=45):
+        if not enable:
+            raise PermissionError('Experimental capture requires explicit opt-in')
+        if kind not in REQUESTS:
+            raise ValueError('Unsupported capture')
+        if kind.startswith('charging_stage_') and not allow_active_test:
+            raise PermissionError('Charging stage requires explicit active-test approval')
+        if not 0 < timeout <= 120:
+            raise ValueError('Invalid timeout')
+        async with self.lock:
+            if self._closed:
+                raise RuntimeError("Capture manager is closed")
+            capture = None
+            session_error = None
+            try:
+                async with self.connect() as client:
+                    capture = await capture_session(client, kind, explicitly_enabled=True,
+                        allow_active_test=allow_active_test, timeout=timeout,
+                        settle_seconds=self.settle_seconds)
+            except Exception as exc:
+                session_error = type(exc).__name__
+                if capture is None:
+                    capture = {'kind':kind,'outcome':'session_error','frames_hex':[],
+                               'hardware_validated':False}
+            # Store raw capture before attempting decoding. Keep at most one
+            # capture per command, bounded by capture_session's byte limit.
+            record = {'received_at':datetime.now(timezone.utc).isoformat(), 'capture':capture,
+                      'session_error':session_error}
+            try:
+                if capture['frames_hex']:
+                    record['report'] = replay(capture)
+            except (ValueError, KeyError, TypeError) as exc:
+                record['decode_error'] = type(exc).__name__
+            self.latest[kind] = record
+            if capture['outcome'] in ('response_candidate','end_marker_candidate','no_data_candidate'):
+                self.last_candidate[kind] = record
+            await self._save()
+            self.notify()
+            return record
+
+    async def _save(self):
+        await self.storage.async_save({'latest':self.latest,'last_candidate':self.last_candidate})
+
+    def read(self, kind, *, candidate=False):
+        return (self.last_candidate if candidate else self.latest).get(kind)
+
+    async def analyze_history(self, payload, *, first_timestamp=None, newest_first=True):
+        if not payload or len(payload)>1048576:
+            raise ValueError('Invalid history payload size')
+        async with self.lock:
+            if self._closed:
+                raise RuntimeError('Capture manager is closed')
+            record=self.last_candidate.get('history')
+            if not record:
+                raise ValueError('No candidate history capture available')
+            report=replay(record['capture'],history_payload=payload,
+                first_timestamp=first_timestamp,newest_first=newest_first)
+            # HA Store requires JSON-compatible values. Timestamp anchors
+            # remain explicitly caller-supplied, never hardware-validated.
+            report=json.loads(json.dumps(report,default=lambda x:x.isoformat()))
+            updated={**record,'report':report}
+            self.last_candidate['history']=updated
+            if self.latest.get('history') == record:
+                self.latest['history']=updated
+            await self._save()
+            self.notify()
+            return report
+
+    def summary(self):
+        return {kind:{'received_at':record.get('received_at'),
+                      'outcome':record.get('capture',{}).get('outcome'),
+                      'hardware_validated':False}
+                for kind,record in self.latest.items()}
