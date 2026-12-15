@@ -1,11 +1,11 @@
 """Independent Beta 11 regression fixtures; no hardware or production changes."""
 import unittest
 from datetime import datetime, timedelta, timezone
-from test_manager import ManagerTests as Fixture
+import test_manager
 from test_local import encode_blocks
 
 class BackfillTests(unittest.IsolatedAsyncioTestCase):
-    asyncSetUp=Fixture.asyncSetUp
+    asyncSetUp=test_manager.ManagerTests.asyncSetUp
 
     async def test_plan_interior_and_tail_no_io(self):
         now=datetime(2026,12,15,7,31,tzinfo=timezone.utc)
@@ -47,7 +47,7 @@ class BackfillTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(self.calls,[])
 
 class JourneyCorrectionTests(unittest.IsolatedAsyncioTestCase):
-    asyncSetUp=Fixture.asyncSetUp
+    asyncSetUp=test_manager.ManagerTests.asyncSetUp
 
     async def capture(self,payload,anchor,count):
         self.client.frames=[encode_blocks(bytes.fromhex('d15505')+count.to_bytes(2,'big')),
