@@ -85,3 +85,59 @@ def ordinary_timestamp_candidate(report: dict, request_reference: datetime) -> t
         raise ValueError('Ordinary history framing not established')
     anchor = request_reference.astimezone(timezone.utc)
     return decode_records(raw, newest_first=True, first_timestamp=anchor)
+
+
+def preview_backfill(now, timestamps, *, cap=10):
+    """Read-only candidate ranges, newest first, from a nominal request grid.
+
+    Lbg.i gives the two-minute cadence; Lbg.h supplies the range encoder.
+    Neither establishes offset retrieval on hardware. The schedule ledger
+    is deliberately not a source of missing measurement timestamps.
+    Ranges refer only to this aligned reference, not a later execution.
+    """
+    from .protocol import history_range_request
+    if type(cap) is not int or not 1 <= cap <= 10:
+        raise ValueError('Backfill preview cap must be 1 to 10')
+    reference=apk_request_reference(now)
+    result={'reference_utc':reference.isoformat(),'ranges':[],
+            'missing_slots_candidate':None,'outside_nominal_retention_slots':None,
+            'unplanned_within_retention_slots':None,'truncated':False,
+            'timestamp_anchor_verified':False,'timestamps_hardware_validated':False,
+            'offset_hardware_validated':False,'automatic_execution':False,
+            'automatic_import':False,'reference_must_be_recalculated_before_execution':True}
+    if not timestamps:
+        return {**result,'reason':'no_archive_anchor'}
+    offsets=set()
+    for stamp in timestamps:
+        if not isinstance(stamp,datetime) or stamp.utcoffset() is None:
+            raise ValueError('Timezone-aware archive timestamps required')
+        seconds=(reference-stamp.astimezone(timezone.utc)).total_seconds()
+        if seconds<0 or seconds%120:
+            return {**result,'reason':'off_grid_archive'}
+        offsets.add(int(seconds//120))
+    oldest=max(offsets)
+    missing=oldest+1-len(offsets)
+    horizon=min(oldest+1,MAX_HISTORY_RECORDS)
+    in_range=horizon-sum(offset<horizon for offset in offsets)
+    ranges=[]
+    planned=0
+    cursor=0
+    while cursor<horizon and len(ranges)<100:
+        if cursor in offsets:
+            cursor+=1
+            continue
+        start=cursor
+        while cursor<horizon and cursor not in offsets and cursor-start<cap:
+            cursor+=1
+        ranges.append({'start_offset':start,'end_offset':cursor,
+            'record_count':cursor-start,
+            'newest_slot_utc':(reference-timedelta(minutes=2*start)).isoformat(),
+            'oldest_slot_utc':(reference-timedelta(minutes=2*(cursor-1))).isoformat(),
+            'request_hex':history_range_request(start,cursor).hex(),
+            'requires_nonzero_offset_validation':start>0})
+        planned+=cursor-start
+    return {**result,'reason':'candidate_only' if missing else 'no_missing_nominal_slots',
+            'ranges':ranges,'missing_slots_candidate':missing,
+            'outside_nominal_retention_slots':missing-in_range,
+            'unplanned_within_retention_slots':in_range-planned,
+            'truncated':planned<in_range}
