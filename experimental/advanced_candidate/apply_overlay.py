@@ -21,7 +21,7 @@ def apply(repo):
     c=replace_once(c,'import time\n','import time\nimport asyncio\n')
     c=replace_once(c,'        self.poll_stats = PollStats()','        self.operation_lock = asyncio.Lock()\n        self.poll_stats = PollStats()')
     c=replace_once(c,'    async def _async_update_data(self) -> dict:',
-        '    async def _async_update_data(self) -> dict:\n        async with self.operation_lock:\n            return await self._async_poll_locked()\n\n    async def _async_poll_locked(self) -> dict:')
+        '    async def _async_update_data(self) -> dict:\n        async with self.operation_lock:\n            result = await self._async_poll_locked()\n            manager = getattr(self, "advanced_manager", None)\n            if manager is not None:\n                try:\n                    events = await manager.observe_soc_locked(result.get("device_percentage"))\n                    for event in events:\n                        self.hass.bus.async_fire("bm7_soc_alarm", {**event, "entry_id":self.config_entry.entry_id})\n                except Exception:\n                    _LOGGER.warning("BM7 local alarm processing failed", exc_info=True)\n            return result\n\n    async def _async_poll_locked(self) -> dict:')
     i=replace_once(i,'from .coordinator import BM7DataUpdateCoordinator','from .coordinator import BM7DataUpdateCoordinator\nfrom .advanced import setup_manager, register_services')
     i=replace_once(i,'    entry.runtime_data = BM7Data(coordinator)','    await setup_manager(coordinator)\n    entry.runtime_data = BM7Data(coordinator)\n    await register_services(hass)')
     if '    unload_ok: bool = await hass.config_entries.async_unload_platforms(entry, PLATFORMS)' in i:

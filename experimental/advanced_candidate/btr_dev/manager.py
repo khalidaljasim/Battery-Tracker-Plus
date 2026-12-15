@@ -30,10 +30,24 @@ class AdvancedManager:
         self._schedule_lock = asyncio.Lock()
         self.journey_candidate = {}
         self.journey_points = {}
+        self.alarm_settings = {'enabled':False,'thresholds':[60,80]}
+        self.alarm_sent = {}
+        self._guided_next = 1
+        self._guided_deadline = 0.0
 
     async def load(self):
         data = await self.storage.async_load()
         if isinstance(data, dict):
+            from .alarms import validate_settings
+            try:
+                settings = data.get('alarm_settings', self.alarm_settings)
+                self.alarm_settings = validate_settings(settings['enabled'], settings['thresholds'])
+                sent = data.get('alarm_sent', {})
+                if isinstance(sent,dict):
+                    self.alarm_sent = {k:v for k,v in sent.items() if k in ('0','1') and type(v) in (int,float) and -1e12 < v < 1e12}
+            except (ValueError,KeyError,TypeError):
+                self.alarm_settings = {'enabled':False,'thresholds':[60,80]}
+                self.alarm_sent = {}
             points = data.get('journey_points', {})
             if isinstance(points,dict) and len(points)<=MAX_HISTORY_RECORDS:
                 self.journey_points = points
@@ -65,6 +79,8 @@ class AdvancedManager:
 
     async def close(self):
         self._closed = True
+        self._guided_next = 1
+        self._guided_deadline = 0.0
         await self.stop_history_schedule(preserve=True)
         # Wait for an active capture to release its connection. Pending
         # requests recheck the closed flag inside the shared lock.
@@ -74,7 +90,7 @@ class AdvancedManager:
     def reopen(self):
         self._closed = False
 
-    async def run(self, kind, *, enable=False, allow_active_test=False, timeout=45, history_records=None):
+    async def run(self, kind, *, enable=False, allow_active_test=False, timeout=45, history_records=None, guided=False):
         if not enable:
             raise PermissionError('Experimental capture requires explicit opt-in')
         if kind not in REQUESTS:
@@ -87,6 +103,18 @@ class AdvancedManager:
         async with self.lock:
             if self._closed:
                 raise RuntimeError("Capture manager is closed")
+            if guided and not kind.startswith('charging_stage_'):
+                raise ValueError('Guided mode is only for charging')
+            if kind.startswith('charging_stage_'):
+                stage = int(kind[-1])
+                if guided:
+                    expected = self.guided_status()['next_stage']
+                    if stage != expected:
+                        raise ValueError(f'Expected guided charging stage {expected}')
+                # Any attempted charging command invalidates the previous sequence;
+                # only a clean response can advance it.
+                self._guided_next = 1
+                self._guided_deadline = 0.0
             capture = None
             session_error = None
             cancelled = None
@@ -129,13 +157,71 @@ class AdvancedManager:
                 self.latest = previous_latest
                 self.last_candidate = previous_candidates
                 raise
+            if (guided and not self._closed and cancelled is None and not session_error
+                    and capture['outcome']=='response_candidate' and not capture.get('transport_error')
+                    and not capture.get('notification_cleanup_error') and not capture.get('invalid_frames')
+                    and (stage != 3 or isinstance((record.get('report') or {}).get('decoded'),dict))):
+                self._guided_next = stage+1 if stage<3 else 1
+                self._guided_deadline = asyncio.get_running_loop().time()+180 if stage<3 else 0.0
             self.notify()
             if cancelled is not None:
                 raise cancelled
             return record
 
     async def _save(self):
-        await self.storage.async_save({'latest':self.latest,'last_candidate':self.last_candidate,'history_candidate':self.history_candidate,'journey_candidate':self.journey_candidate,'journey_points':self.journey_points,'history_schedule':self._history_schedule_saved})
+        await self.storage.async_save({'latest':self.latest,'last_candidate':self.last_candidate,'history_candidate':self.history_candidate,'journey_candidate':self.journey_candidate,'journey_points':self.journey_points,'history_schedule':self._history_schedule_saved,'alarm_settings':self.alarm_settings,'alarm_sent':self.alarm_sent})
+
+    def guided_status(self):
+        remaining = max(0, self._guided_deadline-asyncio.get_running_loop().time())
+        return {'next_stage':self._guided_next if remaining else 1,
+                'expires_in_seconds':int(remaining),
+                'app_countdown_emissions':7,'automatic_execution':False,
+                'response_is_not_verified_success':True,'hardware_validated':False}
+
+    async def reset_guided_charging(self):
+        async with self.lock:
+            self._guided_next = 1
+            self._guided_deadline = 0.0
+            return self.guided_status()
+
+    async def configure_alarms(self, *, enabled, thresholds):
+        from .alarms import validate_settings
+        settings = validate_settings(enabled,thresholds)
+        async with self.lock:
+            if self._closed:
+                raise RuntimeError('Capture manager is closed')
+            previous, sent = self.alarm_settings,self.alarm_sent
+            if settings != previous:
+                self.alarm_settings,self.alarm_sent = settings,{}
+                try:
+                    await self._save()
+                except BaseException:
+                    self.alarm_settings,self.alarm_sent = previous,sent
+                    raise
+            return self.alarm_status()
+
+    def alarm_status(self):
+        return {'enabled':self.alarm_settings['enabled'],
+                'thresholds':list(self.alarm_settings['thresholds']),
+                'last_event_epoch':dict(self.alarm_sent),'cooldown_seconds':300,
+                'source':'fresh_tracker_reported_soc','delivery':'ha_event_only'}
+
+    async def observe_soc_locked(self, soc, *, now_epoch=None):
+        """Called only under the coordinator operation lock, after fresh telemetry."""
+        from .alarms import evaluate
+        if self._closed or not self.alarm_settings['enabled']:
+            return []
+        now = datetime.now(timezone.utc).timestamp() if now_epoch is None else now_epoch
+        events, updated = evaluate(self.alarm_settings,self.alarm_sent,soc,now)
+        if updated != self.alarm_sent:
+            previous = self.alarm_sent
+            self.alarm_sent = updated
+            try:
+                await self._save()
+            except BaseException:
+                self.alarm_sent = previous
+                raise
+        return events
 
     def read(self, kind, *, candidate=False):
         return (self.last_candidate if candidate else self.latest).get(kind)

@@ -270,3 +270,64 @@ experimental_preview_configuration:
           min: 0
           max: 255
           mode: box
+
+experimental_soc_alarms:
+  name: Local SOC alarms
+  description: Configure per-tracker HA events from fresh reported SOC. Disabled by default. No tracker writes or automatic notifications.
+  fields:
+    entry_id:
+      required: true
+      selector:
+        text:
+    action:
+      required: true
+      selector:
+        select:
+          options: [status, configure]
+    enabled:
+      default: false
+      selector:
+        boolean:
+    lower_threshold:
+      default: 60
+      selector:
+        number:
+          min: 0
+          max: 100
+          step: 1
+    upper_threshold:
+      default: 80
+      selector:
+        number:
+          min: 0
+          max: 100
+          step: 1
+experimental_guided_charging:
+  name: Guided experimental charging test
+  description: Execute only the explicitly approved next stage. Responses are unverified; follow the original app's physical test instructions. No automatic stages.
+  fields:
+    entry_id:
+      required: true
+      selector:
+        text:
+    action:
+      required: true
+      selector:
+        select:
+          options: [status, reset, stage_1, stage_2, stage_3]
+    enable:
+      default: false
+      selector:
+        boolean:
+    allow_active_test:
+      default: false
+      selector:
+        boolean:
+    timeout:
+      default: 45
+      selector:
+        number:
+          min: 1
+          max: 120
+          step: 1
+          unit_of_measurement: s

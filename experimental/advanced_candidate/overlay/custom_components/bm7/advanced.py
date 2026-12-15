@@ -230,3 +230,45 @@ async def register_services(hass):
                 vol.Optional('curve'):vol.All([vol.Any(int,float)],vol.Length(min=11,max=11)),
                 vol.Optional('observed_profile'):vol.All(int,vol.Range(min=0,max=255)),
             }),supports_response=SupportsResponse.ONLY)
+
+    if not hass.services.has_service(DOMAIN,'experimental_soc_alarms'):
+        async def alarms(call):
+            manager = await get_manager(hass,call)
+            try:
+                if call.data['action']=='status':
+                    return manager.alarm_status()
+                return await manager.configure_alarms(enabled=call.data['enabled'],
+                    thresholds=[call.data['lower_threshold'],call.data['upper_threshold']])
+            except (ValueError,RuntimeError) as exc:
+                raise HomeAssistantError(str(exc)) from exc
+        threshold=vol.All(int,vol.Range(min=0,max=100))
+        hass.services.async_register(DOMAIN,'experimental_soc_alarms',alarms,
+            schema=vol.Schema({vol.Required('entry_id'):str,
+                vol.Required('action'):vol.In(('status','configure')),
+                vol.Optional('enabled',default=False):bool,
+                vol.Optional('lower_threshold',default=60):threshold,
+                vol.Optional('upper_threshold',default=80):threshold}),
+            supports_response=SupportsResponse.ONLY)
+
+    if not hass.services.has_service(DOMAIN,'experimental_guided_charging'):
+        async def guided(call):
+            manager = await get_manager(hass,call)
+            action=call.data['action']
+            try:
+                if action=='status':
+                    return manager.guided_status()
+                if action=='reset':
+                    return await manager.reset_guided_charging()
+                stage=int(action[-1])
+                record=await manager.run(f'charging_stage_{stage}',enable=call.data['enable'],
+                    allow_active_test=call.data['allow_active_test'],timeout=call.data['timeout'],guided=True)
+                return {'capture':record,'guide':manager.guided_status()}
+            except (ValueError,PermissionError,RuntimeError) as exc:
+                raise HomeAssistantError(str(exc)) from exc
+        hass.services.async_register(DOMAIN,'experimental_guided_charging',guided,
+            schema=vol.Schema({vol.Required('entry_id'):str,
+                vol.Required('action'):vol.In(('status','reset','stage_1','stage_2','stage_3')),
+                vol.Optional('enable',default=False):bool,
+                vol.Optional('allow_active_test',default=False):bool,
+                vol.Optional('timeout',default=45):vol.All(vol.Coerce(float),vol.Range(min=1,max=120))}),
+            supports_response=SupportsResponse.ONLY)

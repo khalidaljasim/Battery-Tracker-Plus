@@ -290,3 +290,37 @@ class ManagerTests(unittest.IsolatedAsyncioTestCase):
             self.assertEqual(len(self.manager.history_candidate),1)
         finally:
             await self.manager.stop_history_schedule()
+
+    async def test_alarm_persistence_and_fresh_values(self):
+        self.assertEqual(await self.manager.observe_soc_locked(50,now_epoch=1000),[])
+        await self.manager.configure_alarms(enabled=True,thresholds=[60,80])
+        async with self.lock:
+            events=await self.manager.observe_soc_locked(75,now_epoch=1000)
+            self.assertEqual([e['threshold_percent'] for e in events],[80])
+            self.assertEqual(await self.manager.observe_soc_locked(75,now_epoch=1301),[])
+            self.assertEqual(await self.manager.observe_soc_locked(None,now_epoch=1302),[])
+            await self.manager.observe_soc_locked(90,now_epoch=1303)
+        await self.manager.load()
+        async with self.lock:
+            self.assertEqual(len(await self.manager.observe_soc_locked(75,now_epoch=1304)),1)
+        self.assertEqual(self.calls,[])
+
+    async def test_guided_charging_sequence(self):
+        with self.assertRaises(ValueError):
+            await self.manager.run('charging_stage_2',enable=True,allow_active_test=True,guided=True)
+        self.assertEqual(self.calls,[])
+        for stage,raw in [(1,'d1550401'),(2,'d1550402'),(3,'d15504030005640578001f')]:
+            self.client.frames=[encode_blocks(bytes.fromhex(raw))]
+            record=await self.manager.run(f'charging_stage_{stage}',enable=True,
+                allow_active_test=True,guided=True,timeout=.1)
+            self.assertEqual(record['capture']['outcome'],'response_candidate')
+            self.assertEqual(self.manager.guided_status()['next_stage'],stage+1 if stage<3 else 1)
+        self.assertEqual(len(self.calls),6)
+        self.assertEqual(record['report']['decoded']['ripple_mv'],31)
+
+    async def test_guided_failure_resets(self):
+        self.client.frames=[encode_blocks(bytes.fromhex('d1550401'))]
+        await self.manager.run('charging_stage_1',enable=True,allow_active_test=True,guided=True,timeout=.1)
+        self.client.frames=[]
+        await self.manager.run('charging_stage_2',enable=True,allow_active_test=True,guided=True,timeout=.01)
+        self.assertEqual(self.manager.guided_status()['next_stage'],1)
