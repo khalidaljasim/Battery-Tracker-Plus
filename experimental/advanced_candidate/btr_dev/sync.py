@@ -27,6 +27,8 @@ def plan_history(now: datetime, latest: datetime | None, *, cap: int = 10) -> di
 
 def ordinary_history_span(report: dict) -> bytes | None:
     """Recognize demonstrated ordinary-record framing, not event/gap variants."""
+    if report.get('raw_offset_probe'):
+        return None
     count = report.get('requested_records')
     if type(count) is not int or not 1 <= count <= MAX_HISTORY_RECORDS:
         return None
