@@ -324,3 +324,12 @@ class ManagerTests(unittest.IsolatedAsyncioTestCase):
         self.client.frames=[]
         await self.manager.run('charging_stage_2',enable=True,allow_active_test=True,guided=True,timeout=.01)
         self.assertEqual(self.manager.guided_status()['next_stage'],1)
+
+    async def test_offset_capture_requires_explicit_anchor(self):
+        self.client.frames=[encode_blocks(bytes.fromhex('d155050001')),encode_blocks(bytes.fromhex('5325e150fffefe'))]
+        record=await self.manager.run('history',enable=True,history_records=10,history_start_offset=720,timeout=.1)
+        self.assertEqual(record['capture']['history_start_offset'],720)
+        self.assertEqual(record['report']['capture']['history_start_offset'],720)
+        self.assertNotIn('request_reference_candidate_utc',record['report']['decoded'])
+        self.assertEqual(await self.manager._import_scheduled_record(record),'offset_capture_requires_manual_anchor')
+        self.assertEqual(self.manager.history_candidate,{})

@@ -90,7 +90,7 @@ class AdvancedManager:
     def reopen(self):
         self._closed = False
 
-    async def run(self, kind, *, enable=False, allow_active_test=False, timeout=45, history_records=None, guided=False):
+    async def run(self, kind, *, enable=False, allow_active_test=False, timeout=45, history_records=None, guided=False, history_start_offset=0):
         if not enable:
             raise PermissionError('Experimental capture requires explicit opt-in')
         if kind not in REQUESTS:
@@ -99,7 +99,7 @@ class AdvancedManager:
             raise PermissionError('Charging stage requires explicit active-test approval')
         if not 0 < timeout <= 120:
             raise ValueError('Invalid timeout')
-        capture_request(kind, history_records)
+        capture_request(kind, history_records,history_start_offset=history_start_offset)
         async with self.lock:
             if self._closed:
                 raise RuntimeError("Capture manager is closed")
@@ -122,7 +122,8 @@ class AdvancedManager:
                 async with self.connect() as client:
                     capture = await capture_session(client, kind, explicitly_enabled=True,
                         allow_active_test=allow_active_test, timeout=timeout,
-                        settle_seconds=self.settle_seconds, history_records=history_records)
+                        settle_seconds=self.settle_seconds, history_records=history_records,
+                        history_start_offset=history_start_offset)
             except asyncio.CancelledError as exc:
                 cancelled = exc
                 if isinstance(exc, CaptureCancelled):
@@ -203,7 +204,9 @@ class AdvancedManager:
     def alarm_status(self):
         return {'enabled':self.alarm_settings['enabled'],
                 'thresholds':list(self.alarm_settings['thresholds']),
-                'last_event_epoch':dict(self.alarm_sent),'cooldown_seconds':300,
+                'last_event_epoch':{k:(v if v>=0 else -v-1) for k,v in self.alarm_sent.items()},
+                'rearmed_threshold_indices':[int(k)+1 for k,v in self.alarm_sent.items() if v<0],
+                'cooldown_seconds':300,
                 'source':'fresh_tracker_reported_soc','delivery':'ha_event_only'}
 
     async def observe_soc_locked(self, soc, *, now_epoch=None):
@@ -472,6 +475,8 @@ class AdvancedManager:
         if (record.get('session_error') or capture.get('transport_error')
                 or capture.get('notification_cleanup_error') or capture.get('invalid_frames')):
             return 'capture_error'
+        if capture.get('history_start_offset',0):
+            return 'offset_capture_requires_manual_anchor'
         if capture.get('outcome') == 'no_data_candidate':
             return 'no_data_candidate'
         if capture.get('outcome') != 'end_marker_candidate' or not capture.get('command_started_at'):

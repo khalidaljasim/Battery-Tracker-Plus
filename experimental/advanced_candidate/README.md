@@ -145,3 +145,6 @@ Read-only candidate history handles flag 5's motion discriminator (below 500 con
 
 ## Local alarm and guided charging integration
 Per-entry opt-in SOC events use fresh device SOC, default 60/80 thresholds, persistent rearming and a 300-second cooldown. This is an HA adaptation (one event per low episode); Android daily/abnormal notifications are not replicated. Event type bm7_soc_alarm includes entry_id and threshold. No notification automations are installed. The guided charging action requires explicit approval for every stage, resets on failed/direct charging commands or a 180-second expiry, and never treats a response as verified test success. The timeout is a local guard, not an APK constant. Normal polling remains independent. No tracker writes.
+
+## Bounded nonzero history range acquisition
+Use bm7.experimental_capture_history_range only with explicit opt-in, start_offset >= 1, record_count <= 60 and end offset <= 51840. The request records its starting offset; it is excluded from scheduled automatic imports and does not derive a request-time record anchor. Explicit caller-verified first-record timestamp is required for manual reconciliation. No automatic backfill or hardware validation is claimed.

@@ -331,3 +331,40 @@ experimental_guided_charging:
           max: 120
           step: 1
           unit_of_measurement: s
+
+experimental_capture_history_range:
+  name: Capture experimental historical range
+  description: Explicit bounded nonzero-offset history request. Hardware behavior is unverified; no automatic timestamp assignment or archive import.
+  fields:
+    entry_id:
+      required: true
+      selector:
+        text:
+    enable:
+      required: true
+      selector:
+        boolean:
+    start_offset:
+      required: true
+      selector:
+        number:
+          min: 1
+          max: 51839
+          step: 1
+          mode: box
+    record_count:
+      required: true
+      selector:
+        number:
+          min: 1
+          max: 60
+          step: 1
+          mode: box
+    timeout:
+      default: 45
+      selector:
+        number:
+          min: 1
+          max: 120
+          step: 1
+          unit_of_measurement: s

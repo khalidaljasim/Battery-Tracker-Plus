@@ -121,4 +121,22 @@ class TransportTests(unittest.IsolatedAsyncioTestCase):
         with self.assertRaises(asyncio.CancelledError): await task
         self.assertEqual(client.operations[-1],'unsubscribe')
 
+class RangeTransportTests(unittest.IsolatedAsyncioTestCase):
+    async def test_nonzero_range(self):
+        client=FakeClient([encode_blocks(bytes.fromhex('d155050001')),encode_blocks(bytes.fromhex('5325e150fffefe'))])
+        report=await capture_session(client,'history',explicitly_enabled=True,history_records=10,
+            history_start_offset=720,timeout=.1)
+        self.assertEqual(report['request_hex'],'d155050002d00002da')
+        self.assertEqual(report['history_start_offset'],720)
+        self.assertEqual(report['outcome'],'end_marker_candidate')
+        self.assertEqual(client.operations[1],('write',bytes.fromhex('d155050002d00002da'),True))
+
+    async def test_invalid_range_before_io(self):
+        for start,count in ((1,61),(51839,2),(-1,1),(True,1)):
+            client=FakeClient([])
+            with self.assertRaises(ValueError):
+                await capture_session(client,'history',explicitly_enabled=True,history_records=count,
+                    history_start_offset=start,timeout=.1)
+            self.assertEqual(client.operations,[])
+
 if __name__=='__main__': unittest.main()

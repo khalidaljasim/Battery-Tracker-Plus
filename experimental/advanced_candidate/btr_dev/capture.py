@@ -8,7 +8,7 @@ import asyncio
 import time
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
-from .protocol import encrypt_command, decrypt_notification, history_request
+from .protocol import encrypt_command, decrypt_notification, history_request, history_range_request
 from .history import END, CRANK_CURVE_START, EMPTY, HISTORY_HEADER, CRANK_HEADER
 
 REQUESTS = {'history': HISTORY_HEADER, 'cranking': CRANK_HEADER, 'version': bytes.fromhex('d15501'),
@@ -16,11 +16,20 @@ REQUESTS = {'history': HISTORY_HEADER, 'cranking': CRANK_HEADER, 'version': byte
             'charging_stage_2': bytes.fromhex('d1550402'),
             'charging_stage_3': bytes.fromhex('d1550403')}
 
-def capture_request(kind: str, history_records: int | None = None) -> bytes:
+def capture_request(kind: str, history_records: int | None = None, *, history_start_offset: int = 0) -> bytes:
     if kind not in REQUESTS:
         raise ValueError('Unsupported experimental request')
+    if type(history_start_offset) is not int or history_start_offset < 0:
+        raise ValueError('Invalid history start offset')
     if kind == 'history':
-        return history_request(history_records)
+        request = history_request(history_records)
+        if history_start_offset:
+            if history_records > 60 or history_start_offset + history_records > 51840:
+                raise ValueError('Experimental offset range exceeds bounded limits')
+            return history_range_request(history_start_offset,history_start_offset+history_records)
+        return request
+    if history_start_offset:
+        raise ValueError('Offset only applies to history')
     if history_records is not None:
         raise ValueError('History record count is only valid for history')
     return REQUESTS[kind]
@@ -129,7 +138,7 @@ class Capture:
 async def capture_session(client, kind: str, *, explicitly_enabled: bool = False,
                           timeout: float = 45, max_bytes: int = 262144,
                           allow_active_test: bool = False, settle_seconds: float = 0,
-                          history_records: int | None = None) -> dict:
+                          history_records: int | None = None, history_start_offset: int = 0) -> dict:
     """Subscribe before sending one approved request; bound all waits.
 
     The candidate end marker is not a proof of complete transfer. No stop or
@@ -145,7 +154,7 @@ async def capture_session(client, kind: str, *, explicitly_enabled: bool = False
         raise ValueError('Capture limits out of range')
     if not 0 <= settle_seconds <= 5:
         raise ValueError("Invalid observation settling time")
-    request = capture_request(kind, history_records)
+    request = capture_request(kind, history_records,history_start_offset=history_start_offset)
     # Bound retained bytes independently of the device header. Allow
     # twelve bytes per logical record, AES padding, header and limited framing overhead.
     if kind == 'history':
@@ -225,6 +234,7 @@ async def capture_session(client, kind: str, *, explicitly_enabled: bool = False
                 cleanup_error = type(exc).__name__
         cleanup_ms = round((time.monotonic()-cleanup_started)*1000)
     result = {**capture.export(), 'request_hex':request.hex(),
+            'history_start_offset':history_start_offset if kind=='history' else None,
             'write_with_response':response,'write_properties':list(properties),
             'transport_error':transport_error,'notification_cleanup_error':cleanup_error,
             'command_started_at':command_started_at,'acquisition_ms':acquisition_ms,

@@ -37,7 +37,7 @@ def replay(report: dict, *, history_payload: bytes | None = None,
     for field in ('requested_records','advertised_count_candidate','rejected_notification_bytes',
                   'rejected_notification_prefix_hex','rejected_notification_offset_ms',
                   'transport_error','notification_cleanup_error','command_started_at',
-                  'acquisition_ms','notification_cleanup_ms','request_hex'):
+                  'acquisition_ms','notification_cleanup_ms','request_hex','history_start_offset'):
         if field in report:
             output['capture'][field] = report[field]
     if report.get('outcome') is not None:
@@ -71,7 +71,8 @@ def replay(report: dict, *, history_payload: bytes | None = None,
                              'framing_source': framing,
                              'measurement_order_verified': False,
                              'timestamps_hardware_validated': False}
-        if framing == 'ordinary_count_and_marker_candidate' and report.get('command_started_at'):
+        if (framing == 'ordinary_count_and_marker_candidate' and report.get('command_started_at')
+                and not report.get('history_start_offset',0)):
             try:
                 reference = apk_request_reference(datetime.fromisoformat(report['command_started_at']))
                 output['decoded']['request_reference_candidate_utc'] = reference.isoformat()
