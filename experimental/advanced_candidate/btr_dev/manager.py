@@ -36,6 +36,7 @@ class AdvancedManager:
         self._schedule_lock = asyncio.Lock()
         self.journey_candidate = {}
         self.journey_points = {}
+        self.journey_barriers = {}
         self.alarm_settings = {'enabled':False,'thresholds':[60,80]}
         self.alarm_sent = {}
         self.configuration_attempt = None
@@ -70,6 +71,8 @@ class AdvancedManager:
                 self.configuration_attempt=attempt
                 if attempt.get('outcome')=='in_progress':
                     self.configuration_attempt={**attempt,'outcome':'interrupted_state_unknown'}
+            barriers = data.get('journey_barriers', {})
+            self.journey_barriers = {k:v for k,v in barriers.items() if isinstance(k,str) and isinstance(v,dict)} if isinstance(barriers,dict) and len(barriers)<=MAX_HISTORY_RECORDS else {}
             points = data.get('journey_points', {})
             if isinstance(points,dict) and len(points)<=MAX_HISTORY_RECORDS:
                 self.journey_points = points
@@ -211,7 +214,7 @@ class AdvancedManager:
             return record
 
     async def _save(self):
-        await self.storage.async_save({'latest':self.latest,'last_candidate':self.last_candidate,'history_candidate':self.history_candidate,'journey_candidate':self.journey_candidate,'journey_points':self.journey_points,'history_schedule':self._history_schedule_saved,'alarm_settings':self.alarm_settings,'alarm_sent':self.alarm_sent,'configuration_attempt':self.configuration_attempt,'notification_settings':self.notification_settings,'notification_state':self.notification_state,'scheduled_attempts':self.scheduled_attempts,'scheduled_attempts_dropped':self.scheduled_attempts_dropped})
+        await self.storage.async_save({'latest':self.latest,'last_candidate':self.last_candidate,'history_candidate':self.history_candidate,'journey_candidate':self.journey_candidate,'journey_points':self.journey_points,'journey_barriers':self.journey_barriers,'history_schedule':self._history_schedule_saved,'alarm_settings':self.alarm_settings,'alarm_sent':self.alarm_sent,'configuration_attempt':self.configuration_attempt,'notification_settings':self.notification_settings,'notification_state':self.notification_state,'scheduled_attempts':self.scheduled_attempts,'scheduled_attempts_dropped':self.scheduled_attempts_dropped})
 
     def guided_status(self):
         remaining = max(0, self._guided_deadline-asyncio.get_running_loop().time())
@@ -377,19 +380,32 @@ class AdvancedManager:
             previous_candidates = dict(self.last_candidate)
             previous_journeys = self.journey_candidate
             previous_points = self.journey_points
+            previous_barriers = self.journey_barriers
+            barriers = dict(previous_barriers)
             points = dict(previous_points)
             journeys = dict(previous_journeys)
             if first_timestamp is not None:
                 from .history import Record,reconstruct_trips
                 from dataclasses import asdict
+                last_stamp = None
                 for row in report['decoded']['records']:
                     stamp = row.get('timestamp')
                     if stamp is None:
+                        # Preserve an unresolved physical-order discontinuity at
+                        # its last known adjacent timestamp. Do not invent a time
+                        # for the marker or silently remove it on later captures.
+                        if last_stamp is not None:
+                            side='before' if newest_first else 'after'
+                            key=last_stamp+'/'+side
+                            barriers[key]={'adjacent_timestamp':last_stamp,'side':side,'kind':row['kind']}
                         continue
+                    last_stamp=stamp
                     existing = points.get(stamp)
                     if existing is not None and existing['raw_hex'] != row['raw_hex']:
                         raise ValueError('Conflicting journey candidate timestamp')
                     points[stamp] = row
+                if len(barriers)>MAX_HISTORY_RECORDS:
+                    raise ValueError('Journey discontinuity archive capacity exceeded')
                 if len(points)>MAX_HISTORY_RECORDS:
                     raise ValueError('Journey point archive capacity exceeded')
                 ordered = []
@@ -398,16 +414,22 @@ class AdvancedManager:
                     fields['timestamp'] = datetime.fromisoformat(stamp)
                     if fields.get('gap_timestamp_candidate'):
                         fields['gap_timestamp_candidate'] = datetime.fromisoformat(fields['gap_timestamp_candidate'])
+                    if stamp+'/before' in barriers:
+                        ordered.append(Record(-1,'','unresolved_discontinuity'))
                     ordered.append(Record(**fields))
+                    if stamp+'/after' in barriers:
+                        ordered.append(Record(-1,'','unresolved_discontinuity'))
                 all_trips = json.loads(json.dumps([asdict(t) for t in reconstruct_trips(tuple(ordered))],default=lambda x:x.isoformat()))
+                journeys = {}
                 for trip in all_trips:
                     key = trip['start'] + '/' + trip['end']
-                    journeys.setdefault(key, {**trip, 'source_capture':record.get('received_at'),
+                    journeys[key] = previous_journeys.get(key,{**trip, 'source_capture':record.get('received_at'),
                         'timestamps_hardware_validated':False})
                 if len(journeys) > MAX_HISTORY_RECORDS:
                     raise ValueError('Candidate journey archive capacity exceeded')
             self.journey_candidate = journeys
             self.journey_points = points
+            self.journey_barriers = barriers
             updated={**record,'report':report}
             self.last_candidate['history']=updated
             if self.latest.get('history') == record:
@@ -419,6 +441,7 @@ class AdvancedManager:
                 self.last_candidate = previous_candidates
                 self.journey_candidate = previous_journeys
                 self.journey_points = previous_points
+                self.journey_barriers = previous_barriers
                 raise
             self.notify()
             return report
@@ -476,7 +499,7 @@ class AdvancedManager:
 
     async def plan_history_sync(self, now, *, cap=10):
         """Preview the APK-derived count calculation without sending a request."""
-        from .sync import plan_history
+        from .sync import plan_history,preview_backfill
         if type(cap) is not int or not 1 <= cap <= 10:
             raise ValueError('Experimental planning cap must be 1 to 10')
         async with self.lock:
@@ -485,7 +508,8 @@ class AdvancedManager:
             latest = max((datetime.fromisoformat(k) for k in self.history_candidate),
                          default=None)
             result = plan_history(now, latest, cap=cap)
-            return {**result, 'archive_count': len(self.history_candidate),
+            return {**result, 'backfill_preview':preview_backfill(now,[datetime.fromisoformat(k) for k in self.history_candidate],cap=cap),
+                    'archive_count': len(self.history_candidate),
                     'latest_candidate_utc': latest.astimezone(timezone.utc).isoformat()
                         if latest is not None else None,
                     'archive_timestamps_hardware_validated': False}
@@ -769,20 +793,22 @@ class AdvancedManager:
                 raise RuntimeError('Capture manager is closed')
             record = self.last_candidate.get('history') or {}
             decoded = (record.get('report') or {}).get('decoded') or {}
-            if not self.journey_candidate and decoded.get('anchor_source') != 'caller_supplied':
+            if not self.journey_points and not self.journey_candidate and decoded.get('anchor_source') != 'caller_supplied':
                 return {'available': False, 'reason': 'explicit_timestamp_anchor_required',
                         'timestamps_hardware_validated': False}
             trips = sorted(self.journey_candidate.values(), key=lambda t:t['start'])
             # Existing beta 10 analyses can still be viewed before re-analysis.
             source = 'persistent_candidate_archive'
-            if not trips:
+            if not trips and not self.journey_points:
                 trips = decoded.get('trips', [])
                 source = 'single_candidate_capture'
             return {'available': True, 'capture_received_at': record.get('received_at'),
                     'journey_count_candidate': len(trips),
                     'total_duration_seconds_candidate': sum(t['duration_seconds'] for t in trips),
                     'journeys': trips[-100:], 'truncated': len(trips) > 100,
-                    'source': source, 'timestamps_hardware_validated': False}
+                    'source': source, 'unresolved_discontinuities':list(self.journey_barriers.values())[-100:],
+                    'unresolved_discontinuity_count':len(self.journey_barriers),
+                    'timestamps_hardware_validated': False}
 
     def summary(self):
         return {kind:{'received_at':record.get('received_at'),
