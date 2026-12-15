@@ -1,6 +1,6 @@
 """APK 1.4.4 Lyh0.k notification conditions, local HA delivery adaptation.
 
-Abnormal: crank status 2, 6 < voltage < 18, strict elapsed interval.
+Abnormal: crank status 2, 6 <= voltage <= 18, strict elapsed interval.
 Daily: known status 0/1/2, SOC >= 0, strict elapsed interval.
 Intervals 1,3,6,9,12,24 hours; APK default index 3. HA opt-in.
 No cloud push or physical health certification. Optional scheduled crank reads
@@ -58,7 +58,7 @@ def abnormal(cfg,state,decoded,now):
     if not cfg['abnormal_enabled'] or not isinstance(decoded,dict) or not finite(now) or now<0:
         return [],state
     status,voltage,stamp=(decoded.get(k) for k in ('status_raw','voltage_v','timestamp_raw'))
-    if (type(status) is not int or status!=2 or not finite(voltage) or not 6<voltage<18
+    if (type(status) is not int or status!=2 or not finite(voltage) or not 6<=voltage<=18
             or type(stamp) is not int or not 0<stamp<=0xffffffff
             or stamp<=state.get('crank_timestamp_raw',0)):
         return [],state

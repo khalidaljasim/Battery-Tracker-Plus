@@ -9,7 +9,7 @@ from btr_dev.protocol import encrypt_command,decrypt_notification
 from test_local import FakeClient,encode_blocks
 
 def ad(profile=0x21):
-    p=bytearray(16);p[1:3]=(1329).to_bytes(2,'big');p[8:11]=bytes([94,1,profile])
+    p=bytearray(16);p[6:8]=(1329).to_bytes(2,'big');p[8:11]=bytes([94,1,profile])
     return bytes.fromhex('02010611ff')+encrypt_command(bytes(p))
 
 def opts(**kwargs):
@@ -163,3 +163,17 @@ class ManufacturerProfileTests(unittest.TestCase):
         d={int.from_bytes(a[:2],'little'):a[2:],int.from_bytes(b[:2],'little'):b[2:]}
         self.assertEqual(len(d),2)
         with self.assertRaises(ValueError): manufacturer_profile(d)
+
+
+class OriginalDexOffsetRegressionTests(unittest.TestCase):
+    def test_fixed_independent_ciphertext(self):
+        # Constructed reference, not hardware: plaintext
+        # 00000100000005315e012103cf02ffff, AES/CBC/NoPadding
+        # Key and zero IV checked against Lne0.<clinit>/q.
+        # Bytes 1:3 deliberately differ from the actual voltage.
+        r=decode_profile_block(bytes.fromhex('234c0b32a73abccd553b2c0a6d9d6eb0'))
+        self.assertEqual(r['voltage_v'],13.29)
+        self.assertEqual(r['soc_percent'],94)
+        self.assertEqual(r['profile'],0x21)
+        self.assertEqual(r['crank_voltage_v'],9.75)
+        self.assertEqual(r['crank_status_raw'],2)

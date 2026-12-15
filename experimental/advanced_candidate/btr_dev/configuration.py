@@ -17,12 +17,15 @@ def decode_profile_block(block):
     if not isinstance(block,bytes) or len(block)!=16:
         raise ValueError('Expected sixteen encrypted manufacturer bytes')
     plain=decrypt_notification(block)
-    voltage=int.from_bytes(plain[1:3],'big')/100
+    # Lx4.onScanResult 0003/0009/0112: substring(12,16).
+    voltage=int.from_bytes(plain[6:8],'big')/100
     soc,status,profile=plain[8:11]
     if not 0<voltage<=40.95 or soc>100 or status not in (0,1,2) or not valid_profile(profile):
         raise ValueError('Unrecognized advertisement candidate')
     return {'profile':profile,'profile_hex':f'{profile:02x}','voltage_v':voltage,
             'soc_percent':soc,'status_raw':status,'ciphertext_hex':block.hex(),
+            'crank_voltage_v':int.from_bytes(plain[11:13],'big')/100,
+            'crank_status_raw':plain[13],
             'hardware_validated':False}
 
 def raw_profile(raw):

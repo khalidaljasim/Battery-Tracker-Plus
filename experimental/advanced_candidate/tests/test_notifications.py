@@ -15,8 +15,10 @@ class NotificationTests(unittest.TestCase):
         self.assertEqual(periodic(cfg,{},50,1,13,1000,soc_alarm=True)[0],[])
     def test_abnormal_exact_voltage_and_status(self):
         cfg=settings(abnormal_enabled=True,abnormal_hours=1)
-        for v,s in ((6,2),(18,2),(10,1),(10,0),(10,True),(float('nan'),2)):
+        for v,s in ((5.99,2),(18.01,2),(10,1),(10,0),(10,True),(float('nan'),2)):
             self.assertEqual(abnormal(cfg,{},dict(status_raw=s,voltage_v=v,timestamp_raw=1),1000)[0],[])
+        for v in (6,18):
+            self.assertEqual(len(abnormal(cfg,{},dict(status_raw=2,voltage_v=v,timestamp_raw=1),1000)[0]),1)
         sample=dict(status_raw=2,voltage_v=6.01,timestamp_raw=1)
         e,h=abnormal(cfg,{},sample,1000)
         self.assertEqual(len(e),1)

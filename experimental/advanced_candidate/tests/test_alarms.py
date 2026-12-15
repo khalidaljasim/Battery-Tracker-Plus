@@ -12,6 +12,8 @@ class AlarmTests(unittest.TestCase):
         e,h=evaluate(s,h,60,1299)
         self.assertEqual(e,[])
         e,h=evaluate(s,h,60,1300)
+        self.assertEqual(e,[])
+        e,h=evaluate(s,h,60,1301)
         self.assertEqual(len(e),1)
         self.assertEqual(e[0]['threshold_percent'],60)
         self.assertEqual(e[0]['coalesced_thresholds_percent'],[60,80])
@@ -19,7 +21,7 @@ class AlarmTests(unittest.TestCase):
         for pair in ([80,60],[60,60],[False,80],[60,101]):
             with self.assertRaises(ValueError): validate_settings(True,pair)
         s=validate_settings(True,[60,80])
-        for value in (None,True,101,-1,float('nan')):
+        for value in (None,True,0,101,-1,float('nan')):
             self.assertEqual(evaluate(s,{},value,1000),([] ,{}))
 
     def test_upper_then_lower_escalation(self):
@@ -31,6 +33,8 @@ class AlarmTests(unittest.TestCase):
         e,h=evaluate(s,h,70,1002)
         self.assertEqual(e,[])
         e,h=evaluate(s,h,60,1301)
+        self.assertEqual(e,[])
+        e,h=evaluate(s,h,60,1302)
         self.assertEqual([x['threshold_percent'] for x in e],[60])
         e,h=evaluate(s,h,50,2000)
         self.assertEqual(e,[])

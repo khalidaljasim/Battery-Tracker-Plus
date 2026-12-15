@@ -3,6 +3,8 @@ No tracker writes. Events are one per threshold per low episode, with
 a persisted five-minute minimum interval across re-entries. Simultaneous
 eligible thresholds are coalesced into one event, lowest threshold first;
 this is an explicit HA delivery policy, not a verified APK branch.
+APK excludes zero SOC from this notification path and requires elapsed >300 s.
+A zero reading does not rearm or clear previously latched alarms.
 """
 import math
 
@@ -15,7 +17,7 @@ def validate_settings(enabled, thresholds):
 
 def evaluate(settings, sent, soc, now):
     if (not settings['enabled'] or type(soc) not in (int,float) or not math.isfinite(soc)
-            or not 0<=soc<=100 or type(now) not in (int,float) or not math.isfinite(now) or now<0):
+            or not 0<soc<=100 or type(now) not in (int,float) or not math.isfinite(now) or now<0):
         return [],dict(sent)
     updated=dict(sent)
     events=[]
@@ -30,7 +32,7 @@ def evaluate(settings, sent, soc, now):
             continue
         if previous is not None and previous>=0:
             continue
-        if previous is not None and now-(-previous-1)<300:
+        if previous is not None and now-(-previous-1)<=300:
             continue
         updated[key]=now
         events.append({'threshold_index':index+1,'threshold_percent':threshold,
