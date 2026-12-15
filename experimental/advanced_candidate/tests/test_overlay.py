@@ -1,3 +1,4 @@
+import json
 import tempfile
 import unittest
 from pathlib import Path
@@ -7,6 +8,7 @@ class OverlayTests(unittest.TestCase):
     def fixture(self, directory):
         p=Path(directory)/'custom_components/bm7';p.mkdir(parents=True)
         (p/'manifest.json').write_text('{"domain":"bm7"}')
+        (p/'const.py').write_text('VERSION = "1.0.3"\n')
         (p/'coordinator.py').write_text('import time\nclass Coordinator:\n    def __init__(self):\n        self.poll_stats = PollStats()\n    async def _async_update_data(self) -> dict:\n        return {}\n')
         (p/'__init__.py').write_text('from .coordinator import BM7DataUpdateCoordinator\nasync def setup(hass,entry,coordinator):\n    entry.runtime_data = BM7Data(coordinator)\n    entry.async_on_unload(entry.add_update_listener(async_reload_entry))\n    return True\nasync def unload(hass,entry):\n    unload_ok: bool = await hass.config_entries.async_unload_platforms(entry, PLATFORMS)\n')
         (p/'sensor.py').write_text('async def setup(coordinator,async_add_entities):\n    entities=[]\n    async_add_entities(entities)\n')
@@ -14,6 +16,8 @@ class OverlayTests(unittest.TestCase):
     def test_overlay_local(self):
         with tempfile.TemporaryDirectory() as d:
             p=self.fixture(d);apply(d)
+            self.assertEqual(json.loads((p/'manifest.json').read_text())['version'],'1.0.4-beta.12')
+            self.assertIn('VERSION = "1.0.4-beta.12"',(p/'const.py').read_text())
             self.assertIn('async with self.operation_lock', (p/'coordinator.py').read_text())
             self.assertIn('await setup_manager(coordinator)',(p/'__init__.py').read_text())
             self.assertIn('await coordinator.advanced_manager.restore_history_schedule()', (p/'__init__.py').read_text())
