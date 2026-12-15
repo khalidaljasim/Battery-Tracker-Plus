@@ -29,10 +29,14 @@ class AdvancedManager:
         self._history_auto_import = False
         self._schedule_lock = asyncio.Lock()
         self.journey_candidate = {}
+        self.journey_points = {}
 
     async def load(self):
         data = await self.storage.async_load()
         if isinstance(data, dict):
+            points = data.get('journey_points', {})
+            if isinstance(points,dict) and len(points)<=MAX_HISTORY_RECORDS:
+                self.journey_points = points
             latest = data.get('latest', data)
             candidates = data.get('last_candidate', {})
             latest = latest if isinstance(latest, dict) else {}
@@ -131,7 +135,7 @@ class AdvancedManager:
             return record
 
     async def _save(self):
-        await self.storage.async_save({'latest':self.latest,'last_candidate':self.last_candidate,'history_candidate':self.history_candidate,'journey_candidate':self.journey_candidate,'history_schedule':self._history_schedule_saved})
+        await self.storage.async_save({'latest':self.latest,'last_candidate':self.last_candidate,'history_candidate':self.history_candidate,'journey_candidate':self.journey_candidate,'journey_points':self.journey_points,'history_schedule':self._history_schedule_saved})
 
     def read(self, kind, *, candidate=False):
         return (self.last_candidate if candidate else self.latest).get(kind)
@@ -155,15 +159,38 @@ class AdvancedManager:
             previous_latest = dict(self.latest)
             previous_candidates = dict(self.last_candidate)
             previous_journeys = self.journey_candidate
+            previous_points = self.journey_points
+            points = dict(previous_points)
             journeys = dict(previous_journeys)
             if first_timestamp is not None:
-                for trip in report['decoded']['trips']:
+                from .history import Record,reconstruct_trips
+                from dataclasses import asdict
+                for row in report['decoded']['records']:
+                    stamp = row.get('timestamp')
+                    if stamp is None:
+                        continue
+                    existing = points.get(stamp)
+                    if existing is not None and existing['raw_hex'] != row['raw_hex']:
+                        raise ValueError('Conflicting journey candidate timestamp')
+                    points[stamp] = row
+                if len(points)>MAX_HISTORY_RECORDS:
+                    raise ValueError('Journey point archive capacity exceeded')
+                ordered = []
+                for stamp,row in sorted(points.items()):
+                    fields = dict(row)
+                    fields['timestamp'] = datetime.fromisoformat(stamp)
+                    if fields.get('gap_timestamp_candidate'):
+                        fields['gap_timestamp_candidate'] = datetime.fromisoformat(fields['gap_timestamp_candidate'])
+                    ordered.append(Record(**fields))
+                all_trips = json.loads(json.dumps([asdict(t) for t in reconstruct_trips(tuple(ordered))],default=lambda x:x.isoformat()))
+                for trip in all_trips:
                     key = trip['start'] + '/' + trip['end']
                     journeys.setdefault(key, {**trip, 'source_capture':record.get('received_at'),
                         'timestamps_hardware_validated':False})
                 if len(journeys) > MAX_HISTORY_RECORDS:
                     raise ValueError('Candidate journey archive capacity exceeded')
             self.journey_candidate = journeys
+            self.journey_points = points
             updated={**record,'report':report}
             self.last_candidate['history']=updated
             if self.latest.get('history') == record:
@@ -174,6 +201,7 @@ class AdvancedManager:
                 self.latest = previous_latest
                 self.last_candidate = previous_candidates
                 self.journey_candidate = previous_journeys
+                self.journey_points = previous_points
                 raise
             self.notify()
             return report
@@ -333,7 +361,13 @@ class AdvancedManager:
             try:
                 # The APK requests a ten-record overlap; only ten records
                 # have been demonstrated on hardware. Preserve raw evidence.
-                record = await self.run('history', enable=True, history_records=10)
+                count = 10
+                if self._history_auto_import and self.history_candidate:
+                    from .sync import plan_history
+                    now = datetime.now(self._history_zone)
+                    latest = max(datetime.fromisoformat(k) for k in self.history_candidate)
+                    count = plan_history(now,latest,cap=60)['requested_count']
+                record = await self.run('history', enable=True, history_records=count)
                 if self._history_auto_import:
                     self._history_result = await self._import_scheduled_record(record)
                     continue

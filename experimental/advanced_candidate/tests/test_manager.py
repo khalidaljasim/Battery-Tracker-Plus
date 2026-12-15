@@ -266,3 +266,14 @@ class ManagerTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(report['missing_slots_candidate'],2)
         self.assertFalse(report['coverage_guaranteed'])
         self.assertEqual(self.calls,[])
+
+    async def test_journey_across_two_captures(self):
+        from datetime import datetime,timezone,timedelta
+        anchor=datetime(2026,1,1,tzinfo=timezone.utc)
+        for payload,stamp in [(bytes.fromhex('5325e1525325e150'),anchor),
+                              (bytes.fromhex('5325e1505325e15400030005'),anchor+timedelta(minutes=2))]:
+            self.client.frames=[encode_blocks(bytes.fromhex('d155050002')),encode_blocks(payload+bytes.fromhex('fffefe'))]
+            await self.manager.run('history',enable=True,history_records=10,timeout=.1)
+            await self.manager.analyze_history(payload,first_timestamp=stamp,newest_first=False)
+        self.assertEqual((await self.manager.journey_summary())['journey_count_candidate'],1)
+        self.assertEqual((await self.manager.journey_summary())['total_duration_seconds_candidate'],240)

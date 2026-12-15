@@ -36,7 +36,22 @@ class Trip:
     duration_seconds: int
 
 
-def decode_records(payload: bytes, *, newest_first: bool, first_timestamp: datetime | None = None) -> tuple[Record, ...]:
+def apk_gap_reference(epoch_seconds, observed_at, local_zone):
+    """Lbg;.d 0189–01b5: floor epoch to minute, reject future/equal,
+    subtract one minute when local minute is even. Return UTC candidate."""
+    if observed_at.utcoffset() is None or local_zone is None:
+        raise ValueError('Explicit observation time and app timezone required')
+    if type(epoch_seconds) is not int or not 0 < epoch_seconds <= 0x7fffffff:
+        raise ValueError('Invalid signed-range gap epoch')
+    stamp = datetime.fromtimestamp(epoch_seconds//60*60,timezone.utc)
+    if stamp >= observed_at:
+        raise ValueError('Gap timestamp is not earlier than observation')
+    if stamp.astimezone(local_zone).minute % 2 == 0:
+        stamp -= timedelta(minutes=1)
+    return stamp
+
+
+def decode_records(payload: bytes, *, newest_first: bool, first_timestamp: datetime | None = None, gap_observed_at: datetime | None = None) -> tuple[Record, ...]:
     """Parse an explicitly extracted history payload, not raw BLE traffic.
 
     The optional anchor is caller-supplied and applies to the first physical
@@ -77,6 +92,21 @@ def decode_records(payload: bytes, *, newest_first: bool, first_timestamp: datet
             motion_a = int.from_bytes(extension[:2], 'big')
             motion_b = int.from_bytes(extension[2:], 'big')
             raw += extension
+        elif kind in ('power_gap','power_gap_start') and newest_first and first_timestamp is not None and gap_observed_at is not None:
+            if offset+4 > len(payload):
+                raise ValueError('Missing power-gap epoch extension')
+            epoch = int.from_bytes(payload[offset:offset+4],'big')
+            corrected = apk_gap_reference(epoch,gap_observed_at,first_timestamp.tzinfo)
+            if timestamp is not None and corrected > timestamp:
+                raise ValueError('Gap candidate would reverse history ordering')
+            raw += payload[offset:offset+4]
+            offset += 4
+            if data['soc_percent'] > 100:
+                raise ValueError('Invalid history percentage')
+            results.append(Record(index,raw.hex(),kind,data['voltage_v'],data['soc_percent'],data['temperature_c'],flags,
+                timestamp=corrected,gap_epoch_seconds_raw=epoch,gap_timestamp_candidate=corrected))
+            timestamp = corrected + step
+            continue
         elif kind not in ('measurement', 'engine_start'):
             # The app's special gap records may consume extra records. We do
             # not guess how many: preserve the remainder as one unresolved span.
@@ -151,4 +181,8 @@ def decode_crank_transfer(payload: bytes) -> dict:
     values = [int(packed[i:i+3], 16) for i in range(0,len(packed),3)]
     if 4095 in values:
         raise ValueError('Unexpected curve control value')
-    return {**header, 'no_data': False, 'curve_voltage_v': [v/100 for v in values if v], 'zero_samples_removed': values.count(0), 'unparsed_header_extension_hex': payload[12:start].hex()}
+    curve = [v/100 for v in values if v]
+    return {**header, 'no_data': False, 'curve_voltage_v': curve,
+            'curve_sample_count':len(curve),'curve_min_v':min(curve,default=None),
+            'curve_max_v':max(curve,default=None),
+            'event_timestamp_candidate_utc':datetime.fromtimestamp(header['timestamp_raw'],timezone.utc).isoformat() if 0 < header['timestamp_raw'] <= 0x7fffffff else None, 'zero_samples_removed': values.count(0), 'unparsed_header_extension_hex': payload[12:start].hex()}

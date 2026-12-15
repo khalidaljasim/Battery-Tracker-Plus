@@ -63,7 +63,8 @@ def replay(report: dict, *, history_payload: bytes | None = None,
                 or any(payload[len(history_payload)+3:])):
             raise ValueError('Extracted history must match the complete captured body and terminal padding')
         records = decode_records(history_payload, newest_first=newest_first,
-                                 first_timestamp=first_timestamp)
+                                 first_timestamp=first_timestamp,
+                                 gap_observed_at=datetime.fromisoformat(report['command_started_at']) if first_timestamp is not None and report.get('command_started_at') else None)
         output['decoded'] = {'records': [asdict(record) for record in records],
                              'trips': [asdict(trip) for trip in reconstruct_trips(records)],
                              'anchor_source': 'caller_supplied' if first_timestamp else 'unknown',

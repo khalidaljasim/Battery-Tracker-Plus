@@ -1,73 +1,141 @@
-# Experimental Battery Tracker Plus candidate
-
-This directory contains the standalone protocol toolkit, guarded Home Assistant overlay, build tools and regression tests. It is not automatically loaded by Home Assistant. The normal integration remains unchanged.
-
-## Local verification
-
-From this directory, install requirements in a virtual environment and run:
-
-```sh
-python -m pip install -r requirements.txt
-python -m unittest discover -s tests -v
-```
-
-The suite includes synthetic transport tests and fixtures derived from observed hardware responses. Run the full suite on the exact revision before deployment.
-
-## Build for controlled validation
-
-The overlay identifies this experimental build as version `1.0.4-beta.11`. Always record the immutable Git commit and package SHA-256 as well. The core manifest is unchanged. Tracker identity is derived from the exact Battery Tracker+ advertisement; local battery calculation profile is not detected chemistry. No existing battery profile, entry ID or entity ID is rewritten.
-
-Use a disposable checkout of the existing development branch with persistent PollStats. From this directory run:
-
-```sh
-python build_candidate.py /path/to/repository /path/to/bm7.zip
-```
-
-The builder copies the integration, applies a guarded overlay, compiles and packages it. It does not install or publish. Review resulting changes and validate in a real Home Assistant environment before deployment. Existing entry IDs, battery polling intervals and dashboards must be preserved.
-
-The overlay adds admin-only experimental capture, summary, read and history analysis services; per-entry shared locking; persistent latest captures and candidate diagnostic sensors disabled by default. No advanced requests run periodically. Capture requires explicit opt-in. Charging stages additionally require separate active-test approval and physical supervision; do not execute them until the procedure is established. No clock, erase, reset, chemistry, calibration, lock or unlock commands are included.
-
-Historical transfer boundaries, request parameters, timestamps, power-gap handling, event semantics, duration and ripple units remain unverified on hardware. The history analyzer requires a manually verified payload and optional independently established timestamp anchor. It does not backfill the HA recorder. Candidate results are not validated battery-health measurements.
-
-## Validation sequence
-
-1. Run original repository tests and the experimental suite. Build against the full pinned source and verify HA dependencies, service schemas and lifecycle.
-2. Back up HA and install only after approval. Check existing telemetry and persistent diagnostics, session cleanup, and reload behavior.
-3. Capture version, history and cranking independently using the admin-only service. Preserve notification boundaries and raw evidence locally, and compare against the official mobile app in mutually exclusive sessions.
-4. Use real responses to resolve unknown protocol behavior before implementing automatic synchronization or publishing a stable release. HACS and full HA runtime validation remain pending.
+import asyncio
+from datetime import datetime, timezone, timedelta
+import tempfile
+import unittest
+from pathlib import Path
+from btr_dev.protocol import encrypt_command, decrypt_notification, telemetry
+from btr_dev.history import decode_records, reconstruct_trips, decode_crank_transfer
+from btr_dev.capture import capture_session, Capture
+from btr_dev.store import CaptureStore
 
 
-## Parameterized history validation candidate
+def encode_blocks(raw):
+    raw = raw + bytes((-len(raw)) % 16)
+    return b''.join(encrypt_command(raw[i:i+16]) for i in range(0,len(raw),16))
 
-History capture requires an explicit integer `history_records` from 1 to 51840. For an initial bounded probe use 10. The request count is encoded at offsets 6–8, big-endian, with offsets 3–5 zero in this candidate. This is a static-audit-derived request format, not hardware-validated synchronization. The CLI accepts `--history-records 10`. The service requires `history_records: 10` alongside administrator opt-in. Firmware replay adds a version candidate and retains raw bytes. Replay retains recorded notification offsets; older reports without offsets report unknown timing. Actual version and empty history/cranking responses have been obtained on two trackers. An incorrectly encoded Ducati history request produced a CA80 header and 207 notifications before disconnection and timeout. Non-empty measurement candidates exist, but a complete bounded history transfer, timestamps and positive cranking responses remain unvalidated. No automatic synchronization or active charging tests are enabled.
+class ProtocolTests(unittest.TestCase):
+    def test_observed_live(self):
+        for encrypted,voltage,soc,temp in [('8981b8da342ae43c31e9f08a546fc0ff',13.29,94,24),('0f20d70c3d0bbb1183374e48cd8a3939',13.27,90,21)]:
+            data=telemetry(decrypt_notification(bytes.fromhex(encrypted)))
+            self.assertEqual((data['voltage_v'],data['soc_percent'],data['temperature_c']),(voltage,soc,temp))
 
-## Corrected history and capture reliability candidate
+    def test_history_flags_and_trip(self):
+        now=datetime(2026,1,1,tzinfo=timezone.utc)
+        # Synthetic: start, ordinary reading, stop, two raw motion counters.
+        records=decode_records(bytes.fromhex('5325e1525325e1505325e15400030005'), newest_first=False,first_timestamp=now)
+        self.assertEqual([x.kind for x in records],['engine_start','measurement','engine_stop'])
+        self.assertEqual((records[-1].motion_a_raw,records[-1].motion_b_raw),(3,5))
+        self.assertEqual(reconstruct_trips(records)[0].duration_seconds,240)
 
-The static audit indicates a big-endian three-byte count at offsets 6–8. A ten-record request is `D1550500000000000A`. The earlier little-endian encoding is superseded. The corrected format is not hardware-validated yet. Host-side capture bounds and a conservative header mismatch stop protect against excessive acquisition; they do not prove device-side transfer limits. Remote disconnect, timeout, cancellation and cleanup errors remain distinct. Cancellation during acquisition retains bounded partial frames and re-raises cancellation after saving in the manager; repeated cancellation or storage failure may prevent persistence. Replay retains the source outcome and suppresses decoded diagnostics for failed acquisitions. The firmware version candidate sensor is disabled by default and uses persisted successful capture evidence, without automatic Bluetooth traffic. Absolute timestamps, history transfer completion and charging units remain unverified. No APK or private capture dataset is published.
+    def test_newest_first(self):
+        now=datetime(2026,1,1,tzinfo=timezone.utc)
+        records=decode_records(bytes.fromhex('5325e154000300055325e1505325e152'), newest_first=True,first_timestamp=now)
+        self.assertEqual(reconstruct_trips(records)[0].start,now-timedelta(minutes=4))
 
-## Beta 2
-Battery voltage and chemistry selection is available regardless of state algorithm. These are local calculation profiles, not tracker configuration writes. Unsupported voltage/type combinations are rejected. Firmware diagnostics project the last successful candidate, with latest acquisition outcome and errors separately exposed. Beta 1 hardware observations demonstrated ten-record big-endian history requests on two trackers. Absolute timestamps and sample ordering remain unverified; no automatic history synchronization is enabled.
+    def test_power_gap_preserves_raw(self):
+        raw=bytes.fromhex('5325e1525325e151123456785325e15400030005')
+        records=decode_records(raw,newest_first=False,first_timestamp=datetime.now(timezone.utc))
+        self.assertEqual(records[-1].kind,'power_gap')
+        self.assertEqual(records[-1].raw_hex,raw[4:].hex())
+        self.assertEqual(records[-1].gap_epoch_seconds_raw,0x12345678)
+        self.assertEqual(records[-1].gap_timestamp_candidate.timestamp(),(0x12345678//60)*60)
+        self.assertEqual(reconstruct_trips(records),())
 
-## Beta 3 — historical framing and planning
-The ordinary ten-record framing demonstrated on both physical trackers is recognized automatically only when the explicitly bounded request, count, ordinary records, terminal marker and padding agree. Later live notifications are excluded. Event/gap variants remain unresolved. No absolute timestamps are assigned. The offline planner follows the APK Lbg;.i observed minute alignment, 120000 ms divisor, ten-record overlap and 51840 ceiling; it defaults to the hardware-tested ten-record cap. The initial/no-history branch and boundary arithmetic are not claimed equivalent to the app. Rejected notifications retain a bounded prefix within the acquisition budget. Trip counts without an anchor remain unavailable. No device configuration writes, clock synchronization, automatic requests or recorder backfill.
+    def test_invalid_history(self):
+        for raw in ('1234','5325e154','532ff150'):
+            with self.subTest(raw=raw),self.assertRaises(ValueError):
+                decode_records(bytes.fromhex(raw),newest_first=True)
 
-## Beta 4 — timestamp reference and candidate reconciliation
-APK 1.4.4 Lbg;.i offsets 0038–0062 stores an aligned reference in g. Lo7.run 02c1–02c3 passes g into Lbg;.d, whose ordinary-record branch 011f–0124 subtracts record position times 120000 ms. The no-history branch 0064–0078 uses 51840. The gap branches 0189–01e9 consume additional bytes and adjust time; these are deliberately not automatically interpreted. The new offline reference helper and explicit ordinary timestamp candidate implement the ordinary path only. A command-start reference is exposed as candidate metadata, not assigned to measurement entities or used as verified tracker time. Candidate reconciliation requires explicit reference provenance, preserves identical overlaps and rejects conflicting records atomically. It is not wired to automatic HA synchronization or recorder persistence. No device writes are added.
+    def test_crank(self):
+        data=bytes.fromhex('d155030003e8007800000001fffffe3e8532200000fffefe')
+        decoded=decode_crank_transfer(data)
+        self.assertEqual(decoded['curve_voltage_v'],[10,13.3,5.12])
+        self.assertEqual(decoded['duration_raw'],120)
+        self.assertEqual(decoded['zero_samples_removed'],1)
+        self.assertEqual(decode_crank_transfer(bytes.fromhex('d15503ff')),{'no_data':True})
+        with self.assertRaises(ValueError): decode_crank_transfer(data[:-3])
 
-## Beta 5–6 — persistent candidate reconciliation
-Beta 5 adds a persistent ordinary candidate archive. Beta 6 exposes the manager operation through admin-only response service `bm7.experimental_reconcile_history`. Preview is the default; persistence requires `commit: true`. Supply a timezone-aware ISO 8601 reference and provenance. No Bluetooth traffic, recorder backfill or automatic synchronization is introduced. Timestamp semantics remain unvalidated on hardware. Full HA runtime validation is required.
+    def test_capture_limit(self):
+        capture=Capture('history',max_bytes=16)
+        capture.feed(encode_blocks(bytes.fromhex('d155050001')))
+        capture.feed(bytes(16))
+        self.assertEqual(capture.outcome,'limit')
 
-## Beta 7 — archive retrieval and bounded synchronization preview
-Admin-only `bm7.experimental_history_archive` provides newest-first pages of up to 500 candidate rows; pass the returned next_before cursor to continue. `bm7.experimental_plan_history` uses the previously audited APK Lbg;.i count calculation (two-minute divisor, ten-record overlap, 51840 ceiling) with a local cap of ten, using the newest stored candidate timestamp. Neither service initiates BLE traffic or writes storage or the HA recorder. Candidate timestamps, event gaps and sample cadence remain unvalidated. The archive is not a guaranteed complete history and no automatic synchronization is enabled.
+    def test_store(self):
+        capture=Capture('history')
+        capture.feed(encode_blocks(bytes.fromhex('d155050001')))
+        capture.feed(encode_blocks(bytes.fromhex('5325e150fffefe')))
+        with tempfile.TemporaryDirectory() as d:
+            store=CaptureStore(Path(d)/'captures.sqlite')
+            self.assertTrue(store.save('Ducati',capture.export()))
+            self.assertFalse(store.save('Ducati',capture.export()))
+            self.assertTrue(store.save('Honda',capture.export()))
+            store.close()
+            store=CaptureStore(Path(d)/'captures.sqlite')
+            self.assertEqual(len(store.list('Ducati')),1)
+            self.assertEqual(len(store.list('Honda')),1)
+            store.close()
 
-## Combined Beta 9–10 candidate (Beta 8 unresolved)
-Explicit admin opt-in enables a per-entry delayed periodic ten-record capture through `bm7.experimental_history_schedule`. Default 1800 seconds, range 900–86400. Busy polling is skipped, failures wait for the next interval, and unloading stops the task. The schedule is intentionally not persisted; automatic import is disabled. Only the latest attempt and last candidate are retained as before. `bm7.experimental_journey_summary` reports candidates from the latest explicitly anchored analysis; trip pairing now rejects non-contiguous timestamps. No automatic journey database, gap timestamp correction, or recorder backfill. APK Lbg;.d ordinary engine event and motion extensions remain the basis for existing event decoding; gap variants are not resolved. Runtime and hardware testing required before use.
+class FakeClient:
+    def __init__(self,frames):
+        self.frames=frames
+        self.services=self
+        self.properties=['write']
+        self.operations=[]
+    def get_characteristic(self,uuid): return self
+    async def start_notify(self,uuid,callback):
+        self.operations.append('subscribe')
+        self.callback=callback
+        # A startup notification that must not start an experimental session.
+        callback(None,encode_blocks(bytes.fromhex('d155050000')))
+    async def write_gatt_char(self,char,data,*,response):
+        self.operations.append(('write',decrypt_notification(data).rstrip(b'\0'),response))
+        for frame in self.frames: self.callback(None,frame)
+    async def stop_notify(self,uuid): self.operations.append('unsubscribe')
 
-## Beta 11 — audit corrections
-Replay now honors the requested history count and requires the caller-supplied history to match the complete framed body (not an arbitrary substring). Candidate timestamps use UTC arithmetic. Explicit anchored history analysis persists deduplicated journey candidates across captures and restarts, with bounded capacity and rollback on storage errors; existing beta 10 analyses remain readable. Scheduled acquisition reports transport/cleanup errors and warns for intervals exceeding the nominal ten-record coverage. It remains opt-in, nonpersistent, and does not import automatically. APK Lbg;.d 0189–01e9 and 0338–04a6 reveal conditional power-gap extensions; exact reconstruction is unresolved and still deliberately stops at such records. No recorder backfill or active charging changes.
+class TransportTests(unittest.IsolatedAsyncioTestCase):
+    async def test_capture(self):
+        client=FakeClient([encode_blocks(bytes.fromhex('d155050001')),encode_blocks(bytes.fromhex('5325e150fffefe'))])
+        report=await capture_session(client,'history',explicitly_enabled=True,history_records=10,timeout=.1)
+        self.assertEqual(report['outcome'],'end_marker_candidate')
+        self.assertEqual(client.operations,['subscribe',('write',bytes.fromhex('d1550500000000000a'),True),'unsubscribe'])
+        self.assertEqual(len(report['frames_hex']),2)
+    async def test_timeout(self):
+        client=FakeClient([])
+        report=await capture_session(client,'history',explicitly_enabled=True,history_records=10,timeout=.01)
+        self.assertEqual(report['outcome'],'timeout')
+        self.assertEqual(client.operations[-1],'unsubscribe')
+    async def test_opt_in(self):
+        client=FakeClient([])
+        with self.assertRaises(PermissionError): await capture_session(client,'history')
+        self.assertEqual(client.operations,[])
+    async def test_crank_empty(self):
+        client=FakeClient([encode_blocks(bytes.fromhex('d15503ff'))])
+        report=await capture_session(client,'cranking',explicitly_enabled=True,timeout=.1)
+        self.assertEqual(report['outcome'],'no_data_candidate')
+    async def test_cancellation_cleanup(self):
+        client=FakeClient([])
+        task=asyncio.create_task(capture_session(client,'history',explicitly_enabled=True,history_records=10,timeout=5))
+        await asyncio.sleep(.01)
+        task.cancel()
+        with self.assertRaises(asyncio.CancelledError): await task
+        self.assertEqual(client.operations[-1],'unsubscribe')
 
-## Beta 11 completion revision
-Adds explicit opt-in persistent scheduling and automatic ordinary-record candidate archive import using an explicit app-equivalent timezone. Defaults remain off. Import refuses mixed frames, conflicts, errors and capacity overflow. No catch-up guarantees or HA recorder writes. The nominal 15-minute interval is below the ten-record 20-minute window, but skipped cycles and connectivity failures can still leave gaps. APK Lbg;.d gap branches expose the raw four-byte seconds field and minute-floor candidate for inspection without claiming the conditional anchor correction or record continuation is resolved. Full gap parity, recovery of older missing records, real cranking/charging and configuration parity remain open.
+if __name__=='__main__': unittest.main()
 
-## Beta 11 packaging and coverage repair
-Fixtures now include the actual setup completion hook and assert schedule restoration in the ZIP. The admin-only coverage service reports internal candidate archive gaps; it does not retrieve older missing records or certify timestamps.
+class GapCorrectionTests(unittest.TestCase):
+    def test_apk_even_minute_correction_and_future_rejection(self):
+        from btr_dev.history import apk_gap_reference
+        stamp=datetime(2026,1,1,0,10,tzinfo=timezone.utc)
+        self.assertEqual(apk_gap_reference(int(stamp.timestamp())+20,stamp+timedelta(minutes=2),timezone.utc),stamp-timedelta(minutes=1))
+        with self.assertRaises(ValueError):
+            apk_gap_reference(int(stamp.timestamp()),stamp,timezone.utc)
+
+    def test_gap_reanchor_and_continue(self):
+        stamp=datetime(2026,1,1,0,10,tzinfo=timezone.utc)
+        raw=bytes.fromhex('5325e1505325e151')+int(stamp.timestamp()).to_bytes(4,'big')+bytes.fromhex('5325e150')
+        rows=decode_records(raw,newest_first=True,first_timestamp=stamp+timedelta(minutes=10),gap_observed_at=stamp+timedelta(minutes=12))
+        self.assertEqual(len(rows),3)
+        self.assertEqual(rows[1].timestamp,stamp-timedelta(minutes=1))
+        self.assertEqual(rows[2].timestamp,stamp-timedelta(minutes=3))
+        self.assertEqual(reconstruct_trips(rows),())
