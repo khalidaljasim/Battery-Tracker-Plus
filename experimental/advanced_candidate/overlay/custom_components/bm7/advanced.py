@@ -296,6 +296,24 @@ async def register_services(hass):
                 vol.Optional('timeout',default=45):vol.All(vol.Coerce(float),vol.Range(min=1,max=120))}),
             supports_response=SupportsResponse.ONLY)
 
+    if not hass.services.has_service(DOMAIN,'experimental_observe_history_offset'):
+        async def observe_offset(call):
+            manager=await get_manager(hass,call)
+            try:
+                return await manager.run('history',enable=call.data['enable'],
+                    history_records=call.data['record_count'],
+                    history_start_offset=call.data['start_offset'],
+                    timeout=call.data['timeout'],raw_offset_probe=True)
+            except (ValueError,PermissionError,RuntimeError) as exc:
+                raise HomeAssistantError(str(exc)) from exc
+        hass.services.async_register(DOMAIN,'experimental_observe_history_offset',observe_offset,
+            schema=vol.Schema({vol.Required('entry_id'):str,
+                vol.Required('enable'):vol.In([True]),
+                vol.Required('start_offset'):vol.All(int,vol.Range(min=1,max=10)),
+                vol.Required('record_count'):vol.All(int,vol.Range(min=1,max=10)),
+                vol.Optional('timeout',default=45):vol.All(vol.Coerce(float),vol.Range(min=1,max=45))}),
+            supports_response=SupportsResponse.ONLY)
+
     if not hass.services.has_service(DOMAIN,'experimental_read_profile'):
         async def read_profile(call):
             manager=await get_manager(hass,call)
