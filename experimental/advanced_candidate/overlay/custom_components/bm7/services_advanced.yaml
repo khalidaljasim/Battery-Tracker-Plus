@@ -208,10 +208,14 @@ experimental_journey_summary:
 
 experimental_history_coverage:
   name: Candidate history coverage
-  description: Identify missing nominal sample slots without initiating Bluetooth traffic.
+  description: Report archived gaps, scheduled acquisition evidence and optional uncovered tail without Bluetooth traffic or archive changes.
   fields:
     entry_id:
       required: true
+      selector:
+        text:
+    through:
+      description: Optional ISO 8601 coverage endpoint with timezone offset, not earlier than the latest archived candidate.
       selector:
         text:
 
