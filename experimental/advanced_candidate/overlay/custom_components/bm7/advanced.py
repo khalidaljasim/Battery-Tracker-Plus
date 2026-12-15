@@ -204,11 +204,12 @@ async def register_services(hass):
         async def coverage(call):
             manager = await get_manager(hass,call)
             try:
-                return await manager.history_coverage()
+                through = datetime.fromisoformat(call.data['through']) if 'through' in call.data else None
+                return await manager.history_coverage(through=through)
             except (ValueError,RuntimeError) as exc:
                 raise HomeAssistantError(str(exc)) from exc
         hass.services.async_register(DOMAIN,'experimental_history_coverage',coverage,
-            schema=vol.Schema({vol.Required('entry_id'):str}),supports_response=SupportsResponse.ONLY)
+            schema=vol.Schema({vol.Required('entry_id'):str,vol.Optional('through'):str}),supports_response=SupportsResponse.ONLY)
 
 
 
