@@ -35,6 +35,16 @@ def capture_request(kind: str, history_records: int | None = None, *, history_st
     return REQUESTS[kind]
 
 
+def validate_raw_offset_probe(kind, history_records, history_start_offset, timeout):
+    """Narrow read-only evidence acquisition; never a general guard bypass."""
+    if (kind != 'history' or type(history_records) is not int
+            or not 1 <= history_records <= 10
+            or type(history_start_offset) is not int
+            or not 1 <= history_start_offset <= 10
+            or not 0 < timeout <= 45):
+        raise ValueError('Raw offset observation requires offset/count 1–10 and timeout <=45 seconds')
+
+
 class CaptureCancelled(asyncio.CancelledError):
     """Cancellation carrying the bounded partial capture after cleanup."""
     def __init__(self, capture):
@@ -56,11 +66,15 @@ class Capture:
     _started: bool = False
     requested_records: int | None = None
     advertised_count: int | None = None
+    raw_offset_probe: bool = False
+    history_start_offset: int = 0
     rejected_notification_bytes: int = 0
     rejected_notification_prefix_hex: str = ''
     rejected_notification_offset_ms: int | None = None
 
     def feed(self, ciphertext: bytes, elapsed_ms: int = 0) -> None:
+        if self.raw_offset_probe and self.outcome != 'pending':
+            return
         if self.outcome in ('limit', 'history_bound_mismatch', 'remote_disconnect'):
             return
         if self._size + len(ciphertext) > self.max_bytes or len(self.frames) >= 16384:
@@ -103,7 +117,9 @@ class Capture:
                 # Keep the whole header in raw frames, not as measurements.
                 count = int.from_bytes(plain[3:5], 'big')
                 self.advertised_count = count
-                if self.requested_records is not None and count > self.requested_records:
+                endpoint_candidate = (self.raw_offset_probe and self.requested_records is not None
+                    and count == self.history_start_offset + self.requested_records)
+                if self.requested_records is not None and count > self.requested_records and not endpoint_candidate:
                     self.outcome = 'history_bound_mismatch'
                     return
                 if count == 0:
@@ -132,13 +148,16 @@ class Capture:
                 'rejected_notification_bytes': self.rejected_notification_bytes,
                 'rejected_notification_prefix_hex': self.rejected_notification_prefix_hex,
                 'rejected_notification_offset_ms': self.rejected_notification_offset_ms,
-                'hardware_validated': False}
+                'hardware_validated': False,
+                **({'raw_offset_probe':True,'history_start_offset':self.history_start_offset,
+                    'max_retained_bytes':self.max_bytes} if self.raw_offset_probe else {})}
 
 
 async def capture_session(client, kind: str, *, explicitly_enabled: bool = False,
                           timeout: float = 45, max_bytes: int = 262144,
                           allow_active_test: bool = False, settle_seconds: float = 0,
-                          history_records: int | None = None, history_start_offset: int = 0) -> dict:
+                          history_records: int | None = None, history_start_offset: int = 0,
+                          raw_offset_probe: bool = False) -> dict:
     """Subscribe before sending one approved request; bound all waits.
 
     The candidate end marker is not a proof of complete transfer. No stop or
@@ -154,12 +173,17 @@ async def capture_session(client, kind: str, *, explicitly_enabled: bool = False
         raise ValueError('Capture limits out of range')
     if not 0 <= settle_seconds <= 5:
         raise ValueError("Invalid observation settling time")
+    if type(raw_offset_probe) is not bool:
+        raise ValueError('Invalid raw offset observation flag')
+    if raw_offset_probe:
+        validate_raw_offset_probe(kind,history_records,history_start_offset,timeout)
     request = capture_request(kind, history_records,history_start_offset=history_start_offset)
     # Bound retained bytes independently of the device header. Allow
     # twelve bytes per logical record, AES padding, header and limited framing overhead.
     if kind == 'history':
         max_bytes = min(max_bytes, 16 + ((12 * history_records + 15) // 16) * 16 + 176)
-    capture = Capture(kind, max_bytes, requested_records=history_records)
+    capture = Capture(kind, max_bytes, requested_records=history_records,
+                      raw_offset_probe=raw_offset_probe,history_start_offset=history_start_offset)
     done = asyncio.Event()
     armed = False
     started = 0.0
