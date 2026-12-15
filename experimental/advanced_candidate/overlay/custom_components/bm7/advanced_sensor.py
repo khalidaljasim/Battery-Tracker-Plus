@@ -2,7 +2,7 @@
 from homeassistant.components.sensor import SensorEntity, SensorDeviceClass
 from homeassistant.const import UnitOfElectricPotential
 from homeassistant.helpers.entity import DeviceInfo, EntityCategory
-from .advanced_toolkit.metrics import METRICS, metric
+from .advanced_toolkit.metrics import ARCHIVE_METRICS, METRICS, metric, metric_attributes
 from .const import DOMAIN
 
 class AdvancedCandidateSensor(SensorEntity):
@@ -36,6 +36,8 @@ class AdvancedCandidateSensor(SensorEntity):
         return self.native_value is not None
     @property
     def extra_state_attributes(self):
+        if self.key in ARCHIVE_METRICS:
+            return metric_attributes(self.manager,self.key)
         kind,_=METRICS[self.key]
         latest=self.manager.read(kind) or {}
         record=(self.manager.read(kind,candidate=True) or {}) if self.key == 'firmware_version_candidate' else latest
