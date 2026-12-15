@@ -3,7 +3,7 @@ import asyncio
 import json
 import logging
 from datetime import datetime, timezone
-from .capture import capture_session, capture_request, CaptureCancelled, REQUESTS
+from .capture import capture_session, capture_request, CaptureCancelled, REQUESTS, validate_raw_offset_probe
 from .report import replay
 from .reconcile import merge_ordinary
 from .protocol import MAX_HISTORY_RECORDS
@@ -19,6 +19,7 @@ class AdvancedManager:
         self.notification_sink = notification_sink
         self._scheduled_crank_result = None
         self.latest = {}
+        self.offset_observation = None
         self.last_candidate = {}
         self.history_candidate = {}
         self._listeners = set()
@@ -76,6 +77,8 @@ class AdvancedManager:
             points = data.get('journey_points', {})
             if isinstance(points,dict) and len(points)<=MAX_HISTORY_RECORDS:
                 self.journey_points = points
+            observation=data.get('offset_observation')
+            self.offset_observation=observation if isinstance(observation,dict) else None
             latest = data.get('latest', data)
             candidates = data.get('last_candidate', {})
             latest = latest if isinstance(latest, dict) else {}
@@ -119,7 +122,7 @@ class AdvancedManager:
     def reopen(self):
         self._closed = False
 
-    async def run(self, kind, *, enable=False, allow_active_test=False, timeout=45, history_records=None, guided=False, history_start_offset=0, scheduled_crank=False):
+    async def run(self, kind, *, enable=False, allow_active_test=False, timeout=45, history_records=None, guided=False, history_start_offset=0, scheduled_crank=False, raw_offset_probe=False):
         if not enable:
             raise PermissionError('Experimental capture requires explicit opt-in')
         if kind not in REQUESTS:
@@ -128,10 +131,18 @@ class AdvancedManager:
             raise PermissionError('Charging stage requires explicit active-test approval')
         if not 0 < timeout <= 120:
             raise ValueError('Invalid timeout')
+        if type(raw_offset_probe) is not bool:
+            raise ValueError('Invalid raw offset observation flag')
+        if raw_offset_probe:
+            validate_raw_offset_probe(kind,history_records,history_start_offset,timeout)
+            if guided or scheduled_crank or allow_active_test:
+                raise ValueError('Raw offset observation is standalone only')
         capture_request(kind, history_records,history_start_offset=history_start_offset)
         async with self.lock:
             if self._closed:
                 raise RuntimeError("Capture manager is closed")
+            if raw_offset_probe and self.guided_status()['next_stage'] != 1:
+                raise RuntimeError('Guided charging sequence in progress')
             if scheduled_crank:
                 if kind != 'cranking' or not self.scheduled_crank_allowed():
                     raise PermissionError('Scheduled crank read not enabled or charging test in progress')
@@ -155,7 +166,7 @@ class AdvancedManager:
                     capture = await capture_session(client, kind, explicitly_enabled=True,
                         allow_active_test=allow_active_test, timeout=timeout,
                         settle_seconds=self.settle_seconds, history_records=history_records,
-                        history_start_offset=history_start_offset)
+                        history_start_offset=history_start_offset,raw_offset_probe=raw_offset_probe)
             except asyncio.CancelledError as exc:
                 cancelled = exc
                 if isinstance(exc, CaptureCancelled):
@@ -177,6 +188,19 @@ class AdvancedManager:
                     record['report'] = replay(capture)
             except (ValueError, KeyError, TypeError) as exc:
                 record['decode_error'] = type(exc).__name__
+            if raw_offset_probe:
+                # Keep the evidence outside ordinary history and candidate storage.
+                record['capture']['raw_offset_probe']=True
+                previous=self.offset_observation
+                self.offset_observation=record
+                try:
+                    await self._save()
+                except BaseException:
+                    self.offset_observation=previous
+                    raise
+                if cancelled is not None:
+                    raise cancelled
+                return record
             previous_latest = dict(self.latest)
             previous_candidates = dict(self.last_candidate)
             self.latest[kind] = record
@@ -214,7 +238,7 @@ class AdvancedManager:
             return record
 
     async def _save(self):
-        await self.storage.async_save({'latest':self.latest,'last_candidate':self.last_candidate,'history_candidate':self.history_candidate,'journey_candidate':self.journey_candidate,'journey_points':self.journey_points,'journey_barriers':self.journey_barriers,'history_schedule':self._history_schedule_saved,'alarm_settings':self.alarm_settings,'alarm_sent':self.alarm_sent,'configuration_attempt':self.configuration_attempt,'notification_settings':self.notification_settings,'notification_state':self.notification_state,'scheduled_attempts':self.scheduled_attempts,'scheduled_attempts_dropped':self.scheduled_attempts_dropped})
+        await self.storage.async_save({'latest':self.latest,'last_candidate':self.last_candidate,'offset_observation':self.offset_observation,'history_candidate':self.history_candidate,'journey_candidate':self.journey_candidate,'journey_points':self.journey_points,'journey_barriers':self.journey_barriers,'history_schedule':self._history_schedule_saved,'alarm_settings':self.alarm_settings,'alarm_sent':self.alarm_sent,'configuration_attempt':self.configuration_attempt,'notification_settings':self.notification_settings,'notification_state':self.notification_state,'scheduled_attempts':self.scheduled_attempts,'scheduled_attempts_dropped':self.scheduled_attempts_dropped})
 
     def guided_status(self):
         remaining = max(0, self._guided_deadline-asyncio.get_running_loop().time())
