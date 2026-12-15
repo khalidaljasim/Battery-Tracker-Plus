@@ -26,6 +26,10 @@ class AdvancedManager:
         self._history_task = None
         self._history_interval = None
         self._history_result = None
+        self.scheduled_attempts = []
+        self.scheduled_attempts_dropped = 0
+        self._history_ledger_dirty = False
+        self._history_ledger_save_error = None
         self._history_schedule_saved = None
         self._history_zone = None
         self._history_auto_import = False
@@ -80,6 +84,10 @@ class AdvancedManager:
             self.last_candidate = {k:v for k,v in candidates.items() if k in REQUESTS and isinstance(v,dict)}
             schedule = data.get('history_schedule')
             self._history_schedule_saved = schedule if isinstance(schedule, dict) else None
+            from .history_ledger import restore
+            self.scheduled_attempts,self.scheduled_attempts_dropped=restore(data.get('scheduled_attempts'),data.get('scheduled_attempts_dropped'))
+            self._history_ledger_dirty=False
+            self._history_ledger_save_error=None
             archive = data.get('history_candidate', {})
             if isinstance(archive,dict) and len(archive)<=MAX_HISTORY_RECORDS:
                 self.history_candidate = archive
@@ -203,7 +211,7 @@ class AdvancedManager:
             return record
 
     async def _save(self):
-        await self.storage.async_save({'latest':self.latest,'last_candidate':self.last_candidate,'history_candidate':self.history_candidate,'journey_candidate':self.journey_candidate,'journey_points':self.journey_points,'history_schedule':self._history_schedule_saved,'alarm_settings':self.alarm_settings,'alarm_sent':self.alarm_sent,'configuration_attempt':self.configuration_attempt,'notification_settings':self.notification_settings,'notification_state':self.notification_state})
+        await self.storage.async_save({'latest':self.latest,'last_candidate':self.last_candidate,'history_candidate':self.history_candidate,'journey_candidate':self.journey_candidate,'journey_points':self.journey_points,'history_schedule':self._history_schedule_saved,'alarm_settings':self.alarm_settings,'alarm_sent':self.alarm_sent,'configuration_attempt':self.configuration_attempt,'notification_settings':self.notification_settings,'notification_state':self.notification_state,'scheduled_attempts':self.scheduled_attempts,'scheduled_attempts_dropped':self.scheduled_attempts_dropped})
 
     def guided_status(self):
         remaining = max(0, self._guided_deadline-asyncio.get_running_loop().time())
@@ -488,6 +496,9 @@ class AdvancedManager:
         return {'running': task is not None and not task.done(),
                 'interval_seconds': self._history_interval,
                 'last_result': self._history_result,
+                'scheduled_attempts_retained':len(self.scheduled_attempts),
+                'scheduled_attempts_dropped':self.scheduled_attempts_dropped,
+                'scheduled_attempts_save_error':self._history_ledger_save_error,
                 'automatic_import': self._history_auto_import,
                 'restart_persistence': self._history_schedule_saved is not None,
                 'timestamps_hardware_validated': False, 'coverage_guaranteed': False}
@@ -545,6 +556,8 @@ class AdvancedManager:
                 if self._history_task is task:
                     self._history_task = None
             self._history_auto_import = False
+            async with self.lock:
+                await self._flush_history_attempts_locked()
             if not preserve:
                 async with self.lock:
                     previous = self._history_schedule_saved
@@ -598,37 +611,77 @@ class AdvancedManager:
             self._scheduled_crank_result=type(exc).__name__
             _LOGGER.warning('Scheduled crank read failed',exc_info=True)
 
-    async def _history_loop(self):
-        # Deliberately delay first run and never issue catch-up bursts.
-        # An unknown anchor or mixed event transfer cannot be auto-imported.
-        while not self._closed:
-            await asyncio.sleep(self._history_interval)
-            if self._closed:
-                break
-            if self.lock.locked():
-                self._history_result = 'busy_skipped'
-                continue
+    def _append_history_attempt(self,start,end,outcome,requested_count=None):
+        from .history_ledger import attempt,append_attempt
+        row=attempt(start,end,outcome,requested_count)
+        self.scheduled_attempts,self.scheduled_attempts_dropped=append_attempt(
+            self.scheduled_attempts,self.scheduled_attempts_dropped,row)
+        self._history_ledger_dirty=True
+
+    async def _flush_history_attempts_locked(self):
+        if not self._history_ledger_dirty:
+            return
+        try:
+            await self._save()
+        except Exception as exc:
+            self._history_ledger_save_error=type(exc).__name__
+            _LOGGER.warning('Could not persist scheduled acquisition evidence',exc_info=True)
+        else:
+            self._history_ledger_dirty=False
+            self._history_ledger_save_error=None
+
+    async def _history_tick(self,window_start,window_end):
+        # A busy tick is not a measurement and does not initiate a connection.
+        count=None
+        record=None
+        if self._closed:
+            self._history_result='closed_skipped'
+        elif self.lock.locked():
+            self._history_result='busy_skipped'
+        elif self.guided_status()['next_stage']!=1:
+            self._history_result='guided_skipped'
+        else:
             try:
-                # The APK requests a ten-record overlap; only ten records
-                # have been demonstrated on hardware. Preserve raw evidence.
-                count = 10
+                # Existing opt-in experimental import is unchanged.
+                # Capture-only schedules use the established ten-record request.
+                count=10
                 if self._history_auto_import and self.history_candidate:
                     from .sync import plan_history
-                    now = datetime.now(self._history_zone)
-                    latest = max(datetime.fromisoformat(k) for k in self.history_candidate)
-                    count = plan_history(now,latest,cap=60)['requested_count']
-                record = await self.run('history', enable=True, history_records=count)
+                    now=datetime.now(self._history_zone)
+                    latest=max(datetime.fromisoformat(k) for k in self.history_candidate)
+                    count=plan_history(now,latest,cap=60)['requested_count']
+                record=await self.run('history',enable=True,history_records=count)
                 if self._history_auto_import:
-                    self._history_result = await self._import_scheduled_record(record)
+                    self._history_result=await self._import_scheduled_record(record)
                 else:
-                    self._history_result = ('session_error' if record.get('session_error')
+                    self._history_result=('session_error' if record.get('session_error')
                         else 'cleanup_or_transport_error' if (record['capture'].get('notification_cleanup_error')
                             or record['capture'].get('transport_error') or record['capture'].get('invalid_frames'))
                         else record['capture']['outcome'])
-                await self._scheduled_crank_after_history(record)
+            except asyncio.CancelledError:
+                self._history_result='cancelled'
+                self._append_history_attempt(window_start,window_end,self._history_result,count)
+                # Stop flushes the pending row under the shared lock.
+                raise
             except Exception as exc:
-                self._history_result = type(exc).__name__
-                _LOGGER.warning('Scheduled candidate history capture failed', exc_info=True)
+                self._history_result=type(exc).__name__
+                _LOGGER.warning('Scheduled candidate history capture failed',exc_info=True)
+        self._append_history_attempt(window_start,window_end,self._history_result,count)
+        async with self.lock:
+            await self._flush_history_attempts_locked()
+        self.notify()
+        if record is not None:
+            await self._scheduled_crank_after_history(record)
+
+    async def _history_loop(self):
+        # Window covers the actual wait, not a claimed span of tracker records.
+        # No catch-up bursts or fabricated points.
+        while not self._closed:
+            start=datetime.now(timezone.utc)
+            await asyncio.sleep(self._history_interval)
+            if self._closed:
+                break
+            await self._history_tick(start,datetime.now(timezone.utc))
 
     async def _import_scheduled_record(self, record):
         """Archive ordinary complete frames only, using an unverified request-time anchor."""
@@ -676,7 +729,7 @@ class AdvancedManager:
             self.notify()
             return 'candidate_imported'
 
-    async def history_coverage(self):
+    async def history_coverage(self, *, through=None):
         """Identify missing nominal slots between archived candidate timestamps."""
         from datetime import timedelta
         async with self.lock:
@@ -698,7 +751,14 @@ class AdvancedManager:
                         gaps.append({'first_missing':(older+timedelta(minutes=2)).isoformat(),
                             'last_missing':(newer-timedelta(minutes=2)).isoformat(),
                             'missing_slots_candidate':count})
+            from .history_ledger import trailing_uncovered
             return {'archive_count':len(stamps),'missing_slots_candidate':missing,
+                    'trailing_uncovered':trailing_uncovered(stamps,through),
+                    'scheduled_attempts':[dict(row) for row in self.scheduled_attempts],
+                    'scheduled_attempts_dropped':self.scheduled_attempts_dropped,
+                    'scheduled_attempts_save_error':self._history_ledger_save_error,
+                    'scheduled_windows_are_record_coverage':False,
+                    'interior_gaps_truncated':len(gaps)==100 and missing>sum(row['missing_slots_candidate'] for row in gaps),
                     'irregular_intervals':irregular,'gaps':gaps,
                     'coverage_guaranteed':False,'timestamps_hardware_validated':False}
 
