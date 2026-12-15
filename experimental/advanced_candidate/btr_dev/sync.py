@@ -62,14 +62,14 @@ def ordinary_history_span(report: dict) -> bytes | None:
 
 def apk_request_reference(now: datetime) -> datetime:
     """Lbg;.i 0038-0062: truncate epoch milliseconds to minute,
-    then subtract one minute when the local formatted minute is odd.
+    then subtract one minute when the local formatted minute is even.
     This is a request-time reference, not proof of tracker clock alignment.
     """
     if now.utcoffset() is None:
         raise ValueError('Timezone-aware reference required')
     epoch_minute = int(now.timestamp() // 60) * 60
     truncated = datetime.fromtimestamp(epoch_minute, now.tzinfo)
-    return datetime.fromtimestamp(epoch_minute - 60 * (truncated.minute % 2), timezone.utc)
+    return datetime.fromtimestamp(epoch_minute - 60 * (1 - truncated.minute % 2), timezone.utc)
 
 def ordinary_timestamp_candidate(report: dict, request_reference: datetime) -> tuple:
     """Lbg;.d 011f-0124 subtracts index * 120000 from Lbg;.g.

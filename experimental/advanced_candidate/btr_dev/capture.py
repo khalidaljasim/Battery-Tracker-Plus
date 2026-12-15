@@ -146,10 +146,10 @@ async def capture_session(client, kind: str, *, explicitly_enabled: bool = False
     if not 0 <= settle_seconds <= 5:
         raise ValueError("Invalid observation settling time")
     request = capture_request(kind, history_records)
-    # Bound retained bytes independently of the device header. Allow eight
-    # bytes per logical record, AES padding, header and limited framing overhead.
+    # Bound retained bytes independently of the device header. Allow
+    # twelve bytes per logical record, AES padding, header and limited framing overhead.
     if kind == 'history':
-        max_bytes = min(max_bytes, 16 + ((8 * history_records + 15) // 16) * 16 + 176)
+        max_bytes = min(max_bytes, 16 + ((12 * history_records + 15) // 16) * 16 + 176)
     capture = Capture(kind, max_bytes, requested_records=history_records)
     done = asyncio.Event()
     armed = False

@@ -28,6 +28,7 @@ class Record:
     timestamp: datetime | None = None
     gap_epoch_seconds_raw: int | None = None
     gap_timestamp_candidate: datetime | None = None
+    apk_journey_marker_candidate: int | None = None
 
 @dataclass(frozen=True)
 class Trip:
@@ -55,7 +56,7 @@ def decode_records(payload: bytes, *, newest_first: bool, first_timestamp: datet
     """Parse an explicitly extracted history payload, not raw BLE traffic.
 
     The optional anchor is caller-supplied and applies to the first physical
-    measurement. No timestamps are inferred after a discontinuity. Motion
+    measurement. Explicitly anchored newest-first gaps can rebase time. Motion
     extension records do not consume a two-minute measurement slot.
     """
     if len(payload) % 4:
@@ -92,7 +93,7 @@ def decode_records(payload: bytes, *, newest_first: bool, first_timestamp: datet
             motion_a = int.from_bytes(extension[:2], 'big')
             motion_b = int.from_bytes(extension[2:], 'big')
             raw += extension
-        elif kind in ('power_gap','power_gap_start') and newest_first and first_timestamp is not None and gap_observed_at is not None:
+        elif kind in ('power_gap','power_gap_start','power_gap_stop') and newest_first and first_timestamp is not None and gap_observed_at is not None:
             if offset+4 > len(payload):
                 raise ValueError('Missing power-gap epoch extension')
             epoch = int.from_bytes(payload[offset:offset+4],'big')
@@ -101,10 +102,24 @@ def decode_records(payload: bytes, *, newest_first: bool, first_timestamp: datet
                 raise ValueError('Gap candidate would reverse history ordering')
             raw += payload[offset:offset+4]
             offset += 4
+            marker = 3
+            if kind == 'power_gap_stop':
+                # Lbg.d: next word is a motion extension iff first u16 < 500.
+                if offset+4 > len(payload):
+                    raise ValueError('Missing flag-5 discriminator word')
+                motion = payload[offset:offset+4]
+                if int.from_bytes(motion[:2],'big') < 500:
+                    motion_a = int.from_bytes(motion[:2],'big')
+                    motion_b = int.from_bytes(motion[2:],'big')
+                    raw += motion
+                    offset += 4
+                    marker = 2
             if data['soc_percent'] > 100:
                 raise ValueError('Invalid history percentage')
             results.append(Record(index,raw.hex(),kind,data['voltage_v'],data['soc_percent'],data['temperature_c'],flags,
-                timestamp=corrected,gap_epoch_seconds_raw=epoch,gap_timestamp_candidate=corrected))
+                motion_a_raw=motion_a,motion_b_raw=motion_b,
+                timestamp=corrected,gap_epoch_seconds_raw=epoch,gap_timestamp_candidate=corrected,
+                apk_journey_marker_candidate=marker))
             timestamp = corrected + step
             continue
         elif kind not in ('measurement', 'engine_start'):
@@ -160,7 +175,7 @@ def decode_crank_transfer(payload: bytes) -> dict:
     """Decode APK-derived crank header and marker-delimited packed curve.
 
     The original parser takes three hex digits per sample and removes zero
-    padding; retain zero count explicitly. Duration remains raw.
+    padding; retain zero count explicitly. Duration is in milliseconds.
     """
     if not payload.startswith(CRANK_HEADER):
         raise ValueError('No cranking header')

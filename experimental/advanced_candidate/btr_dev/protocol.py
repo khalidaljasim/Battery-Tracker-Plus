@@ -36,11 +36,11 @@ def history_measurement(record):
 
 def charge_result(p):
     if len(p)<11 or p[:4]!=bytes.fromhex('D1550403'): raise ValueError('Not final charging result')
-    return dict(status_raw=p[4],no_load_v=uint(p[5:7])/100,load_v=uint(p[7:9])/100,ripple_raw=uint(p[9:11]))
+    return dict(status_raw=p[4],no_load_v=uint(p[5:7])/100,load_v=uint(p[7:9])/100,ripple_raw=uint(p[9:11]),ripple_mv=uint(p[9:11]))
 
 def crank_header(p):
     if len(p)<12 or p[:3]!=bytes.fromhex('D15503') or p[3]==255: raise ValueError('Not cranking data')
-    return dict(status_raw=p[3],voltage_v=uint(p[4:6])/100,duration_raw=uint(p[6:8]),timestamp_raw=uint(p[8:12]))
+    return dict(status_raw=p[3],voltage_v=uint(p[4:6])/100,duration_raw=uint(p[6:8]),duration_ms=uint(p[6:8]),timestamp_raw=uint(p[8:12]))
 
 MAX_HISTORY_RECORDS = 51840
 
@@ -49,6 +49,15 @@ def history_request(record_count: int) -> bytes:
     if type(record_count) is not int or not 1 <= record_count <= MAX_HISTORY_RECORDS:
         raise ValueError('History record count must be an integer from 1 to 51840')
     return bytes.fromhex('d15505000000') + record_count.to_bytes(3, 'big')
+
+def history_range_request(start_offset: int, end_offset: int) -> bytes:
+    """Offline Lbg.h range encoder. Nonzero offsets not hardware verified."""
+    if (type(start_offset) is not int or type(end_offset) is not int
+            or not 0 <= start_offset < end_offset <= 0xffffff
+            or end_offset-start_offset > MAX_HISTORY_RECORDS):
+        raise ValueError('Invalid history range')
+    return bytes.fromhex('d15505')+start_offset.to_bytes(3,'big')+end_offset.to_bytes(3,'big')
+
 
 def version_response(p: bytes) -> dict:
     """Application version mapping; retain unknown fields as raw bytes."""

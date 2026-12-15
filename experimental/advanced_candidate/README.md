@@ -139,3 +139,6 @@ class GapCorrectionTests(unittest.TestCase):
         self.assertEqual(rows[1].timestamp,stamp-timedelta(minutes=1))
         self.assertEqual(rows[2].timestamp,stamp-timedelta(minutes=3))
         self.assertEqual(reconstruct_trips(rows),())
+
+## APK audit parity correction
+Read-only candidate history handles flag 5's motion discriminator (below 500 consumes extension, otherwise leaves next measurement), and corrects even-local-minute request alignment. Gap records remain journey barriers. Capture bounds allow 12-byte records. Cranking duration ms and ripple mV are exposed alongside legacy raw keys. Offline profile, SOC-curve and range encoders and app ripple gauge calculations are tested against the 1.4.4 audit; no tracker configuration writes or nonzero-offset requests are enabled by these helpers. Existing anchors created by the old alignment rule must not be silently retimestamped or merged as verified history. Physical validation remains pending.
