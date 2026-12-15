@@ -308,6 +308,22 @@ async def register_services(hass):
         hass.services.async_register(DOMAIN,'experimental_read_profile',read_profile,
             schema=vol.Schema({vol.Required('entry_id'):str}),supports_response=SupportsResponse.ONLY)
 
+    if not hass.services.has_service(DOMAIN,'experimental_inspect_scanner_profile'):
+        async def inspect_scanner_profile(call):
+            manager=await get_manager(hass,call)
+            entry=hass.config_entries.async_get_entry(call.data['entry_id'])
+            address=entry.runtime_data.coordinator.device_address
+            from .advanced_toolkit.configuration import scanner_profile_candidates
+            async def inspect():
+                scanners=async_scanner_devices_by_address(hass,address,connectable=False)
+                return scanner_profile_candidates(scanners,address)
+            try:
+                return await manager.read_profile(inspect)
+            except (ValueError,RuntimeError) as exc:
+                raise HomeAssistantError(str(exc)) from exc
+        hass.services.async_register(DOMAIN,'experimental_inspect_scanner_profile',inspect_scanner_profile,
+            schema=vol.Schema({vol.Required('entry_id'):str}),supports_response=SupportsResponse.ONLY)
+
     if not hass.services.has_service(DOMAIN,'experimental_write_configuration'):
         async def write_configuration(call):
             manager=await get_manager(hass,call)

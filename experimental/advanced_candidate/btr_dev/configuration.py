@@ -50,6 +50,63 @@ def raw_profile(raw):
         raise ValueError('No unique candidate profile block')
     return found[0]
 
+def manufacturer_profile(manufacturer_data):
+    """Reconstruct a 16-byte AD payload from BlueZ's company ID and 14 bytes.
+
+    BlueZ eir_parse_msd uses get_le16(data), then copies data+2. Bleak
+    exposes the resulting integer keys and byte values. The encrypted
+    first two bytes are not an assigned, fixed manufacturer identifier.
+    This path cannot establish freshness or verify an applied write.
+    """
+    if not isinstance(manufacturer_data,dict) or len(manufacturer_data)>64:
+        raise ValueError('Invalid manufacturer data')
+    blocks=[]
+    for company,payload in manufacturer_data.items():
+        if (type(company) is not int or not 0<=company<=65535
+                or not isinstance(payload,bytes) or len(payload)!=14):
+            continue
+        try:
+            blocks.append(decode_profile_block(company.to_bytes(2,'little')+payload))
+        except ValueError:
+            continue
+    if len(blocks)!=1:
+        raise ValueError('No unique decoded manufacturer candidate')
+    return blocks[0]
+
+
+def scanner_profile_candidates(scanners,address):
+    """Read existing HA scanner records, not a scan or a BLE connection.
+
+    Multiple candidate profiles or multiple ciphertexts within a scanner's
+    manufacturer dictionary are not resolved using RSSI or arbitrary order.
+    Report conflicts; never promote a cached result to a write precondition.
+    """
+    candidates=[]
+    for scanner in scanners:
+        device=getattr(scanner,'ble_device',None)
+        adv=getattr(scanner,'advertisement',None)
+        if (not isinstance(address,str)
+                or str(getattr(device,'address','')).casefold()!=address.casefold()
+                or str(getattr(adv,'local_name','')).casefold()!='battery tracker+'):
+            continue
+        try:
+            decoded=manufacturer_profile(getattr(adv,'manufacturer_data',None))
+        except ValueError:
+            continue
+        candidates.append({**decoded,
+            'scanner':str(getattr(getattr(scanner,'scanner',None),'name','')),
+            'source':'existing_scanner_manufacturer_data',
+            'freshness_verified':False,'write_precondition_eligible':False,
+            'cryptographically_authenticated':False})
+    profiles=sorted({c['profile'] for c in candidates})
+    return {'outcome':'candidate' if len(profiles)==1 else
+                      'conflicting_profiles' if profiles else 'unavailable',
+            'profile_candidate':profiles[0] if len(profiles)==1 else None,
+            'candidates':candidates,'freshness_verified':False,
+            'configuration_verified':False,'curve_readback_available':False,
+            'write_precondition_eligible':False,'hardware_validated':False}
+
+
 def observation(info,address,after,now):
     """Require per-packet bytes, known address/name and strictly fresh scanner time."""
     if not isinstance(address,str) or str(getattr(info,'address','')).casefold()!=address.casefold():

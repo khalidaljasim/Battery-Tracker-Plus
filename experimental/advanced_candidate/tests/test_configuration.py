@@ -124,3 +124,42 @@ class TransportTests(unittest.IsolatedAsyncioTestCase):
         self.assertTrue(r['profile_match_candidate'])
         self.assertEqual(r['curve_verification'],'unavailable')
         self.assertFalse(r['configuration_verified'])
+
+
+class ManufacturerProfileTests(unittest.TestCase):
+    def fixture(self,profile=0x21):
+        return ad(profile)[5:]
+
+    def test_company_id_roundtrip_little_endian(self):
+        from btr_dev.configuration import manufacturer_profile,raw_profile
+        b=self.fixture()
+        self.assertEqual(len(b),16)
+        key=int.from_bytes(b[:2],'little')
+        self.assertEqual(manufacturer_profile({key:b[2:]}),raw_profile(ad()))
+        # In particular, no fixed company ID is assumed.
+        other=self.fixture(0x22)
+        self.assertEqual(manufacturer_profile({int.from_bytes(other[:2],'little'):other[2:]})['profile'],0x22)
+        for bad in ({key:b[2:-1]},{True:b[2:]},{65536:b[2:]},{key:b},None):
+            with self.assertRaises(ValueError): manufacturer_profile(bad)
+
+    def test_scanner_identity_conflict_and_unverified_freshness(self):
+        from btr_dev.configuration import scanner_profile_candidates,manufacturer_profile
+        def scanner(profile,address='AA',name='Battery Tracker+'):
+            b=self.fixture(profile)
+            return SimpleNamespace(ble_device=SimpleNamespace(address=address),
+                advertisement=SimpleNamespace(local_name=name,manufacturer_data={int.from_bytes(b[:2],'little'):b[2:]}),
+                scanner=SimpleNamespace(name='fixture'))
+        r=scanner_profile_candidates([scanner(0x21),scanner(0x21,'BB'),scanner(0x22,name='Other')],'AA')
+        self.assertEqual(r['profile_candidate'],0x21)
+        self.assertEqual(len(r['candidates']),1)
+        self.assertFalse(r['freshness_verified'])
+        self.assertFalse(r['write_precondition_eligible'])
+        self.assertFalse(r['configuration_verified'])
+        r=scanner_profile_candidates([scanner(0x21),scanner(0x22)],'AA')
+        self.assertEqual(r['outcome'],'conflicting_profiles')
+        self.assertIsNone(r['profile_candidate'])
+        self.assertEqual(scanner_profile_candidates([],'AA')['outcome'],'unavailable')
+        a,b=self.fixture(0x21),self.fixture(0x22)
+        d={int.from_bytes(a[:2],'little'):a[2:],int.from_bytes(b[:2],'little'):b[2:]}
+        self.assertEqual(len(d),2)
+        with self.assertRaises(ValueError): manufacturer_profile(d)

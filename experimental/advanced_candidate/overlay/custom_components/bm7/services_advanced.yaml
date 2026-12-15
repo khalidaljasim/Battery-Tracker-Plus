@@ -497,3 +497,12 @@ experimental_battery_notifications:
       description: Opt in to one additional read-only cranking request after each clean scheduled history acquisition. Requires abnormal notifications and the existing history schedule. Disabled by default.
       selector:
         boolean:
+
+experimental_inspect_scanner_profile:
+  name: Inspect existing scanner profile candidate
+  description: Reconstruct candidate profile from existing manufacturer data, without raw callbacks or a BLE connection. Cached data is not verified readback and cannot authorize a write.
+  fields:
+    entry_id:
+      required: true
+      selector:
+        text:
