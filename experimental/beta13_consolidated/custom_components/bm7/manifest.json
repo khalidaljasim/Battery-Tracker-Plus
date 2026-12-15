@@ -112,6 +112,9 @@
   "integration_type": "device",
   "iot_class": "local_polling",
   "issue_tracker": "https://github.com/khalidaljasim/Battery-Tracker-Plus/issues",
-  "requirements": [],
+  "requirements": [
+    "pycryptodome==4.8.0",
+    "aiofiles==25.1.0"
+  ],
   "version": "1.0.4-beta.13"
 }
