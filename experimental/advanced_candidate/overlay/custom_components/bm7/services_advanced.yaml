@@ -368,3 +368,80 @@ experimental_capture_history_range:
           max: 120
           step: 1
           unit_of_measurement: s
+
+experimental_read_profile:
+  name: Observe fresh tracker profile
+  description: Wait for a fresh raw advertisement from the selected Battery Tracker+. No connection or write; may return unavailable.
+  fields:
+    entry_id:
+      required: true
+      selector:
+        text:
+experimental_write_configuration:
+  name: Experimental guarded tracker configuration
+  description: Changes tracker settings only with explicit approval, fresh raw current profile, supported firmware candidate and matching target confirmation. Curve readback unavailable. Do not guess battery chemistry.
+  fields:
+    entry_id:
+      required: true
+      selector:
+        text:
+    enable:
+      required: true
+      selector:
+        boolean:
+    nominal_voltage:
+      required: true
+      selector:
+        number:
+          min: 6
+          max: 24
+          step: 6
+          mode: box
+    battery_type:
+      required: true
+      selector:
+        number:
+          min: 0
+          max: 255
+          mode: box
+    lead_type:
+      required: true
+      selector:
+        number:
+          min: 0
+          max: 255
+          mode: box
+    soc_type:
+      required: true
+      selector:
+        number:
+          min: 0
+          max: 255
+          mode: box
+    scene:
+      required: true
+      selector:
+        number:
+          min: 1
+          max: 8
+          mode: box
+    expected_current_profile:
+      required: true
+      description: Decimal profile from fresh observation.
+      selector:
+        number:
+          min: 0
+          max: 255
+          mode: box
+    confirm_profile:
+      required: true
+      description: Decimal target from configuration preview.
+      selector:
+        number:
+          min: 0
+          max: 255
+          mode: box
+    curve:
+      description: Explicit eleven-point curve required for custom profiles; no automatic defaults.
+      selector:
+        object:

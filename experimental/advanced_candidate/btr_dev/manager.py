@@ -226,6 +226,25 @@ class AdvancedManager:
                 raise
         return events
 
+    async def read_profile(self, observe):
+        async with self.lock:
+            if self._closed:
+                raise RuntimeError('Capture manager is closed')
+            if self.guided_status()['next_stage'] != 1:
+                raise RuntimeError('Guided charging sequence in progress')
+            return await observe()
+
+    async def configure_tracker(self, observe, **options):
+        from .configuration import prepare_write,configuration_transaction
+        packets=prepare_write(**options)
+        async with self.lock:
+            if self._closed:
+                raise RuntimeError('Capture manager is closed')
+            if self.guided_status()['next_stage'] != 1:
+                raise RuntimeError('Guided charging sequence in progress')
+            return await configuration_transaction(self.connect,observe,packets,
+                options['expected_current_profile'])
+
     def read(self, kind, *, candidate=False):
         return (self.last_candidate if candidate else self.latest).get(kind)
 

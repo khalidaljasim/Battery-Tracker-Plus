@@ -289,3 +289,46 @@ async def register_services(hass):
                 vol.Required('record_count'):vol.All(int,vol.Range(min=1,max=60)),
                 vol.Optional('timeout',default=45):vol.All(vol.Coerce(float),vol.Range(min=1,max=120))}),
             supports_response=SupportsResponse.ONLY)
+
+    if not hass.services.has_service(DOMAIN,'experimental_read_profile'):
+        async def read_profile(call):
+            manager=await get_manager(hass,call)
+            entry=hass.config_entries.async_get_entry(call.data['entry_id'])
+            address=entry.runtime_data.coordinator.device_address
+            try:
+                result=await manager.read_profile(lambda:observe_profile(hass,address))
+                return {'observation':result,'hardware_validated':False}
+            except (ValueError,RuntimeError) as exc:
+                raise HomeAssistantError(str(exc)) from exc
+        hass.services.async_register(DOMAIN,'experimental_read_profile',read_profile,
+            schema=vol.Schema({vol.Required('entry_id'):str}),supports_response=SupportsResponse.ONLY)
+
+    if not hass.services.has_service(DOMAIN,'experimental_write_configuration'):
+        async def write_configuration(call):
+            manager=await get_manager(hass,call)
+            entry=hass.config_entries.async_get_entry(call.data['entry_id'])
+            address=entry.runtime_data.coordinator.device_address
+            options=dict(call.data)
+            options.pop('entry_id')
+            try:
+                return await manager.configure_tracker(lambda:observe_profile(hass,address),**options)
+            except (ValueError,PermissionError,RuntimeError) as exc:
+                raise HomeAssistantError(str(exc)) from exc
+        byte=vol.All(int,vol.Range(min=0,max=255))
+        hass.services.async_register(DOMAIN,'experimental_write_configuration',write_configuration,
+            schema=vol.Schema({vol.Required('entry_id'):str,vol.Required('enable'):vol.In([True]),
+                vol.Required('nominal_voltage'):vol.In((6,12,24)),
+                vol.Required('battery_type'):byte,vol.Required('lead_type'):byte,
+                vol.Required('soc_type'):byte,vol.Required('scene'):vol.All(int,vol.Range(min=1,max=8)),
+                vol.Required('expected_current_profile'):byte,vol.Required('confirm_profile'):byte,
+                vol.Optional('curve',default=None):vol.Any(None,vol.All([vol.Any(int,float)],vol.Length(min=11,max=11)))}),
+            supports_response=SupportsResponse.ONLY)
+
+async def observe_profile(hass,address):
+    from homeassistant.components import bluetooth
+    from .advanced_toolkit.configuration import wait_profile
+    register=getattr(bluetooth,'async_register_advertisement_callback',None)
+    if register is None:
+        # Do not substitute merged/cache data for a per-packet observation.
+        return None
+    return await wait_profile(lambda callback:register(hass,callback,address),address)
