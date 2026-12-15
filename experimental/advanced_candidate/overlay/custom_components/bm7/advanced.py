@@ -204,3 +204,29 @@ async def register_services(hass):
                 raise HomeAssistantError(str(exc)) from exc
         hass.services.async_register(DOMAIN,'experimental_history_coverage',coverage,
             schema=vol.Schema({vol.Required('entry_id'):str}),supports_response=SupportsResponse.ONLY)
+
+
+
+    if not hass.services.has_service(DOMAIN,'experimental_preview_configuration'):
+        from .advanced_toolkit.apk_parity import configuration_preview
+
+        async def preview_configuration(call):
+            await get_manager(hass,call)
+            try:
+                data = dict(call.data)
+                data.pop('entry_id')
+                return configuration_preview(**data)
+            except ValueError as exc:
+                raise HomeAssistantError(str(exc)) from exc
+
+        hass.services.async_register(DOMAIN,'experimental_preview_configuration',preview_configuration,
+            schema=vol.Schema({
+                vol.Required('entry_id'):str,
+                vol.Required('nominal_voltage'):vol.In((6,12,24)),
+                vol.Required('battery_type'):vol.All(int,vol.Range(min=0,max=255)),
+                vol.Required('lead_type'):vol.All(int,vol.Range(min=0,max=255)),
+                vol.Required('soc_type'):vol.All(int,vol.Range(min=0,max=255)),
+                vol.Required('scene'):vol.All(int,vol.Range(min=1,max=8)),
+                vol.Optional('curve'):vol.All([vol.Any(int,float)],vol.Length(min=11,max=11)),
+                vol.Optional('observed_profile'):vol.All(int,vol.Range(min=0,max=255)),
+            }),supports_response=SupportsResponse.ONLY)

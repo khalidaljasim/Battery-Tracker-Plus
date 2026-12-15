@@ -20,6 +20,8 @@ class OverlayTests(unittest.TestCase):
             self.assertTrue((p/'advanced_toolkit/manager.py').exists())
             self.assertTrue((p/'advanced.py').exists())
             self.assertIn('experimental_capture', (p/'services.yaml').read_text())
+            self.assertIn('experimental_preview_configuration', (p/'services.yaml').read_text())
+            self.assertIn('configuration_preview', (p/'advanced.py').read_text())
     def test_unexpected_base_is_unchanged(self):
         with tempfile.TemporaryDirectory() as d:
             p=self.fixture(d);(p/'__init__.py').write_text('unexpected')

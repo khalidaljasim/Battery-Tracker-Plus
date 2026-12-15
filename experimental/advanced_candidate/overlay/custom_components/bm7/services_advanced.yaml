@@ -214,3 +214,59 @@ experimental_history_coverage:
       required: true
       selector:
         text:
+
+experimental_preview_configuration:
+  name: Preview experimental battery configuration
+  description: Generate APK-derived candidate payloads for a loaded tracker without Bluetooth writes. Numeric profile identifiers are experimental; caller-supplied observations are not live verification.
+  fields:
+    entry_id:
+      required: true
+      selector:
+        text:
+    nominal_voltage:
+      required: true
+      selector:
+        number:
+          min: 6
+          max: 24
+          step: 6
+          mode: box
+    battery_type:
+      required: true
+      selector:
+        number:
+          min: 0
+          max: 255
+          mode: box
+    lead_type:
+      required: true
+      selector:
+        number:
+          min: 0
+          max: 255
+          mode: box
+    soc_type:
+      required: true
+      selector:
+        number:
+          min: 0
+          max: 255
+          mode: box
+    scene:
+      required: true
+      selector:
+        number:
+          min: 1
+          max: 8
+          mode: box
+    curve:
+      description: Optional list of eleven strictly descending voltage values.
+      selector:
+        object:
+    observed_profile:
+      description: Optional externally observed profile byte, expressed as a decimal integer.
+      selector:
+        number:
+          min: 0
+          max: 255
+          mode: box

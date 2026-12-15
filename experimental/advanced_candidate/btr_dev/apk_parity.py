@@ -69,3 +69,26 @@ def ripple_progress(mv):
     else:
         raw=int(f32(f32(f32(x-200)*f32(.2))+80))
     return {'raw_progress':raw,'display_progress':min(100,max(0,raw)),'raw_above_80':raw>80}
+
+
+def configuration_preview(nominal_voltage, battery_type, lead_type, soc_type, scene,
+                          curve=None, observed_profile=None):
+    """Read-only preview; an externally supplied byte is not live readback."""
+    if observed_profile is not None and (type(observed_profile) is not int or not 0 <= observed_profile <= 255):
+        raise ValueError('Observed profile must be a byte')
+    payloads = configuration_payloads(nominal_voltage,battery_type,lead_type,soc_type,scene,curve)
+    expected = profile_byte(nominal_voltage,battery_type,lead_type,soc_type,scene)
+    return {
+        'expected_profile': expected,
+        'payloads_hex': [p.hex() for p in payloads],
+        'inter_packet_delay_ms': 500 if len(payloads) == 2 else None,
+        'observed_profile': observed_profile,
+        'profile_comparison': ('not_observed' if observed_profile is None else
+                               'matches' if observed_profile == expected else 'mismatch'),
+        'observation_source': 'caller_supplied' if observed_profile is not None else None,
+        'curve_verification': 'unavailable' if len(payloads) == 2 else 'not_applicable',
+        'configuration_submitted': False,
+        'acknowledgement_received': False,
+        'configuration_verified': False,
+        'hardware_validated': False,
+    }

@@ -49,3 +49,22 @@ class ApkParityTests(unittest.TestCase):
         for mv,raw in [(0,0),(29,58),(30,60),(31,676),(100,2056),(200,4056),(201,80),(205,81),(300,100)]:
             self.assertEqual(ripple_progress(mv)['raw_progress'],raw)
             self.assertEqual(ripple_progress(mv)['display_progress'],min(100,raw))
+
+    def test_configuration_preview_is_not_verification(self):
+        from btr_dev.apk_parity import configuration_preview
+        for observed,status in [(None,'not_observed'),(0x23,'matches'),(0x22,'mismatch')]:
+            p=configuration_preview(12,1,3,1,1,observed_profile=observed)
+            self.assertEqual(p['profile_comparison'],status)
+            self.assertEqual(p['expected_profile'],0x23)
+            self.assertEqual(len(p['payloads_hex']),2)
+            self.assertEqual(p['inter_packet_delay_ms'],500)
+            self.assertEqual(p['curve_verification'],'unavailable')
+            for key in ('configuration_submitted','acknowledgement_received','configuration_verified','hardware_validated'):
+                self.assertIs(p[key],False)
+        p=configuration_preview(12,1,1,0,1)
+        self.assertEqual(p['payloads_hex'],['d1550821'])
+        self.assertIsNone(p['inter_packet_delay_ms'])
+        self.assertEqual(p['curve_verification'],'not_applicable')
+        for observed in (-1,256,True,'23'):
+            with self.assertRaises(ValueError):
+                configuration_preview(12,1,1,0,1,observed_profile=observed)
