@@ -14,7 +14,51 @@ METRICS={
     'history_trip_count':('history','trips'),
 }
 
+# These are local storage/acquisition diagnostics, never device totals.
+ARCHIVE_METRICS={
+    'history_archive_count':('history','archive_count'),
+    'journey_archive_count':('history','journey_count'),
+    'journey_discontinuity_count':('history','discontinuity_count'),
+    'scheduled_attempt_count':('history','attempt_count'),
+    'scheduled_attempts_dropped':('history','attempts_dropped'),
+    'last_scheduled_outcome':('history','last_outcome'),
+}
+METRICS.update(ARCHIVE_METRICS)
+
+
+def metric_attributes(manager,key):
+    """Explicit provenance for local diagnostics; no BLE or archive writes."""
+    if key not in ARCHIVE_METRICS:
+        raise ValueError('Not a local archive metric')
+    scheduled=key in ('scheduled_attempt_count','scheduled_attempts_dropped','last_scheduled_outcome')
+    result={'source':'local_acquisition_ledger' if scheduled else 'local_candidate_archive',
+            'coverage_guaranteed':False,'hardware_validated':False,
+            'timestamps_hardware_validated':False}
+    if scheduled:
+        rows=manager.scheduled_attempts
+        result.update({'save_error':manager._history_ledger_save_error,
+            'retained_attempts':len(rows),'dropped_attempts':manager.scheduled_attempts_dropped,
+            'last_window_end_utc':rows[-1].get('window_end_utc') if rows else None,
+            'windows_are_record_coverage':False})
+    elif key.startswith('journey_'):
+        result['anchored_points']=len(manager.journey_points)
+        result['unresolved_discontinuities']=len(manager.journey_barriers)
+    return result
+
+
 def metric(manager,key):
+    if key=='history_archive_count':
+        return len(manager.history_candidate)
+    if key=='journey_archive_count':
+        return len(manager.journey_candidate) if manager.journey_points or manager.journey_candidate else None
+    if key=='journey_discontinuity_count':
+        return len(manager.journey_barriers) if manager.journey_points or manager.journey_barriers else None
+    if key=='scheduled_attempt_count':
+        return len(manager.scheduled_attempts)
+    if key=='scheduled_attempts_dropped':
+        return manager.scheduled_attempts_dropped
+    if key=='last_scheduled_outcome':
+        return manager.scheduled_attempts[-1].get('outcome') if manager.scheduled_attempts else None
     kind,field=METRICS[key]
     record=manager.read(kind, candidate=True) if key == 'firmware_version_candidate' else manager.read(kind)
     if not record or record.get('session_error') or record.get('capture',{}).get('notification_cleanup_error') or record.get('capture',{}).get('transport_error') or record.get('capture',{}).get('invalid_frames'):
