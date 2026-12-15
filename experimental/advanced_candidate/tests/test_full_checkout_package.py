@@ -27,7 +27,8 @@ class FullCheckoutPackagingTests(unittest.TestCase):
                 self.assertEqual(len(names),len(z.namelist()))
                 manifest=json.loads(z.read('manifest.json'))
                 self.assertEqual(manifest['domain'],'bm7')
-                self.assertEqual(manifest['version'],'1.0.4-beta.11')
+                self.assertEqual(manifest['version'],'1.0.4-beta.12')
+                self.assertIn(b'VERSION = "1.0.4-beta.12"',z.read('const.py'))
                 services=yaml.safe_load(z.read('services.yaml'))
                 for svc in ('experimental_capture','experimental_battery_notifications',
                             'experimental_dashboard_card','experimental_inspect_scanner_profile'):
