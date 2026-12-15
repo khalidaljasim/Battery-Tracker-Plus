@@ -24,7 +24,7 @@ jobs:
       - run: python -m pip install -r requirements.txt
       - run: python -m unittest discover -s tests -v
 
-      - name: Build pinned Beta 11 archive
+      - name: Build pinned Beta 12 archive
         if: github.event_name == 'push' && github.ref == 'refs/heads/feature/antigravity-support'
         shell: bash
         run: |
@@ -32,18 +32,18 @@ jobs:
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
           git diff --exit-code
           git diff --cached --exit-code
-          mkdir -p "$RUNNER_TEMP/beta11"
-          python build_candidate.py ../.. "$RUNNER_TEMP/beta11/bm7.zip"
-          cd "$RUNNER_TEMP/beta11"
+          mkdir -p "$RUNNER_TEMP/beta12"
+          python build_candidate.py ../.. "$RUNNER_TEMP/beta12/bm7.zip"
+          cd "$RUNNER_TEMP/beta12"
           printf '%s\n' "$GITHUB_SHA" > COMMIT.txt
           sha256sum bm7.zip > SHA256SUMS.txt
           sha256sum -c SHA256SUMS.txt
           cat COMMIT.txt SHA256SUMS.txt
-          python -c "import zipfile,json; z=zipfile.ZipFile('bm7.zip'); assert z.testzip() is None; assert json.loads(z.read('manifest.json'))['version']=='1.0.4-beta.11'"
+          python -c "import zipfile,json; z=zipfile.ZipFile('bm7.zip'); assert z.testzip() is None; assert json.loads(z.read('manifest.json'))['version']=='1.0.4-beta.12'; assert b'VERSION = '+bytes([34])+b'1.0.4-beta.12'+bytes([34]) in z.read('const.py')"
       - uses: actions/upload-artifact@v4
         if: github.event_name == 'push' && github.ref == 'refs/heads/feature/antigravity-support'
         with:
-          name: antigravity-beta11-${{ github.sha }}
-          path: ${{ runner.temp }}/beta11/
+          name: antigravity-beta12-${{ github.sha }}
+          path: ${{ runner.temp }}/beta12/
           if-no-files-found: error
           retention-days: 30
