@@ -19,6 +19,12 @@ class AdvancedCandidateSensor(SensorEntity):
         if key.endswith('_voltage'):
             self._attr_device_class=SensorDeviceClass.VOLTAGE
             self._attr_native_unit_of_measurement=UnitOfElectricPotential.VOLT
+        elif key == 'cranking_duration_ms':
+            self._attr_device_class=SensorDeviceClass.DURATION
+            self._attr_native_unit_of_measurement='ms'
+        elif key == 'charging_ripple_mv':
+            self._attr_device_class=SensorDeviceClass.VOLTAGE
+            self._attr_native_unit_of_measurement='mV'
     async def async_added_to_hass(self):
         await super().async_added_to_hass()
         self.async_on_remove(self.manager.subscribe(self.async_write_ha_state))

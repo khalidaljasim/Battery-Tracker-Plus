@@ -399,9 +399,14 @@ class AdvancedManager:
         async with self.lock:
             if self._closed:
                 return 'closed'
+            # Prior candidates used the opposite minute parity. Never mix those
+            # automatically with corrected anchors or change saved timestamps.
+            if any(row.get('reference_source') == 'scheduled_apk_request_time_candidate'
+                   for row in self.history_candidate.values()):
+                return 'legacy_anchor_review_required'
             try:
                 result = merge_ordinary(self.history_candidate,capture,reference,
-                    reference_source='scheduled_apk_request_time_candidate')
+                    reference_source='scheduled_apk_request_time_even_minute_v2')
             except ValueError:
                 return 'mixed_or_unresolved_history'
             if not result['committed']:

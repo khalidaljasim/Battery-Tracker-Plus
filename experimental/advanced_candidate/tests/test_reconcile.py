@@ -14,7 +14,7 @@ class ReconcileTests(unittest.TestCase):
     def test_reference_and_ordinary_index(self):
         now=datetime(2026,12,14,19,5,59,tzinfo=timezone(timedelta(hours=3)))
         anchor=apk_request_reference(now)
-        self.assertEqual(anchor.isoformat(),'2026-12-14T16:04:00+00:00')
+        self.assertEqual(anchor.isoformat(),'2026-12-14T16:05:00+00:00')
         c=self.capture(bytes.fromhex('5315e1805325e180'))
         records=ordinary_timestamp_candidate(c,anchor)
         self.assertEqual(records[1].timestamp,anchor-timedelta(minutes=2))

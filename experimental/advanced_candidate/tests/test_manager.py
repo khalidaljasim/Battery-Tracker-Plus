@@ -158,7 +158,7 @@ class ManagerTests(unittest.IsolatedAsyncioTestCase):
         self.assertIsNone(second['next_before'])
         self.assertNotEqual(first['records'][-1],second['records'][0])
         plan = await self.manager.plan_history_sync(anchor+timedelta(minutes=6))
-        self.assertEqual(plan['desired_count_candidate'],13)
+        self.assertEqual(plan['desired_count_candidate'],12)
         self.assertEqual(plan['requested_count'],10)
         self.assertFalse(plan['automatic_execution'])
         self.assertEqual(self.calls,[])
@@ -277,3 +277,16 @@ class ManagerTests(unittest.IsolatedAsyncioTestCase):
             await self.manager.analyze_history(payload,first_timestamp=stamp,newest_first=False)
         self.assertEqual((await self.manager.journey_summary())['journey_count_candidate'],1)
         self.assertEqual((await self.manager.journey_summary())['total_duration_seconds_candidate'],240)
+
+    async def test_legacy_scheduled_anchor_requires_review(self):
+        from datetime import datetime,timezone
+        stamp=datetime(2026,1,1,tzinfo=timezone.utc).isoformat()
+        self.manager.history_candidate={stamp:{'raw_hex':'5315e180','reference_source':'scheduled_apk_request_time_candidate'}}
+        self.client.frames=[encode_blocks(bytes.fromhex('d155050001')),encode_blocks(bytes.fromhex('5315e180fffefe'))]
+        await self.manager.start_history_schedule(enable=True,auto_import=True,reference_timezone='UTC')
+        try:
+            record=await self.manager.run('history',enable=True,history_records=10,timeout=.1)
+            self.assertEqual(await self.manager._import_scheduled_record(record),'legacy_anchor_review_required')
+            self.assertEqual(len(self.manager.history_candidate),1)
+        finally:
+            await self.manager.stop_history_schedule()

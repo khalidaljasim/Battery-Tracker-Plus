@@ -13,7 +13,7 @@ class ApkParityTests(unittest.TestCase):
     def test_flag5_both_branches_and_gap_barrier(self):
         stamp=datetime(2026,1,1,0,10,tzinfo=timezone.utc)
         base=bytes.fromhex('5325e155')+int(stamp.timestamp()).to_bytes(4,'big')
-        for nextword,tail,marker,expected_count in [(bytes.fromhex('01f30004'),bytes.fromhex('5325e150'),2,2),(bytes.fromhex('5325e150'),b'',3,2)]:
+        for nextword,tail,marker,expected_count in [(bytes.fromhex('01f30004'),bytes.fromhex('5325e150'),2,2),(bytes.fromhex('01f40000'),b'',3,2),(bytes.fromhex('5325e150'),b'',3,2)]:
             # >=500 branch requires next word to be a valid measurement (SOC 0).
             rows=decode_records(base+nextword+tail,newest_first=True,first_timestamp=stamp+timedelta(minutes=4),gap_observed_at=stamp+timedelta(minutes=6))
             self.assertEqual(len(rows),expected_count)

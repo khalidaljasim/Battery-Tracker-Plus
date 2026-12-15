@@ -30,3 +30,11 @@ class MetricTests(unittest.TestCase):
                     return {'capture':{'outcome':'response_candidate'},'report':{'decoded':{'version_candidate':'2.1'}}}
                 return {'capture':{'outcome':'timeout'}}
         self.assertEqual(metric(Archive(),'firmware_version_candidate'),'2.1')
+
+    def test_audited_units_and_curve_metrics(self):
+        m=Manager({'report':{'decoded':{'duration_ms':120,'ripple_mv':31,'curve_min_v':9.5,'curve_max_v':13.2}}})
+        self.assertEqual(metric(m,'cranking_duration_ms'),120)
+        self.assertEqual(metric(m,'charging_ripple_mv'),31)
+        self.assertEqual(metric(m,'cranking_curve_min_voltage'),9.5)
+        self.assertEqual(metric(m,'cranking_curve_max_voltage'),13.2)
+        self.assertIsNone(metric(Manager({'report':{'decoded':{'duration_raw':120}}}),'cranking_duration_ms'))

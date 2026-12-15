@@ -3,9 +3,13 @@ METRICS={
     'firmware_version_candidate':('version','version_candidate'),
     'cranking_voltage':('cranking','voltage_v'),
     'cranking_duration_raw':('cranking','duration_raw'),
+    'cranking_duration_ms':('cranking','duration_ms'),
+    'cranking_curve_min_voltage':('cranking','curve_min_v'),
+    'cranking_curve_max_voltage':('cranking','curve_max_v'),
     'charging_no_load_voltage':('charging_stage_3','no_load_v'),
     'charging_load_voltage':('charging_stage_3','load_v'),
     'charging_ripple_raw':('charging_stage_3','ripple_raw'),
+    'charging_ripple_mv':('charging_stage_3','ripple_mv'),
     'history_record_count':('history','records'),
     'history_trip_count':('history','trips'),
 }
