@@ -373,6 +373,43 @@ experimental_capture_history_range:
           step: 1
           unit_of_measurement: s
 
+experimental_observe_history_offset:
+  name: Observe raw offset history
+  description: Explicit read-only raw evidence acquisition, never decoded or imported. The ordinary range guard remains unchanged. Limited to offset and count 1–10, timeout at most 45 seconds.
+  fields:
+    entry_id:
+      required: true
+      selector:
+        text:
+    enable:
+      required: true
+      selector:
+        boolean:
+    start_offset:
+      required: true
+      selector:
+        number:
+          min: 1
+          max: 10
+          step: 1
+          mode: box
+    record_count:
+      required: true
+      selector:
+        number:
+          min: 1
+          max: 10
+          step: 1
+          mode: box
+    timeout:
+      default: 45
+      selector:
+        number:
+          min: 1
+          max: 45
+          step: 1
+          unit_of_measurement: s
+
 experimental_read_profile:
   name: Observe fresh tracker profile
   description: Wait for a fresh raw advertisement from the selected Battery Tracker+. No connection or write; may return unavailable.
