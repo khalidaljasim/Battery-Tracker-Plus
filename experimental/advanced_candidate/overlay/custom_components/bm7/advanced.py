@@ -308,6 +308,18 @@ async def register_services(hass):
         hass.services.async_register(DOMAIN,'experimental_read_profile',read_profile,
             schema=vol.Schema({vol.Required('entry_id'):str}),supports_response=SupportsResponse.ONLY)
 
+    if not hass.services.has_service(DOMAIN,'experimental_dashboard_card'):
+        async def dashboard_card(call):
+            await get_manager(hass,call)
+            from homeassistant.helpers import entity_registry as er
+            from .advanced_toolkit.dashboard import diagnostic_card
+            entry=hass.config_entries.async_get_entry(call.data['entry_id'])
+            rows=er.async_entries_for_config_entry(er.async_get(hass),entry.entry_id)
+            return diagnostic_card(rows,entry.entry_id,entry.runtime_data.coordinator.device_address,
+                entry.title)
+        hass.services.async_register(DOMAIN,'experimental_dashboard_card',dashboard_card,
+            schema=vol.Schema({vol.Required('entry_id'):str}),supports_response=SupportsResponse.ONLY)
+
     if not hass.services.has_service(DOMAIN,'experimental_inspect_scanner_profile'):
         async def inspect_scanner_profile(call):
             manager=await get_manager(hass,call)

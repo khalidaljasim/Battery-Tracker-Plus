@@ -506,3 +506,12 @@ experimental_inspect_scanner_profile:
       required: true
       selector:
         text:
+
+experimental_dashboard_card:
+  name: Preview tracker diagnostic dashboard card
+  description: Return a native read-only entities card using actual registered entity IDs for this tracker. Reports disabled and missing entities. Does not enable entities or edit any dashboard.
+  fields:
+    entry_id:
+      required: true
+      selector:
+        text:
