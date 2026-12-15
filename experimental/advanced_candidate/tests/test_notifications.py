@@ -34,3 +34,9 @@ class NotificationTests(unittest.TestCase):
         self.assertEqual(periodic(cfg,{},50,1,13,1000)[0],[])
         for h in (0,2,25,True,9.0):
             with self.assertRaises(ValueError):settings(daily_hours=h)
+
+    def test_scheduled_crank_opt_in(self):
+        self.assertFalse(settings()['scheduled_crank_enabled'])
+        self.assertTrue(settings(abnormal_enabled=True,scheduled_crank_enabled=True)['scheduled_crank_enabled'])
+        with self.assertRaises(ValueError): settings(scheduled_crank_enabled=True)
+        with self.assertRaises(ValueError): settings(abnormal_enabled=True,scheduled_crank_enabled=1)

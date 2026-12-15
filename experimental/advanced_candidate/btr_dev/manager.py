@@ -11,11 +11,13 @@ from .protocol import MAX_HISTORY_RECORDS
 _LOGGER = logging.getLogger(__name__)
 
 class AdvancedManager:
-    def __init__(self, lock, connect, storage, *, settle_seconds=0):
+    def __init__(self, lock, connect, storage, *, settle_seconds=0, notification_sink=None):
         self.lock = lock
         self.connect = connect
         self.storage = storage
         self.settle_seconds = settle_seconds
+        self.notification_sink = notification_sink
+        self._scheduled_crank_result = None
         self.latest = {}
         self.last_candidate = {}
         self.history_candidate = {}
@@ -106,7 +108,7 @@ class AdvancedManager:
     def reopen(self):
         self._closed = False
 
-    async def run(self, kind, *, enable=False, allow_active_test=False, timeout=45, history_records=None, guided=False, history_start_offset=0):
+    async def run(self, kind, *, enable=False, allow_active_test=False, timeout=45, history_records=None, guided=False, history_start_offset=0, scheduled_crank=False):
         if not enable:
             raise PermissionError('Experimental capture requires explicit opt-in')
         if kind not in REQUESTS:
@@ -119,6 +121,9 @@ class AdvancedManager:
         async with self.lock:
             if self._closed:
                 raise RuntimeError("Capture manager is closed")
+            if scheduled_crank:
+                if kind != 'cranking' or not self.scheduled_crank_allowed():
+                    raise PermissionError('Scheduled crank read not enabled or charging test in progress')
             if guided and not kind.startswith('charging_stage_'):
                 raise ValueError('Guided mode is only for charging')
             if kind.startswith('charging_stage_'):
@@ -258,6 +263,9 @@ class AdvancedManager:
         from .notifications import INTERVALS
         return {**self.notification_settings,'state':dict(self.notification_state),
                 'interval_options_hours':list(INTERVALS),'delivery':'ha_event_only',
+                'scheduled_crank_result':self._scheduled_crank_result,
+                'scheduled_crank_requires_history_schedule':True,
+                'scheduled_crank_history_schedule_running':self.history_schedule_status()['running'],
                 'hardware_validated':False}
 
     async def configure_notifications(self, **options):
@@ -549,6 +557,47 @@ class AdvancedManager:
                         raise
         return self.history_schedule_status()
 
+    def scheduled_crank_allowed(self):
+        task=self._history_task
+        return (not self._closed and task is not None and not task.done()
+                and self.notification_settings['abnormal_enabled']
+                and self.notification_settings.get('scheduled_crank_enabled',False)
+                and self.guided_status()['next_stage']==1)
+
+    async def _scheduled_crank_after_history(self, history_record):
+        """One optional existing D15503 request after a successful scheduled history read.
+
+        Uses the shared operation lock via run; no advertisement dependency, no
+        extra timer, no automatic active tests or configuration. No retry on failure.
+        """
+        if not self.scheduled_crank_allowed():
+            return
+        cap=history_record.get('capture',{})
+        if (history_record.get('session_error') or cap.get('transport_error')
+                or cap.get('notification_cleanup_error') or cap.get('invalid_frames')
+                or cap.get('outcome') not in ('end_marker_candidate','no_data_candidate')):
+            self._scheduled_crank_result='history_not_clean_skipped'
+            return
+        if self.lock.locked():
+            self._scheduled_crank_result='busy_skipped'
+            return
+        try:
+            record=await self.run('cranking',enable=True,scheduled_crank=True)
+            capture=record['capture']
+            if (record.get('session_error') or capture.get('transport_error')
+                    or capture.get('notification_cleanup_error') or capture.get('invalid_frames')):
+                self._scheduled_crank_result='capture_error'
+                return
+            self._scheduled_crank_result=capture['outcome']
+            if self.notification_sink is not None and not self._closed:
+                for event in record.get('notification_events',[]):
+                    self.notification_sink(event)
+        except PermissionError:
+            self._scheduled_crank_result='disabled_or_guided_skipped'
+        except Exception as exc:
+            self._scheduled_crank_result=type(exc).__name__
+            _LOGGER.warning('Scheduled crank read failed',exc_info=True)
+
     async def _history_loop(self):
         # Deliberately delay first run and never issue catch-up bursts.
         # An unknown anchor or mixed event transfer cannot be auto-imported.
@@ -571,11 +620,12 @@ class AdvancedManager:
                 record = await self.run('history', enable=True, history_records=count)
                 if self._history_auto_import:
                     self._history_result = await self._import_scheduled_record(record)
-                    continue
-                self._history_result = ('session_error' if record.get('session_error')
-                    else 'cleanup_or_transport_error' if (record['capture'].get('notification_cleanup_error')
-                        or record['capture'].get('transport_error') or record['capture'].get('invalid_frames'))
-                    else record['capture']['outcome'])
+                else:
+                    self._history_result = ('session_error' if record.get('session_error')
+                        else 'cleanup_or_transport_error' if (record['capture'].get('notification_cleanup_error')
+                            or record['capture'].get('transport_error') or record['capture'].get('invalid_frames'))
+                        else record['capture']['outcome'])
+                await self._scheduled_crank_after_history(record)
             except Exception as exc:
                 self._history_result = type(exc).__name__
                 _LOGGER.warning('Scheduled candidate history capture failed', exc_info=True)

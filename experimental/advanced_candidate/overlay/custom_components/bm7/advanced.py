@@ -48,7 +48,9 @@ async def connect(coordinator):
 async def setup_manager(coordinator):
     manager = AdvancedManager(coordinator.operation_lock,lambda:connect(coordinator),
               Store(coordinator.hass,1,f'{DOMAIN}.advanced.{coordinator.config_entry.entry_id}'),
-              settle_seconds=1.0)
+              settle_seconds=1.0,notification_sink=lambda event:
+                  coordinator.hass.bus.async_fire('bm7_battery_notification',
+                      {**event,'entry_id':coordinator.config_entry.entry_id}))
     try:
         await manager.load()
     except Exception:
@@ -351,7 +353,8 @@ async def register_services(hass):
                 vol.Optional('daily_enabled',default=False):bool,
                 vol.Optional('daily_hours',default=9):vol.In(INTERVALS),
                 vol.Optional('abnormal_enabled',default=False):bool,
-                vol.Optional('abnormal_hours',default=9):vol.In(INTERVALS)}),
+                vol.Optional('abnormal_hours',default=9):vol.In(INTERVALS),
+                vol.Optional('scheduled_crank_enabled',default=False):bool}),
             supports_response=SupportsResponse.ONLY)
 
 async def observe_profile(hass,address):

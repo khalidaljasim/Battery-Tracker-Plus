@@ -368,3 +368,58 @@ class ManagerTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(record['notification_events'][0]['voltage_v'],10)
         record=await self.manager.run('cranking',enable=True,timeout=.1)
         self.assertNotIn('notification_events',record)
+
+    async def test_scheduled_crank_read_no_advertisement(self):
+        output=[]
+        self.manager.notification_sink=output.append
+        history={'capture':{'outcome':'end_marker_candidate'}}
+        self.client.frames=[encode_blocks(bytes.fromhex('d155030203e8007800000001fffffe3e8532200000fffefe'))]
+        await self.manager.configure_notifications(abnormal_enabled=True,scheduled_crank_enabled=True)
+        # No schedule, no connection.
+        await self.manager._scheduled_crank_after_history(history)
+        self.assertEqual(self.calls,[])
+        await self.manager.start_history_schedule(enable=True)
+        try:
+            await self.manager._scheduled_crank_after_history({'capture':{'outcome':'timeout'}})
+            self.assertEqual(self.calls,[])
+            async with self.lock:
+                await self.manager._scheduled_crank_after_history(history)
+            self.assertEqual(self.calls,[])
+            await self.manager._scheduled_crank_after_history(history)
+            self.assertEqual(self.calls,['connect','disconnect'])
+            self.assertEqual(len(output),1)
+            self.assertEqual(output[0]['voltage_v'],10)
+            self.assertEqual(self.client.operations[1],('write',bytes.fromhex('d15503'),True))
+            await self.manager._scheduled_crank_after_history(history)
+            self.assertEqual(len(output),1)
+            self.assertEqual(len(self.calls),4)
+            self.manager._guided_next=2
+            self.manager._guided_deadline=asyncio.get_running_loop().time()+100
+            await self.manager._scheduled_crank_after_history(history)
+            self.assertEqual(len(self.calls),4)
+            await self.manager.reset_guided_charging()
+            await self.manager.configure_notifications(abnormal_enabled=True)
+            await self.manager._scheduled_crank_after_history(history)
+            self.assertEqual(len(self.calls),4)
+        finally:
+            await self.manager.stop_history_schedule()
+
+    async def test_scheduled_crank_no_data_and_cleanup_failure(self):
+        output=[]
+        self.manager.notification_sink=output.append
+        history={'capture':{'outcome':'no_data_candidate'}}
+        await self.manager.configure_notifications(abnormal_enabled=True,scheduled_crank_enabled=True)
+        await self.manager.start_history_schedule(enable=True)
+        try:
+            self.client.frames=[encode_blocks(bytes.fromhex('d15503ff'))]
+            await self.manager._scheduled_crank_after_history(history)
+            self.assertEqual(self.manager.notification_status()['scheduled_crank_result'],'no_data_candidate')
+            self.assertEqual(output,[])
+            self.client.frames=[encode_blocks(bytes.fromhex('d155030203e8007800000001fffffe3e8532200000fffefe'))]
+            async def fail(uuid): raise OSError('fixture')
+            self.client.stop_notify=fail
+            await self.manager._scheduled_crank_after_history(history)
+            self.assertEqual(self.manager.notification_status()['scheduled_crank_result'],'capture_error')
+            self.assertEqual(output,[])
+        finally:
+            await self.manager.stop_history_schedule()

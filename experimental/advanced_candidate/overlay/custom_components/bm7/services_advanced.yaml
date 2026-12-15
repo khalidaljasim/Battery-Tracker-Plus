@@ -457,7 +457,7 @@ experimental_configuration_status:
 
 experimental_battery_notifications:
   name: Local periodic and abnormal battery notifications
-  description: Opt-in per-entry HA events. Periodic updates use fresh live data; abnormal cranking candidates use explicit successful cranking captures. No mobile push or additional Bluetooth activity.
+  description: Opt-in per-entry HA events. Periodic updates use fresh live data. Abnormal candidates use successful cranking captures; optional scheduled reads require the existing history schedule. No advertisement dependency or mobile push.
   fields:
     entry_id:
       required: true
@@ -492,3 +492,8 @@ experimental_battery_notifications:
           max: 24
           step: 1
           mode: box
+    scheduled_crank_enabled:
+      default: false
+      description: Opt in to one additional read-only cranking request after each clean scheduled history acquisition. Requires abnormal notifications and the existing history schedule. Disabled by default.
+      selector:
+        boolean:
