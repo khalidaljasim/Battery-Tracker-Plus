@@ -37,6 +37,8 @@ class ProtocolTests(unittest.TestCase):
         records=decode_records(raw,newest_first=False,first_timestamp=datetime.now(timezone.utc))
         self.assertEqual(records[-1].kind,'power_gap')
         self.assertEqual(records[-1].raw_hex,raw[4:].hex())
+        self.assertEqual(records[-1].gap_epoch_seconds_raw,0x12345678)
+        self.assertEqual(records[-1].gap_timestamp_candidate.timestamp(),(0x12345678//60)*60)
         self.assertEqual(reconstruct_trips(records),())
 
     def test_invalid_history(self):

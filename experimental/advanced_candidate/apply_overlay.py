@@ -37,6 +37,12 @@ def apply(repo):
             '        manager.reopen()')
     else:
         raise ValueError('Unexpected unload implementation')
+    i=replace_once(i,'    entry.async_on_unload(entry.add_update_listener(async_reload_entry))',
+        '    entry.async_on_unload(entry.add_update_listener(async_reload_entry))\n'
+        '    try:\n'
+        '        await coordinator.advanced_manager.restore_history_schedule()\n'
+        '    except Exception:\n'
+        '        _LOGGER.warning("Could not restore experimental schedule", exc_info=True)')
     se=replace_once(se,'    async_add_entities(entities)','    from .advanced_sensor import candidate_sensors\n    entities.extend(candidate_sensors(coordinator))\n    async_add_entities(entities)')
     services=path/'services.yaml'
     original_services=services.read_text() if services.exists() else ''

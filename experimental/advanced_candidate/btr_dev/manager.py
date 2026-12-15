@@ -24,6 +24,10 @@ class AdvancedManager:
         self._history_task = None
         self._history_interval = None
         self._history_result = None
+        self._history_schedule_saved = None
+        self._history_zone = None
+        self._history_auto_import = False
+        self._schedule_lock = asyncio.Lock()
         self.journey_candidate = {}
 
     async def load(self):
@@ -38,6 +42,9 @@ class AdvancedManager:
                 self.journey_candidate = {k:v for k,v in journeys.items() if isinstance(v,dict)}
             self.latest = {k:v for k,v in latest.items() if k in REQUESTS and isinstance(v,dict)}
             self.last_candidate = {k:v for k,v in candidates.items() if k in REQUESTS and isinstance(v,dict)}
+            schedule = data.get('history_schedule')
+            if isinstance(schedule, dict):
+                self._history_schedule_saved = schedule
             archive = data.get('history_candidate', {})
             if isinstance(archive,dict) and len(archive)<=MAX_HISTORY_RECORDS:
                 self.history_candidate = archive
@@ -55,7 +62,7 @@ class AdvancedManager:
 
     async def close(self):
         self._closed = True
-        await self.stop_history_schedule()
+        await self.stop_history_schedule(preserve=True)
         # Wait for an active capture to release its connection. Pending
         # requests recheck the closed flag inside the shared lock.
         async with self.lock:
@@ -125,7 +132,7 @@ class AdvancedManager:
             return record
 
     async def _save(self):
-        await self.storage.async_save({'latest':self.latest,'last_candidate':self.last_candidate,'history_candidate':self.history_candidate,'journey_candidate':self.journey_candidate})
+        await self.storage.async_save({'latest':self.latest,'last_candidate':self.last_candidate,'history_candidate':self.history_candidate,'journey_candidate':self.journey_candidate,'history_schedule':self._history_schedule_saved})
 
     def read(self, kind, *, candidate=False):
         return (self.last_candidate if candidate else self.latest).get(kind)
@@ -245,35 +252,73 @@ class AdvancedManager:
         return {'running': task is not None and not task.done(),
                 'interval_seconds': self._history_interval,
                 'last_result': self._history_result,
-                'automatic_import': False, 'restart_persistence': False}
+                'automatic_import': self._history_auto_import,
+                'restart_persistence': self._history_schedule_saved is not None,
+                'timestamps_hardware_validated': False, 'coverage_guaranteed': False}
 
-    async def start_history_schedule(self, *, enable=False, interval_seconds=1800):
+    async def start_history_schedule(self, *, enable=False, interval_seconds=900,
+                                     persist=False, auto_import=False, reference_timezone=None):
+        from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
         if enable is not True:
             raise PermissionError('Scheduled candidate acquisition requires explicit opt-in')
         if type(interval_seconds) is not int or not 900 <= interval_seconds <= 86400:
             raise ValueError('Interval must be 900 to 86400 seconds')
-        if self._closed:
-            raise RuntimeError('Capture manager is closed')
-        if self._history_task is not None and not self._history_task.done():
-            raise RuntimeError('History schedule already running')
-        if interval_seconds > 1200:
-            _LOGGER.warning('Scheduled history interval exceeds ten nominal samples; gaps may occur')
-        self._history_interval = interval_seconds
-        self._history_result = 'waiting'
-        self._history_task = asyncio.create_task(self._history_loop())
+        if type(persist) is not bool or type(auto_import) is not bool:
+            raise ValueError('Schedule options must be boolean')
+        zone = None
+        if auto_import:
+            if not reference_timezone or interval_seconds != 900:
+                raise ValueError('Candidate auto-import requires an explicit reference timezone and 900-second interval')
+            try:
+                zone = ZoneInfo(reference_timezone)
+            except (ValueError, ZoneInfoNotFoundError, TypeError) as exc:
+                raise ValueError('Invalid reference timezone') from exc
+        async with self._schedule_lock:
+            async with self.lock:
+                if self._closed:
+                    raise RuntimeError('Capture manager is closed')
+                if self._history_task is not None and not self._history_task.done():
+                    raise RuntimeError('History schedule already running')
+                previous = self._history_schedule_saved
+                self._history_schedule_saved = ({'interval_seconds':interval_seconds,
+                    'auto_import':auto_import,'reference_timezone':reference_timezone} if persist else None)
+                try:
+                    if previous != self._history_schedule_saved:
+                        await self._save()
+                except BaseException:
+                    self._history_schedule_saved = previous
+                    raise
+                self._history_interval = interval_seconds
+                self._history_auto_import = auto_import
+                self._history_zone = zone
+                self._history_result = 'waiting'
+                self._history_task = asyncio.create_task(self._history_loop())
         return self.history_schedule_status()
 
-    async def stop_history_schedule(self):
-        task = self._history_task
-        if task is not None:
-            task.cancel()
-            try:
-                await task
-            except asyncio.CancelledError:
-                pass
-            finally:
+    async def restore_history_schedule(self):
+        if self._history_schedule_saved is not None:
+            return await self.start_history_schedule(enable=True,persist=True,
+                **self._history_schedule_saved)
+
+    async def stop_history_schedule(self, *, preserve=False):
+        async with self._schedule_lock:
+            task = self._history_task
+            if task is not None:
+                task.cancel()
+                await asyncio.gather(task, return_exceptions=True)
                 if self._history_task is task:
                     self._history_task = None
+            self._history_auto_import = False
+            if not preserve:
+                async with self.lock:
+                    previous = self._history_schedule_saved
+                    self._history_schedule_saved = None
+                    try:
+                        if previous is not None:
+                            await self._save()
+                    except BaseException:
+                        self._history_schedule_saved = previous
+                        raise
         return self.history_schedule_status()
 
     async def _history_loop(self):
@@ -290,6 +335,9 @@ class AdvancedManager:
                 # The APK requests a ten-record overlap; only ten records
                 # have been demonstrated on hardware. Preserve raw evidence.
                 record = await self.run('history', enable=True, history_records=10)
+                if self._history_auto_import:
+                    self._history_result = await self._import_scheduled_record(record)
+                    continue
                 self._history_result = ('session_error' if record.get('session_error')
                     else 'cleanup_or_transport_error' if (record['capture'].get('notification_cleanup_error')
                         or record['capture'].get('transport_error') or record['capture'].get('invalid_frames'))
@@ -297,6 +345,45 @@ class AdvancedManager:
             except Exception as exc:
                 self._history_result = type(exc).__name__
                 _LOGGER.warning('Scheduled candidate history capture failed', exc_info=True)
+
+    async def _import_scheduled_record(self, record):
+        """Archive ordinary complete frames only, using an unverified request-time anchor."""
+        from .sync import apk_request_reference
+        capture = record.get('capture', {})
+        if (record.get('session_error') or capture.get('transport_error')
+                or capture.get('notification_cleanup_error') or capture.get('invalid_frames')):
+            return 'capture_error'
+        if capture.get('outcome') == 'no_data_candidate':
+            return 'no_data_candidate'
+        if capture.get('outcome') != 'end_marker_candidate' or not capture.get('command_started_at'):
+            return 'capture_not_importable'
+        if self._history_zone is None:
+            return 'reference_timezone_missing'
+        stamp = datetime.fromisoformat(capture['command_started_at'])
+        if stamp.utcoffset() is None:
+            return 'reference_timezone_missing'
+        reference = apk_request_reference(stamp.astimezone(self._history_zone))
+        async with self.lock:
+            if self._closed:
+                return 'closed'
+            try:
+                result = merge_ordinary(self.history_candidate,capture,reference,
+                    reference_source='scheduled_apk_request_time_candidate')
+            except ValueError:
+                return 'mixed_or_unresolved_history'
+            if not result['committed']:
+                return 'candidate_conflict'
+            if len(result['records']) > MAX_HISTORY_RECORDS:
+                return 'archive_capacity'
+            previous = self.history_candidate
+            self.history_candidate = result['records']
+            try:
+                await self._save()
+            except BaseException:
+                self.history_candidate = previous
+                raise
+            self.notify()
+            return 'candidate_imported'
 
     async def journey_summary(self):
         """Summarize the most recent explicitly analyzed capture, not a trip database."""

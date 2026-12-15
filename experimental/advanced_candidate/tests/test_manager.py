@@ -230,3 +230,30 @@ class ManagerTests(unittest.IsolatedAsyncioTestCase):
             await self.manager.run('version',enable=True,timeout=.1)
         self.assertEqual(self.manager.latest,{})
         self.assertEqual(self.manager.last_candidate,{})
+
+    async def test_schedule_persistence_and_explicit_stop(self):
+        await self.manager.start_history_schedule(enable=True,persist=True)
+        self.assertTrue(self.manager.history_schedule_status()['restart_persistence'])
+        await self.manager.close()
+        self.assertIsNotNone(self.storage.value['history_schedule'])
+        self.manager.reopen()
+        await self.manager.load()
+        await self.manager.restore_history_schedule()
+        self.assertTrue(self.manager.history_schedule_status()['running'])
+        await self.manager.stop_history_schedule()
+        self.assertIsNone(self.storage.value['history_schedule'])
+        self.assertEqual(self.calls,[])
+
+    async def test_automatic_candidate_import_is_bounded_and_deduplicated(self):
+        self.client.frames=[encode_blocks(bytes.fromhex('d155050002')),
+            encode_blocks(bytes.fromhex('5315e1805325e180fffefe'))]
+        await self.manager.start_history_schedule(enable=True,auto_import=True,reference_timezone='UTC')
+        try:
+            record=await self.manager.run('history',enable=True,history_records=10,timeout=.1)
+            self.assertEqual(await self.manager._import_scheduled_record(record),'candidate_imported')
+            self.assertEqual(len(self.manager.history_candidate),2)
+            self.assertEqual(await self.manager._import_scheduled_record(record),'candidate_imported')
+            self.assertEqual(len(self.manager.history_candidate),2)
+            self.assertTrue(all(not r['timestamps_hardware_validated'] for r in self.manager.history_candidate.values()))
+        finally:
+            await self.manager.stop_history_schedule()

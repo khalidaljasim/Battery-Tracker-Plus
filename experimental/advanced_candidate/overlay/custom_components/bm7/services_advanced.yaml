@@ -159,7 +159,7 @@ experimental_plan_history:
 
 experimental_history_schedule:
   name: Control experimental history acquisition schedule
-  description: Explicitly start, stop or inspect bounded candidate capture. No automatic import or restart persistence.
+  description: Explicitly start, stop or inspect bounded candidate capture. Optional restart persistence and ordinary candidate import; timestamps are not hardware validated.
   fields:
     entry_id:
       required: true
@@ -177,8 +177,20 @@ experimental_history_schedule:
       default: false
       selector:
         boolean:
+    persist:
+      default: false
+      selector:
+        boolean:
+    auto_import:
+      default: false
+      selector:
+        boolean:
+    reference_timezone:
+      description: Explicit IANA timezone matching the app, required for candidate auto-import.
+      selector:
+        text:
     interval_seconds:
-      default: 1800
+      default: 900
       selector:
         number:
           min: 900

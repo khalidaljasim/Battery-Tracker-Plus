@@ -169,7 +169,8 @@ async def register_services(hass):
                 action = call.data['action']
                 if action == 'start':
                     return await manager.start_history_schedule(enable=call.data['enable'],
-                        interval_seconds=call.data['interval_seconds'])
+                        interval_seconds=call.data['interval_seconds'], persist=call.data['persist'],
+                        auto_import=call.data['auto_import'], reference_timezone=call.data.get('reference_timezone'))
                 if action == 'stop':
                     return await manager.stop_history_schedule()
                 return manager.history_schedule_status()
@@ -179,7 +180,9 @@ async def register_services(hass):
             schema=vol.Schema({vol.Required('entry_id'):str,
                 vol.Required('action'):vol.In(('start','stop','status')),
                 vol.Optional('enable',default=False):bool,
-                vol.Optional('interval_seconds',default=1800):vol.All(int,vol.Range(min=900,max=86400))}),
+                vol.Optional('interval_seconds',default=900):vol.All(int,vol.Range(min=900,max=86400)),
+                vol.Optional('persist',default=False):bool, vol.Optional('auto_import',default=False):bool,
+                vol.Optional('reference_timezone'):str}),
             supports_response=SupportsResponse.ONLY)
 
     if not hass.services.has_service(DOMAIN,'experimental_journey_summary'):

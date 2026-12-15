@@ -26,6 +26,8 @@ class Record:
     motion_a_raw: int | None = None
     motion_b_raw: int | None = None
     timestamp: datetime | None = None
+    gap_epoch_seconds_raw: int | None = None
+    gap_timestamp_candidate: datetime | None = None
 
 @dataclass(frozen=True)
 class Trip:
@@ -78,7 +80,16 @@ def decode_records(payload: bytes, *, newest_first: bool, first_timestamp: datet
         elif kind not in ('measurement', 'engine_start'):
             # The app's special gap records may consume extra records. We do
             # not guess how many: preserve the remainder as one unresolved span.
-            results.append(Record(index, (raw + payload[offset:]).hex(), kind, flags=flags))
+            # Lbg;.d 0189–0199 parses the next eight hex digits as seconds,
+            # truncates to minutes and converts to milliseconds. Preserve the
+            # candidate separately: conditional continuation is unresolved.
+            epoch = int.from_bytes(payload[offset:offset+4], 'big') if len(payload)-offset >= 4 else None
+            candidate = None
+            if kind.startswith('power_gap') and epoch is not None and 0 < epoch <= 0x7fffffff:
+                candidate = datetime.fromtimestamp((epoch//60)*60, timezone.utc)
+            results.append(Record(index, (raw + payload[offset:]).hex(), kind, flags=flags,
+                gap_epoch_seconds_raw=epoch if kind.startswith('power_gap') else None,
+                gap_timestamp_candidate=candidate))
             break
         if data['soc_percent'] > 100:
             raise ValueError('Invalid history percentage')
