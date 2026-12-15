@@ -1,9 +1,9 @@
 """Replay a capture and decode only fields supported by the static audit."""
 from dataclasses import asdict
 from datetime import datetime
-from .capture import Capture, REQUESTS
+from .capture import Capture, REQUESTS, validate_raw_offset_probe, capture_request
 from .history import decode_records, decode_crank_transfer, reconstruct_trips, END
-from .protocol import charge_result, version_response
+from .protocol import charge_result, version_response, history_measurement
 from .sync import ordinary_history_span, apk_request_reference
 
 
@@ -17,7 +17,22 @@ def replay(report: dict, *, history_payload: bytes | None = None,
     kind = report['kind']
     if kind not in REQUESTS:
         raise ValueError('Unsupported capture kind')
-    capture = Capture(kind, max_bytes=1048576, requested_records=report.get('requested_records'))
+    raw_probe = report.get('raw_offset_probe',False)
+    if type(raw_probe) is not bool:
+        raise ValueError('Invalid raw offset observation flag')
+    count=report.get('requested_records')
+    start=report.get('history_start_offset',0)
+    budget=1048576
+    if raw_probe:
+        validate_raw_offset_probe(kind,count,start,45)
+        if report.get('request_hex') != capture_request(kind,count,history_start_offset=start).hex():
+            raise ValueError('Raw offset request metadata mismatch')
+        ceiling=16+((12*count+15)//16)*16+176
+        budget=report.get('max_retained_bytes')
+        if type(budget) is not int or not 16<=budget<=ceiling:
+            raise ValueError('Invalid raw offset byte budget')
+    capture = Capture(kind, max_bytes=budget, requested_records=count,
+                      raw_offset_probe=raw_probe,history_start_offset=start or 0)
     frames = report['frames_hex']
     if sum(len(frame) for frame in frames) > 2097152:
         raise ValueError('Capture exceeds replay limit')
@@ -42,6 +57,37 @@ def replay(report: dict, *, history_payload: bytes | None = None,
             output['capture'][field] = report[field]
     if report.get('outcome') is not None:
         output['capture']['outcome'] = report['outcome']
+    if raw_probe:
+        # Diagnostic evidence only. Neither hypothesis establishes offset order,
+        # timestamp anchoring or importable measurements.
+        header=capture.advertised_count
+        observed=None
+        body=bytes(capture.payload)
+        if (report.get('outcome')=='end_marker_candidate'
+                and capture.outcome=='end_marker_candidate'
+                and not report.get('transport_error') and not report.get('notification_cleanup_error')
+                and not report.get('invalid_frames') and not capture.invalid_frames
+                and header is not None):
+            candidates=[]
+            for n in range(1,start+count+1):
+                size=n*4
+                if body[size:size+3]!=END or any(body[size+3:]):
+                    continue
+                records=[body[i:i+4] for i in range(0,size,4)]
+                if all(any(r) and not (history_measurement(r)['flags_raw']&7)
+                       and history_measurement(r)['soc_percent']<=100 for r in records):
+                    candidates.append(n)
+            if len(candidates)==1:
+                observed=candidates[0]
+        output['offset_observation']={
+            'requested_start_offset':start,'requested_record_count':count,
+            'requested_end_offset':start+count,'header_value':header,
+            'ordinary_record_count_candidate':observed,
+            'matches_requested_span':None if observed is None else observed==count,
+            'matches_header_value':None if observed is None else observed==header,
+            'offset_semantics_verified':False,'timestamps_hardware_validated':False,
+            'archive_import_allowed':False}
+        return output
     if (output['capture']['outcome'] not in ('response_candidate','end_marker_candidate','no_data_candidate')
             or report.get('transport_error') or report.get('notification_cleanup_error')
             or report.get('invalid_frames')):
