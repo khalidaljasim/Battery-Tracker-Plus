@@ -1,0 +1,825 @@
+{
+  "apk": "Battery Tracker Plus 1.4.4 (version code 29)",
+  "source_sha256": {
+    "classes.dex": "06940009468eb2c9c3c984311a2ad1a2e20b2c6a705062349ae7055e7ed01c38",
+    "classes2.dex": "82bbdf589e5d2a2e0c384b43d813521b85ca210319391da3892484dc44d238d6",
+    "resources.arsc": "e47c3490b6be29fa9e6d9ea29acd9f09c528dc48e072063bcb5b9bfbd915627c"
+  },
+  "scope": "User-facing configuration and related operation/derived fields traced in original APK, not third-party SDK internal settings; static only.",
+  "scene_codes": {
+    "1": "MotorCycle",
+    "2": "Car",
+    "3": "Van",
+    "4": "Truck",
+    "5": "Boat",
+    "6": "Emergency Light",
+    "7": "Energy storage",
+    "8": "Others"
+  },
+  "scenes_by_voltage": {
+    "6": [
+      1,
+      6,
+      7,
+      8
+    ],
+    "12": [
+      2,
+      1,
+      3,
+      7,
+      8
+    ],
+    "24": [
+      3,
+      4,
+      5,
+      7,
+      8
+    ]
+  },
+  "profile_choices": [
+    {
+      "label": "Regular lead-acid battery",
+      "type": 1,
+      "leadType": 1,
+      "socType": 1,
+      "normal_low_nibble": 1,
+      "energy_storage_low_nibble": 8,
+      "sends_curve": false,
+      "source": "AddNo3Activity.onClick 0x418a4c units 0007–00d6; binding j 0x417b84; Lbg.l 0x1c6338"
+    },
+    {
+      "label": "AGM Battery",
+      "type": 1,
+      "leadType": 2,
+      "socType": 1,
+      "normal_low_nibble": 2,
+      "energy_storage_low_nibble": 9,
+      "sends_curve": false,
+      "source": "AddNo3Activity.onClick 0x418a4c units 0007–00d6; binding j 0x417b84; Lbg.l 0x1c6338"
+    },
+    {
+      "label": "Lead-Acid / Custom Battery / Intelligent power algorithm",
+      "type": 1,
+      "leadType": 3,
+      "socType": 1,
+      "normal_low_nibble": 3,
+      "energy_storage_low_nibble": 10,
+      "sends_curve": true,
+      "source": "AddNo3Activity.onClick 0x418a4c units 0007–00d6; binding j 0x417b84; Lbg.l 0x1c6338"
+    },
+    {
+      "label": "Lead-Acid / Custom Battery / Voltage corresponding to power",
+      "type": 1,
+      "leadType": 3,
+      "socType": 2,
+      "normal_low_nibble": 4,
+      "energy_storage_low_nibble": 11,
+      "sends_curve": true,
+      "source": "AddNo3Activity.onClick 0x418a4c units 0007–00d6; binding j 0x417b84; Lbg.l 0x1c6338"
+    },
+    {
+      "label": "Lithium (LIFEPO4) Battery",
+      "type": 2,
+      "leadType": 1,
+      "socType": 1,
+      "normal_low_nibble": 5,
+      "energy_storage_low_nibble": 12,
+      "sends_curve": false,
+      "source": "AddNo3Activity.onClick 0x418a4c units 0007–00d6; binding j 0x417b84; Lbg.l 0x1c6338"
+    },
+    {
+      "label": "Lithium / Custom Battery / Intelligent power algorithm",
+      "type": 2,
+      "leadType": 2,
+      "socType": 1,
+      "normal_low_nibble": 6,
+      "energy_storage_low_nibble": 13,
+      "sends_curve": true,
+      "source": "AddNo3Activity.onClick 0x418a4c units 0007–00d6; binding j 0x417b84; Lbg.l 0x1c6338"
+    },
+    {
+      "label": "Lithium / Custom Battery / Voltage corresponding to power",
+      "type": 2,
+      "leadType": 2,
+      "socType": 2,
+      "normal_low_nibble": 7,
+      "energy_storage_low_nibble": 14,
+      "sends_curve": true,
+      "source": "AddNo3Activity.onClick 0x418a4c units 0007–00d6; binding j 0x417b84; Lbg.l 0x1c6338"
+    }
+  ],
+  "curve_limits": {
+    "6": [
+      4,
+      8
+    ],
+    "12": [
+      10,
+      15
+    ],
+    "24": [
+      20,
+      30
+    ]
+  },
+  "curve_defaults": {
+    "6": [
+      6.35,
+      6.29,
+      6.26,
+      6.22,
+      6.19,
+      6.16,
+      6.13,
+      6.1,
+      6.07,
+      6.03,
+      6.0
+    ],
+    "12": [
+      12.9,
+      12.8,
+      12.7,
+      12.6,
+      12.5,
+      12.4,
+      12.3,
+      12.2,
+      12.1,
+      12.0,
+      11.9
+    ],
+    "24": [
+      25.4,
+      25.14,
+      25.02,
+      24.88,
+      24.76,
+      24.64,
+      24.5,
+      24.4,
+      24.26,
+      24.12,
+      24.0
+    ]
+  },
+  "configuration_catalog": [
+    {
+      "id": "D01",
+      "label": "Serial No.",
+      "scope": "device identity",
+      "storage_key": "mac",
+      "values": "12 hex characters; scanning/manual entry",
+      "default": null,
+      "evidence": "activity_add_no.xml; AddNoActivity",
+      "ha_status": "Existing discovery / identity",
+      "notes": "Not an editable tracker configuration; bind identity, not write a MAC."
+    },
+    {
+      "id": "D02",
+      "label": "Device Name",
+      "scope": "per-device app record",
+      "storage_key": "deviceName",
+      "values": "Optional trimmed text, max 16 characters",
+      "default": "MAC fallback",
+      "evidence": "activity_add_battery.xml; AddBatteryActivity.onClick 0x416ae0 0011–0063",
+      "ha_status": "HA device name exists; parity UI absent",
+      "notes": ""
+    },
+    {
+      "id": "D03",
+      "label": "Nominal voltage",
+      "scope": "tracker profile + app record",
+      "storage_key": "batteryVolt",
+      "values": [
+        6,
+        12,
+        24
+      ],
+      "default": 12,
+      "evidence": "AddNo2Activity.l 0x4174e8 00cc–01a3; Lbg.l 0x1c6338",
+      "ha_status": "Numeric preview exists",
+      "notes": "12 V Car preselected in add screen; do not overwrite an existing tracker setting."
+    },
+    {
+      "id": "D04",
+      "label": "Battery Apply",
+      "scope": "tracker profile (energy storage distinction) + app record",
+      "storage_key": "scene",
+      "values": {
+        "6": [
+          1,
+          6,
+          7,
+          8
+        ],
+        "12": [
+          2,
+          1,
+          3,
+          7,
+          8
+        ],
+        "24": [
+          3,
+          4,
+          5,
+          7,
+          8
+        ]
+      },
+      "default": 2,
+      "evidence": "BatteryType.<clinit> 0x407d18; AddNo2Activity.l 0x4174e8; f4.onClick 0x19256c 0213–022a",
+      "ha_status": "Numeric preview exists; voltage-specific choices missing",
+      "notes": "Default Car is add-screen selection, not an asserted physical device setting."
+    },
+    {
+      "id": "D05",
+      "label": "Battery Type",
+      "scope": "tracker profile + app record",
+      "storage_key": "type",
+      "values": {
+        "1": "Lead-Acid Battery",
+        "2": "Lithium (LIFEPO4) Battery"
+      },
+      "default": 1,
+      "evidence": "AddNo3Activity.onClick 0x418a4c 0007–00d6; activity_add_no_3.xml",
+      "ha_status": "Numeric preview exists; labels missing",
+      "notes": ""
+    },
+    {
+      "id": "D06",
+      "label": "Battery subtype",
+      "scope": "tracker profile + app record",
+      "storage_key": "leadType",
+      "values": "Lead-acid: 1 regular, 2 AGM, 3 custom; LiFePO4: 1 regular, 2 custom",
+      "default": 1,
+      "evidence": "AddNo3Activity.onClick 0x418a4c; binding j 0x417b84; activity_add_no_3.xml",
+      "ha_status": "Numeric preview exists; validation missing",
+      "notes": ""
+    },
+    {
+      "id": "D07",
+      "label": "Custom Battery calculation method",
+      "scope": "tracker profile + app record",
+      "storage_key": "socType",
+      "values": {
+        "1": "Intelligent power algorithm",
+        "2": "Voltage corresponding to power"
+      },
+      "default": 1,
+      "evidence": "AddNo3Activity.onClick 0x418a4c; activity_add_no_3.xml",
+      "ha_status": "Numeric preview exists; labels missing",
+      "notes": "Custom branches only; algorithm executes on tracker; APK displays reported SOC."
+    },
+    {
+      "id": "D08",
+      "label": "Power and Voltage Correspondence Table",
+      "scope": "tracker write + app record",
+      "storage_key": "socVoltages",
+      "values": {
+        "soc_percent": [
+          100,
+          90,
+          80,
+          70,
+          60,
+          50,
+          40,
+          30,
+          20,
+          10,
+          0
+        ],
+        "step_v": 0.01,
+        "voltage_limits_v": {
+          "6": [
+            4,
+            8
+          ],
+          "12": [
+            10,
+            15
+          ],
+          "24": [
+            20,
+            30
+          ]
+        },
+        "strict_descending": true,
+        "defaults_v": {
+          "6": [
+            6.35,
+            6.29,
+            6.26,
+            6.22,
+            6.19,
+            6.16,
+            6.13,
+            6.1,
+            6.07,
+            6.03,
+            6.0
+          ],
+          "12": [
+            12.9,
+            12.8,
+            12.7,
+            12.6,
+            12.5,
+            12.4,
+            12.3,
+            12.2,
+            12.1,
+            12.0,
+            11.9
+          ],
+          "24": [
+            25.4,
+            25.14,
+            25.02,
+            24.88,
+            24.76,
+            24.64,
+            24.5,
+            24.4,
+            24.26,
+            24.12,
+            24.0
+          ]
+        }
+      },
+      "default": "APK default list if empty",
+      "evidence": "Lu4.m 0x193cf8; Leg.e 0x1c730c; Lwu1.e 0x2acec0; BatteryInfo.getDefaultList 0x4120bc",
+      "ha_status": "Local curve preview and persistence implemented; voltage-specific limits not applied",
+      "notes": "Curve values are not read back from the tracker. Default lists not independent chemistry recommendations."
+    },
+    {
+      "id": "D09",
+      "label": "Reset custom curve",
+      "scope": "app record then optional guarded tracker configuration",
+      "storage_key": "socVoltages",
+      "values": "Restore voltage-specific default list",
+      "default": "N/A",
+      "evidence": "AddNo3Activity.onClick 0169–0183; BatteryInfo.setBatteryVolt 0x4123fc",
+      "ha_status": "Local reset implemented",
+      "notes": "Changing nominal voltage clears saved curve; no tracker write on local reset in HA."
+    },
+    {
+      "id": "D10",
+      "label": "Fuel price",
+      "scope": "per-device app record/cloud metadata",
+      "storage_key": "fuelPrice",
+      "values": "Optional decimal, max 8 characters; selected currency",
+      "default": "0.0 if null",
+      "evidence": "activity_add_battery.xml; AddBatteryActivity.onClick 004d–0077; BatteryInfo.getFuelPrice 0x411ff8",
+      "ha_status": "Not in local app-profile model",
+      "notes": ""
+    },
+    {
+      "id": "D11",
+      "label": "Fuel Consumption",
+      "scope": "per-device app record/cloud metadata",
+      "storage_key": "avgFuel",
+      "values": "Optional decimal, max 8 characters; L/100KM or MPG",
+      "default": "0.0 if null",
+      "evidence": "activity_add_battery.xml; AddBatteryActivity.onClick 003b–006c; BatteryInfo.getAvgFuel 0x411f78",
+      "ha_status": "Not in local app-profile model",
+      "notes": ""
+    },
+    {
+      "id": "D12",
+      "label": "Device ordering",
+      "scope": "app record",
+      "storage_key": "seq",
+      "values": "Internal list sequence",
+      "default": null,
+      "evidence": "AddBatteryActivity.onClick 002d–0038, 0129–0133; Lrx.h 0x1f7a44",
+      "ha_status": "HA registry/dashboard ordering",
+      "notes": "Derived/managed order, not a device register."
+    },
+    {
+      "id": "D13",
+      "label": "Device add/edit/delete",
+      "scope": "app lifecycle",
+      "storage_key": "BatteryInfo and associated data",
+      "values": "Add/edit/remove, delete clears app data",
+      "default": "N/A",
+      "evidence": "fragment_device.xml; string/delete_tips; AddBatteryActivity.onClick",
+      "ha_status": "HA entry lifecycle",
+      "notes": "Separate from tracker erase; do not implement deletion of device memory as app deletion."
+    },
+    {
+      "id": "N01",
+      "label": "Daily power Notification",
+      "scope": "per-device app preference",
+      "storage_key": "daily_notify_switch + device key",
+      "values": "boolean",
+      "default": true,
+      "evidence": "Lph1.q 0000–0033; onCheckedChanged 0004–002e",
+      "ha_status": "Implemented as opt-in HA event",
+      "notes": "Runtime defaults are APK values; HA must not enable existing disabled alerts or location tracking automatically."
+    },
+    {
+      "id": "N02",
+      "label": "Daily notification interval",
+      "scope": "per-device app preference",
+      "storage_key": "daily_notify_frequency + device key",
+      "values": [
+        1,
+        3,
+        6,
+        9,
+        12,
+        24
+      ],
+      "default": 9,
+      "evidence": "Lph1.s 0x289664; Lb4.a 0x191100; resources 0x7f030001/2",
+      "ha_status": "Implemented",
+      "notes": "Runtime defaults are APK values; HA must not enable existing disabled alerts or location tracking automatically."
+    },
+    {
+      "id": "N03",
+      "label": "Abnormal cranking Notification",
+      "scope": "per-device app preference",
+      "storage_key": "abnormal_notify_switch + device key",
+      "values": "boolean",
+      "default": true,
+      "evidence": "Lph1.q 0036–0065; onCheckedChanged 0030–0057",
+      "ha_status": "Implemented as opt-in candidate event",
+      "notes": "Runtime defaults are APK values; HA must not enable existing disabled alerts or location tracking automatically."
+    },
+    {
+      "id": "N04",
+      "label": "Abnormal cranking interval",
+      "scope": "per-device app preference",
+      "storage_key": "abnormal_notify_frequency + device key",
+      "values": [
+        1,
+        3,
+        6,
+        9,
+        12,
+        24
+      ],
+      "default": 9,
+      "evidence": "Lph1.r 0x2895d4; Lnq1.a 0x29d558; resources 0x7f030001/2",
+      "ha_status": "Implemented",
+      "notes": "Runtime defaults are APK values; HA must not enable existing disabled alerts or location tracking automatically."
+    },
+    {
+      "id": "N05",
+      "label": "Power Alarm",
+      "scope": "per-device app preference",
+      "storage_key": "power_alarm_switch + device key",
+      "values": "boolean",
+      "default": true,
+      "evidence": "Lph1.q 0068–0092; onCheckedChanged 0059–007f",
+      "ha_status": "Implemented as opt-in HA event",
+      "notes": "Runtime defaults are APK values; HA must not enable existing disabled alerts or location tracking automatically."
+    },
+    {
+      "id": "N06",
+      "label": "Lower power alarm threshold",
+      "scope": "per-device app preference",
+      "storage_key": "power_alarm_value1 + device key",
+      "values": "0–100% (stored as 0–1 fraction)",
+      "default": 60,
+      "evidence": "Lph1.q 0095–00df; Llz0.q 0x26445c; Lyh0.k 0x231b5c",
+      "ha_status": "Implemented; compare boundary behavior",
+      "notes": "Runtime defaults are APK values; HA must not enable existing disabled alerts or location tracking automatically."
+    },
+    {
+      "id": "N07",
+      "label": "Upper power alarm threshold",
+      "scope": "per-device app preference",
+      "storage_key": "power_alarm_value2 + device key",
+      "values": "0–100% (stored as 0–1 fraction)",
+      "default": 80,
+      "evidence": "Lph1.q 00b0–00df; Llz0.q 0x26445c; Lyh0.k 0x231b5c",
+      "ha_status": "Implemented; compare boundary behavior",
+      "notes": "Runtime defaults are APK values; HA must not enable existing disabled alerts or location tracking automatically."
+    },
+    {
+      "id": "N08",
+      "label": "GPS Track Service",
+      "scope": "per-device app preference",
+      "storage_key": "gps_switch + device key",
+      "values": "boolean",
+      "default": true,
+      "evidence": "fragment_setting.xml; Lph1.q 00ed–010b; onCheckedChanged 0082–009b",
+      "ha_status": "Not implemented; phone GPS is external input",
+      "notes": "Runtime defaults are APK values; HA must not enable existing disabled alerts or location tracking automatically."
+    },
+    {
+      "id": "G01",
+      "label": "Distance",
+      "scope": "global app preference",
+      "storage_key": "unit_distance",
+      "values": {
+        "0": "Km, M",
+        "1": "Mile, Feet"
+      },
+      "default": 0,
+      "evidence": "TripLogActivity.l 0x41d440; onClick 0x41d7e8 0004–0022",
+      "ha_status": "HA units partly available; trip formatting absent",
+      "notes": ""
+    },
+    {
+      "id": "G02",
+      "label": "Temperature",
+      "scope": "global app preference",
+      "storage_key": "unit_temp",
+      "values": {
+        "0": "°C",
+        "1": "°F"
+      },
+      "default": 0,
+      "evidence": "TripLogActivity.onClick 0024–0040",
+      "ha_status": "Existing HA temperature setting",
+      "notes": ""
+    },
+    {
+      "id": "G03",
+      "label": "Fuel Consumption unit",
+      "scope": "global app preference",
+      "storage_key": "unit_oil",
+      "values": {
+        "0": "L/100KM",
+        "1": "MPG"
+      },
+      "default": 0,
+      "evidence": "TripLogActivity.onClick 0042–005e",
+      "ha_status": "Not implemented in app-profile model",
+      "notes": "MPG gallon convention needs formula-level verification before conversion."
+    },
+    {
+      "id": "G04",
+      "label": "Currency",
+      "scope": "global app preference",
+      "storage_key": "money",
+      "values": {
+        "0": "USD",
+        "1": "CNY",
+        "2": "CAD",
+        "3": "AUD",
+        "4": "GBP",
+        "5": "EUR",
+        "6": "JPY",
+        "7": "VND",
+        "8": "RUB",
+        "9": "HKD",
+        "10": "PLN",
+        "11": "KRW",
+        "12": "MYR",
+        "13": "NZD"
+      },
+      "default": 0,
+      "evidence": "activity_trip_log.xml; TripLogActivity.onClick 0060–012f",
+      "ha_status": "Not implemented in app-profile model",
+      "notes": "BHD is not an APK choice; adding BHD in HA would be an explicit extension, not parity."
+    },
+    {
+      "id": "G05",
+      "label": "Language",
+      "scope": "global app preference",
+      "storage_key": "language_code",
+      "values": [
+        "sys",
+        "en",
+        "es",
+        "fr",
+        "de",
+        "ru",
+        "it",
+        "ar",
+        "pl",
+        "fi",
+        "pt",
+        "nb",
+        "cs",
+        "ko",
+        "ja",
+        "vi",
+        "zh-cn",
+        "zh-hk",
+        "zh-tw"
+      ],
+      "default": "sys",
+      "evidence": "LanguageActivity.l 0x41cbfc; arrays 0x7f030009–0x7f03000b",
+      "ha_status": "Use HA frontend language",
+      "notes": "18 explicit languages plus follow system."
+    },
+    {
+      "id": "G06",
+      "label": "Map selection",
+      "scope": "global app preference",
+      "storage_key": "map",
+      "values": "Map selector; branch writes numeric 2",
+      "default": null,
+      "evidence": "SuperSeekFragment.onClick 0x41b930 00dd–0105",
+      "ha_status": "HA map integration separate",
+      "notes": "Exact provider/map enumeration not established by this branch alone."
+    },
+    {
+      "id": "G07",
+      "label": "Map view lock",
+      "scope": "transient UI state / local tip",
+      "storage_key": "gps_lock_tip",
+      "values": "Lock/unlock visible map area",
+      "default": null,
+      "evidence": "SuperSeekFragment.onClick 0050–00dc; lock_tips_lock / lock_tips_un_lock",
+      "ha_status": "Frontend only",
+      "notes": "This is camera/map framing, not tracker locking."
+    },
+    {
+      "id": "G08",
+      "label": "Single/multiple device display",
+      "scope": "derived app mode",
+      "storage_key": "is_single",
+      "values": "Derived from device list/sequence",
+      "default": null,
+      "evidence": "Lrx.h 0x1f7a44 002b–0054",
+      "ha_status": "HA dashboard layouts",
+      "notes": "Not a BLE configuration or independent tracker setting."
+    },
+    {
+      "id": "T01",
+      "label": "Trip type",
+      "scope": "per-trip metadata",
+      "storage_key": "tripType",
+      "values": {
+        "0": "Unsorted",
+        "1": "Personal",
+        "2": "Business"
+      },
+      "default": 0,
+      "evidence": "activity_trip_detail.xml; TripDetailActivity.onClick 0x41f544 00b1–00e7",
+      "ha_status": "Not implemented as editable metadata",
+      "notes": ""
+    },
+    {
+      "id": "T02",
+      "label": "Trip purpose",
+      "scope": "per-trip metadata",
+      "storage_key": "purpose",
+      "values": [
+        "Office",
+        "Meeting",
+        "Airport/Travel",
+        "Visit customers",
+        "Other"
+      ],
+      "default": null,
+      "evidence": "array/trip_purpose 0x7f03000e; TripDetailActivity.onClick 00e8–010a",
+      "ha_status": "Not implemented",
+      "notes": "Saved selected index; no inferred journey classification."
+    },
+    {
+      "id": "T03",
+      "label": "Parking fee",
+      "scope": "per-trip metadata",
+      "storage_key": "parkingRate",
+      "values": "Decimal; max 7 characters",
+      "default": "0.0 hint",
+      "evidence": "activity_trip_detail.xml; TripDetailActivity.onClick 0058",
+      "ha_status": "Not implemented",
+      "notes": ""
+    },
+    {
+      "id": "T04",
+      "label": "Toll fee",
+      "scope": "per-trip metadata",
+      "storage_key": "roadToll",
+      "values": "Decimal; max 7 characters",
+      "default": "0.0 hint",
+      "evidence": "activity_trip_detail.xml; TripDetailActivity.onClick 005d",
+      "ha_status": "Not implemented",
+      "notes": ""
+    },
+    {
+      "id": "T05",
+      "label": "Remarks",
+      "scope": "per-trip metadata",
+      "storage_key": "remarks",
+      "values": "Free text",
+      "default": null,
+      "evidence": "activity_trip_detail.xml; TripDetailActivity.onClick 0062",
+      "ha_status": "Not implemented",
+      "notes": ""
+    },
+    {
+      "id": "T06",
+      "label": "Fuel and total trip cost",
+      "scope": "derived per-trip value",
+      "storage_key": "totalFee",
+      "values": "Calculated from trip / expense inputs",
+      "default": null,
+      "evidence": "TripDetailActivity.onClick 0065–0083; setTotalFee",
+      "ha_status": "Derived, not a tracker setting",
+      "notes": ""
+    },
+    {
+      "id": "U01",
+      "label": "Export Data — date",
+      "scope": "operation input",
+      "storage_key": "ShareActivity",
+      "values": "Date selection",
+      "default": null,
+      "evidence": "activity_share.xml; ShareActivity",
+      "ha_status": "Not implemented as APK-style XLS export",
+      "notes": ""
+    },
+    {
+      "id": "U02",
+      "label": "Export Data — device",
+      "scope": "operation input",
+      "storage_key": "ShareActivity",
+      "values": "Device selection",
+      "default": null,
+      "evidence": "activity_share.xml; ShareActivity",
+      "ha_status": "Not implemented as APK-style XLS export",
+      "notes": ""
+    },
+    {
+      "id": "U03",
+      "label": "History chart interval",
+      "scope": "view input",
+      "storage_key": "days_select",
+      "values": [
+        1,
+        3,
+        5
+      ],
+      "default": null,
+      "evidence": "array/days_select 0x7f030007",
+      "ha_status": "HA dashboard history views",
+      "notes": "Resource-defined options; no tracker sampling setting."
+    },
+    {
+      "id": "U04",
+      "label": "Chart series / device selection",
+      "scope": "view input",
+      "storage_key": "single_select_chart",
+      "values": "Voltage, SoC, temperature; up to four visible device checkbox slots",
+      "default": null,
+      "evidence": "single_select_chart.xml; fragment_battery_much.xml",
+      "ha_status": "HA dashboard graphs",
+      "notes": "Four UI slots do not establish a four-device protocol limit."
+    },
+    {
+      "id": "U05",
+      "label": "Parking timer",
+      "scope": "phone operation",
+      "storage_key": "search_alarm_alarm / fragment_alarm2",
+      "values": "Hour/minute picker; minimum 10 min; reminder when 10 min remain",
+      "default": "N/A",
+      "evidence": "search_alarm_alarm.xml; fragment_alarm2.xml; strings min_time_alarm / alarm_dialog_tips",
+      "ha_status": "Use HA timer if requested",
+      "notes": "Not a tracker configuration; exact picker range still to trace."
+    },
+    {
+      "id": "U06",
+      "label": "Firmware Update",
+      "scope": "device maintenance operation",
+      "storage_key": "UpgradeActivity / UpgradeSingleActivity",
+      "values": "Select eligible device and offered firmware",
+      "default": "N/A",
+      "evidence": "fragment_setting.xml; UpgradeActivity; UpgradeSingleActivity",
+      "ha_status": "Out of scope until separately authorized",
+      "notes": "Not a polling/configuration default; no automatic flashing."
+    },
+    {
+      "id": "U07",
+      "label": "Privacy/location/Bluetooth permissions",
+      "scope": "phone authorization",
+      "storage_key": "first_tip_privacy_20240425 / Android permissions",
+      "values": "User consent and OS controls",
+      "default": "N/A",
+      "evidence": "L c80.onClick 0x2123ac; permission_*_tips.xml",
+      "ha_status": "HA permissions differ",
+      "notes": "Do not mirror phone/cloud consent state into HA."
+    },
+    {
+      "id": "U08",
+      "label": "First-use and firmware-prompt flags",
+      "scope": "internal UI state",
+      "storage_key": "first_add_no, first_tip_edit_parameter, fire_gradle_time_, gps_lock_tip",
+      "values": "App remembers acknowledgements/timing",
+      "default": "N/A",
+      "evidence": "AddNoActivity.l; Leg.e; Lwu1.e; Lf4.onClick; Lqe.onClick",
+      "ha_status": "Not user-facing config",
+      "notes": "No need to expose internal flags as switches."
+    }
+  ],
+  "unresolved": [
+    "Map enum/provider completeness",
+    "Exact parking timer picker maximum and presets",
+    "Fuel consumption conversion convention and behavior when changing units",
+    "Exact firmware branches beyond the UI gate",
+    "Full applied curve readback not established",
+    "Hardware behavior and timestamps not proven by static audit"
+  ]
+}
