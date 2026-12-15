@@ -33,6 +33,9 @@ class AdvancedManager:
         self.alarm_settings = {'enabled':False,'thresholds':[60,80]}
         self.alarm_sent = {}
         self.configuration_attempt = None
+        from .notifications import DEFAULTS
+        self.notification_settings = dict(DEFAULTS)
+        self.notification_state = {}
         self._guided_next = 1
         self._guided_deadline = 0.0
 
@@ -49,6 +52,13 @@ class AdvancedManager:
             except (ValueError,KeyError,TypeError):
                 self.alarm_settings = {'enabled':False,'thresholds':[60,80]}
                 self.alarm_sent = {}
+            from .notifications import settings,restore_state,DEFAULTS
+            try:
+                self.notification_settings=settings(**data.get('notification_settings',DEFAULTS))
+                self.notification_state=restore_state(data.get('notification_state'))
+            except (ValueError,TypeError):
+                self.notification_settings=dict(DEFAULTS)
+                self.notification_state={}
             attempt=data.get('configuration_attempt')
             if isinstance(attempt,dict):
                 self.configuration_attempt=attempt
@@ -158,11 +168,23 @@ class AdvancedManager:
                     and not session_error and not capture.get('transport_error')
                     and not capture.get('notification_cleanup_error') and not capture.get('invalid_frames')):
                 self.last_candidate[kind] = record
+            previous_notifications=self.notification_state
+            if (kind=='cranking' and cancelled is None and not self._closed
+                    and capture['outcome']=='end_marker_candidate' and not session_error
+                    and not capture.get('transport_error') and not capture.get('notification_cleanup_error')
+                    and not capture.get('invalid_frames')):
+                from .notifications import abnormal
+                events,self.notification_state=abnormal(self.notification_settings,
+                    self.notification_state,(record.get('report') or {}).get('decoded'),
+                    datetime.now(timezone.utc).timestamp())
+                if events:
+                    record['notification_events']=events
             try:
                 await self._save()
             except BaseException:
                 self.latest = previous_latest
                 self.last_candidate = previous_candidates
+                self.notification_state=previous_notifications
                 raise
             if (guided and not self._closed and cancelled is None and not session_error
                     and capture['outcome']=='response_candidate' and not capture.get('transport_error')
@@ -176,7 +198,7 @@ class AdvancedManager:
             return record
 
     async def _save(self):
-        await self.storage.async_save({'latest':self.latest,'last_candidate':self.last_candidate,'history_candidate':self.history_candidate,'journey_candidate':self.journey_candidate,'journey_points':self.journey_points,'history_schedule':self._history_schedule_saved,'alarm_settings':self.alarm_settings,'alarm_sent':self.alarm_sent,'configuration_attempt':self.configuration_attempt})
+        await self.storage.async_save({'latest':self.latest,'last_candidate':self.last_candidate,'history_candidate':self.history_candidate,'journey_candidate':self.journey_candidate,'journey_points':self.journey_points,'history_schedule':self._history_schedule_saved,'alarm_settings':self.alarm_settings,'alarm_sent':self.alarm_sent,'configuration_attempt':self.configuration_attempt,'notification_settings':self.notification_settings,'notification_state':self.notification_state})
 
     def guided_status(self):
         remaining = max(0, self._guided_deadline-asyncio.get_running_loop().time())
@@ -229,6 +251,45 @@ class AdvancedManager:
                 await self._save()
             except BaseException:
                 self.alarm_sent = previous
+                raise
+        return events
+
+    def notification_status(self):
+        from .notifications import INTERVALS
+        return {**self.notification_settings,'state':dict(self.notification_state),
+                'interval_options_hours':list(INTERVALS),'delivery':'ha_event_only',
+                'hardware_validated':False}
+
+    async def configure_notifications(self, **options):
+        from .notifications import settings
+        cfg=settings(**options)
+        async with self.lock:
+            if self._closed:
+                raise RuntimeError('Capture manager is closed')
+            previous=self.notification_settings
+            self.notification_settings=cfg
+            try:
+                await self._save()
+            except BaseException:
+                self.notification_settings=previous
+                raise
+            self.notify()
+            return self.notification_status()
+
+    async def observe_periodic_locked(self,soc,status,voltage,*,soc_alarm=False,now_epoch=None):
+        from .notifications import periodic
+        if self._closed:
+            return []
+        now=datetime.now(timezone.utc).timestamp() if now_epoch is None else now_epoch
+        events,updated=periodic(self.notification_settings,self.notification_state,
+            soc,status,voltage,now,soc_alarm=soc_alarm)
+        if updated!=self.notification_state:
+            previous=self.notification_state
+            self.notification_state=updated
+            try:
+                await self._save()
+            except BaseException:
+                self.notification_state=previous
                 raise
         return events
 

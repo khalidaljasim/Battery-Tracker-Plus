@@ -75,9 +75,12 @@ async def register_services(hass):
         async def run(call):
             manager = await get_manager(hass,call)
             try:
-                return await manager.run(call.data['kind'],enable=call.data['enable'],
+                record=await manager.run(call.data['kind'],enable=call.data['enable'],
                     allow_active_test=call.data['allow_active_test'],timeout=call.data['timeout'],
                     history_records=call.data.get('history_records'))
+                for event in record.get('notification_events',[]):
+                    hass.bus.async_fire('bm7_battery_notification',{**event,'entry_id':call.data['entry_id']})
+                return record
             except (ValueError,PermissionError,TimeoutError,RuntimeError) as exc:
                 raise HomeAssistantError(str(exc)) from exc
         hass.services.async_register(DOMAIN,SERVICE,run,schema=SCHEMA,supports_response=SupportsResponse.ONLY)
@@ -330,6 +333,26 @@ async def register_services(hass):
             return {'last_attempt':manager.configuration_attempt,'hardware_validated':False}
         hass.services.async_register(DOMAIN,'experimental_configuration_status',configuration_status,
             schema=vol.Schema({vol.Required('entry_id'):str}),supports_response=SupportsResponse.ONLY)
+
+    if not hass.services.has_service(DOMAIN,'experimental_battery_notifications'):
+        from .advanced_toolkit.notifications import INTERVALS
+        async def notifications(call):
+            manager=await get_manager(hass,call)
+            try:
+                if call.data['action']=='status':
+                    return manager.notification_status()
+                options={k:v for k,v in call.data.items() if k not in ('entry_id','action')}
+                return await manager.configure_notifications(**options)
+            except (ValueError,RuntimeError) as exc:
+                raise HomeAssistantError(str(exc)) from exc
+        hass.services.async_register(DOMAIN,'experimental_battery_notifications',notifications,
+            schema=vol.Schema({vol.Required('entry_id'):str,
+                vol.Required('action'):vol.In(('status','configure')),
+                vol.Optional('daily_enabled',default=False):bool,
+                vol.Optional('daily_hours',default=9):vol.In(INTERVALS),
+                vol.Optional('abnormal_enabled',default=False):bool,
+                vol.Optional('abnormal_hours',default=9):vol.In(INTERVALS)}),
+            supports_response=SupportsResponse.ONLY)
 
 async def observe_profile(hass,address):
     from homeassistant.components import bluetooth

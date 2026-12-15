@@ -345,3 +345,26 @@ class ManagerTests(unittest.IsolatedAsyncioTestCase):
         self.storage.value['configuration_attempt']['outcome']='in_progress'
         await self.manager.load()
         self.assertEqual(self.manager.configuration_attempt['outcome'],'interrupted_state_unknown')
+
+    async def test_periodic_notifications_persist_and_no_ble(self):
+        await self.manager.configure_notifications(daily_enabled=True)
+        async with self.lock:
+            self.assertEqual(len(await self.manager.observe_periodic_locked(94,1,13.29,now_epoch=1000)),1)
+            self.assertEqual(await self.manager.observe_periodic_locked(94,1,13.29,now_epoch=33400),[])
+        self.manager.notification_state={}
+        await self.manager.load()
+        async with self.lock:
+            self.assertEqual(await self.manager.observe_periodic_locked(94,1,13.29,now_epoch=33401,soc_alarm=True),[])
+            self.assertEqual(len(await self.manager.observe_periodic_locked(94,1,13.29,now_epoch=33401)),1)
+        self.assertEqual(self.calls,[])
+
+    async def test_abnormal_cranking_event_only_once(self):
+        await self.manager.configure_notifications(abnormal_enabled=True)
+        payload=bytes.fromhex('d155030203e8007800000001fffffe3e8532200000fffefe')
+        self.client.frames=[encode_blocks(payload)]
+        record=await self.manager.run('cranking',enable=True,timeout=.1)
+        self.assertEqual(record['capture']['outcome'],'end_marker_candidate')
+        self.assertEqual(record['notification_events'][0]['kind'],'abnormal_cranking_candidate')
+        self.assertEqual(record['notification_events'][0]['voltage_v'],10)
+        record=await self.manager.run('cranking',enable=True,timeout=.1)
+        self.assertNotIn('notification_events',record)

@@ -22,7 +22,7 @@ class OverlayTests(unittest.TestCase):
             self.assertIn('experimental_capture', (p/'services.yaml').read_text())
             self.assertIn('experimental_preview_configuration', (p/'services.yaml').read_text())
             self.assertIn('configuration_preview', (p/'advanced.py').read_text())
-            for service in ('experimental_soc_alarms','experimental_guided_charging','experimental_capture_history_range','experimental_read_profile','experimental_write_configuration','experimental_configuration_status'):
+            for service in ('experimental_soc_alarms','experimental_guided_charging','experimental_capture_history_range','experimental_read_profile','experimental_write_configuration','experimental_configuration_status','experimental_battery_notifications'):
                 self.assertIn(service,(p/'services.yaml').read_text())
                 self.assertIn(service,(p/'advanced.py').read_text())
             self.assertIn('observe_soc_locked',(p/'coordinator.py').read_text())

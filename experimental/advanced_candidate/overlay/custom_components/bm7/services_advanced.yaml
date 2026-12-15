@@ -454,3 +454,41 @@ experimental_configuration_status:
       required: true
       selector:
         text:
+
+experimental_battery_notifications:
+  name: Local periodic and abnormal battery notifications
+  description: Opt-in per-entry HA events. Periodic updates use fresh live data; abnormal cranking candidates use explicit successful cranking captures. No mobile push or additional Bluetooth activity.
+  fields:
+    entry_id:
+      required: true
+      selector:
+        text:
+    action:
+      required: true
+      selector:
+        select:
+          options: [status, configure]
+    daily_enabled:
+      default: false
+      selector:
+        boolean:
+    daily_hours:
+      default: 9
+      selector:
+        number:
+          min: 1
+          max: 24
+          step: 1
+          mode: box
+    abnormal_enabled:
+      default: false
+      selector:
+        boolean:
+    abnormal_hours:
+      default: 9
+      selector:
+        number:
+          min: 1
+          max: 24
+          step: 1
+          mode: box
