@@ -1,6 +1,6 @@
-# Beta 11 milestone — single resume checklist
+# Beta 11–12 milestone — single resume checklist
 
-Scope: experimental branch only; no new beta, production deployment, automatic gap filling or tracker writes.
+Scope: experimental branch only; Beta 12 version increment authorized after Beta 11 offline closure. No production deployment, automatic gap filling or tracker writes.
 
 Baseline f1ccbcd: both CI suites passed. Red commit 42f7aec: core passed; experimental run 49461758148 ran 150 tests with exactly three errors, all in test_skipped_history.py: missing _history_tick, unsupported through argument, and missing scheduled_attempts. Remote HEAD verified. Available container inspected: no local repository checkout; uncommitted work on HA or another machine cannot be inspected. No local files overwritten. Existing audit and captures are the source evidence.
 
@@ -22,4 +22,17 @@ Offline closure of approved independent work: H14/J11 red run 49466689256 demons
 - Consolidated experimental inner bm7.zip SHA-256: f90e47118b650fc308f6ba66bfed8d596f567690a62b4f9913c384563bf179f5
 - Pinned artifact: https://github.com/khalidaljasim/Battery-Tracker-Plus/actions/runs/49469389707/artifacts/16845029879
 - Installed source stays 6b797aa; consolidated source not installed. Checklist-only follow-up does not change the pinned package.
-- Next hardware gate on installed build: supervised read-only Ducati nonzero-offset history capture, compare bounded overlap with reference capture and request times, no import or assumed offset/clock verification. Then positive cranking, explicitly supervised charging and profile observation. Actual TG2 entity registry and layout require separately authorized installation/GUI validation. Configuration/curve readback remains blocked by absent demonstrated protocol evidence. No new beta, no polling changes or restart requested.
+- Prior hardware gate proposal (superseded by Honda-first Beta 12 validation): supervised read-only Ducati nonzero-offset history capture, compare bounded overlap with reference capture and request times, no import or assumed offset/clock verification. Then positive cranking, explicitly supervised charging and profile observation. Actual TG2 entity registry and layout require separately authorized installation/GUI validation. Configuration/curve readback remains blocked by absent demonstrated protocol evidence. No new beta, no polling changes or restart requested.
+
+## Beta 12 release preparation — completed
+
+User authorized separate version for the consolidated history/journey/TG2 development. Source-level changes are limited to version consistency, regression assertions and packaging, not new tracker behavior. Base manifest and production integration remain 1.0.3; the experimental overlay sets both manifest and runtime const.VERSION to 1.0.4-beta.12. Both CI suites passed 17 core + 164 experimental tests on fbfd6c1cdd8cc079c28fc864e65a129eef2055d0 (49470833984 and 49470833980). Actual checkout ZIP passed compile, integrity, manifest and runtime version checks.
+- [x] P12 — immutable experimental artifact: https://github.com/khalidaljasim/Battery-Tracker-Plus/actions/runs/49470833980/artifacts/16847241431
+- Inner bm7.zip SHA-256: e915f0a3d23fb5e2b90d6c26d2c1f9a9e440316fae1165b71c55390a058aee0b
+- README and checklist follow-up commits are documentation-only. Use the above pinned artifact rather than rebuilding branch head.
+- [ ] R12 — supported no-restart activation verified on running HA. If impossible, stage outside live directory; no restart, unsafe reload or false activation claim.
+- [ ] T12 — Honda-only bounded history/offset, overlap, preview backfill/journey, crank read and profile evidence, polling cleanup. Ducati normal monitoring only.
+- [ ] G12 — authorized TG2 layout-preserving integration after active runtime and actual registry validation.
+- [ ] Remaining hardware/protocol evidence: absolute time/cadence, positive cranking, supervised charging, configuration and curve readback, long-term reliability.
+
+Installed build remains Beta 11 at 6b797aa based on last supplied HA evidence. No HA modification by release preparation. No active tests, automatic schedules/imports, tracker writes or restart.
