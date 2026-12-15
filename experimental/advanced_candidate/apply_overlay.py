@@ -55,7 +55,10 @@ def apply(repo):
     # Keep the standard runtime dependency declared by HA; the toolkit uses
     # cryptography, already a core dependency of HA. No new pinned package.
     if m.get('domain')!='bm7': raise ValueError('Unexpected domain')
-    m['version'] = '1.0.4-beta.11'
+    m['version'] = '1.0.4-beta.12'
+    const=path/'const.py'
+    constants=replace_once(const.read_text(),'VERSION = "1.0.3"','VERSION = "1.0.4-beta.12"')
+    compile(constants,str(const),'exec')
     target=path/'advanced_toolkit'
     if target.exists() or (path/'advanced.py').exists(): raise ValueError('Overlay already present')
     compile(c,str(coordinator),'exec'); compile(i,str(init),'exec'); compile(se,str(sensor),'exec')
@@ -64,6 +67,7 @@ def apply(repo):
         shutil.copy2(ROOT/'overlay/custom_components/bm7'/name,path/name)
     coordinator.write_text(c); init.write_text(i); sensor.write_text(se); services.write_text(merged_services)
     manifest.write_text(json.dumps(m, indent=2) + '\n')
+    const.write_text(constants)
 
 if __name__=='__main__':
     p=argparse.ArgumentParser(description=__doc__);p.add_argument('local_repository');a=p.parse_args();apply(a.local_repository)
