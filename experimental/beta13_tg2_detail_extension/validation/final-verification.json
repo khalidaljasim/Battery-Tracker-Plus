@@ -1,0 +1,33 @@
+{
+  "commit": "de5fc7aef8cd50ef81903f9f04a604107169cc1d",
+  "integration_files_identical": 73,
+  "dependencies": [
+    "pycryptodome==4.8.0",
+    "aiofiles==25.1.0"
+  ],
+  "changed_views": [
+    "battery-motorcycle-ducati",
+    "battery-motorcycle-honda"
+  ],
+  "automated_tests_passed": 232,
+  "browser_tests_passed": 16,
+  "transport_tests_passed": 13,
+  "native_tests_passed": 16,
+  "integration_regressions": 187,
+  "live_preview_controls_per_tracker": 16,
+  "static_entity_references_checked": 16,
+  "missing_entity_references": [],
+  "settings_changes": 0,
+  "physical_tracker_requests": 0,
+  "ha_restarts": 0,
+  "reloads": 0,
+  "configuration_check": "valid",
+  "screenshots": "attached in conversation; no image files saved",
+  "new_frontend_sha256": {
+    "detail.html": "8c3909230099948add3b056ab834687729cedf727e5f2fbd5d510f782a795d48",
+    "detail.css": "d736e603a094882f177021816b4e9e9dd0b289e537b83349afbd190620755ad7",
+    "detail.mjs": "3d976d16ee75a6382f1a2684b8e626f66cadddfd975fb1f9bc73ecd7a81d28ff",
+    "detail-core.mjs": "22e46c9fe9600aabd74754415fa5051a081fd45dd27cf2c36b7ffe204964b559",
+    "DETAIL-EXTENSION.md": "f8332948c4601a1867ee77513a90e0e824ccc1c01cf358a69f7d1cc7a8955677"
+  }
+}

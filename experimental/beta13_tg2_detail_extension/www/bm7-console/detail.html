@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BM7 local features</title><link rel="stylesheet" href="./detail.css?v=2"></head>
+<body><main>
+<div id="toolbar"><span id="message" role="status" aria-live="polite">Connecting to the signed-in Home Assistant session…</span><button id="refresh" disabled>Refresh saved status</button></div>
+<p id="verification" class="note" hidden></p>
+<details id="configuration"><summary><span class="icon" data-icon="battery"></span><span>Battery configuration<small id="configuration-brief">Not checked</small></span><b>›</b></summary><div class="body">
+  <dl id="configuration-status"></dl>
+  <p class="note">Saved local settings are not tracker readback. A profile observed in an advertisement is a candidate—not verified chemistry or an applied SOC curve.</p>
+  <form id="profile-form"><h3>Configuration preview</h3><p class="note">Changes below are drafts only. Review the backend response; nothing is saved or sent to the tracker.</p>
+    <div class="fields"><label>Nominal voltage<select id="voltage" required><option value="">Choose explicitly</option></select></label><label>Named battery profile<select id="profile" required><option value="">Choose explicitly</option></select></label><label>Battery application<select id="application" required><option value="">Choose voltage first</option></select></label></div>
+    <label>SOC curve preview<select id="curve-mode"><option value="preserve">Preserve saved curve / backend default</option><option value="reset">Reset to APK default (preview)</option><option value="custom">Eleven explicit points (custom profile only)</option></select></label>
+    <fieldset id="curve-fields" hidden><legend>Draft voltages · 100% through 0%</legend><div id="curve-inputs" class="curve"></div><button type="button" id="curve-defaults">Load catalog defaults into draft</button></fieldset>
+    <button type="submit">Validate & preview configuration</button>
+  </form>
+  <p id="soc-reason" class="note"></p>
+  <form id="soc-form"><fieldset id="soc-fields" disabled><h3>Saved custom SOC point preview</h3><div class="fields"><label>SOC point<select id="soc-percent"></select></label><label>New voltage<input id="soc-voltage" type="number" step="0.01" required></label></div><button>Preview point edit</button></fieldset></form>
+  <form id="preferences-form"><h3>Device / fuel / history preference preview</h3><div class="fields">
+    <label>Local display name<input id="device-name" maxlength="16"></label>
+    <label>Distance unit<select id="distance-unit"></select></label><label>Fuel unit<select id="fuel-unit"></select></label>
+    <label>Currency<select id="currency"></select></label><label>Fuel price<input id="fuel-price" maxlength="8" inputmode="decimal"></label><label>Fuel consumption<input id="fuel-consumption" maxlength="8" inputmode="decimal"></label>
+    <label>MPG convention<select id="mpg"><option value="">Unspecified</option><option>US</option><option>Imperial</option></select></label>
+    <label>History chart days<select id="chart-days"></select></label></div>
+    <fieldset><legend>History chart series (preference preview; existing graphs stay unchanged)</legend><div class="checks"><label><input type="checkbox" name="series" value="voltage">Voltage</label><label><input type="checkbox" name="series" value="soc">SOC</label><label><input type="checkbox" name="series" value="temperature">Temperature</label></div></fieldset>
+    <button>Validate & preview preferences</button>
+  </form>
+  <p><a href="/config/integrations/integration/bm7" target="_top">Native BM7 Configure → select this motorcycle</a></p><p class="note">Use Native Configure for deliberate local saves. Monitoring, profile/curve, preferences, notifications and alarms remain available there. No settings are changed from this embedded page.</p>
+</div></details>
+<details id="history"><summary><span class="icon" data-icon="history"></span><span>History & sync<small id="history-brief">Not checked</small></span><b>›</b></summary><div class="body">
+  <dl id="history-status"></dl><div class="buttons"><button data-op="coverage">Read archive coverage</button><button data-op="plan">Preview synchronization plan</button><button data-op="offset">Review saved offset evidence</button></div>
+  <p class="note">Receipt time is not a history timestamp anchor. No schedule changes, acquisition, imports, guessed timestamps, offset retries or reconciliation are offered.</p>
+</div></details>
+<details id="tests"><summary><span class="icon" data-icon="pulse"></span><span>Cranking & charging<small id="tests-brief">Evidence not checked</small></span><b>›</b></summary><div class="body">
+  <dl id="test-status"></dl><label>Existing capture<select id="capture-kind"></select></label>
+  <div class="buttons"><button id="capture-read">Read saved capture</button><button id="assessment" disabled>Preview stored test assessment</button></div><p id="assessment-reason" class="note"></p>
+  <p class="note">No active test is launched. Display calculations and clean candidate captures are not verified battery-health conclusions.</p>
+</div></details>
+<details id="alerts"><summary><span class="icon" data-icon="bell"></span><span>Notifications & alerts<small id="alerts-brief">Not checked</small></span><b>›</b></summary><div class="body">
+  <dl id="alert-status"></dl><p><a href="/config/integrations/integration/bm7" target="_top">Edit in Native Configure → Notifications and SOC alarms</a></p>
+  <p class="note">These controls have no backend dry-run action, so no pretend dashboard Save button is offered. Delivery is HA-event-only, not automatic phone push. Scheduled cranking can cause physical reads and is not changed here.</p>
+</div></details>
+<details id="journey"><summary><span class="icon" data-icon="route"></span><span>Journey / trip<small id="journey-brief">Availability not checked</small></span><b>›</b></summary><div class="body">
+  <dl id="journey-status"></dl><button id="journey-read">Read anchored journey availability</button>
+  <form id="journey-form"><fieldset id="journey-fields" disabled><h3>Existing journey annotation preview</h3><label>Anchored journey<select id="journey-id"></select></label><div class="fields"><label>Trip type<select id="trip-type"></select></label><label>Purpose<select id="purpose"><option value="">Not specified</option></select></label><label>Parking fee<input id="parking-fee" maxlength="7"></label><label>Toll fee<input id="toll-fee" maxlength="7"></label></div><label>Remarks<textarea id="remarks" rows="2" maxlength="2048"></textarea></label><button>Preview metadata</button></fieldset></form>
+  <p class="note">Rebuild requires anchored history and existing event evidence. No invented trips, distances, fees, timestamps or journey IDs. Metadata previews do not save annotations.</p>
+</div></details>
+<details id="parking"><summary><span class="icon" data-icon="export"></span><span>Parking & export<small id="parking-brief">Not checked</small></span><b>›</b></summary><div class="body">
+  <dl id="parking-status"></dl><form id="parking-form"><label>Parking duration preview (10–1440 minutes)<input id="minutes" type="number" min="10" max="1440" step="1" value="60" required></label><button>Preview local reminder</button></form>
+  <p class="note">Preview does not start, cancel or replace a reminder. Timer changes are withheld under the no-settings-change scope.</p>
+  <form id="export-form"><h3>Export existing local records</h3><div class="fields"><label>Records<select id="export-kind"><option value="history">History</option><option value="journeys">Journeys</option></select></label><label>Format<select id="export-format"><option value="json">JSON</option><option value="csv">CSV</option></select></label><label>Start date<input type="date" id="start-date" required></label><label>End date (inclusive)<input type="date" id="end-date" required></label></div><p id="timezone" class="note"></p><div class="buttons"><button>Export first page</button><button type="button" id="export-next" disabled>Next page</button><button type="button" id="export-select" disabled>Select export text</button></div></form>
+  <p id="export-summary" class="note">Date-filtered JSON/CSV export is supported. No export has been requested from this page yet.</p><textarea id="export-output" readonly hidden rows="6" aria-label="Export text"></textarea>
+  <p class="note">At most 100 records per explicit page; not a locked snapshot. Select the text and Copy. An empty export does not prove empty tracker memory.</p>
+</div></details>
+<details id="diagnostics"><summary><span class="icon" data-icon="diagnostic"></span><span>Advanced diagnostics<small id="diagnostics-brief">Last completed telemetry · candidates</small></span><b>›</b></summary><div class="body">
+  <dl id="diagnostic-status"></dl><button data-op="configuration">Read configuration-attempt status</button>
+  <p class="note">Missing custom profile → custom SOC edit unavailable. Missing anchors / complete offset body → reconciliation unavailable. No hardware writes, active capture, reset, firmware, erase or Bluetooth recovery controls.</p>
+</div></details>
+<section id="response-panel" hidden aria-live="polite"><h3 id="response-title"></h3><p class="note">Backend response · local preview / candidate evidence. Saved settings are unchanged.</p><pre id="response"></pre></section>
+</main><script type="module" src="./detail.mjs?v=4"></script></body></html>

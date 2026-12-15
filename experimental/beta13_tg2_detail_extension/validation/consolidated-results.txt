@@ -1,0 +1,200 @@
+test_coalesced_event_does_not_repeat_upper_on_partial_recovery (test_alarms.AlarmTests.test_coalesced_event_does_not_repeat_upper_on_partial_recovery) ... ok
+test_cooldown_rearm (test_alarms.AlarmTests.test_cooldown_rearm) ... ok
+test_invalid (test_alarms.AlarmTests.test_invalid) ... ok
+test_upper_then_lower_escalation (test_alarms.AlarmTests.test_upper_then_lower_escalation) ... ok
+test_explicit_count_only_for_history (test_apk_audit.ApkAuditTests.test_explicit_count_only_for_history) ... ok
+test_history_request_byte_order (test_apk_audit.ApkAuditTests.test_history_request_byte_order) ... ok
+test_observed_cranking_no_data (test_apk_audit.ApkAuditTests.test_observed_cranking_no_data) ... ok
+test_observed_history_sequences (test_apk_audit.ApkAuditTests.test_observed_history_sequences) ... ok
+test_replay_timing_validation (test_apk_audit.ApkAuditTests.test_replay_timing_validation) ... ok
+test_version_capture (test_apk_audit.ApkAuditTests.test_version_capture) ... ok
+test_all_profile_branches (test_apk_parity.ApkParityTests.test_all_profile_branches) ... ok
+test_configuration_preview_is_not_verification (test_apk_parity.ApkParityTests.test_configuration_preview_is_not_verification) ... ok
+test_even_minute_request_alignment (test_apk_parity.ApkParityTests.test_even_minute_request_alignment) ... ok
+test_flag5_both_branches_and_gap_barrier (test_apk_parity.ApkParityTests.test_flag5_both_branches_and_gap_barrier) ... ok
+test_ripple_exact_boundaries (test_apk_parity.ApkParityTests.test_ripple_exact_boundaries) ... ok
+test_units_and_range (test_apk_parity.ApkParityTests.test_units_and_range) ... ok
+test_actual_overlay_sensor_factory_and_properties (test_archive_gui.ArchiveGuiTests.test_actual_overlay_sensor_factory_and_properties) ... ok
+test_empty_archive_is_not_zero_device_history (test_archive_gui.ArchiveGuiTests.test_empty_archive_is_not_zero_device_history) ... ok
+test_gui_sections_preserve_actual_registry_ids (test_archive_gui.ArchiveGuiTests.test_gui_sections_preserve_actual_registry_ids) ... ok
+test_persistent_state_and_uncertainty (test_archive_gui.ArchiveGuiTests.test_persistent_state_and_uncertainty) ... ok
+test_no_anchor_and_off_grid_do_not_plan (test_backfill_journey.BackfillTests.test_no_anchor_and_off_grid_do_not_plan) ... ok
+test_old_missing_slots_and_bounded_plan (test_backfill_journey.BackfillTests.test_old_missing_slots_and_bounded_plan) ... ok
+test_plan_interior_and_tail_no_io (test_backfill_journey.BackfillTests.test_plan_interior_and_tail_no_io) ... ok
+test_irregular_new_point_invalidates_old_candidate (test_backfill_journey.JourneyCorrectionTests.test_irregular_new_point_invalidates_old_candidate) ... Executing <Task finished name='Task-17' coro=<JourneyCorrectionTests.test_irregular_new_point_invalidates_old_candidate() done, defined at /data/v2/cache/opencode/btp-beta13-2afe558-20261215/source/experimental/advanced_candidate/tests_beta13/test_backfill_journey.py:58> result=None created at /data/v2/cache/opencode/btp-beta13-2afe558-20261215/python/cpython-3.14.11-linux-x86_64-gnu/lib/python3.14/asyncio/runners.py:110> took 0.149 seconds
+ok
+test_unanchored_control_marker_is_barrier (test_backfill_journey.JourneyCorrectionTests.test_unanchored_control_marker_is_barrier) ... ok
+test_zip_fixture (test_build.BuildTests.test_zip_fixture) ... ok
+test_company_id_roundtrip_little_endian (test_configuration.ManufacturerProfileTests.test_company_id_roundtrip_little_endian) ... ok
+test_scanner_identity_conflict_and_unverified_freshness (test_configuration.ManufacturerProfileTests.test_scanner_identity_conflict_and_unverified_freshness) ... ok
+test_fixed_independent_ciphertext (test_configuration.OriginalDexOffsetRegressionTests.test_fixed_independent_ciphertext) ... ok
+test_guard (test_configuration.ProfileTests.test_guard) ... ok
+test_invalid_and_ambiguous (test_configuration.ProfileTests.test_invalid_and_ambiguous) ... ok
+test_raw_and_fresh (test_configuration.ProfileTests.test_raw_and_fresh) ... ok
+test_custom_curve_never_verified_from_profile_match (test_configuration.TransportTests.test_custom_curve_never_verified_from_profile_match) ... ok
+test_fresh_wait_unsubscribes (test_configuration.TransportTests.test_fresh_wait_unsubscribes) ... ok
+test_no_ack_and_partial_write (test_configuration.TransportTests.test_no_ack_and_partial_write) ... ok
+test_submit_ack_is_prefix_only (test_configuration.TransportTests.test_submit_ack_is_prefix_only) ... ok
+test_transaction_match_mismatch (test_configuration.TransportTests.test_transaction_match_mismatch) ... ok
+test_transaction_precondition (test_configuration.TransportTests.test_transaction_precondition) ... ok
+test_two_packets_and_partial_failure (test_configuration.TransportTests.test_two_packets_and_partial_failure) ... ok
+test_empty_or_disabled_does_not_invent_entities (test_dashboard.DashboardTests.test_empty_or_disabled_does_not_invent_entities) ... ok
+test_only_exact_registry_entries_and_renames (test_dashboard.DashboardTests.test_only_exact_registry_entries_and_renames) ... ok
+test_build_actual_checkout (test_full_checkout_package.FullCheckoutPackagingTests.test_build_actual_checkout) ... ok
+test_disconnect (test_history_bounds.HistoryBoundsTests.test_disconnect) ... ok
+test_independent_byte_limit (test_history_bounds.HistoryBoundsTests.test_independent_byte_limit) ... ok
+test_observed_header_rejects_excess (test_history_bounds.HistoryBoundsTests.test_observed_header_rejects_excess) ... ok
+test_replay_preserves_timeout (test_history_bounds.HistoryBoundsTests.test_replay_preserves_timeout) ... ok
+test_capture_limit (test_local.ProtocolTests.test_capture_limit) ... ok
+test_crank (test_local.ProtocolTests.test_crank) ... ok
+test_history_flags_and_trip (test_local.ProtocolTests.test_history_flags_and_trip) ... ok
+test_invalid_history (test_local.ProtocolTests.test_invalid_history) ... ok
+test_newest_first (test_local.ProtocolTests.test_newest_first) ... ok
+test_observed_live (test_local.ProtocolTests.test_observed_live) ... ok
+test_power_gap_preserves_raw (test_local.ProtocolTests.test_power_gap_preserves_raw) ... ok
+test_store (test_local.ProtocolTests.test_store) ... ok
+test_invalid_range_before_io (test_local.RangeTransportTests.test_invalid_range_before_io) ... ok
+test_nonzero_range (test_local.RangeTransportTests.test_nonzero_range) ... ok
+test_cancellation_cleanup (test_local.TransportTests.test_cancellation_cleanup) ... ok
+test_capture (test_local.TransportTests.test_capture) ... ok
+test_crank_empty (test_local.TransportTests.test_crank_empty) ... ok
+test_opt_in (test_local.TransportTests.test_opt_in) ... ok
+test_timeout (test_local.TransportTests.test_timeout) ... ok
+test_abnormal_cranking_event_only_once (test_manager.ManagerTests.test_abnormal_cranking_event_only_once) ... ok
+test_alarm_persistence_and_fresh_values (test_manager.ManagerTests.test_alarm_persistence_and_fresh_values) ... ok
+test_archive_pagination_and_planning_are_offline (test_manager.ManagerTests.test_archive_pagination_and_planning_are_offline) ... ok
+test_automatic_candidate_import_is_bounded_and_deduplicated (test_manager.ManagerTests.test_automatic_candidate_import_is_bounded_and_deduplicated) ... ok
+test_cancel_preserves_partial_and_previous_candidate (test_manager.ManagerTests.test_cancel_preserves_partial_and_previous_candidate) ... ok
+test_cancel_releases_lock (test_manager.ManagerTests.test_cancel_releases_lock) ... ok
+test_capture_persistence (test_manager.ManagerTests.test_capture_persistence) ... ok
+test_capture_save_failure_rolls_back_memory (test_manager.ManagerTests.test_capture_save_failure_rolls_back_memory) ... ok
+test_closed_manager_rejects_queued_requests (test_manager.ManagerTests.test_closed_manager_rejects_queued_requests) ... ok
+test_configuration_attempt_persisted_and_interrupted_recovery (test_manager.ManagerTests.test_configuration_attempt_persisted_and_interrupted_recovery) ... ok
+test_connection_failure_recorded (test_manager.ManagerTests.test_connection_failure_recorded) ... ok
+test_coverage_reports_missing_slots_without_ble (test_manager.ManagerTests.test_coverage_reports_missing_slots_without_ble) ... ok
+test_disconnect_failure_preserves_capture (test_manager.ManagerTests.test_disconnect_failure_preserves_capture) ... ok
+test_empty_archive_plan (test_manager.ManagerTests.test_empty_archive_plan) ... ok
+test_guard_before_connect (test_manager.ManagerTests.test_guard_before_connect) ... ok
+test_guided_charging_sequence (test_manager.ManagerTests.test_guided_charging_sequence) ... ok
+test_guided_failure_resets (test_manager.ManagerTests.test_guided_failure_resets) ... ok
+test_history_analysis_with_explicit_anchor (test_manager.ManagerTests.test_history_analysis_with_explicit_anchor) ... ok
+test_journey_across_two_captures (test_manager.ManagerTests.test_journey_across_two_captures) ... ok
+test_journey_archive_survives_capture_and_reload (test_manager.ManagerTests.test_journey_archive_survives_capture_and_reload) ... ok
+test_journey_summary_requires_anchor (test_manager.ManagerTests.test_journey_summary_requires_anchor) ... ok
+test_late_frames_preserved (test_manager.ManagerTests.test_late_frames_preserved) ... ok
+test_legacy_scheduled_anchor_requires_review (test_manager.ManagerTests.test_legacy_scheduled_anchor_requires_review) ... ok
+test_listener_after_save (test_manager.ManagerTests.test_listener_after_save) ... ok
+test_offset_capture_requires_explicit_anchor (test_manager.ManagerTests.test_offset_capture_requires_explicit_anchor) ... ok
+test_periodic_notifications_persist_and_no_ble (test_manager.ManagerTests.test_periodic_notifications_persist_and_no_ble) ... ok
+test_persistent_candidate_archive (test_manager.ManagerTests.test_persistent_candidate_archive) ... ok
+test_schedule_persistence_and_explicit_stop (test_manager.ManagerTests.test_schedule_persistence_and_explicit_stop) ... ok
+test_schedule_requires_opt_in_and_stops (test_manager.ManagerTests.test_schedule_requires_opt_in_and_stops) ... ok
+test_scheduled_crank_no_data_and_cleanup_failure (test_manager.ManagerTests.test_scheduled_crank_no_data_and_cleanup_failure) ... ok
+test_scheduled_crank_read_no_advertisement (test_manager.ManagerTests.test_scheduled_crank_read_no_advertisement) ... ok
+test_serializes_against_normal_poll (test_manager.ManagerTests.test_serializes_against_normal_poll) ... ok
+test_timeout_preserved (test_manager.ManagerTests.test_timeout_preserved) ... ok
+test_timeout_retains_previous_candidate (test_manager.ManagerTests.test_timeout_retains_previous_candidate) ... ok
+test_audited_units_and_curve_metrics (test_metrics.MetricTests.test_audited_units_and_curve_metrics) ... ok
+test_count (test_metrics.MetricTests.test_count) ... ok
+test_firmware_retains_success_after_failure (test_metrics.MetricTests.test_firmware_retains_success_after_failure) ... ok
+test_firmware_version_candidate (test_metrics.MetricTests.test_firmware_version_candidate) ... ok
+test_no_fabricated_zero (test_metrics.MetricTests.test_no_fabricated_zero) ... ok
+test_raw_units (test_metrics.MetricTests.test_raw_units) ... ok
+test_transport_failure_not_published (test_metrics.MetricTests.test_transport_failure_not_published) ... ok
+test_abnormal_exact_voltage_and_status (test_notifications.NotificationTests.test_abnormal_exact_voltage_and_status) ... ok
+test_defaults_and_validation (test_notifications.NotificationTests.test_defaults_and_validation) ... ok
+test_periodic_strict_interval_and_status (test_notifications.NotificationTests.test_periodic_strict_interval_and_status) ... ok
+test_scheduled_crank_opt_in (test_notifications.NotificationTests.test_scheduled_crank_opt_in) ... ok
+test_probe_isolated_from_normal_capture_and_archive (test_offset_observation.OffsetManagerTests.test_probe_isolated_from_normal_capture_and_archive) ... ok
+test_event_or_ambiguous_body_not_counted (test_offset_observation.OffsetObservationTests.test_event_or_ambiguous_body_not_counted) ... ok
+test_original_header_still_fails_closed (test_offset_observation.OffsetObservationTests.test_original_header_still_fails_closed) ... ok
+test_probe_cap_and_approval (test_offset_observation.OffsetObservationTests.test_probe_cap_and_approval) ... ok
+test_two_hypotheses_raw_only (test_offset_observation.OffsetObservationTests.test_two_hypotheses_raw_only) ... ok
+test_unexpected_header_and_byte_limit (test_offset_observation.OffsetObservationTests.test_unexpected_header_and_byte_limit) ... ok
+test_overlay_local (test_overlay.OverlayTests.test_overlay_local) ... ok
+test_unexpected_base_is_unchanged (test_overlay.OverlayTests.test_unexpected_base_is_unchanged) ... ok
+test_no_event_or_naive_reference (test_reconcile.ReconcileTests.test_no_event_or_naive_reference) ... ok
+test_overlap_and_atomic_conflict (test_reconcile.ReconcileTests.test_overlap_and_atomic_conflict) ... ok
+test_reference_and_ordinary_index (test_reconcile.ReconcileTests.test_reference_and_ordinary_index) ... ok
+test_incomplete_or_failed_capture_not_decoded (test_report.AcquisitionOutcomeTests.test_incomplete_or_failed_capture_not_decoded) ... ok
+test_separate_opt_in (test_report.ChargingTests.test_separate_opt_in) ... ok
+test_stage_does_not_advance (test_report.ChargingTests.test_stage_does_not_advance) ... ok
+test_charge_final (test_report.ReportTests.test_charge_final) ... ok
+test_history_requires_explicit_framing (test_report.ReportTests.test_history_requires_explicit_framing) ... ok
+test_live_rejects_invalid (test_report.ReportTests.test_live_rejects_invalid) ... ok
+test_version_not_guessed (test_report.ReportTests.test_version_not_guessed) ... ok
+test_abnormal_cranking_event_only_once (test_manager.ManagerTests.test_abnormal_cranking_event_only_once) ... ok
+test_alarm_persistence_and_fresh_values (test_manager.ManagerTests.test_alarm_persistence_and_fresh_values) ... ok
+test_archive_pagination_and_planning_are_offline (test_manager.ManagerTests.test_archive_pagination_and_planning_are_offline) ... ok
+test_automatic_candidate_import_is_bounded_and_deduplicated (test_manager.ManagerTests.test_automatic_candidate_import_is_bounded_and_deduplicated) ... ok
+test_cancel_preserves_partial_and_previous_candidate (test_manager.ManagerTests.test_cancel_preserves_partial_and_previous_candidate) ... ok
+test_cancel_releases_lock (test_manager.ManagerTests.test_cancel_releases_lock) ... ok
+test_capture_persistence (test_manager.ManagerTests.test_capture_persistence) ... ok
+test_capture_save_failure_rolls_back_memory (test_manager.ManagerTests.test_capture_save_failure_rolls_back_memory) ... ok
+test_closed_manager_rejects_queued_requests (test_manager.ManagerTests.test_closed_manager_rejects_queued_requests) ... ok
+test_configuration_attempt_persisted_and_interrupted_recovery (test_manager.ManagerTests.test_configuration_attempt_persisted_and_interrupted_recovery) ... ok
+test_connection_failure_recorded (test_manager.ManagerTests.test_connection_failure_recorded) ... ok
+test_coverage_reports_missing_slots_without_ble (test_manager.ManagerTests.test_coverage_reports_missing_slots_without_ble) ... ok
+test_disconnect_failure_preserves_capture (test_manager.ManagerTests.test_disconnect_failure_preserves_capture) ... ok
+test_empty_archive_plan (test_manager.ManagerTests.test_empty_archive_plan) ... ok
+test_guard_before_connect (test_manager.ManagerTests.test_guard_before_connect) ... ok
+test_guided_charging_sequence (test_manager.ManagerTests.test_guided_charging_sequence) ... ok
+test_guided_failure_resets (test_manager.ManagerTests.test_guided_failure_resets) ... ok
+test_history_analysis_with_explicit_anchor (test_manager.ManagerTests.test_history_analysis_with_explicit_anchor) ... ok
+test_journey_across_two_captures (test_manager.ManagerTests.test_journey_across_two_captures) ... ok
+test_journey_archive_survives_capture_and_reload (test_manager.ManagerTests.test_journey_archive_survives_capture_and_reload) ... ok
+test_journey_summary_requires_anchor (test_manager.ManagerTests.test_journey_summary_requires_anchor) ... ok
+test_late_frames_preserved (test_manager.ManagerTests.test_late_frames_preserved) ... ok
+test_legacy_scheduled_anchor_requires_review (test_manager.ManagerTests.test_legacy_scheduled_anchor_requires_review) ... ok
+test_listener_after_save (test_manager.ManagerTests.test_listener_after_save) ... ok
+test_offset_capture_requires_explicit_anchor (test_manager.ManagerTests.test_offset_capture_requires_explicit_anchor) ... ok
+test_periodic_notifications_persist_and_no_ble (test_manager.ManagerTests.test_periodic_notifications_persist_and_no_ble) ... ok
+test_persistent_candidate_archive (test_manager.ManagerTests.test_persistent_candidate_archive) ... ok
+test_schedule_persistence_and_explicit_stop (test_manager.ManagerTests.test_schedule_persistence_and_explicit_stop) ... ok
+test_schedule_requires_opt_in_and_stops (test_manager.ManagerTests.test_schedule_requires_opt_in_and_stops) ... ok
+test_scheduled_crank_no_data_and_cleanup_failure (test_manager.ManagerTests.test_scheduled_crank_no_data_and_cleanup_failure) ... ok
+test_scheduled_crank_read_no_advertisement (test_manager.ManagerTests.test_scheduled_crank_read_no_advertisement) ... ok
+test_serializes_against_normal_poll (test_manager.ManagerTests.test_serializes_against_normal_poll) ... ok
+test_timeout_preserved (test_manager.ManagerTests.test_timeout_preserved) ... ok
+test_timeout_retains_previous_candidate (test_manager.ManagerTests.test_timeout_retains_previous_candidate) ... ok
+test_bounded_restore_and_unknown_tail (test_skipped_history.SkippedHistoryTests.test_bounded_restore_and_unknown_tail) ... ok
+test_cancel_during_capture_is_not_coverage (test_skipped_history.SkippedHistoryTests.test_cancel_during_capture_is_not_coverage) ... ok
+test_cancel_pending_skip_then_stop_persists (test_skipped_history.SkippedHistoryTests.test_cancel_pending_skip_then_stop_persists) ... ok
+test_clean_capture_and_failure_never_imply_coverage (test_skipped_history.SkippedHistoryTests.test_clean_capture_and_failure_never_imply_coverage) ... ok
+test_explicit_tail_without_inserting_rows (test_skipped_history.SkippedHistoryTests.test_explicit_tail_without_inserting_rows) ... ok
+test_failed_save_retained_and_retry_on_stop (test_skipped_history.SkippedHistoryTests.test_failed_save_retained_and_retry_on_stop) ... Scheduled candidate history capture failed
+Traceback (most recent call last):
+  File "/data/v2/cache/opencode/btp-beta13-2afe558-20261215/source/experimental/beta13_consolidated/custom_components/bm7/advanced_toolkit/manager.py", line 1126, in _history_tick
+    record=await self.run('history',enable=True,history_records=count)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/data/v2/cache/opencode/btp-beta13-2afe558-20261215/python/cpython-3.14.11-linux-x86_64-gnu/lib/python3.14/unittest/mock.py", line 2344, in _execute_mock_call
+    result = await effect(*args, **kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/data/v2/cache/opencode/btp-beta13-2afe558-20261215/source/experimental/advanced_candidate/tests_beta13/test_skipped_history.py", line 79, in failure
+    async def failure(*args,**kwargs): raise OSError('fixture capture')
+                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+OSError: fixture capture
+Could not persist scheduled acquisition evidence
+Traceback (most recent call last):
+  File "/data/v2/cache/opencode/btp-beta13-2afe558-20261215/source/experimental/beta13_consolidated/custom_components/bm7/advanced_toolkit/manager.py", line 1097, in _flush_history_attempts_locked
+    await self._save()
+  File "/data/v2/cache/opencode/btp-beta13-2afe558-20261215/source/experimental/beta13_consolidated/custom_components/bm7/advanced_toolkit/manager.py", line 280, in _save
+    await self.storage.async_save({'latest':self.latest,'last_candidate':self.last_candidate,'offset_observation':self.offset_observation,'profile_observation':self.profile_observation,'app_profile_settings':self.app_profile_settings,'app_profile_legacy_review':self.app_profile_legacy_review,'app_device_settings':self.app_device_settings,'app_trip_metadata':self.app_trip_metadata,'parking_timer':self.parking_timer,'history_candidate':self.history_candidate,'journey_candidate':self.journey_candidate,'journey_points':self.journey_points,'journey_barriers':self.journey_barriers,'history_schedule':self._history_schedule_saved,'alarm_settings':self.alarm_settings,'alarm_sent':self.alarm_sent,'configuration_attempt':self.configuration_attempt,'notification_settings':self.notification_settings,'notification_state':self.notification_state,'scheduled_attempts':self.scheduled_attempts,'scheduled_attempts_dropped':self.scheduled_attempts_dropped})
+  File "/data/v2/cache/opencode/btp-beta13-2afe558-20261215/source/experimental/advanced_candidate/tests_beta13/test_skipped_history.py", line 76, in fail
+    async def fail(data): raise OSError('fixture')
+                          ^^^^^^^^^^^^^^^^^^^^^^^^
+OSError: fixture
+ok
+test_ha_coverage_action_exposes_through (test_skipped_history.SkippedHistoryTests.test_ha_coverage_action_exposes_through) ... Executing <Task finished name='Task-554' coro=<SkippedHistoryTests.test_ha_coverage_action_exposes_through() done, defined at /data/v2/cache/opencode/btp-beta13-2afe558-20261215/source/experimental/advanced_candidate/tests_beta13/test_skipped_history.py:145> result=None created at /data/v2/cache/opencode/btp-beta13-2afe558-20261215/python/cpython-3.14.11-linux-x86_64-gnu/lib/python3.14/asyncio/runners.py:110> took 0.358 seconds
+ok
+test_skipped_tick_visible_after_reload (test_skipped_history.SkippedHistoryTests.test_skipped_tick_visible_after_reload) ... ok
+test_actual_bounded_hardware_vectors (test_sync.SyncTests.test_actual_bounded_hardware_vectors) ... ok
+test_event_or_wrong_count_not_automatically_decoded (test_sync.SyncTests.test_event_or_wrong_count_not_automatically_decoded) ... ok
+test_failure_not_promoted (test_sync.SyncTests.test_failure_not_promoted) ... ok
+test_planner_cap_overlap_and_no_write (test_sync.SyncTests.test_planner_cap_overlap_and_no_write) ... ok
+
+----------------------------------------------------------------------
+Ran 170 tests in 6.800s
+
+OK
+Full checkout candidate ZIP SHA256: 8c35e058f573ca1b72785cb38a8262ecc2a83a7904d2c0ee9d562efec40209d8

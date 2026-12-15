@@ -1,0 +1,2515 @@
+{
+  "services": {
+    "experimental_capture": {
+      "fields": {
+        "entry_id": {
+          "required": true,
+          "selector": {
+            "text": {
+              "multiline": false,
+              "multiple": false
+            }
+          }
+        },
+        "kind": {
+          "required": true,
+          "selector": {
+            "select": {
+              "options": [
+                "version",
+                "history",
+                "cranking",
+                "charging_stage_1",
+                "charging_stage_2",
+                "charging_stage_3"
+              ],
+              "multiple": false,
+              "custom_value": false,
+              "sort": false
+            }
+          }
+        },
+        "enable": {
+          "required": true,
+          "selector": {
+            "boolean": {}
+          }
+        },
+        "allow_active_test": {
+          "default": false,
+          "selector": {
+            "boolean": {}
+          }
+        },
+        "history_records": {
+          "description": "Required for history requests; explicit number of two-minute slots.",
+          "selector": {
+            "number": {
+              "min": 1,
+              "max": 51840,
+              "step": 1,
+              "mode": "box"
+            }
+          }
+        },
+        "timeout": {
+          "default": 45,
+          "selector": {
+            "number": {
+              "min": 1,
+              "max": 120,
+              "unit_of_measurement": "s",
+              "step": 1,
+              "mode": "slider"
+            }
+          }
+        }
+      },
+      "description": "Run one explicitly enabled APK-derived request; the returned fields are unvalidated candidates.",
+      "name": "Experimental tracker capture",
+      "response": {
+        "optional": false
+      }
+    },
+    "experimental_capture_summary": {
+      "fields": {
+        "entry_id": {
+          "required": true,
+          "selector": {
+            "text": {
+              "multiline": false,
+              "multiple": false
+            }
+          }
+        }
+      },
+      "description": "Retrieve recorded capture outcomes without contacting the tracker.",
+      "name": "Experimental capture summary",
+      "response": {
+        "optional": false
+      }
+    },
+    "experimental_read_capture": {
+      "fields": {
+        "entry_id": {
+          "required": true,
+          "selector": {
+            "text": {
+              "multiline": false,
+              "multiple": false
+            }
+          }
+        },
+        "kind": {
+          "required": true,
+          "selector": {
+            "select": {
+              "options": [
+                "version",
+                "history",
+                "cranking",
+                "charging_stage_1",
+                "charging_stage_2",
+                "charging_stage_3"
+              ],
+              "multiple": false,
+              "custom_value": false,
+              "sort": false
+            }
+          }
+        },
+        "candidate": {
+          "default": false,
+          "selector": {
+            "boolean": {}
+          }
+        }
+      },
+      "description": "Retrieve the latest attempt or last candidate response without contacting the tracker.",
+      "name": "Read experimental capture",
+      "response": {
+        "optional": false
+      }
+    },
+    "experimental_analyze_history": {
+      "fields": {
+        "entry_id": {
+          "required": true,
+          "selector": {
+            "text": {
+              "multiline": false,
+              "multiple": false
+            }
+          }
+        },
+        "history_hex": {
+          "required": true,
+          "selector": {
+            "text": {
+              "multiline": true,
+              "multiple": false
+            }
+          }
+        },
+        "first_timestamp": {
+          "selector": {
+            "text": {
+              "multiline": false,
+              "multiple": false
+            }
+          }
+        },
+        "newest_first": {
+          "default": true,
+          "selector": {
+            "boolean": {}
+          }
+        }
+      },
+      "description": "Decode a manually verified aligned payload from a saved capture. Timestamps require an explicit independently established anchor.",
+      "name": "Analyze experimental history",
+      "response": {
+        "optional": false
+      }
+    },
+    "experimental_reconcile_history": {
+      "fields": {
+        "entry_id": {
+          "required": true,
+          "selector": {
+            "text": {
+              "multiline": false,
+              "multiple": false
+            }
+          }
+        },
+        "reference": {
+          "required": true,
+          "description": "ISO 8601 reference including timezone.",
+          "selector": {
+            "text": {
+              "multiline": false,
+              "multiple": false
+            }
+          }
+        },
+        "reference_source": {
+          "required": true,
+          "description": "Provenance of the independently established reference.",
+          "selector": {
+            "text": {
+              "multiline": false,
+              "multiple": false
+            }
+          }
+        },
+        "commit": {
+          "default": false,
+          "selector": {
+            "boolean": {}
+          }
+        }
+      },
+      "description": "Preview or explicitly persist ordinary candidate records. No Bluetooth traffic or recorder backfill.",
+      "name": "Reconcile experimental history",
+      "response": {
+        "optional": false
+      }
+    },
+    "experimental_history_archive": {
+      "fields": {
+        "entry_id": {
+          "required": true,
+          "selector": {
+            "text": {
+              "multiline": false,
+              "multiple": false
+            }
+          }
+        },
+        "limit": {
+          "default": 100,
+          "selector": {
+            "number": {
+              "min": 1,
+              "max": 500,
+              "step": 1,
+              "mode": "box"
+            }
+          }
+        },
+        "before": {
+          "description": "Exclusive ISO 8601 cursor with timezone from the previous page.",
+          "selector": {
+            "text": {
+              "multiline": false,
+              "multiple": false
+            }
+          }
+        }
+      },
+      "description": "Read a bounded newest-first page of unvalidated historical records without Bluetooth traffic.",
+      "name": "Read candidate history archive",
+      "response": {
+        "optional": false
+      }
+    },
+    "experimental_plan_history": {
+      "fields": {
+        "entry_id": {
+          "required": true,
+          "selector": {
+            "text": {
+              "multiline": false,
+              "multiple": false
+            }
+          }
+        },
+        "now": {
+          "required": true,
+          "description": "ISO 8601 planning time including timezone.",
+          "selector": {
+            "text": {
+              "multiline": false,
+              "multiple": false
+            }
+          }
+        },
+        "cap": {
+          "default": 10,
+          "selector": {
+            "number": {
+              "min": 1,
+              "max": 10,
+              "step": 1,
+              "mode": "box"
+            }
+          }
+        }
+      },
+      "description": "Calculate a bounded request using the latest candidate archive timestamp; does not send the request.",
+      "name": "Preview experimental history synchronization",
+      "response": {
+        "optional": false
+      }
+    },
+    "experimental_history_schedule": {
+      "fields": {
+        "entry_id": {
+          "required": true,
+          "selector": {
+            "text": {
+              "multiline": false,
+              "multiple": false
+            }
+          }
+        },
+        "action": {
+          "required": true,
+          "selector": {
+            "select": {
+              "options": [
+                "start",
+                "stop",
+                "status"
+              ],
+              "multiple": false,
+              "custom_value": false,
+              "sort": false
+            }
+          }
+        },
+        "enable": {
+          "default": false,
+          "selector": {
+            "boolean": {}
+          }
+        },
+        "persist": {
+          "default": false,
+          "selector": {
+            "boolean": {}
+          }
+        },
+        "auto_import": {
+          "default": false,
+          "selector": {
+            "boolean": {}
+          }
+        },
+        "reference_timezone": {
+          "description": "Explicit IANA timezone matching the app, required for candidate auto-import.",
+          "selector": {
+            "text": {
+              "multiline": false,
+              "multiple": false
+            }
+          }
+        },
+        "interval_seconds": {
+          "default": 900,
+          "selector": {
+            "number": {
+              "min": 900,
+              "max": 86400,
+              "step": 1,
+              "mode": "box"
+            }
+          }
+        }
+      },
+      "description": "Explicitly start, stop or inspect bounded candidate capture. Optional restart persistence and ordinary candidate import; timestamps are not hardware validated.",
+      "name": "Control experimental history acquisition schedule",
+      "response": {
+        "optional": false
+      }
+    },
+    "experimental_journey_summary": {
+      "fields": {
+        "entry_id": {
+          "required": true,
+          "selector": {
+            "text": {
+              "multiline": false,
+              "multiple": false
+            }
+          }
+        }
+      },
+      "description": "Return journey candidates from the last explicitly anchored history analysis.",
+      "name": "Experimental journey summary",
+      "response": {
+        "optional": false
+      }
+    },
+    "experimental_history_coverage": {
+      "fields": {
+        "entry_id": {
+          "required": true,
+          "selector": {
+            "text": {
+              "multiline": false,
+              "multiple": false
+            }
+          }
+        },
+        "through": {
+          "description": "Optional ISO 8601 coverage endpoint with timezone offset, not earlier than the latest archived candidate.",
+          "selector": {
+            "text": {
+              "multiline": false,
+              "multiple": false
+            }
+          }
+        }
+      },
+      "description": "Report archived gaps, scheduled acquisition evidence and optional uncovered tail without Bluetooth traffic or archive changes.",
+      "name": "Candidate history coverage",
+      "response": {
+        "optional": false
+      }
+    },
+    "experimental_preview_configuration": {
+      "fields": {
+        "entry_id": {
+          "required": true,
+          "selector": {
+            "text": {
+              "multiline": false,
+              "multiple": false
+            }
+          }
+        },
+        "nominal_voltage": {
+          "required": true,
+          "selector": {
+            "number": {
+              "min": 6,
+              "max": 24,
+              "step": 6,
+              "mode": "box"
+            }
+          }
+        },
+        "battery_type": {
+          "required": true,
+          "selector": {
+            "number": {
+              "min": 0,
+              "max": 255,
+              "mode": "box",
+              "step": 1
+            }
+          }
+        },
+        "lead_type": {
+          "required": true,
+          "selector": {
+            "number": {
+              "min": 0,
+              "max": 255,
+              "mode": "box",
+              "step": 1
+            }
+          }
+        },
+        "soc_type": {
+          "required": true,
+          "selector": {
+            "number": {
+              "min": 0,
+              "max": 255,
+              "mode": "box",
+              "step": 1
+            }
+          }
+        },
+        "scene": {
+          "required": true,
+          "selector": {
+            "number": {
+              "min": 1,
+              "max": 8,
+              "mode": "box",
+              "step": 1
+            }
+          }
+        },
+        "curve": {
+          "description": "Optional list of eleven strictly descending voltage values.",
+          "selector": {
+            "object": {
+              "multiple": false
+            }
+          }
+        },
+        "observed_profile": {
+          "description": "Optional externally observed profile byte, expressed as a decimal integer.",
+          "selector": {
+            "number": {
+              "min": 0,
+              "max": 255,
+              "mode": "box",
+              "step": 1
+            }
+          }
+        }
+      },
+      "description": "Generate APK-derived candidate payloads for a loaded tracker without Bluetooth writes. Numeric profile identifiers are experimental; caller-supplied observations are not live verification.",
+      "name": "Preview experimental battery configuration",
+      "response": {
+        "optional": false
+      }
+    },
+    "experimental_soc_alarms": {
+      "fields": {
+        "entry_id": {
+          "required": true,
+          "selector": {
+            "text": {
+              "multiline": false,
+              "multiple": false
+            }
+          }
+        },
+        "action": {
+          "required": true,
+          "selector": {
+            "select": {
+              "options": [
+                "status",
+                "configure"
+              ],
+              "multiple": false,
+              "custom_value": false,
+              "sort": false
+            }
+          }
+        },
+        "enabled": {
+          "selector": {
+            "boolean": {}
+          }
+        },
+        "lower_threshold": {
+          "selector": {
+            "number": {
+              "min": 0,
+              "max": 100,
+              "step": 1,
+              "mode": "slider"
+            }
+          }
+        },
+        "upper_threshold": {
+          "selector": {
+            "number": {
+              "min": 0,
+              "max": 100,
+              "step": 1,
+              "mode": "slider"
+            }
+          }
+        }
+      },
+      "description": "Configure per-tracker HA events from fresh reported SOC. Disabled by default. No tracker writes or automatic notifications.",
+      "name": "Local SOC alarms",
+      "response": {
+        "optional": false
+      }
+    },
+    "experimental_guided_charging": {
+      "fields": {
+        "entry_id": {
+          "required": true,
+          "selector": {
+            "text": {
+              "multiline": false,
+              "multiple": false
+            }
+          }
+        },
+        "action": {
+          "required": true,
+          "selector": {
+            "select": {
+              "options": [
+                "status",
+                "reset",
+                "stage_1",
+                "stage_2",
+                "stage_3"
+              ],
+              "multiple": false,
+              "custom_value": false,
+              "sort": false
+            }
+          }
+        },
+        "enable": {
+          "default": false,
+          "selector": {
+            "boolean": {}
+          }
+        },
+        "allow_active_test": {
+          "default": false,
+          "selector": {
+            "boolean": {}
+          }
+        },
+        "timeout": {
+          "default": 45,
+          "selector": {
+            "number": {
+              "min": 1,
+              "max": 120,
+              "step": 1,
+              "unit_of_measurement": "s",
+              "mode": "slider"
+            }
+          }
+        }
+      },
+      "description": "Execute only the explicitly approved next stage. Responses are unverified; follow the original app's physical test instructions. No automatic stages.",
+      "name": "Guided experimental charging test",
+      "response": {
+        "optional": false
+      }
+    },
+    "experimental_capture_history_range": {
+      "fields": {
+        "entry_id": {
+          "required": true,
+          "selector": {
+            "text": {
+              "multiline": false,
+              "multiple": false
+            }
+          }
+        },
+        "enable": {
+          "required": true,
+          "selector": {
+            "boolean": {}
+          }
+        },
+        "start_offset": {
+          "required": true,
+          "selector": {
+            "number": {
+              "min": 1,
+              "max": 51839,
+              "step": 1,
+              "mode": "box"
+            }
+          }
+        },
+        "record_count": {
+          "required": true,
+          "selector": {
+            "number": {
+              "min": 1,
+              "max": 60,
+              "step": 1,
+              "mode": "box"
+            }
+          }
+        },
+        "timeout": {
+          "default": 45,
+          "selector": {
+            "number": {
+              "min": 1,
+              "max": 120,
+              "step": 1,
+              "unit_of_measurement": "s",
+              "mode": "slider"
+            }
+          }
+        }
+      },
+      "description": "Explicit bounded nonzero-offset history request. Hardware behavior is unverified; no automatic timestamp assignment or archive import.",
+      "name": "Capture experimental historical range",
+      "response": {
+        "optional": false
+      }
+    },
+    "experimental_observe_history_offset": {
+      "fields": {
+        "entry_id": {
+          "required": true,
+          "selector": {
+            "text": {
+              "multiline": false,
+              "multiple": false
+            }
+          }
+        },
+        "enable": {
+          "required": true,
+          "selector": {
+            "boolean": {}
+          }
+        },
+        "start_offset": {
+          "required": true,
+          "selector": {
+            "number": {
+              "min": 1,
+              "max": 10,
+              "step": 1,
+              "mode": "box"
+            }
+          }
+        },
+        "record_count": {
+          "required": true,
+          "selector": {
+            "number": {
+              "min": 1,
+              "max": 10,
+              "step": 1,
+              "mode": "box"
+            }
+          }
+        },
+        "timeout": {
+          "default": 45,
+          "selector": {
+            "number": {
+              "min": 1,
+              "max": 45,
+              "step": 1,
+              "unit_of_measurement": "s",
+              "mode": "slider"
+            }
+          }
+        }
+      },
+      "description": "Explicit read-only raw evidence acquisition, never decoded or imported. The ordinary range guard remains unchanged. Limited to offset and count 1\u201310, timeout at most 45 seconds.",
+      "name": "Observe raw offset history",
+      "response": {
+        "optional": false
+      }
+    },
+    "experimental_offset_review": {
+      "fields": {
+        "entry_id": {
+          "required": true,
+          "selector": {
+            "text": {
+              "multiline": false,
+              "multiple": false
+            }
+          }
+        }
+      },
+      "description": "Read the last isolated raw offset observation and compare possible relative raw alignments with the saved recent ordinary capture. No BLE requests or imports.",
+      "name": "Review saved offset evidence",
+      "response": {
+        "optional": false
+      }
+    },
+    "experimental_reconcile_offset": {
+      "fields": {
+        "entry_id": {
+          "required": true,
+          "selector": {
+            "text": {
+              "multiline": false,
+              "multiple": false
+            }
+          }
+        },
+        "first_timestamp": {
+          "required": true,
+          "description": "Independently established timestamp of the first physical record, with timezone.",
+          "selector": {
+            "text": {
+              "multiline": false,
+              "multiple": false
+            }
+          }
+        },
+        "newest_first": {
+          "required": true,
+          "selector": {
+            "boolean": {}
+          }
+        },
+        "reference_source": {
+          "required": true,
+          "description": "Independent evidence provenance; do not invent an anchor.",
+          "selector": {
+            "text": {
+              "multiline": false,
+              "multiple": false
+            }
+          }
+        },
+        "capture_received_at": {
+          "required": true,
+          "description": "Exact received_at of the selected saved offset observation.",
+          "selector": {
+            "text": {
+              "multiline": false,
+              "multiple": false
+            }
+          }
+        },
+        "commit": {
+          "default": false,
+          "selector": {
+            "boolean": {}
+          }
+        }
+      },
+      "description": "Requires a complete within-span ordinary body, independently corroborated timestamp and record order, and at least two distinct matching anchored archive rows. Never automatic; no HA recorder backfill.",
+      "name": "Preview or explicitly reconcile offset candidates",
+      "response": {
+        "optional": false
+      }
+    },
+    "experimental_rebuild_journeys": {
+      "fields": {
+        "entry_id": {
+          "required": true,
+          "selector": {
+            "text": {
+              "multiline": false,
+              "multiple": false
+            }
+          }
+        },
+        "commit": {
+          "default": false,
+          "selector": {
+            "boolean": {}
+          }
+        }
+      },
+      "description": "Merge anchored ordinary candidate history with existing event points without bridging known discontinuities or creating events. Preview by default.",
+      "name": "Rebuild candidate journeys from existing evidence",
+      "response": {
+        "optional": false
+      }
+    },
+    "experimental_profile_status": {
+      "fields": {
+        "entry_id": {
+          "required": true,
+          "selector": {
+            "text": {
+              "multiline": false,
+              "multiple": false
+            }
+          }
+        },
+        "action": {
+          "default": "status",
+          "selector": {
+            "select": {
+              "options": [
+                "status",
+                "observe"
+              ],
+              "multiple": false,
+              "custom_value": false,
+              "sort": false
+            }
+          }
+        }
+      },
+      "description": "View saved profile evidence or explicitly observe a fresh raw advertisement. No tracker write, no chemistry verification, no curve readback.",
+      "name": "Profile evidence status or passive observation",
+      "response": {
+        "optional": false
+      }
+    },
+    "experimental_assessment_preview": {
+      "fields": {
+        "entry_id": {
+          "required": true,
+          "selector": {
+            "text": {
+              "multiline": false,
+              "multiple": false
+            }
+          }
+        },
+        "nominal_voltage": {
+          "required": true,
+          "selector": {
+            "number": {
+              "min": 12,
+              "max": 24,
+              "step": 12,
+              "mode": "box"
+            }
+          }
+        },
+        "battery_type": {
+          "required": true,
+          "description": "Raw numeric APK battery type; do not infer from chemistry.",
+          "selector": {
+            "number": {
+              "min": 0,
+              "max": 255,
+              "step": 1,
+              "mode": "box"
+            }
+          }
+        }
+      },
+      "description": "Uses saved clean captures and explicit numeric APK profile branch. Display calculations only, not a battery safety or health assessment. Does not start an active test.",
+      "name": "APK-derived charging and cranking display preview",
+      "response": {
+        "optional": false
+      }
+    },
+    "experimental_app_range_plan": {
+      "fields": {
+        "entry_id": {
+          "required": true,
+          "selector": {
+            "text": {
+              "multiline": false,
+              "multiple": false
+            }
+          }
+        },
+        "now": {
+          "required": true,
+          "selector": {
+            "text": {
+              "multiline": false,
+              "multiple": false
+            }
+          }
+        },
+        "target": {
+          "required": true,
+          "selector": {
+            "text": {
+              "multiline": false,
+              "multiple": false
+            }
+          }
+        },
+        "days": {
+          "required": true,
+          "selector": {
+            "number": {
+              "min": 1,
+              "max": 72,
+              "step": 1,
+              "mode": "box"
+            }
+          }
+        },
+        "app_timezone": {
+          "required": true,
+          "description": "IANA timezone used by the reference Android app.",
+          "selector": {
+            "text": {
+              "multiline": false,
+              "multiple": false
+            }
+          }
+        }
+      },
+      "description": "Model original app minute alignment and two-field day-range request. Does not transmit or import.",
+      "name": "Preview APK day-range request",
+      "response": {
+        "optional": false
+      }
+    },
+    "experimental_app_offset_preview": {
+      "fields": {
+        "entry_id": {
+          "required": true,
+          "selector": {
+            "text": {
+              "multiline": false,
+              "multiple": false
+            }
+          }
+        },
+        "app_timezone": {
+          "required": true,
+          "selector": {
+            "text": {
+              "multiline": false,
+              "multiple": false
+            }
+          }
+        }
+      },
+      "description": "Inspect complete bounded raw offset evidence with app-derived candidate timestamps, record flags and trips. No BLE request, import or verified timestamp claim.",
+      "name": "Preview original app offset parser",
+      "response": {
+        "optional": false
+      }
+    },
+    "experimental_app_profile_status": {
+      "fields": {
+        "entry_id": {
+          "required": true,
+          "selector": {
+            "text": {
+              "multiline": false,
+              "multiple": false
+            }
+          }
+        }
+      },
+      "description": "Local configuration and comparison with saved advertisement, never applied-curve readback.",
+      "name": "Read local app-equivalent profile settings",
+      "response": {
+        "optional": false
+      }
+    },
+    "experimental_app_profile_settings": {
+      "fields": {
+        "entry_id": {
+          "required": true,
+          "selector": {
+            "text": {
+              "multiline": false,
+              "multiple": false
+            }
+          }
+        },
+        "nominal_voltage": {
+          "required": true,
+          "selector": {
+            "number": {
+              "min": 6,
+              "max": 24,
+              "step": 6,
+              "mode": "box"
+            }
+          }
+        },
+        "battery_type": {
+          "required": true,
+          "selector": {
+            "number": {
+              "min": 0,
+              "max": 255,
+              "step": 1,
+              "mode": "box"
+            }
+          }
+        },
+        "lead_type": {
+          "required": true,
+          "selector": {
+            "number": {
+              "min": 0,
+              "max": 255,
+              "step": 1,
+              "mode": "box"
+            }
+          }
+        },
+        "soc_type": {
+          "required": true,
+          "selector": {
+            "number": {
+              "min": 0,
+              "max": 255,
+              "step": 1,
+              "mode": "box"
+            }
+          }
+        },
+        "scene": {
+          "required": true,
+          "selector": {
+            "number": {
+              "min": 1,
+              "max": 8,
+              "step": 1,
+              "mode": "box"
+            }
+          }
+        },
+        "curve": {
+          "description": "Exactly eleven descending numeric voltages. Omit for saved/default curve.",
+          "selector": {
+            "object": {
+              "multiple": false
+            }
+          }
+        },
+        "reset_curve": {
+          "default": false,
+          "selector": {
+            "boolean": {}
+          }
+        },
+        "commit": {
+          "default": false,
+          "selector": {
+            "boolean": {}
+          }
+        }
+      },
+      "description": "Store numeric profile and optional eleven-value SOC curve locally, reset on voltage change, preview by default. No tracker commands.",
+      "name": "Preview or save app-equivalent local profile",
+      "response": {
+        "optional": false
+      }
+    },
+    "experimental_app_configuration_catalog": {
+      "fields": {
+        "entry_id": {
+          "selector": {
+            "text": {
+              "multiline": false,
+              "multiple": false
+            }
+          },
+          "required": true,
+          "description": "Loaded BM7 config entry ID."
+        },
+        "nominal_voltage": {
+          "selector": {
+            "select": {
+              "options": [
+                {
+                  "label": "6 V",
+                  "value": "6"
+                },
+                {
+                  "label": "12 V",
+                  "value": "12"
+                },
+                {
+                  "label": "24 V",
+                  "value": "24"
+                }
+              ],
+              "mode": "dropdown",
+              "multiple": false,
+              "custom_value": false,
+              "sort": false
+            }
+          }
+        }
+      },
+      "description": "List the seven profiles, voltage-specific applications, SOC curve defaults and settings. No BLE.",
+      "name": "APK configuration catalog",
+      "response": {
+        "optional": false
+      }
+    },
+    "experimental_named_app_profile": {
+      "fields": {
+        "entry_id": {
+          "selector": {
+            "text": {
+              "multiline": false,
+              "multiple": false
+            }
+          },
+          "required": true,
+          "description": "Loaded BM7 config entry ID."
+        },
+        "nominal_voltage": {
+          "selector": {
+            "select": {
+              "options": [
+                {
+                  "label": "6 V",
+                  "value": "6"
+                },
+                {
+                  "label": "12 V",
+                  "value": "12"
+                },
+                {
+                  "label": "24 V",
+                  "value": "24"
+                }
+              ],
+              "mode": "dropdown",
+              "multiple": false,
+              "custom_value": false,
+              "sort": false
+            }
+          },
+          "required": true
+        },
+        "profile": {
+          "selector": {
+            "select": {
+              "options": [
+                {
+                  "label": "Regular lead-acid battery",
+                  "value": "lead_acid"
+                },
+                {
+                  "label": "AGM Battery",
+                  "value": "agm"
+                },
+                {
+                  "label": "Lead-Acid / Custom Battery / Intelligent power algorithm",
+                  "value": "lead_custom_intelligent"
+                },
+                {
+                  "label": "Lead-Acid / Custom Battery / Voltage corresponding to power",
+                  "value": "lead_custom_voltage"
+                },
+                {
+                  "label": "Lithium (LIFEPO4) Battery",
+                  "value": "lifepo4"
+                },
+                {
+                  "label": "Lithium / Custom Battery / Intelligent power algorithm",
+                  "value": "lithium_custom_intelligent"
+                },
+                {
+                  "label": "Lithium / Custom Battery / Voltage corresponding to power",
+                  "value": "lithium_custom_voltage"
+                }
+              ],
+              "mode": "dropdown",
+              "multiple": false,
+              "custom_value": false,
+              "sort": false
+            }
+          },
+          "required": true
+        },
+        "scene": {
+          "selector": {
+            "select": {
+              "options": [
+                {
+                  "label": "MotorCycle",
+                  "value": "1"
+                },
+                {
+                  "label": "Car",
+                  "value": "2"
+                },
+                {
+                  "label": "Van",
+                  "value": "3"
+                },
+                {
+                  "label": "Truck",
+                  "value": "4"
+                },
+                {
+                  "label": "Boat",
+                  "value": "5"
+                },
+                {
+                  "label": "Emergency Light",
+                  "value": "6"
+                },
+                {
+                  "label": "Energy storage",
+                  "value": "7"
+                },
+                {
+                  "label": "Others",
+                  "value": "8"
+                }
+              ],
+              "mode": "dropdown",
+              "multiple": false,
+              "custom_value": false,
+              "sort": false
+            }
+          },
+          "required": true,
+          "description": "Choose an application valid for the voltage (see catalog)."
+        },
+        "curve": {
+          "selector": {
+            "object": {
+              "multiple": false
+            }
+          },
+          "description": "Optional eleven descending values, 100% through 0%, 0.01 V step."
+        },
+        "reset_curve": {
+          "selector": {
+            "boolean": {}
+          },
+          "default": false
+        },
+        "commit": {
+          "selector": {
+            "boolean": {}
+          },
+          "description": "Preview unless explicitly enabled; saves local data only.",
+          "default": false
+        }
+      },
+      "description": "Local APK-equivalent profile. Invalid voltage/application pairs are refused. Saving does not change the tracker.",
+      "name": "Preview or save named battery profile",
+      "response": {
+        "optional": false
+      }
+    },
+    "experimental_edit_soc_point": {
+      "fields": {
+        "entry_id": {
+          "selector": {
+            "text": {
+              "multiline": false,
+              "multiple": false
+            }
+          },
+          "required": true,
+          "description": "Loaded BM7 config entry ID."
+        },
+        "soc_percent": {
+          "selector": {
+            "select": {
+              "options": [
+                {
+                  "label": "100%",
+                  "value": "100"
+                },
+                {
+                  "label": "90%",
+                  "value": "90"
+                },
+                {
+                  "label": "80%",
+                  "value": "80"
+                },
+                {
+                  "label": "70%",
+                  "value": "70"
+                },
+                {
+                  "label": "60%",
+                  "value": "60"
+                },
+                {
+                  "label": "50%",
+                  "value": "50"
+                },
+                {
+                  "label": "40%",
+                  "value": "40"
+                },
+                {
+                  "label": "30%",
+                  "value": "30"
+                },
+                {
+                  "label": "20%",
+                  "value": "20"
+                },
+                {
+                  "label": "10%",
+                  "value": "10"
+                },
+                {
+                  "label": "0%",
+                  "value": "0"
+                }
+              ],
+              "mode": "dropdown",
+              "multiple": false,
+              "custom_value": false,
+              "sort": false
+            }
+          },
+          "required": true
+        },
+        "voltage": {
+          "selector": {
+            "number": {
+              "min": 4,
+              "max": 30,
+              "step": 0.01,
+              "mode": "box"
+            }
+          },
+          "required": true,
+          "description": "6 V: 4\u20138 V; 12 V: 10\u201315 V; 24 V: 20\u201330 V."
+        },
+        "commit": {
+          "selector": {
+            "boolean": {}
+          },
+          "description": "Preview unless explicitly enabled; saves local data only.",
+          "default": false
+        }
+      },
+      "description": "Change one point of a saved local curve. Voltage-specific bounds and strict neighboring order are enforced. No tracker write.",
+      "name": "Edit local SOC curve point",
+      "response": {
+        "optional": false
+      }
+    },
+    "experimental_apply_saved_profile": {
+      "fields": {
+        "entry_id": {
+          "selector": {
+            "text": {
+              "multiline": false,
+              "multiple": false
+            }
+          },
+          "required": true,
+          "description": "Loaded BM7 config entry ID."
+        },
+        "enable": {
+          "selector": {
+            "boolean": {}
+          },
+          "required": true
+        },
+        "expected_current_profile": {
+          "selector": {
+            "number": {
+              "min": 0,
+              "max": 255,
+              "step": 1,
+              "mode": "box"
+            }
+          },
+          "required": true
+        },
+        "confirm_profile": {
+          "selector": {
+            "number": {
+              "min": 0,
+              "max": 255,
+              "step": 1,
+              "mode": "box"
+            }
+          },
+          "required": true
+        },
+        "confirmation_sha256": {
+          "selector": {
+            "text": {
+              "multiline": false,
+              "multiple": false
+            }
+          },
+          "required": true,
+          "description": "Exact confirmation_sha256 from saved profile preview/status."
+        }
+      },
+      "description": "Guarded actual tracker write. Requires exact saved preview hash, target and fresh observed current profile. Nominal voltage changes remain disabled. No verified curve readback.",
+      "name": "Apply explicitly confirmed saved tracker profile",
+      "response": {
+        "optional": false
+      }
+    },
+    "experimental_app_preferences_status": {
+      "fields": {
+        "entry_id": {
+          "selector": {
+            "text": {
+              "multiline": false,
+              "multiple": false
+            }
+          },
+          "required": true,
+          "description": "Loaded BM7 config entry ID."
+        }
+      },
+      "description": "Show local per-entry metadata, notification and alarm settings. Temperature and language use HA settings. No BLE.",
+      "name": "Read local app preferences",
+      "response": {
+        "optional": false
+      }
+    },
+    "experimental_app_preferences": {
+      "fields": {
+        "entry_id": {
+          "selector": {
+            "text": {
+              "multiline": false,
+              "multiple": false
+            }
+          },
+          "required": true,
+          "description": "Loaded BM7 config entry ID."
+        },
+        "device_name": {
+          "selector": {
+            "text": {
+              "multiline": false,
+              "multiple": false
+            }
+          },
+          "description": "Local app display name, maximum 16 characters; does not rename HA entry."
+        },
+        "distance_unit": {
+          "selector": {
+            "select": {
+              "options": [
+                "km",
+                "mi"
+              ],
+              "mode": "dropdown",
+              "multiple": false,
+              "custom_value": false,
+              "sort": false
+            }
+          }
+        },
+        "fuel_unit": {
+          "selector": {
+            "select": {
+              "options": [
+                "L/100KM",
+                "MPG"
+              ],
+              "mode": "dropdown",
+              "multiple": false,
+              "custom_value": false,
+              "sort": false
+            }
+          }
+        },
+        "currency": {
+          "selector": {
+            "select": {
+              "options": [
+                "USD",
+                "CNY",
+                "CAD",
+                "AUD",
+                "GBP",
+                "EUR",
+                "JPY",
+                "VND",
+                "RUB",
+                "HKD",
+                "PLN",
+                "KRW",
+                "MYR",
+                "NZD"
+              ],
+              "mode": "dropdown",
+              "multiple": false,
+              "custom_value": false,
+              "sort": false
+            }
+          }
+        },
+        "fuel_price": {
+          "selector": {
+            "text": {
+              "multiline": false,
+              "multiple": false
+            }
+          },
+          "description": "Optional nonnegative decimal, max 8 characters; empty string clears. Price per litre or selected gallon."
+        },
+        "fuel_consumption": {
+          "selector": {
+            "text": {
+              "multiline": false,
+              "multiple": false
+            }
+          },
+          "description": "Optional nonnegative decimal, max 8 characters; empty string clears."
+        },
+        "gps_preference": {
+          "selector": {
+            "boolean": {}
+          },
+          "description": "Preference only; no HA location collection or tracking."
+        },
+        "mpg_convention": {
+          "selector": {
+            "select": {
+              "options": [
+                "US",
+                "Imperial"
+              ],
+              "mode": "dropdown",
+              "multiple": false,
+              "custom_value": false,
+              "sort": false
+            }
+          },
+          "description": "HA extension; choose explicitly for MPG calculation."
+        },
+        "chart_days": {
+          "selector": {
+            "select": {
+              "options": [
+                "1",
+                "3",
+                "5"
+              ],
+              "mode": "dropdown",
+              "multiple": false,
+              "custom_value": false,
+              "sort": false
+            }
+          }
+        },
+        "chart_series": {
+          "selector": {
+            "select": {
+              "options": [
+                "voltage",
+                "soc",
+                "temperature"
+              ],
+              "multiple": true,
+              "mode": "dropdown",
+              "custom_value": false,
+              "sort": false
+            }
+          },
+          "description": "One or more HA recorder chart series; does not alter tracker history."
+        },
+        "commit": {
+          "selector": {
+            "boolean": {}
+          },
+          "description": "Preview unless explicitly enabled; saves local data only.",
+          "default": false
+        }
+      },
+      "description": "Partial updates; no BLE, implicit unit conversion, GPS acquisition or alert activation. Omit a field to preserve it.",
+      "name": "Preview or save local app preferences",
+      "response": {
+        "optional": false
+      }
+    },
+    "experimental_app_history_card": {
+      "fields": {
+        "entry_id": {
+          "required": true,
+          "selector": {
+            "text": {
+              "multiline": false,
+              "multiple": false
+            }
+          }
+        }
+      },
+      "description": "Read-only card configuration using actual registered HA voltage, SOC and temperature entities and saved 1/3/5-day preferences. Does not modify TG2 or read tracker archives.",
+      "name": "Preview app-equivalent history graphs",
+      "response": {
+        "optional": false
+      }
+    },
+    "experimental_journey_metadata": {
+      "fields": {
+        "entry_id": {
+          "selector": {
+            "text": {
+              "multiline": false,
+              "multiple": false
+            }
+          },
+          "required": true,
+          "description": "Loaded BM7 config entry ID."
+        },
+        "journey_id": {
+          "selector": {
+            "text": {
+              "multiline": false,
+              "multiple": false
+            }
+          },
+          "required": true
+        },
+        "trip_type": {
+          "selector": {
+            "select": {
+              "options": [
+                "Unsorted",
+                "Personal",
+                "Business"
+              ],
+              "mode": "dropdown",
+              "multiple": false,
+              "custom_value": false,
+              "sort": false
+            }
+          }
+        },
+        "purpose": {
+          "selector": {
+            "select": {
+              "options": [
+                "Office",
+                "Meeting",
+                "Airport/Travel",
+                "Visit customers",
+                "Other"
+              ],
+              "mode": "dropdown",
+              "multiple": false,
+              "custom_value": false,
+              "sort": false
+            }
+          }
+        },
+        "parking_fee": {
+          "selector": {
+            "text": {
+              "multiline": false,
+              "multiple": false
+            }
+          },
+          "description": "Decimal, max 7 characters; empty string clears."
+        },
+        "toll_fee": {
+          "selector": {
+            "text": {
+              "multiline": false,
+              "multiple": false
+            }
+          },
+          "description": "Decimal, max 7 characters; empty string clears."
+        },
+        "remarks": {
+          "selector": {
+            "text": {
+              "multiline": false,
+              "multiple": false
+            }
+          },
+          "description": "Up to 2048 characters (HA limit)."
+        },
+        "distance": {
+          "selector": {
+            "number": {
+              "min": 0,
+              "max": 10000000,
+              "step": 0.01,
+              "mode": "box"
+            }
+          },
+          "description": "Explicit external distance, never inferred from battery data."
+        },
+        "distance_unit": {
+          "selector": {
+            "select": {
+              "options": [
+                "km",
+                "mi"
+              ],
+              "mode": "dropdown",
+              "multiple": false,
+              "custom_value": false,
+              "sort": false
+            }
+          }
+        },
+        "distance_source": {
+          "selector": {
+            "text": {
+              "multiline": false,
+              "multiple": false
+            }
+          },
+          "description": "Explicit source for the external distance."
+        },
+        "refresh_cost_basis": {
+          "selector": {
+            "boolean": {}
+          },
+          "default": false
+        },
+        "commit": {
+          "selector": {
+            "boolean": {}
+          },
+          "description": "Preview unless explicitly enabled; saves local data only.",
+          "default": false
+        }
+      },
+      "description": "Annotate an existing candidate journey by ID. Costs require external distance, unit and provenance plus explicit rates/fees. Missing expenses remain unavailable. No BLE.",
+      "name": "Preview or save journey details",
+      "response": {
+        "optional": false
+      }
+    },
+    "experimental_app_export": {
+      "fields": {
+        "entry_id": {
+          "selector": {
+            "text": {
+              "multiline": false,
+              "multiple": false
+            }
+          },
+          "required": true,
+          "description": "Loaded BM7 config entry ID."
+        },
+        "kind": {
+          "selector": {
+            "select": {
+              "options": [
+                "history",
+                "journeys"
+              ],
+              "mode": "dropdown",
+              "multiple": false,
+              "custom_value": false,
+              "sort": false
+            }
+          },
+          "required": true
+        },
+        "start_date": {
+          "selector": {
+            "date": {}
+          },
+          "required": true
+        },
+        "end_date": {
+          "selector": {
+            "date": {}
+          },
+          "required": true,
+          "description": "Inclusive local calendar date."
+        },
+        "timezone": {
+          "selector": {
+            "text": {
+              "multiline": false,
+              "multiple": false
+            }
+          },
+          "description": "IANA timezone; defaults to HA timezone."
+        },
+        "limit": {
+          "selector": {
+            "number": {
+              "min": 1,
+              "max": 500,
+              "step": 1,
+              "mode": "box"
+            }
+          },
+          "default": 500
+        },
+        "offset": {
+          "selector": {
+            "number": {
+              "min": 0,
+              "max": 51840,
+              "step": 1,
+              "mode": "box"
+            }
+          },
+          "default": 0
+        },
+        "format": {
+          "selector": {
+            "select": {
+              "options": [
+                "json",
+                "csv"
+              ],
+              "mode": "dropdown",
+              "multiple": false,
+              "custom_value": false,
+              "sort": false
+            }
+          },
+          "default": "json"
+        }
+      },
+      "description": "Returns JSON or spreadsheet-safe CSV in the action response; does not write files, generate legacy XLS, import records or read the tracker. Use next_offset for further pages.",
+      "name": "Export date-filtered candidate records",
+      "response": {
+        "optional": false
+      }
+    },
+    "experimental_parking_timer": {
+      "fields": {
+        "entry_id": {
+          "required": true,
+          "selector": {
+            "text": {
+              "multiline": false,
+              "multiple": false
+            }
+          }
+        },
+        "action": {
+          "required": true,
+          "selector": {
+            "select": {
+              "options": [
+                "status",
+                "start",
+                "cancel"
+              ],
+              "multiple": false,
+              "custom_value": false,
+              "sort": false
+            }
+          }
+        },
+        "minutes": {
+          "description": "Required for starting a timer. 10-minute minimum; maximum is an HA adaptation, not verified APK picker limit.",
+          "selector": {
+            "number": {
+              "min": 10,
+              "max": 1440,
+              "step": 1,
+              "mode": "box"
+            }
+          }
+        },
+        "replace_active": {
+          "default": false,
+          "selector": {
+            "boolean": {}
+          }
+        },
+        "commit": {
+          "default": false,
+          "selector": {
+            "boolean": {}
+          }
+        }
+      },
+      "description": "Preview, explicitly start, cancel or read a local timer. 10-minute warning, 10\u20131440 minute HA limit; no tracker operation or GPS. Only commit starts or cancels. Reminder delivered as a HA event if available.",
+      "name": "Local parking reminder",
+      "response": {
+        "optional": false
+      }
+    },
+    "experimental_read_profile": {
+      "fields": {
+        "entry_id": {
+          "required": true,
+          "selector": {
+            "text": {
+              "multiline": false,
+              "multiple": false
+            }
+          }
+        }
+      },
+      "description": "Wait for a fresh raw advertisement from the selected Battery Tracker+. No connection or write; may return unavailable.",
+      "name": "Observe fresh tracker profile",
+      "response": {
+        "optional": false
+      }
+    },
+    "experimental_dashboard_card": {
+      "fields": {
+        "entry_id": {
+          "required": true,
+          "selector": {
+            "text": {
+              "multiline": false,
+              "multiple": false
+            }
+          }
+        }
+      },
+      "description": "Return a native read-only entities card using actual registered entity IDs for this tracker. Reports disabled and missing entities. Does not enable entities or edit any dashboard.",
+      "name": "Preview tracker diagnostic dashboard card",
+      "response": {
+        "optional": false
+      }
+    },
+    "experimental_inspect_scanner_profile": {
+      "fields": {
+        "entry_id": {
+          "required": true,
+          "selector": {
+            "text": {
+              "multiline": false,
+              "multiple": false
+            }
+          }
+        }
+      },
+      "description": "Reconstruct candidate profile from existing manufacturer data, without raw callbacks or a BLE connection. Cached data is not verified readback and cannot authorize a write.",
+      "name": "Inspect existing scanner profile candidate",
+      "response": {
+        "optional": false
+      }
+    },
+    "experimental_write_configuration": {
+      "fields": {
+        "entry_id": {
+          "required": true,
+          "selector": {
+            "text": {
+              "multiline": false,
+              "multiple": false
+            }
+          }
+        },
+        "enable": {
+          "required": true,
+          "selector": {
+            "boolean": {}
+          }
+        },
+        "nominal_voltage": {
+          "required": true,
+          "selector": {
+            "number": {
+              "min": 6,
+              "max": 24,
+              "step": 6,
+              "mode": "box"
+            }
+          }
+        },
+        "battery_type": {
+          "required": true,
+          "selector": {
+            "number": {
+              "min": 0,
+              "max": 255,
+              "mode": "box",
+              "step": 1
+            }
+          }
+        },
+        "lead_type": {
+          "required": true,
+          "selector": {
+            "number": {
+              "min": 0,
+              "max": 255,
+              "mode": "box",
+              "step": 1
+            }
+          }
+        },
+        "soc_type": {
+          "required": true,
+          "selector": {
+            "number": {
+              "min": 0,
+              "max": 255,
+              "mode": "box",
+              "step": 1
+            }
+          }
+        },
+        "scene": {
+          "required": true,
+          "selector": {
+            "number": {
+              "min": 1,
+              "max": 8,
+              "mode": "box",
+              "step": 1
+            }
+          }
+        },
+        "expected_current_profile": {
+          "required": true,
+          "description": "Decimal profile from fresh observation.",
+          "selector": {
+            "number": {
+              "min": 0,
+              "max": 255,
+              "mode": "box",
+              "step": 1
+            }
+          }
+        },
+        "confirm_profile": {
+          "required": true,
+          "description": "Decimal target from configuration preview.",
+          "selector": {
+            "number": {
+              "min": 0,
+              "max": 255,
+              "mode": "box",
+              "step": 1
+            }
+          }
+        },
+        "curve": {
+          "description": "Explicit eleven-point curve required for custom profiles; no automatic defaults.",
+          "selector": {
+            "object": {
+              "multiple": false
+            }
+          }
+        }
+      },
+      "description": "Changes tracker settings only with explicit approval, fresh raw current profile, supported firmware candidate and matching target confirmation. Curve readback unavailable. Do not guess battery chemistry.",
+      "name": "Experimental guarded tracker configuration",
+      "response": {
+        "optional": false
+      }
+    },
+    "experimental_configuration_status": {
+      "fields": {
+        "entry_id": {
+          "required": true,
+          "selector": {
+            "text": {
+              "multiline": false,
+              "multiple": false
+            }
+          }
+        }
+      },
+      "description": "Read the persisted outcome of the last configuration attempt; interrupted operations are uncertain, not successful.",
+      "name": "Last experimental configuration attempt",
+      "response": {
+        "optional": false
+      }
+    },
+    "experimental_battery_notifications": {
+      "fields": {
+        "entry_id": {
+          "required": true,
+          "selector": {
+            "text": {
+              "multiline": false,
+              "multiple": false
+            }
+          }
+        },
+        "action": {
+          "required": true,
+          "selector": {
+            "select": {
+              "options": [
+                "status",
+                "configure"
+              ],
+              "multiple": false,
+              "custom_value": false,
+              "sort": false
+            }
+          }
+        },
+        "daily_enabled": {
+          "selector": {
+            "boolean": {}
+          }
+        },
+        "daily_hours": {
+          "selector": {
+            "select": {
+              "options": [
+                "1",
+                "3",
+                "6",
+                "9",
+                "12",
+                "24"
+              ],
+              "multiple": false,
+              "custom_value": false,
+              "sort": false
+            }
+          }
+        },
+        "abnormal_enabled": {
+          "selector": {
+            "boolean": {}
+          }
+        },
+        "abnormal_hours": {
+          "selector": {
+            "select": {
+              "options": [
+                "1",
+                "3",
+                "6",
+                "9",
+                "12",
+                "24"
+              ],
+              "multiple": false,
+              "custom_value": false,
+              "sort": false
+            }
+          }
+        },
+        "scheduled_crank_enabled": {
+          "description": "Opt in to one additional read-only cranking request after each clean scheduled history acquisition. Requires abnormal notifications and the existing history schedule. Disabled by default.",
+          "selector": {
+            "boolean": {}
+          }
+        }
+      },
+      "description": "Opt-in per-entry HA events. Periodic updates use fresh live data. Abnormal candidates use successful cranking captures; optional scheduled reads require the existing history schedule. No advertisement dependency or mobile push.",
+      "name": "Local periodic and abnormal battery notifications",
+      "response": {
+        "optional": false
+      }
+    }
+  },
+  "mock": "\nconst h=\"sensor.honda_cbr600rr_poll_outcome\",d=\"sensor.ducati_panigale_v4_speciale_poll_outcome\";\nwindow.calls=[];window.park={state:\"idle\"};window.exportPages=false;window.journeys=false;window.positive=false;\nconst rows=[h,d].map((entity_id,i)=>({entity_id,platform:\"bm7\",config_entry_id:\"offline-fixture-\"+i,disabled_by:null}));\nfor(const [anchor,prefix] of [[h,\"sensor.bm7_50_54_7b_80_02_af_\"],[d,\"sensor.bm7_38_3b_26_b3_81_a0_\"]]){\n const entry=rows.find(x=>x.entity_id===anchor).config_entry_id;\n for(const k of [\"voltage\",\"percentage_of_the_device\",\"temperature\",\"condition_of_the_device\"])rows.push({entity_id:prefix+k,platform:\"bm7\",config_entry_id:entry,disabled_by:null});\n}\nconst states=Object.fromEntries(rows.map(x=>[x.entity_id,{state:x.entity_id.endsWith(\"_voltage\")?\"13.27\":x.entity_id.endsWith(\"_temperature\")?\"23\":x.entity_id.endsWith(\"_state\")?\"ok\":\"90\",attributes:{last_outcome:\"success\",last_success:new Date().toISOString(),last_duration_seconds:6,consecutive_failures:0,unit_of_measurement:\"\u00b0C\"}}]));\nconst jid=\"2026-01-01T00:00:00+00:00/2026-01-01T00:02:00+00:00\";\nconst response=m=>{\n const s=m.service, a=m.service_data;\n switch(s){\n case \"experimental_capture_summary\":return {history:{outcome:\"end_marker_candidate\",received_at:\"2026-12-15T10:40:09Z\"},cranking:{outcome:window.positive?\"end_marker_candidate\":\"no_data_candidate\",received_at:\"2026-12-15T10:40:44Z\"}};\n case \"experimental_history_schedule\":return {running:false,automatic_import:false};\n case \"experimental_history_coverage\":return {archive_count:0};\n case \"experimental_history_archive\":return {archive_count:0,records:[]};\n case \"experimental_journey_summary\":return window.journeys?{available:true,journey_count_candidate:1,journeys:[{journey_id:jid,start:\"2026-01-01T00:00:00+00:00\",end:\"2026-01-01T00:02:00+00:00\",metadata:{trip_type:\"Personal\",purpose:\"Meeting\",remarks:\"Retain this note\",parking_fee:\"2.00\",toll_fee:null}}]}:{available:false,reason:\"explicit_timestamp_anchor_required\"};\n case \"experimental_app_profile_status\":return {settings:window.positive?{nominal_voltage:12,battery_type:2,profile_label:\"Fixture LiFePO4\"}:null,observed_profile_candidate:37};\n case \"experimental_app_preferences_status\":return {settings:{currency:\"USD\"}};\n case \"experimental_battery_notifications\":return {daily_enabled:false,abnormal_enabled:false,scheduled_crank_enabled:false};\n case \"experimental_soc_alarms\":return {enabled:false,thresholds:[60,80]};\n case \"experimental_app_configuration_catalog\":return {trip_types:[\"Unsorted\",\"Personal\",\"Business\"],trip_purposes:[\"Office\",\"Meeting\",\"Airport/Travel\",\"Visit customers\",\"Other\"]};\n case \"experimental_app_history_card\":return {cards:[]};\n case \"experimental_parking_timer\":\n   if(a.action===\"status\")return {...window.park};\n   if(!a.commit)return {state:\"active\",persisted_locally:false,minutes:a.minutes};\n   window.park=a.action===\"cancel\"?{state:\"cancelled\"}:{state:\"active\",timer_id:\"mock-timer-only\",minutes:a.minutes,remaining_seconds:3600};\n   return {...window.park,persisted_locally:true};\n case \"experimental_app_export\":return {matched_count:window.exportPages?2:0,returned_count:window.exportPages?1:0,next_offset:window.exportPages&&a.offset===0?1:null,truncated:window.exportPages&&a.offset===0,data:a.format===\"csv\"?\"timestamp,voltage_v\\r\\n\":[]};\n case \"experimental_journey_metadata\":return {journey_id:a.journey_id,persisted_locally:a.commit,metadata:{remarks:a.remarks}};\n case \"experimental_read_capture\":return {capture:{outcome:window.positive?\"end_marker_candidate\":\"no_data_candidate\"},session_error:null,report:{decoded:{no_data:!window.positive}}};\n case \"experimental_assessment_preview\":return {hardware_validated:false,cranking:{voltage_v:10}};\n case \"experimental_plan_history\":return {automatic_execution:false,timestamp_anchor_verified:false};\n case \"experimental_offset_review\":return {observation:null};\n case \"experimental_configuration_status\":return {last_attempt:null};\n default:throw Error(\"Unexpected fixture operation \"+s);\n }\n};\ndocument.querySelector(\"home-assistant\").hass={\n user:{is_admin:!new URL(location.href).searchParams.has(\"nonadmin\")},connected:true,states,config:{time_zone:\"Asia/Riyadh\"},\n callWS:async m=>{\n  window.calls.push(m);\n  if(m.type===\"config/entity_registry/list\")return rows;\n  if(m.type===\"config/entity_registry/get\")return rows.find(r=>r.entity_id===m.entity_id);\n  if(m.type===\"config_entries/get_single\")return {config_entry:{domain:\"bm7\",state:\"loaded\"}};\n  if(m.type===\"get_services\")return {bm7:SERVICES};\n  if(m.type===\"call_service\")return {context:{},response:response(m)};\n  throw Error(\"Unexpected fixture message\");\n }\n};\n",
+  "catalog": {
+    "profiles": [
+      {
+        "id": "lead_acid",
+        "label": "Regular lead-acid battery",
+        "numeric": [
+          1,
+          1,
+          1
+        ],
+        "low": 1,
+        "custom": false
+      },
+      {
+        "id": "agm",
+        "label": "AGM Battery",
+        "numeric": [
+          1,
+          2,
+          1
+        ],
+        "low": 2,
+        "custom": false
+      },
+      {
+        "id": "lead_custom_intelligent",
+        "label": "Lead-Acid / Custom Battery / Intelligent power algorithm",
+        "numeric": [
+          1,
+          3,
+          1
+        ],
+        "low": 3,
+        "custom": true
+      },
+      {
+        "id": "lead_custom_voltage",
+        "label": "Lead-Acid / Custom Battery / Voltage corresponding to power",
+        "numeric": [
+          1,
+          3,
+          2
+        ],
+        "low": 4,
+        "custom": true
+      },
+      {
+        "id": "lifepo4",
+        "label": "Lithium (LIFEPO4) Battery",
+        "numeric": [
+          2,
+          1,
+          1
+        ],
+        "low": 5,
+        "custom": false
+      },
+      {
+        "id": "lithium_custom_intelligent",
+        "label": "Lithium / Custom Battery / Intelligent power algorithm",
+        "numeric": [
+          2,
+          2,
+          1
+        ],
+        "low": 6,
+        "custom": true
+      },
+      {
+        "id": "lithium_custom_voltage",
+        "label": "Lithium / Custom Battery / Voltage corresponding to power",
+        "numeric": [
+          2,
+          2,
+          2
+        ],
+        "low": 7,
+        "custom": true
+      }
+    ],
+    "applications": {
+      "6": [
+        {
+          "id": 1,
+          "label": "MotorCycle"
+        },
+        {
+          "id": 6,
+          "label": "Emergency Light"
+        },
+        {
+          "id": 7,
+          "label": "Energy storage"
+        },
+        {
+          "id": 8,
+          "label": "Others"
+        }
+      ],
+      "12": [
+        {
+          "id": 2,
+          "label": "Car"
+        },
+        {
+          "id": 1,
+          "label": "MotorCycle"
+        },
+        {
+          "id": 3,
+          "label": "Van"
+        },
+        {
+          "id": 7,
+          "label": "Energy storage"
+        },
+        {
+          "id": 8,
+          "label": "Others"
+        }
+      ],
+      "24": [
+        {
+          "id": 3,
+          "label": "Van"
+        },
+        {
+          "id": 4,
+          "label": "Truck"
+        },
+        {
+          "id": 5,
+          "label": "Boat"
+        },
+        {
+          "id": 7,
+          "label": "Energy storage"
+        },
+        {
+          "id": 8,
+          "label": "Others"
+        }
+      ]
+    },
+    "curve": {
+      "6": {
+        "limits_v": [
+          4,
+          8
+        ],
+        "default_v": [
+          6.35,
+          6.29,
+          6.26,
+          6.22,
+          6.19,
+          6.16,
+          6.13,
+          6.1,
+          6.07,
+          6.03,
+          6.0
+        ],
+        "soc_percent": [
+          100,
+          90,
+          80,
+          70,
+          60,
+          50,
+          40,
+          30,
+          20,
+          10,
+          0
+        ],
+        "step_v": 0.01
+      },
+      "12": {
+        "limits_v": [
+          10,
+          15
+        ],
+        "default_v": [
+          12.9,
+          12.8,
+          12.7,
+          12.6,
+          12.5,
+          12.4,
+          12.3,
+          12.2,
+          12.1,
+          12.0,
+          11.9
+        ],
+        "soc_percent": [
+          100,
+          90,
+          80,
+          70,
+          60,
+          50,
+          40,
+          30,
+          20,
+          10,
+          0
+        ],
+        "step_v": 0.01
+      },
+      "24": {
+        "limits_v": [
+          20,
+          30
+        ],
+        "default_v": [
+          25.4,
+          25.14,
+          25.02,
+          24.88,
+          24.76,
+          24.64,
+          24.5,
+          24.4,
+          24.26,
+          24.12,
+          24.0
+        ],
+        "soc_percent": [
+          100,
+          90,
+          80,
+          70,
+          60,
+          50,
+          40,
+          30,
+          20,
+          10,
+          0
+        ],
+        "step_v": 0.01
+      }
+    },
+    "currencies": [
+      "USD",
+      "CNY",
+      "CAD",
+      "AUD",
+      "GBP",
+      "EUR",
+      "JPY",
+      "VND",
+      "RUB",
+      "HKD",
+      "PLN",
+      "KRW",
+      "MYR",
+      "NZD"
+    ],
+    "languages": [
+      "sys",
+      "en",
+      "es",
+      "fr",
+      "de",
+      "ru",
+      "it",
+      "ar",
+      "pl",
+      "fi",
+      "pt",
+      "nb",
+      "cs",
+      "ko",
+      "ja",
+      "vi",
+      "zh-cn",
+      "zh-hk",
+      "zh-tw"
+    ],
+    "trip_types": [
+      "Unsorted",
+      "Personal",
+      "Business"
+    ],
+    "trip_purposes": [
+      "Office",
+      "Meeting",
+      "Airport/Travel",
+      "Visit customers",
+      "Other"
+    ],
+    "notification_intervals_hours": [
+      1,
+      3,
+      6,
+      9,
+      12,
+      24
+    ],
+    "apk_notification_defaults": {
+      "daily": true,
+      "abnormal": true,
+      "power_alarm": true,
+      "hours": 9,
+      "thresholds": [
+        60,
+        80
+      ]
+    },
+    "ha_automatic_enable": false,
+    "device_write_performed": false,
+    "curve_readback_available": false
+  }
+}

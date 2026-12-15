@@ -1,0 +1,22 @@
+test_charge (test_advanced_protocol.AdvancedProtocolTests.test_charge) ... ok
+test_crank (test_advanced_protocol.AdvancedProtocolTests.test_crank) ... ok
+test_history (test_advanced_protocol.AdvancedProtocolTests.test_history) ... ok
+test_independent_blocks (test_advanced_protocol.AdvancedProtocolTests.test_independent_blocks) ... ok
+test_command_vector (test_antigravity_protocol.ProtocolTests.test_command_vector) ... ok
+test_invalid_packets (test_antigravity_protocol.ProtocolTests.test_invalid_packets) ... ok
+test_negative_temperature (test_antigravity_protocol.ProtocolTests.test_negative_temperature) ... ok
+test_observed_hardware_packets (test_antigravity_protocol.ProtocolTests.test_observed_hardware_packets) ... ok
+test_telemetry (test_antigravity_protocol.ProtocolTests.test_telemetry) ... ok
+test_fallback_and_notification_order (test_antigravity_protocol.TransportTests.test_fallback_and_notification_order) ... ok
+test_exact_advertised_name (test_device_metadata.DeviceMetadataTests.test_exact_advertised_name) ... ok
+test_no_guess_for_legacy_or_unknown (test_device_metadata.DeviceMetadataTests.test_no_guess_for_legacy_or_unknown) ... ok
+test_devices_are_independent (test_poll_stats.PollStatsTests.test_devices_are_independent) ... ok
+test_failure_preserves_success_timestamp (test_poll_stats.PollStatsTests.test_failure_preserves_success_timestamp) ... ok
+test_initial_state (test_poll_stats.PollStatsTests.test_initial_state) ... ok
+test_recovery (test_poll_stats.PollStatsTests.test_recovery) ... ok
+test_storage_roundtrip (test_poll_stats.PollStatsTests.test_storage_roundtrip) ... ok
+
+----------------------------------------------------------------------
+Ran 17 tests in 0.176s
+
+OK

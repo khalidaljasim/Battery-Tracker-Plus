@@ -1,0 +1,21 @@
+test_admin_context_required (__main__.Tests.test_admin_context_required) ... ok
+test_alert_save_atomic_rollback (__main__.Tests.test_alert_save_atomic_rollback) ... ok
+test_all_40_production_schemas_response_only (__main__.Tests.test_all_40_production_schemas_response_only) ... ok
+test_all_catalog_profile_voltage_scene_combinations (__main__.Tests.test_all_catalog_profile_voltage_scene_combinations) ... ok
+test_custom_curve_edit_requires_custom_and_is_preview (__main__.Tests.test_custom_curve_edit_requires_custom_and_is_preview) ... ok
+test_custom_curve_review_and_local_save_no_entry_update (__main__.Tests.test_custom_curve_review_and_local_save_no_entry_update) ... ok
+test_exports_empty_archive_json_csv (__main__.Tests.test_exports_empty_archive_json_csv) ... ok
+test_guarded_profile_apply_exact_snapshot_mock_transport (__main__.Tests.test_guarded_profile_apply_exact_snapshot_mock_transport) ... ok
+test_guarded_profile_apply_no_ble (__main__.Tests.test_guarded_profile_apply_no_ble) ... ok
+test_journey_metadata_existing_mock_anchor_preview (__main__.Tests.test_journey_metadata_existing_mock_anchor_preview) ... ok
+test_journey_metadata_prerequisite (__main__.Tests.test_journey_metadata_prerequisite) ... ok
+test_parking_preview_does_not_schedule (__main__.Tests.test_parking_preview_does_not_schedule) ... ok
+test_preferences_alert_forms_validate_defaults (__main__.Tests.test_preferences_alert_forms_validate_defaults) ... ok
+test_preferences_preview_and_persistence (__main__.Tests.test_preferences_preview_and_persistence) ... ok
+test_profile_pages_preview_cancel_no_save (__main__.Tests.test_profile_pages_preview_cancel_no_save) ... ok
+test_translation_all_native_steps (__main__.Tests.test_translation_all_native_steps) ... ok
+
+----------------------------------------------------------------------
+Ran 16 tests in 0.266s
+
+OK

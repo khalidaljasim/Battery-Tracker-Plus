@@ -1,0 +1,178 @@
+{
+  "battery-motorcycle-ducati": {
+    "append_to_hero_section": {
+      "custom_fields": {
+        "arrow": "\u203a",
+        "value": "[[[ const a=entity?.attributes||{};const t=Date.parse(a.last_success);return !Number.isFinite(t)||Date.now()-t>600000||a.last_outcome!=='success'?'Stale':'Reporting'; ]]]"
+      },
+      "entity": "sensor.ducati_panigale_v4_speciale_poll_outcome",
+      "grid_options": {
+        "columns": "full",
+        "rows": "auto"
+      },
+      "icon": "mdi:clock-check-outline",
+      "label": "[[[ const a=entity?.attributes||{};const t=Date.parse(a.last_success);const fmt=(v)=>new Intl.DateTimeFormat(hass.locale?.language||'en',{dateStyle:'medium',timeStyle:'medium',timeZone:hass.config.time_zone}).format(new Date(v));const stale=!Number.isFinite(t)||Date.now()-t>600000||a.last_outcome!=='success';if(!stale)return 'Last successful telemetry \u00b7 not a live connection\\n'+fmt(t);const cache=window[Symbol.for('bm7-tg2-retained-readings')]||{};const entries=(variables.retained_entities||[]).map(id=>cache[id]);const ready=entries.length===4&&entries.every(x=>x&&Number.isFinite(Date.parse(x.at)));const stamp=ready?entries.map(x=>x.at).sort()[0]:'2026-12-15T13:22:58Z';return 'STALE \u00b7 retained readings, not current telemetry\\nLast success: '+(Number.isFinite(t)?fmt(t):'Unavailable')+' \u00b7 retained snapshot as of '+fmt(stamp); ]]]",
+      "name": "Reading freshness",
+      "show_label": true,
+      "show_state": false,
+      "styles": {
+        "label": [
+          {
+            "white-space": "pre-line"
+          },
+          {
+            "overflow-wrap": "anywhere"
+          }
+        ]
+      },
+      "tap_action": {
+        "action": "more-info"
+      },
+      "template": "micasa_care_row_v2",
+      "triggers_update": [
+        "sensor.ducati_panigale_v4_speciale_poll_outcome"
+      ],
+      "type": "custom:button-card",
+      "update_timer": "10 seconds",
+      "variables": {
+        "retained_entities": [
+          "sensor.bm7_38_3b_26_b3_81_a0_battery_level",
+          "sensor.bm7_38_3b_26_b3_81_a0_voltage",
+          "sensor.bm7_38_3b_26_b3_81_a0_temperature",
+          "sensor.bm7_38_3b_26_b3_81_a0_condition_of_the_device"
+        ]
+      }
+    },
+    "insert_after_tracker_section": {
+      "cards": [
+        {
+          "allow_open_top_navigation": true,
+          "aspect_ratio": "80%",
+          "grid_options": {
+            "columns": "full",
+            "rows": "auto"
+          },
+          "hide_background": true,
+          "title": "",
+          "type": "iframe",
+          "url": "/local/bm7-console/detail.html?v=4&entity=sensor.ducati_panigale_v4_speciale_poll_outcome"
+        }
+      ],
+      "column_span": 2,
+      "type": "grid"
+    },
+    "existing_measurement_overrides": [
+      {
+        "entity": "sensor.bm7_38_3b_26_b3_81_a0_battery_level",
+        "variables": {
+          "last_good": "94",
+          "last_good_recorded_at": "2026-12-15T13:22:58Z",
+          "poll_entity": "sensor.ducati_panigale_v4_speciale_poll_outcome",
+          "retained_unit": "%"
+        },
+        "state_display": "[[[\n const cache=window[Symbol.for('bm7-tg2-retained-readings')] ||= {};\n const id=entity?.entity_id;\n const good=entity && !['unknown','unavailable',''].includes(entity.state);\n if(good)cache[id]={value:entity.state,at:states[variables.poll_entity]?.attributes?.last_success};\n const raw=good?entity.state:(cache[id]?.value??variables.last_good);\n if(raw===null||raw===undefined)return 'Unavailable';\n return String(raw).toLowerCase()==='ok'?'OK':String(raw)+variables.retained_unit;\n ]]]",
+        "update_timer": "10 seconds",
+        "triggers_update": [
+          "sensor.ducati_panigale_v4_speciale_poll_outcome"
+        ]
+      },
+      {
+        "entity": "sensor.bm7_38_3b_26_b3_81_a0_voltage",
+        "variables": {
+          "last_good": "13.29",
+          "last_good_recorded_at": "2026-12-15T13:22:58Z",
+          "poll_entity": "sensor.ducati_panigale_v4_speciale_poll_outcome",
+          "retained_unit": " V"
+        },
+        "state_display": "[[[\n const cache=window[Symbol.for('bm7-tg2-retained-readings')] ||= {};\n const id=entity?.entity_id;\n const good=entity && !['unknown','unavailable',''].includes(entity.state);\n if(good)cache[id]={value:entity.state,at:states[variables.poll_entity]?.attributes?.last_success};\n const raw=good?entity.state:(cache[id]?.value??variables.last_good);\n if(raw===null||raw===undefined)return 'Unavailable';\n return String(raw).toLowerCase()==='ok'?'OK':String(raw)+variables.retained_unit;\n ]]]",
+        "update_timer": "10 seconds",
+        "triggers_update": [
+          "sensor.ducati_panigale_v4_speciale_poll_outcome"
+        ]
+      },
+      {
+        "entity": "sensor.bm7_38_3b_26_b3_81_a0_temperature",
+        "variables": {
+          "last_good": "26.0",
+          "last_good_recorded_at": "2026-12-15T13:22:58Z",
+          "poll_entity": "sensor.ducati_panigale_v4_speciale_poll_outcome",
+          "retained_unit": " \u00b0C"
+        },
+        "state_display": "[[[\n const cache=window[Symbol.for('bm7-tg2-retained-readings')] ||= {};\n const id=entity?.entity_id;\n const good=entity && !['unknown','unavailable',''].includes(entity.state);\n if(good)cache[id]={value:entity.state,at:states[variables.poll_entity]?.attributes?.last_success};\n const raw=good?entity.state:(cache[id]?.value??variables.last_good);\n if(raw===null||raw===undefined)return 'Unavailable';\n return String(raw).toLowerCase()==='ok'?'OK':String(raw)+variables.retained_unit;\n ]]]",
+        "update_timer": "10 seconds",
+        "triggers_update": [
+          "sensor.ducati_panigale_v4_speciale_poll_outcome"
+        ]
+      },
+      {
+        "entity": "sensor.bm7_38_3b_26_b3_81_a0_condition_of_the_device",
+        "variables": {
+          "last_good": "ok",
+          "last_good_recorded_at": "2026-12-15T13:22:58Z",
+          "poll_entity": "sensor.ducati_panigale_v4_speciale_poll_outcome",
+          "retained_unit": ""
+        },
+        "state_display": "[[[\n const cache=window[Symbol.for('bm7-tg2-retained-readings')] ||= {};\n const id=entity?.entity_id;\n const good=entity && !['unknown','unavailable',''].includes(entity.state);\n if(good)cache[id]={value:entity.state,at:states[variables.poll_entity]?.attributes?.last_success};\n const raw=good?entity.state:(cache[id]?.value??variables.last_good);\n if(raw===null||raw===undefined)return 'Unavailable';\n return String(raw).toLowerCase()==='ok'?'OK':String(raw)+variables.retained_unit;\n ]]]",
+        "update_timer": "10 seconds",
+        "triggers_update": [
+          "sensor.ducati_panigale_v4_speciale_poll_outcome"
+        ]
+      }
+    ]
+  },
+  "battery-motorcycle-honda": {
+    "append_to_hero_section": {
+      "custom_fields": {
+        "arrow": "\u203a",
+        "value": "[[[ const a=entity?.attributes||{};const t=Date.parse(a.last_success);return !Number.isFinite(t)||Date.now()-t>600000||a.last_outcome!=='success'?'Stale':'Reporting'; ]]]"
+      },
+      "entity": "sensor.honda_cbr600rr_poll_outcome",
+      "grid_options": {
+        "columns": "full",
+        "rows": "auto"
+      },
+      "icon": "mdi:clock-check-outline",
+      "label": "[[[ const a=entity?.attributes||{};const t=Date.parse(a.last_success);if(!Number.isFinite(t))return 'Last successful communication unavailable';const stamp=new Intl.DateTimeFormat(hass.locale?.language||'en',{dateStyle:'medium',timeStyle:'medium',timeZone:hass.config.time_zone}).format(new Date(t));const stale=Date.now()-t>600000||a.last_outcome!=='success';return (stale?'Telemetry stale / unavailable \u00b7 NOT current telemetry\\n':'Last successful telemetry \u00b7 not a live connection\\n')+stamp; ]]]",
+      "name": "Reading freshness",
+      "show_label": true,
+      "show_state": false,
+      "styles": {
+        "label": [
+          {
+            "white-space": "pre-line"
+          },
+          {
+            "overflow-wrap": "anywhere"
+          }
+        ]
+      },
+      "tap_action": {
+        "action": "more-info"
+      },
+      "template": "micasa_care_row_v2",
+      "triggers_update": [
+        "sensor.honda_cbr600rr_poll_outcome"
+      ],
+      "type": "custom:button-card",
+      "update_timer": "1 minute"
+    },
+    "insert_after_tracker_section": {
+      "cards": [
+        {
+          "allow_open_top_navigation": true,
+          "aspect_ratio": "80%",
+          "grid_options": {
+            "columns": "full",
+            "rows": "auto"
+          },
+          "hide_background": true,
+          "title": "",
+          "type": "iframe",
+          "url": "/local/bm7-console/detail.html?v=4&entity=sensor.honda_cbr600rr_poll_outcome"
+        }
+      ],
+      "column_span": 2,
+      "type": "grid"
+    }
+  }
+}

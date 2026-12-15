@@ -1,0 +1,21 @@
+test_custom_curve_all_eleven_points_preview (__main__.Tests.test_custom_curve_all_eleven_points_preview) ... ok
+test_duplicate_submissions_not_repeated (__main__.Tests.test_duplicate_submissions_not_repeated) ... ok
+test_export_json_csv_and_paging (__main__.Tests.test_export_json_csv_and_paging) ... ok
+test_full_preview_verification_without_mutations_or_boot_errors (__main__.Tests.test_full_preview_verification_without_mutations_or_boot_errors) ... ok
+test_gates_absent_custom_profile_and_positive_test (__main__.Tests.test_gates_absent_custom_profile_and_positive_test) ... ok
+test_invalid_curve_rejected_before_service (__main__.Tests.test_invalid_curve_rejected_before_service) ... ok
+test_journey_annotations_require_existing_id (__main__.Tests.test_journey_annotations_require_existing_id) ... ok
+test_mobile_no_horizontal_overflow_and_autoheight (__main__.Tests.test_mobile_no_horizontal_overflow_and_autoheight) ... ok
+test_nonadmin_no_actions (__main__.Tests.test_nonadmin_no_actions) ... ok
+test_parking_preview_has_no_live_timer (__main__.Tests.test_parking_preview_has_no_live_timer) ... ok
+test_preference_preview_retains_actual_values (__main__.Tests.test_preference_preview_retains_actual_values) ... ok
+test_profile_preview_and_application_compatibility (__main__.Tests.test_profile_preview_and_application_compatibility) ... ok
+test_real_settings_not_assumed_defaults (__main__.Tests.test_real_settings_not_assumed_defaults) ... ok
+test_saved_custom_soc_preview_mock_only (__main__.Tests.test_saved_custom_soc_preview_mock_only) ... ok
+test_seven_sections_and_readonly_initialization (__main__.Tests.test_seven_sections_and_readonly_initialization) ... ok
+test_staleness_and_parent_theme (__main__.Tests.test_staleness_and_parent_theme) ... ok
+
+----------------------------------------------------------------------
+Ran 16 tests in 25.379s
+
+OK

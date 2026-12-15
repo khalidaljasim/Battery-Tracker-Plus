@@ -1,0 +1,21 @@
+✔ all19mapped actions exist and require responses (39.765541ms)
+✔ all caller mutation/entry/action overrides rejected (7.573829ms)
+✔ unknown physical actions cannot be called (1.252543ms)
+✔ profile compatible applications enforced (5.229603ms)
+✔ custom profile required for curve (1.130726ms)
+✔ eleven descending bounds/step validated (32.002165ms)
+✔ staleness not based on availability alone (11.994466ms)
+✔ entry dynamically resolved and response unwrapped (106.666069ms)
+✔ profile preview forced commit false (25.373021ms)
+✔ nonadmin rejected before network (16.570295ms)
+✔ duplicate pending calls cannot be transmitted (1.148455ms)
+✔ unexpected mutation fails loudly (14.718826ms)
+✔ export dates and parking bounds validated (7.075955ms)
+ℹ tests 13
+ℹ suites 0
+ℹ pass 13
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1551.207744
