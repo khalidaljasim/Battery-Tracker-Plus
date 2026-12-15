@@ -1,6 +1,8 @@
 """Local HA adaptation of APK SOC defaults and five-minute timing.
 No tracker writes. Events are one per threshold per low episode, with
-a persisted five-minute minimum interval across re-entries.
+a persisted five-minute minimum interval across re-entries. Simultaneous
+eligible thresholds are coalesced into one event, lowest threshold first;
+this is an explicit HA delivery policy, not a verified APK branch.
 """
 import math
 
@@ -33,4 +35,9 @@ def evaluate(settings, sent, soc, now):
         updated[key]=now
         events.append({'threshold_index':index+1,'threshold_percent':threshold,
                        'soc_percent':soc,'observed_epoch':now})
+    if len(events)>1:
+        # Both latches are recorded; expose both crossings in a single event.
+        # Ascending settings make the lowest threshold the most urgent.
+        return [{**events[0], 'coalesced_thresholds_percent':
+                 [event['threshold_percent'] for event in events]}],updated
     return events,updated
