@@ -1,0 +1,346 @@
+{
+    "title": "BM7 battery monitor",
+    "config": {
+        "step": {
+            "user": {
+                "title": "Configuration of the new BM7 monitor",
+                "description": "Basic device configuration parameters.",
+                "data": {
+                    "device_address": "Name/address BM7",
+                    "state_algorithm": "Battery calculation algorithm",
+                    "update_interval": "Data update interval",
+                    "voltage_offset": "Voltage correction",
+                    "temperature_offset": "Temperature correction",
+                    "temperature_unit": "Temperature unit"
+                }
+            },
+            "custom_calculation": {
+                "title": "Configuration of the new BM7 monitor",
+                "description": "Local battery profile only. By Device retains tracker-reported charge and state. No tracker configuration is written.",
+                "data": {
+                    "battery_voltage": "Battery voltage",
+                    "battery_type": "Battery type"
+                }
+            },
+            "custom_voltage": {
+                "title": "BM7 monitor configuration",
+                "description": "Custom battery configuration parameters.",
+                "data": {
+                    "custom_dvr_min": "Minimum unloading voltage (DVR)",
+                    "custom_dvr_max": "Maximum unloading voltage (DVR)",
+                    "custom_cvr_min": "Minimum charging voltage (CVR)",
+                    "custom_cvr_max": "Maximum charging voltage (CVR)",
+                    "custom_soc_min": "Minimum charge voltage (SOC)",
+                    "custom_soc_max": "Maximum charge voltage (SOC)",
+                    "custom_sod_min": "Minimum discharge voltage (SOD)",
+                    "custom_sod_max": "Maximum discharge voltage (SOD)"
+                }
+            }
+        },
+        "abort": {
+            "no_devices_found": "No BM7 devices were found."
+        },
+        "error": {
+            "max_less_than_min": "The maximum voltage value must be greater than the minimum.",
+            "cvr_less_than_dvr": "The CVR value must be higher than the DVR value.",
+            "soc_less_than_sod": "SOC value must be greater than the value of SOD.",
+            "invalid_battery_profile": "This battery chemistry and voltage combination is not supported."
+        }
+    },
+    "options": {
+        "step": {
+            "init": {
+                "title": "Battery Tracker Plus settings",
+                "description": "Choose monitoring settings or local app-equivalent configuration. Local settings do not write the tracker.",
+                "menu_options": {
+                    "monitoring": "Existing monitoring and local battery calculation",
+                    "app_profile": "Battery profile and custom SOC curve",
+                    "app_preferences": "Device, fuel and history preferences",
+                    "app_alerts": "Notifications and SOC alarms"
+                }
+            },
+            "custom_calculation": {
+                "title": "Configuration of the new BM7 monitor",
+                "description": "Local battery profile only. By Device retains tracker-reported charge and state. No tracker configuration is written.",
+                "data": {
+                    "battery_voltage": "Battery voltage",
+                    "battery_type": "Battery type"
+                }
+            },
+            "custom_voltage": {
+                "title": "BM7 monitor configuration",
+                "description": "Custom battery configuration parameters.",
+                "data": {
+                    "custom_dvr_min": "Minimum unloading voltage (DVR)",
+                    "custom_dvr_max": "Maximum unloading voltage (DVR)",
+                    "custom_cvr_min": "Minimum charging voltage (CVR)",
+                    "custom_cvr_max": "Maximum charging voltage (CVR)",
+                    "custom_soc_min": "Minimum charge voltage (SOC)",
+                    "custom_soc_max": "Maximum charge voltage (SOC)",
+                    "custom_sod_min": "Minimum discharge voltage (SOD)",
+                    "custom_sod_max": "Maximum charge voltage (SOD)"
+                }
+            },
+            "monitoring": {
+                "title": "Re-configuration of the BM7 monitor",
+                "description": "Basic device configuration parameters.",
+                "data": {
+                    "state_algorithm": "Battery calculation algorithm",
+                    "update_interval": "Data update interval",
+                    "voltage_offset": "Voltage correction",
+                    "temperature_offset": "Temperature correction",
+                    "temperature_unit": "Temperature unit"
+                }
+            },
+            "app_profile": {
+                "title": "Nominal battery voltage",
+                "description": "Choose a local configuration to review. No physical battery chemistry is inferred.",
+                "data": {
+                    "nominal_voltage": "Nominal voltage"
+                }
+            },
+            "app_profile_choice": {
+                "title": "Battery profile and application",
+                "description": "Choose the original APK profile and a voltage-compatible application. These values are saved locally only.",
+                "data": {
+                    "profile": "Battery profile",
+                    "scene": "Battery application"
+                }
+            },
+            "app_curve": {
+                "title": "Custom SOC curve",
+                "description": "Eleven points from 100% to 0%, strictly descending in 0.01 V increments within {limits}. Defaults: {default_curve}. Reset discards edits. App defaults are not manufacturer recommendations.",
+                "data": {
+                    "reset_curve": "Reset to APK default curve",
+                    "soc_100": "100% (V)",
+                    "soc_90": "90% (V)",
+                    "soc_80": "80% (V)",
+                    "soc_70": "70% (V)",
+                    "soc_60": "60% (V)",
+                    "soc_50": "50% (V)",
+                    "soc_40": "40% (V)",
+                    "soc_30": "30% (V)",
+                    "soc_20": "20% (V)",
+                    "soc_10": "10% (V)",
+                    "soc_0": "0% (V)"
+                }
+            },
+            "app_profile_review": {
+                "title": "Review local battery profile",
+                "description": "{voltage} V — {profile}; application: {application}; profile byte: 0x{profile_hex}. Effective local curve: {curve}. Saving does not write the tracker or verify the applied curve.",
+                "data": {
+                    "save_local": "Confirm saving this local configuration"
+                }
+            },
+            "app_preferences": {
+                "title": "Device and trip preferences",
+                "description": "Preferences are per HA entry. GPS preference does not enable tracking. Fuel costs require independently provided trip distance. Language and temperature remain native HA settings. Changing units or currency requires reviewing the cost basis.",
+                "data": {
+                    "device_name": "Local display name",
+                    "distance_unit": "Distance unit",
+                    "fuel_unit": "Fuel consumption unit",
+                    "currency": "Currency",
+                    "fuel_price": "Fuel price per litre or selected gallon (blank clears)",
+                    "fuel_consumption": "Fuel consumption (blank clears)",
+                    "mpg_convention": "MPG gallon convention (HA adaptation)",
+                    "gps_preference": "GPS preference only (no acquisition)",
+                    "chart_days": "Chart time range",
+                    "chart_series": "Chart series",
+                    "confirm_cost_basis": "Confirm price and consumption values use the selected currency and fuel units"
+                }
+            },
+            "app_alerts": {
+                "title": "Notifications and SOC alarms",
+                "description": "HA events only. Scheduled crank reads require abnormal notifications and an independently enabled history schedule. Saving these preferences never starts a schedule.",
+                "data": {
+                    "daily_enabled": "Periodic battery notification",
+                    "daily_hours": "Periodic notification interval",
+                    "abnormal_enabled": "Abnormal cranking notification",
+                    "abnormal_hours": "Abnormal notification interval",
+                    "scheduled_crank_enabled": "Allow scheduled read-only crank acquisition",
+                    "alarm_enabled": "Enable SOC alarms",
+                    "lower_threshold": "Lower SOC threshold (%)",
+                    "upper_threshold": "Upper SOC threshold (%)"
+                }
+            }
+        },
+        "error": {
+            "invalid_input": "Incorrect input data.",
+            "required_field": "This field is required.",
+            "max_less_than_min": "The maximum voltage value must be greater than the minimum.",
+            "cvr_less_than_dvr": "The CVR value must be higher than the DVR value.",
+            "soc_less_than_sod": "SOC value must be greater than the value of SOD.",
+            "invalid_battery_profile": "This battery chemistry and voltage combination is not supported.",
+            "app_invalid_settings": "Invalid settings. Check the selected values.",
+            "app_invalid_curve": "Enter 11 strictly descending points within the voltage range, in 0.01 V increments.",
+            "app_confirm_cost_basis": "Review the price and consumption and confirm the new cost basis."
+        },
+        "abort": {
+            "app_local_saved": "Local settings saved. No tracker write or integration reload requested.",
+            "app_entry_unavailable": "The selected integration is not loaded.",
+            "app_cancelled": "Local configuration was not changed.",
+            "app_settings_changed": "The preview is no longer current or could not be saved. Reopen configuration and review it again."
+        }
+    },
+    "entity": {
+        "sensor": {
+            "voltage": {
+                "name": "Voltage",
+                "state_attributes": {
+                    "voltage_device": {
+                        "name": "Actual voltage"
+                    },
+                    "voltage_corrected": {
+                        "name": "Corrected voltage"
+                    }
+                }
+            },
+            "temperature": {
+                "name": "Temperature",
+                "state_attributes": {
+                    "temperature_device": {
+                        "name": "Actual temperature"
+                    },
+                    "temperature_corrected": {
+                        "name": "Corrected temperature"
+                    },
+                    "temperature_unit": {
+                        "name": "Temperature unit"
+                    }
+                }
+            },
+            "percentage": {
+                "name": "Battery Level",
+                "state_attributes": {
+                    "voltage_corrected": {
+                        "name": "Corrected voltage"
+                    },
+                    "percentage": {
+                        "name": "Percent"
+                    },
+                    "state_algorithm": {
+                        "name": "Battery calculation algorithm",
+                        "state": {
+                            "by_device": "Calculated by the BM7 device",
+                            "soc_sod": "Calculated from the state of charge/discharge (SOC/SOD)",
+                            "cvr_dvr": "Calculated in charging/discharge voltage (CVR/DVR)"
+                        }
+                    },
+                    "dvr_min": {
+                        "name": "Minimum unloading voltage (DVR)"
+                    },
+                    "dvr_max": {
+                        "name": "Maximum unloading voltage (DVR)"
+                    },
+                    "cvr_min": {
+                        "name": "Minimum charging voltage (CVR)"
+                    },
+                    "cvr_max": {
+                        "name": "Maximum charging voltage (CVR)"
+                    },
+                    "sod_min": {
+                        "name": "Minimum discharge voltage (SOD)"
+                    },
+                    "sod_max": {
+                        "name": "Maximum charge voltage (SOD)"
+                    },
+                    "soc_min": {
+                        "name": "Minimum charge voltage (SOC)"
+                    },
+                    "soc_max": {
+                        "name": "Maximum charge voltage (SOC)"
+                    }
+                }
+            },
+            "state": {
+                "name": "State",
+                "state": {
+                    "unknown": "Unknown",
+                    "ok": "OK",
+                    "low_voltage": "Low voltage",
+                    "under_voltage": "Under voltage",
+                    "charging": "Charging",
+                    "idle": "Idle",
+                    "discharging": "Discharging",
+                    "over_voltage": "Over voltage"
+                }
+            },
+            "rssi": {
+                "name": "Signal force (RSSI)"
+            },
+            "device_percentage": {
+                "name": "Percentage of the device"
+            },
+            "device_state": {
+                "name": "Condition of the device",
+                "state": {
+                    "unknown": "Unknown",
+                    "ok": "OK",
+                    "low_voltage": "Low voltage",
+                    "charging": "Charging"
+                }
+            },
+            "rapid_acceleration": {
+                "name": "Acceleration"
+            },
+            "rapid_deceleration": {
+                "name": "Deceleration"
+            },
+            "bluetooth_scanner": {
+                "name": "Bluetooth scanner"
+            }
+        }
+    },
+    "selector": {
+        "battery_voltage": {
+            "options": {
+                "6v": "6 Vdc",
+                "12v": "12 Vdc"
+            }
+        },
+        "battery_type": {
+            "options": {
+                "fla": "Flooded Lead Acid (FLA)",
+                "agm": "Absorbent Glass Mat (AGM)",
+                "gel": "Gel cell (gel)",
+                "nicd": "Nickel-cadmium (Nicd)",
+                "nimh": "Nickel-Metal Hydride (NiMH)",
+                "liion": "Lithium-ion (Li-ion)",
+                "lifepo4": "Lithium Iron Phosphate (LiFePO4)",
+                "lto": "Lithium-Titanium-Oxide (LTO)",
+                "custom": "Non-standard battery"
+            }
+        },
+        "battery_state_algorithm": {
+            "options": {
+                "by_device": "State Algorithm: by the device",
+                "soc_sod": "State Algorithm: (SOC/SOD)",
+                "cvr_dvr": "State Algorithm: (CVR/DVR)"
+            }
+        },
+        "battery_state": {
+            "options": {
+                "unknown": "Unknown",
+                "ok": "OK",
+                "low_voltage": "Low voltage",
+                "under_voltage": "Under voltage",
+                "charging": "Charging",
+                "idle": "Idle",
+                "discharging": "Discharging",
+                "over_voltage": "Over voltage"
+            }
+        }
+    },
+    "device_automation": {
+        "trigger_type": {
+            "start_ok": "OK",
+            "start_low_voltage": "Low voltage state has begun",
+            "under_voltage": "Voltage too low",
+            "start_discharging": "Discharging has begun",
+            "start_idle": "Idle mode has begun",
+            "start_charging": "Charging has begun",
+            "over_voltage": "Voltage too high",
+            "state_changed": "The state has changed"
+        }
+    }
+}
