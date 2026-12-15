@@ -324,6 +324,13 @@ async def register_services(hass):
                 vol.Optional('curve',default=None):vol.Any(None,vol.All([vol.Any(int,float)],vol.Length(min=11,max=11)))}),
             supports_response=SupportsResponse.ONLY)
 
+    if not hass.services.has_service(DOMAIN,'experimental_configuration_status'):
+        async def configuration_status(call):
+            manager=await get_manager(hass,call)
+            return {'last_attempt':manager.configuration_attempt,'hardware_validated':False}
+        hass.services.async_register(DOMAIN,'experimental_configuration_status',configuration_status,
+            schema=vol.Schema({vol.Required('entry_id'):str}),supports_response=SupportsResponse.ONLY)
+
 async def observe_profile(hass,address):
     from homeassistant.components import bluetooth
     from .advanced_toolkit.configuration import wait_profile

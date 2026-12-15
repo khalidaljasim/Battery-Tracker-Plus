@@ -173,7 +173,10 @@ async def configuration_transaction(connect,observe,packets,expected_current_pro
             'profile_comparison':'not_observed','profile_match_candidate':False,
             'curve_verification':'unavailable' if len(packets)==2 else 'not_applicable',
             'configuration_verified':False,'hardware_validated':False}
-    before=await observe()
+    try:
+        before=await observe()
+    except Exception as exc:
+        return {**result,'outcome':'precondition_observation_error','error':type(exc).__name__}
     result['before']=before
     if before is None or before['profile']!=expected_current_profile:
         return {**result,'outcome':'precondition_not_met'}
@@ -194,7 +197,10 @@ async def configuration_transaction(connect,observe,packets,expected_current_pro
         return {**result,'outcome':'connection_or_transport_error','error':type(exc).__name__}
     submission=result['submission']
     if submission['packets_attempted']:
-        result['after']=await observe()
+        try:
+            result['after']=await observe()
+        except Exception as exc:
+            result['readback_error']=type(exc).__name__
     after=result['after']
     if after is not None:
         result['profile_comparison']='matches' if after['profile']==target else 'mismatch'

@@ -32,6 +32,7 @@ class AdvancedManager:
         self.journey_points = {}
         self.alarm_settings = {'enabled':False,'thresholds':[60,80]}
         self.alarm_sent = {}
+        self.configuration_attempt = None
         self._guided_next = 1
         self._guided_deadline = 0.0
 
@@ -48,6 +49,11 @@ class AdvancedManager:
             except (ValueError,KeyError,TypeError):
                 self.alarm_settings = {'enabled':False,'thresholds':[60,80]}
                 self.alarm_sent = {}
+            attempt=data.get('configuration_attempt')
+            if isinstance(attempt,dict):
+                self.configuration_attempt=attempt
+                if attempt.get('outcome')=='in_progress':
+                    self.configuration_attempt={**attempt,'outcome':'interrupted_state_unknown'}
             points = data.get('journey_points', {})
             if isinstance(points,dict) and len(points)<=MAX_HISTORY_RECORDS:
                 self.journey_points = points
@@ -170,7 +176,7 @@ class AdvancedManager:
             return record
 
     async def _save(self):
-        await self.storage.async_save({'latest':self.latest,'last_candidate':self.last_candidate,'history_candidate':self.history_candidate,'journey_candidate':self.journey_candidate,'journey_points':self.journey_points,'history_schedule':self._history_schedule_saved,'alarm_settings':self.alarm_settings,'alarm_sent':self.alarm_sent})
+        await self.storage.async_save({'latest':self.latest,'last_candidate':self.last_candidate,'history_candidate':self.history_candidate,'journey_candidate':self.journey_candidate,'journey_points':self.journey_points,'history_schedule':self._history_schedule_saved,'alarm_settings':self.alarm_settings,'alarm_sent':self.alarm_sent,'configuration_attempt':self.configuration_attempt})
 
     def guided_status(self):
         remaining = max(0, self._guided_deadline-asyncio.get_running_loop().time())
@@ -242,8 +248,34 @@ class AdvancedManager:
                 raise RuntimeError('Capture manager is closed')
             if self.guided_status()['next_stage'] != 1:
                 raise RuntimeError('Guided charging sequence in progress')
-            return await configuration_transaction(self.connect,observe,packets,
-                options['expected_current_profile'])
+            previous=self.configuration_attempt
+            attempt={'started_at':datetime.now(timezone.utc).isoformat(),
+                     'expected_current_profile':options['expected_current_profile'],
+                     'target_profile':packets[0][3],'packet_count':len(packets),
+                     'outcome':'in_progress','configuration_verified':False}
+            self.configuration_attempt=attempt
+            try:
+                await self._save()
+            except BaseException:
+                self.configuration_attempt=previous
+                raise
+            try:
+                result=await configuration_transaction(self.connect,observe,packets,
+                    options['expected_current_profile'])
+            except BaseException:
+                self.configuration_attempt={**attempt,'outcome':'interrupted_state_unknown'}
+                try:
+                    await self._save()
+                except Exception:
+                    _LOGGER.exception('Could not persist uncertain configuration attempt')
+                raise
+            self.configuration_attempt={**attempt,**result}
+            try:
+                await self._save()
+            except Exception as exc:
+                _LOGGER.exception('Could not persist configuration result')
+                return {**self.configuration_attempt,'audit_persistence_error':type(exc).__name__}
+            return self.configuration_attempt
 
     def read(self, kind, *, candidate=False):
         return (self.last_candidate if candidate else self.latest).get(kind)

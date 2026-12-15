@@ -333,3 +333,15 @@ class ManagerTests(unittest.IsolatedAsyncioTestCase):
         self.assertNotIn('request_reference_candidate_utc',record['report']['decoded'])
         self.assertEqual(await self.manager._import_scheduled_record(record),'offset_capture_requires_manual_anchor')
         self.assertEqual(self.manager.history_candidate,{})
+
+    async def test_configuration_attempt_persisted_and_interrupted_recovery(self):
+        async def observe(): return {'profile':0x23}
+        options=dict(nominal_voltage=12,battery_type=1,lead_type=1,soc_type=0,
+            scene=1,curve=None,expected_current_profile=0x22,confirm_profile=0x21,enable=True)
+        r=await self.manager.configure_tracker(observe,**options)
+        self.assertEqual(r['outcome'],'precondition_not_met')
+        self.assertEqual(self.storage.value['configuration_attempt']['outcome'],'precondition_not_met')
+        self.assertEqual(self.calls,[])
+        self.storage.value['configuration_attempt']['outcome']='in_progress'
+        await self.manager.load()
+        self.assertEqual(self.manager.configuration_attempt['outcome'],'interrupted_state_unknown')

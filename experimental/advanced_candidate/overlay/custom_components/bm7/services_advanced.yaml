@@ -445,3 +445,12 @@ experimental_write_configuration:
       description: Explicit eleven-point curve required for custom profiles; no automatic defaults.
       selector:
         object:
+
+experimental_configuration_status:
+  name: Last experimental configuration attempt
+  description: Read the persisted outcome of the last configuration attempt; interrupted operations are uncertain, not successful.
+  fields:
+    entry_id:
+      required: true
+      selector:
+        text:

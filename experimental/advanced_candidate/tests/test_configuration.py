@@ -84,3 +84,43 @@ class TransportTests(unittest.IsolatedAsyncioTestCase):
             result=await configuration_transaction(connect,observe,prepare_write(**opts()),0x22)
             self.assertEqual(result['outcome'],outcome)
             self.assertFalse(result['configuration_verified'])
+
+    async def test_two_packets_and_partial_failure(self):
+        curve=[13.8,13.6,13.5,13.4,13.3,13.2,13.1,13.0,12.9,12.8,12.7]
+        packets=prepare_write(**opts(lead_type=3,soc_type=1,confirm_profile=0x23,curve=curve))
+        class Client(FakeClient):
+            def __init__(self,fail):
+                super().__init__([encode_blocks(bytes.fromhex('d1550800'))])
+                self.times=[]
+                self.fail=fail
+            async def write_gatt_char(self,char,data,*,response):
+                self.times.append(time.monotonic())
+                if self.fail and len(self.times)==2:
+                    raise OSError('synthetic failure')
+                await super().write_gatt_char(char,data,response=response)
+        for fail in (False,True):
+            c=Client(fail)
+            r=await submit_configuration(c,packets,ack_timeout=.01)
+            self.assertEqual(r['packets_attempted'],2)
+            self.assertEqual(r['packets_submitted'],1 if fail else 2)
+            self.assertGreaterEqual(c.times[1]-c.times[0],.49)
+            self.assertEqual(r['configuration_submitted'],not fail)
+            self.assertEqual(c.operations[-1],'unsubscribe')
+
+    async def test_custom_curve_never_verified_from_profile_match(self):
+        curve=[13.8,13.6,13.5,13.4,13.3,13.2,13.1,13.0,12.9,12.8,12.7]
+        packets=prepare_write(**opts(lead_type=3,soc_type=1,confirm_profile=0x23,curve=curve))
+        class Client(FakeClient):
+            async def write_gatt_char(self,char,data,*,response):
+                p=decrypt_notification(data)
+                self.frames=[encode_blocks(bytes.fromhex('d155010107')) if p[2]==1 else encode_blocks(bytes.fromhex('d1550800'))]
+                await super().write_gatt_char(char,data,response=response)
+        c=Client([])
+        @asynccontextmanager
+        async def connect(): yield c
+        profiles=iter([0x22,0x23])
+        async def observe(): return {'profile':next(profiles)}
+        r=await configuration_transaction(connect,observe,packets,0x22)
+        self.assertTrue(r['profile_match_candidate'])
+        self.assertEqual(r['curve_verification'],'unavailable')
+        self.assertFalse(r['configuration_verified'])
