@@ -1,0 +1,1210 @@
+experimental_capture:
+  name: Experimental tracker capture
+  description: Run one explicitly enabled APK-derived request; the returned fields
+    are unvalidated candidates.
+  fields:
+    entry_id:
+      required: true
+      selector:
+        text: null
+    kind:
+      required: true
+      selector:
+        select:
+          options:
+          - version
+          - history
+          - cranking
+          - charging_stage_1
+          - charging_stage_2
+          - charging_stage_3
+    enable:
+      required: true
+      selector:
+        boolean: null
+    allow_active_test:
+      default: false
+      selector:
+        boolean: null
+    history_records:
+      description: Required for history requests; explicit number of two-minute slots.
+      selector:
+        number:
+          min: 1
+          max: 51840
+          step: 1
+          mode: box
+    timeout:
+      default: 45
+      selector:
+        number:
+          min: 1
+          max: 120
+          unit_of_measurement: s
+experimental_capture_summary:
+  name: Experimental capture summary
+  description: Retrieve recorded capture outcomes without contacting the tracker.
+  fields:
+    entry_id:
+      required: true
+      selector:
+        text: null
+experimental_read_capture:
+  name: Read experimental capture
+  description: Retrieve the latest attempt or last candidate response without contacting
+    the tracker.
+  fields:
+    entry_id:
+      required: true
+      selector:
+        text: null
+    kind:
+      required: true
+      selector:
+        select:
+          options:
+          - version
+          - history
+          - cranking
+          - charging_stage_1
+          - charging_stage_2
+          - charging_stage_3
+    candidate:
+      default: false
+      selector:
+        boolean: null
+experimental_analyze_history:
+  name: Analyze experimental history
+  description: Decode a manually verified aligned payload from a saved capture. Timestamps
+    require an explicit independently established anchor.
+  fields:
+    entry_id:
+      required: true
+      selector:
+        text: null
+    history_hex:
+      required: true
+      selector:
+        text:
+          multiline: true
+    first_timestamp:
+      selector:
+        text: null
+    newest_first:
+      default: true
+      selector:
+        boolean: null
+experimental_reconcile_history:
+  name: Reconcile experimental history
+  description: Preview or explicitly persist ordinary candidate records. No Bluetooth
+    traffic or recorder backfill.
+  fields:
+    entry_id:
+      required: true
+      selector:
+        text: null
+    reference:
+      required: true
+      description: ISO 8601 reference including timezone.
+      selector:
+        text: null
+    reference_source:
+      required: true
+      description: Provenance of the independently established reference.
+      selector:
+        text: null
+    commit:
+      default: false
+      selector:
+        boolean: null
+experimental_history_archive:
+  name: Read candidate history archive
+  description: Read a bounded newest-first page of unvalidated historical records
+    without Bluetooth traffic.
+  fields:
+    entry_id:
+      required: true
+      selector:
+        text: null
+    limit:
+      default: 100
+      selector:
+        number:
+          min: 1
+          max: 500
+          step: 1
+          mode: box
+    before:
+      description: Exclusive ISO 8601 cursor with timezone from the previous page.
+      selector:
+        text: null
+experimental_plan_history:
+  name: Preview experimental history synchronization
+  description: Calculate a bounded request using the latest candidate archive timestamp;
+    does not send the request.
+  fields:
+    entry_id:
+      required: true
+      selector:
+        text: null
+    now:
+      required: true
+      description: ISO 8601 planning time including timezone.
+      selector:
+        text: null
+    cap:
+      default: 10
+      selector:
+        number:
+          min: 1
+          max: 10
+          step: 1
+          mode: box
+experimental_history_schedule:
+  name: Control experimental history acquisition schedule
+  description: Explicitly start, stop or inspect bounded candidate capture. Optional
+    restart persistence and ordinary candidate import; timestamps are not hardware
+    validated.
+  fields:
+    entry_id:
+      required: true
+      selector:
+        text: null
+    action:
+      required: true
+      selector:
+        select:
+          options:
+          - start
+          - stop
+          - status
+    enable:
+      default: false
+      selector:
+        boolean: null
+    persist:
+      default: false
+      selector:
+        boolean: null
+    auto_import:
+      default: false
+      selector:
+        boolean: null
+    reference_timezone:
+      description: Explicit IANA timezone matching the app, required for candidate
+        auto-import.
+      selector:
+        text: null
+    interval_seconds:
+      default: 900
+      selector:
+        number:
+          min: 900
+          max: 86400
+          step: 1
+          mode: box
+experimental_journey_summary:
+  name: Experimental journey summary
+  description: Return journey candidates from the last explicitly anchored history
+    analysis.
+  fields:
+    entry_id:
+      required: true
+      selector:
+        text: null
+experimental_history_coverage:
+  name: Candidate history coverage
+  description: Report archived gaps, scheduled acquisition evidence and optional uncovered
+    tail without Bluetooth traffic or archive changes.
+  fields:
+    entry_id:
+      required: true
+      selector:
+        text: null
+    through:
+      description: Optional ISO 8601 coverage endpoint with timezone offset, not earlier
+        than the latest archived candidate.
+      selector:
+        text: null
+experimental_preview_configuration:
+  name: Preview experimental battery configuration
+  description: Generate APK-derived candidate payloads for a loaded tracker without
+    Bluetooth writes. Numeric profile identifiers are experimental; caller-supplied
+    observations are not live verification.
+  fields:
+    entry_id:
+      required: true
+      selector:
+        text: null
+    nominal_voltage:
+      required: true
+      selector:
+        number:
+          min: 6
+          max: 24
+          step: 6
+          mode: box
+    battery_type:
+      required: true
+      selector:
+        number:
+          min: 0
+          max: 255
+          mode: box
+    lead_type:
+      required: true
+      selector:
+        number:
+          min: 0
+          max: 255
+          mode: box
+    soc_type:
+      required: true
+      selector:
+        number:
+          min: 0
+          max: 255
+          mode: box
+    scene:
+      required: true
+      selector:
+        number:
+          min: 1
+          max: 8
+          mode: box
+    curve:
+      description: Optional list of eleven strictly descending voltage values.
+      selector:
+        object: null
+    observed_profile:
+      description: Optional externally observed profile byte, expressed as a decimal
+        integer.
+      selector:
+        number:
+          min: 0
+          max: 255
+          mode: box
+experimental_soc_alarms:
+  name: Local SOC alarms
+  description: Configure per-tracker HA events from fresh reported SOC. Disabled by
+    default. No tracker writes or automatic notifications.
+  fields:
+    entry_id:
+      required: true
+      selector:
+        text: null
+    action:
+      required: true
+      selector:
+        select:
+          options:
+          - status
+          - configure
+    enabled:
+      selector:
+        boolean: null
+    lower_threshold:
+      selector:
+        number:
+          min: 0
+          max: 100
+          step: 1
+    upper_threshold:
+      selector:
+        number:
+          min: 0
+          max: 100
+          step: 1
+experimental_guided_charging:
+  name: Guided experimental charging test
+  description: Execute only the explicitly approved next stage. Responses are unverified;
+    follow the original app's physical test instructions. No automatic stages.
+  fields:
+    entry_id:
+      required: true
+      selector:
+        text: null
+    action:
+      required: true
+      selector:
+        select:
+          options:
+          - status
+          - reset
+          - stage_1
+          - stage_2
+          - stage_3
+    enable:
+      default: false
+      selector:
+        boolean: null
+    allow_active_test:
+      default: false
+      selector:
+        boolean: null
+    timeout:
+      default: 45
+      selector:
+        number:
+          min: 1
+          max: 120
+          step: 1
+          unit_of_measurement: s
+experimental_capture_history_range:
+  name: Capture experimental historical range
+  description: Explicit bounded nonzero-offset history request. Hardware behavior
+    is unverified; no automatic timestamp assignment or archive import.
+  fields:
+    entry_id:
+      required: true
+      selector:
+        text: null
+    enable:
+      required: true
+      selector:
+        boolean: null
+    start_offset:
+      required: true
+      selector:
+        number:
+          min: 1
+          max: 51839
+          step: 1
+          mode: box
+    record_count:
+      required: true
+      selector:
+        number:
+          min: 1
+          max: 60
+          step: 1
+          mode: box
+    timeout:
+      default: 45
+      selector:
+        number:
+          min: 1
+          max: 120
+          step: 1
+          unit_of_measurement: s
+experimental_observe_history_offset:
+  name: Observe raw offset history
+  description: "Explicit read-only raw evidence acquisition, never decoded or imported.\
+    \ The ordinary range guard remains unchanged. Limited to offset and count 1\u2013\
+    10, timeout at most 45 seconds."
+  fields:
+    entry_id:
+      required: true
+      selector:
+        text: null
+    enable:
+      required: true
+      selector:
+        boolean: null
+    start_offset:
+      required: true
+      selector:
+        number:
+          min: 1
+          max: 10
+          step: 1
+          mode: box
+    record_count:
+      required: true
+      selector:
+        number:
+          min: 1
+          max: 10
+          step: 1
+          mode: box
+    timeout:
+      default: 45
+      selector:
+        number:
+          min: 1
+          max: 45
+          step: 1
+          unit_of_measurement: s
+experimental_read_profile:
+  name: Observe fresh tracker profile
+  description: Wait for a fresh raw advertisement from the selected Battery Tracker+.
+    No connection or write; may return unavailable.
+  fields:
+    entry_id:
+      required: true
+      selector:
+        text: null
+experimental_write_configuration:
+  name: Experimental guarded tracker configuration
+  description: Changes tracker settings only with explicit approval, fresh raw current
+    profile, supported firmware candidate and matching target confirmation. Curve
+    readback unavailable. Do not guess battery chemistry.
+  fields:
+    entry_id:
+      required: true
+      selector:
+        text: null
+    enable:
+      required: true
+      selector:
+        boolean: null
+    nominal_voltage:
+      required: true
+      selector:
+        number:
+          min: 6
+          max: 24
+          step: 6
+          mode: box
+    battery_type:
+      required: true
+      selector:
+        number:
+          min: 0
+          max: 255
+          mode: box
+    lead_type:
+      required: true
+      selector:
+        number:
+          min: 0
+          max: 255
+          mode: box
+    soc_type:
+      required: true
+      selector:
+        number:
+          min: 0
+          max: 255
+          mode: box
+    scene:
+      required: true
+      selector:
+        number:
+          min: 1
+          max: 8
+          mode: box
+    expected_current_profile:
+      required: true
+      description: Decimal profile from fresh observation.
+      selector:
+        number:
+          min: 0
+          max: 255
+          mode: box
+    confirm_profile:
+      required: true
+      description: Decimal target from configuration preview.
+      selector:
+        number:
+          min: 0
+          max: 255
+          mode: box
+    curve:
+      description: Explicit eleven-point curve required for custom profiles; no automatic
+        defaults.
+      selector:
+        object: null
+experimental_configuration_status:
+  name: Last experimental configuration attempt
+  description: Read the persisted outcome of the last configuration attempt; interrupted
+    operations are uncertain, not successful.
+  fields:
+    entry_id:
+      required: true
+      selector:
+        text: null
+experimental_battery_notifications:
+  name: Local periodic and abnormal battery notifications
+  description: Opt-in per-entry HA events. Periodic updates use fresh live data. Abnormal
+    candidates use successful cranking captures; optional scheduled reads require
+    the existing history schedule. No advertisement dependency or mobile push.
+  fields:
+    entry_id:
+      required: true
+      selector:
+        text: null
+    action:
+      required: true
+      selector:
+        select:
+          options:
+          - status
+          - configure
+    daily_enabled:
+      selector:
+        boolean: null
+    daily_hours:
+      selector:
+        select:
+          options: ["1", "3", "6", "9", "12", "24"]
+    abnormal_enabled:
+      selector:
+        boolean: null
+    abnormal_hours:
+      selector:
+        select:
+          options: ["1", "3", "6", "9", "12", "24"]
+    scheduled_crank_enabled:
+      description: Opt in to one additional read-only cranking request after each
+        clean scheduled history acquisition. Requires abnormal notifications and the
+        existing history schedule. Disabled by default.
+      selector:
+        boolean: null
+experimental_inspect_scanner_profile:
+  name: Inspect existing scanner profile candidate
+  description: Reconstruct candidate profile from existing manufacturer data, without
+    raw callbacks or a BLE connection. Cached data is not verified readback and cannot
+    authorize a write.
+  fields:
+    entry_id:
+      required: true
+      selector:
+        text: null
+experimental_dashboard_card:
+  name: Preview tracker diagnostic dashboard card
+  description: Return a native read-only entities card using actual registered entity
+    IDs for this tracker. Reports disabled and missing entities. Does not enable entities
+    or edit any dashboard.
+  fields:
+    entry_id:
+      required: true
+      selector:
+        text: null
+
+experimental_offset_review:
+  name: Review saved offset evidence
+  description: Read the last isolated raw offset observation and compare possible relative raw alignments with the saved recent ordinary capture. No BLE requests or imports.
+  fields:
+    entry_id:
+      required: true
+      selector:
+        text: null
+experimental_reconcile_offset:
+  name: Preview or explicitly reconcile offset candidates
+  description: Requires a complete within-span ordinary body, independently corroborated timestamp and record order, and at least two distinct matching anchored archive rows. Never automatic; no HA recorder backfill.
+  fields:
+    entry_id:
+      required: true
+      selector:
+        text: null
+    first_timestamp:
+      required: true
+      description: Independently established timestamp of the first physical record, with timezone.
+      selector:
+        text: null
+    newest_first:
+      required: true
+      selector:
+        boolean: null
+    reference_source:
+      required: true
+      description: Independent evidence provenance; do not invent an anchor.
+      selector:
+        text: null
+    capture_received_at:
+      required: true
+      description: Exact received_at of the selected saved offset observation.
+      selector:
+        text: null
+    commit:
+      default: false
+      selector:
+        boolean: null
+experimental_rebuild_journeys:
+  name: Rebuild candidate journeys from existing evidence
+  description: Merge anchored ordinary candidate history with existing event points without bridging known discontinuities or creating events. Preview by default.
+  fields:
+    entry_id:
+      required: true
+      selector:
+        text: null
+    commit:
+      default: false
+      selector:
+        boolean: null
+experimental_profile_status:
+  name: Profile evidence status or passive observation
+  description: View saved profile evidence or explicitly observe a fresh raw advertisement. No tracker write, no chemistry verification, no curve readback.
+  fields:
+    entry_id:
+      required: true
+      selector:
+        text: null
+    action:
+      default: status
+      selector:
+        select:
+          options:
+            - status
+            - observe
+experimental_assessment_preview:
+  name: APK-derived charging and cranking display preview
+  description: Uses saved clean captures and explicit numeric APK profile branch. Display calculations only, not a battery safety or health assessment. Does not start an active test.
+  fields:
+    entry_id:
+      required: true
+      selector:
+        text: null
+    nominal_voltage:
+      required: true
+      selector:
+        number:
+          min: 12
+          max: 24
+          step: 12
+          mode: box
+    battery_type:
+      required: true
+      description: Raw numeric APK battery type; do not infer from chemistry.
+      selector:
+        number:
+          min: 0
+          max: 255
+          step: 1
+          mode: box
+
+
+experimental_app_range_plan:
+  name: Preview APK day-range request
+  description: Model original app minute alignment and two-field day-range request. Does not transmit or import.
+  fields:
+    entry_id:
+      required: true
+      selector:
+        text: null
+    now:
+      required: true
+      selector:
+        text: null
+    target:
+      required: true
+      selector:
+        text: null
+    days:
+      required: true
+      selector:
+        number:
+          min: 1
+          max: 72
+          step: 1
+          mode: box
+    app_timezone:
+      required: true
+      description: IANA timezone used by the reference Android app.
+      selector:
+        text: null
+experimental_app_offset_preview:
+  name: Preview original app offset parser
+  description: Inspect complete bounded raw offset evidence with app-derived candidate timestamps, record flags and trips. No BLE request, import or verified timestamp claim.
+  fields:
+    entry_id:
+      required: true
+      selector:
+        text: null
+    app_timezone:
+      required: true
+      selector:
+        text: null
+experimental_app_profile_status:
+  name: Read local app-equivalent profile settings
+  description: Local configuration and comparison with saved advertisement, never applied-curve readback.
+  fields:
+    entry_id:
+      required: true
+      selector:
+        text: null
+experimental_app_profile_settings:
+  name: Preview or save app-equivalent local profile
+  description: Store numeric profile and optional eleven-value SOC curve locally, reset on voltage change, preview by default. No tracker commands.
+  fields:
+    entry_id:
+      required: true
+      selector:
+        text: null
+    nominal_voltage:
+      required: true
+      selector:
+        number:
+          min: 6
+          max: 24
+          step: 6
+          mode: box
+    battery_type:
+      required: true
+      selector:
+        number:
+          min: 0
+          max: 255
+          step: 1
+          mode: box
+    lead_type:
+      required: true
+      selector:
+        number:
+          min: 0
+          max: 255
+          step: 1
+          mode: box
+    soc_type:
+      required: true
+      selector:
+        number:
+          min: 0
+          max: 255
+          step: 1
+          mode: box
+    scene:
+      required: true
+      selector:
+        number:
+          min: 1
+          max: 8
+          step: 1
+          mode: box
+    curve:
+      description: Exactly eleven descending numeric voltages. Omit for saved/default curve.
+      selector:
+        object: null
+    reset_curve:
+      default: false
+      selector:
+        boolean: null
+    commit:
+      default: false
+      selector:
+        boolean: null
+
+experimental_app_configuration_catalog:
+  name: APK configuration catalog
+  description: List the seven profiles, voltage-specific applications, SOC curve defaults and settings. No BLE.
+  fields:
+    entry_id:
+      selector:
+        text: {}
+      required: true
+      description: Loaded BM7 config entry ID.
+    nominal_voltage:
+      selector:
+        select:
+          options:
+          - &id001
+            label: 6 V
+            value: '6'
+          - &id002
+            label: 12 V
+            value: '12'
+          - &id003
+            label: 24 V
+            value: '24'
+          mode: dropdown
+experimental_named_app_profile:
+  name: Preview or save named battery profile
+  description: Local APK-equivalent profile. Invalid voltage/application pairs are refused. Saving does not change the tracker.
+  fields:
+    entry_id:
+      selector:
+        text: {}
+      required: true
+      description: Loaded BM7 config entry ID.
+    nominal_voltage:
+      selector:
+        select:
+          options:
+          - *id001
+          - *id002
+          - *id003
+          mode: dropdown
+      required: true
+    profile:
+      selector:
+        select:
+          options:
+          - label: Regular lead-acid battery
+            value: lead_acid
+          - label: AGM Battery
+            value: agm
+          - label: Lead-Acid / Custom Battery / Intelligent power algorithm
+            value: lead_custom_intelligent
+          - label: Lead-Acid / Custom Battery / Voltage corresponding to power
+            value: lead_custom_voltage
+          - label: Lithium (LIFEPO4) Battery
+            value: lifepo4
+          - label: Lithium / Custom Battery / Intelligent power algorithm
+            value: lithium_custom_intelligent
+          - label: Lithium / Custom Battery / Voltage corresponding to power
+            value: lithium_custom_voltage
+          mode: dropdown
+      required: true
+    scene:
+      selector:
+        select:
+          options:
+          - label: MotorCycle
+            value: '1'
+          - label: Car
+            value: '2'
+          - label: Van
+            value: '3'
+          - label: Truck
+            value: '4'
+          - label: Boat
+            value: '5'
+          - label: Emergency Light
+            value: '6'
+          - label: Energy storage
+            value: '7'
+          - label: Others
+            value: '8'
+          mode: dropdown
+      required: true
+      description: Choose an application valid for the voltage (see catalog).
+    curve:
+      selector:
+        object: {}
+      description: Optional eleven descending values, 100% through 0%, 0.01 V step.
+    reset_curve:
+      selector:
+        boolean: {}
+      default: false
+    commit: &id004
+      selector:
+        boolean: {}
+      description: Preview unless explicitly enabled; saves local data only.
+      default: false
+experimental_edit_soc_point:
+  name: Edit local SOC curve point
+  description: Change one point of a saved local curve. Voltage-specific bounds and strict neighboring order are enforced.
+    No tracker write.
+  fields:
+    entry_id:
+      selector:
+        text: {}
+      required: true
+      description: Loaded BM7 config entry ID.
+    soc_percent:
+      selector:
+        select:
+          options:
+          - label: 100%
+            value: '100'
+          - label: 90%
+            value: '90'
+          - label: 80%
+            value: '80'
+          - label: 70%
+            value: '70'
+          - label: 60%
+            value: '60'
+          - label: 50%
+            value: '50'
+          - label: 40%
+            value: '40'
+          - label: 30%
+            value: '30'
+          - label: 20%
+            value: '20'
+          - label: 10%
+            value: '10'
+          - label: 0%
+            value: '0'
+          mode: dropdown
+      required: true
+    voltage:
+      selector:
+        number:
+          min: 4
+          max: 30
+          step: 0.01
+          mode: box
+      required: true
+      description: '6 V: 4–8 V; 12 V: 10–15 V; 24 V: 20–30 V.'
+    commit: *id004
+experimental_apply_saved_profile:
+  name: Apply explicitly confirmed saved tracker profile
+  description: Guarded actual tracker write. Requires exact saved preview hash, target and fresh observed current profile.
+    Nominal voltage changes remain disabled. No verified curve readback.
+  fields:
+    entry_id:
+      selector:
+        text: {}
+      required: true
+      description: Loaded BM7 config entry ID.
+    enable:
+      selector:
+        boolean: {}
+      required: true
+    expected_current_profile:
+      selector:
+        number:
+          min: 0
+          max: 255
+          step: 1
+          mode: box
+      required: true
+    confirm_profile:
+      selector:
+        number:
+          min: 0
+          max: 255
+          step: 1
+          mode: box
+      required: true
+    confirmation_sha256:
+      selector:
+        text: {}
+      required: true
+      description: Exact confirmation_sha256 from saved profile preview/status.
+experimental_app_preferences_status:
+  name: Read local app preferences
+  description: Show local per-entry metadata, notification and alarm settings. Temperature and language use HA settings. No
+    BLE.
+  fields:
+    entry_id:
+      selector:
+        text: {}
+      required: true
+      description: Loaded BM7 config entry ID.
+experimental_app_preferences:
+  name: Preview or save local app preferences
+  description: Partial updates; no BLE, implicit unit conversion, GPS acquisition or alert activation. Omit a field to preserve
+    it.
+  fields:
+    entry_id:
+      selector:
+        text: {}
+      required: true
+      description: Loaded BM7 config entry ID.
+    device_name:
+      selector:
+        text: {}
+      description: Local app display name, maximum 16 characters; does not rename HA entry.
+    distance_unit:
+      selector:
+        select:
+          options:
+          - km
+          - mi
+          mode: dropdown
+    fuel_unit:
+      selector:
+        select:
+          options:
+          - L/100KM
+          - MPG
+          mode: dropdown
+    currency:
+      selector:
+        select:
+          options:
+          - USD
+          - CNY
+          - CAD
+          - AUD
+          - GBP
+          - EUR
+          - JPY
+          - VND
+          - RUB
+          - HKD
+          - PLN
+          - KRW
+          - MYR
+          - NZD
+          mode: dropdown
+    fuel_price:
+      selector:
+        text: {}
+      description: Optional nonnegative decimal, max 8 characters; empty string clears. Price per litre or selected gallon.
+    fuel_consumption:
+      selector:
+        text: {}
+      description: Optional nonnegative decimal, max 8 characters; empty string clears.
+    gps_preference:
+      selector:
+        boolean: {}
+      description: Preference only; no HA location collection or tracking.
+    mpg_convention:
+      selector:
+        select:
+          options:
+          - US
+          - Imperial
+          mode: dropdown
+      description: HA extension; choose explicitly for MPG calculation.
+    chart_days:
+      selector:
+        select:
+          options:
+          - '1'
+          - '3'
+          - '5'
+          mode: dropdown
+    chart_series:
+      selector:
+        select:
+          options: [voltage, soc, temperature]
+          multiple: true
+          mode: dropdown
+      description: One or more HA recorder chart series; does not alter tracker history.
+    commit: *id004
+experimental_app_history_card:
+  name: Preview app-equivalent history graphs
+  description: Read-only card configuration using actual registered HA voltage, SOC and temperature entities and saved 1/3/5-day preferences. Does not modify TG2 or read tracker archives.
+  fields:
+    entry_id:
+      required: true
+      selector:
+        text: {}
+experimental_journey_metadata:
+  name: Preview or save journey details
+  description: Annotate an existing candidate journey by ID. Costs require external distance, unit and provenance plus explicit
+    rates/fees. Missing expenses remain unavailable. No BLE.
+  fields:
+    entry_id:
+      selector:
+        text: {}
+      required: true
+      description: Loaded BM7 config entry ID.
+    journey_id:
+      selector:
+        text: {}
+      required: true
+    trip_type:
+      selector:
+        select:
+          options:
+          - Unsorted
+          - Personal
+          - Business
+          mode: dropdown
+    purpose:
+      selector:
+        select:
+          options:
+          - Office
+          - Meeting
+          - Airport/Travel
+          - Visit customers
+          - Other
+          mode: dropdown
+    parking_fee:
+      selector:
+        text: {}
+      description: Decimal, max 7 characters; empty string clears.
+    toll_fee:
+      selector:
+        text: {}
+      description: Decimal, max 7 characters; empty string clears.
+    remarks:
+      selector:
+        text: {}
+      description: Up to 2048 characters (HA limit).
+    distance:
+      selector:
+        number:
+          min: 0
+          max: 10000000
+          step: 0.01
+          mode: box
+      description: Explicit external distance, never inferred from battery data.
+    distance_unit:
+      selector:
+        select:
+          options:
+          - km
+          - mi
+          mode: dropdown
+    distance_source:
+      selector:
+        text: {}
+      description: Explicit source for the external distance.
+    refresh_cost_basis:
+      selector:
+        boolean: {}
+      default: false
+    commit: *id004
+experimental_app_export:
+  name: Export date-filtered candidate records
+  description: Returns JSON or spreadsheet-safe CSV in the action response; does not write files, generate legacy XLS, import
+    records or read the tracker. Use next_offset for further pages.
+  fields:
+    entry_id:
+      selector:
+        text: {}
+      required: true
+      description: Loaded BM7 config entry ID.
+    kind:
+      selector:
+        select:
+          options:
+          - history
+          - journeys
+          mode: dropdown
+      required: true
+    start_date:
+      selector:
+        date: {}
+      required: true
+    end_date:
+      selector:
+        date: {}
+      required: true
+      description: Inclusive local calendar date.
+    timezone:
+      selector:
+        text: {}
+      description: IANA timezone; defaults to HA timezone.
+    limit:
+      selector:
+        number:
+          min: 1
+          max: 500
+          step: 1
+          mode: box
+      default: 500
+    offset:
+      selector:
+        number:
+          min: 0
+          max: 51840
+          step: 1
+          mode: box
+      default: 0
+    format:
+      selector:
+        select:
+          options:
+          - json
+          - csv
+          mode: dropdown
+      default: json
+experimental_parking_timer:
+  name: Local parking reminder
+  description: Preview, explicitly start, cancel or read a local timer. 10-minute warning, 10–1440 minute HA limit; no tracker operation or GPS. Only commit starts or cancels. Reminder delivered as a HA event if available.
+  fields:
+    entry_id:
+      required: true
+      selector:
+        text: {}
+    action:
+      required: true
+      selector:
+        select:
+          options: [status, start, cancel]
+    minutes:
+      description: Required for starting a timer. 10-minute minimum; maximum is an HA adaptation, not verified APK picker limit.
+      selector:
+        number:
+          min: 10
+          max: 1440
+          step: 1
+          mode: box
+    replace_active:
+      default: false
+      selector:
+        boolean: {}
+    commit:
+      default: false
+      selector:
+        boolean: {}
