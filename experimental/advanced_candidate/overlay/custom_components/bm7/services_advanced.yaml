@@ -205,3 +205,12 @@ experimental_journey_summary:
       required: true
       selector:
         text:
+
+experimental_history_coverage:
+  name: Candidate history coverage
+  description: Identify missing nominal sample slots without initiating Bluetooth traffic.
+  fields:
+    entry_id:
+      required: true
+      selector:
+        text:

@@ -257,3 +257,12 @@ class ManagerTests(unittest.IsolatedAsyncioTestCase):
             self.assertTrue(all(not r['timestamps_hardware_validated'] for r in self.manager.history_candidate.values()))
         finally:
             await self.manager.stop_history_schedule()
+
+    async def test_coverage_reports_missing_slots_without_ble(self):
+        self.manager.history_candidate = {
+            '2026-12-14T16:00:00+00:00': {},
+            '2026-12-14T16:06:00+00:00': {}}
+        report = await self.manager.history_coverage()
+        self.assertEqual(report['missing_slots_candidate'],2)
+        self.assertFalse(report['coverage_guaranteed'])
+        self.assertEqual(self.calls,[])

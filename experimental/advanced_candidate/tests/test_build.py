@@ -13,6 +13,7 @@ class BuildTests(unittest.TestCase):
             self.assertEqual(len(build(d,output)),64)
             with ZipFile(output) as z:
                 self.assertIn('manifest.json',z.namelist())
+                self.assertIn(b'await coordinator.advanced_manager.restore_history_schedule()',z.read('__init__.py'))
                 self.assertIn('advanced_toolkit/manager.py',z.namelist())
                 self.assertFalse(any('__pycache__' in n for n in z.namelist()))
             self.assertEqual((p/'coordinator.py').read_bytes(),original)

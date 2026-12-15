@@ -43,8 +43,7 @@ class AdvancedManager:
             self.latest = {k:v for k,v in latest.items() if k in REQUESTS and isinstance(v,dict)}
             self.last_candidate = {k:v for k,v in candidates.items() if k in REQUESTS and isinstance(v,dict)}
             schedule = data.get('history_schedule')
-            if isinstance(schedule, dict):
-                self._history_schedule_saved = schedule
+            self._history_schedule_saved = schedule if isinstance(schedule, dict) else None
             archive = data.get('history_candidate', {})
             if isinstance(archive,dict) and len(archive)<=MAX_HISTORY_RECORDS:
                 self.history_candidate = archive
@@ -384,6 +383,32 @@ class AdvancedManager:
                 raise
             self.notify()
             return 'candidate_imported'
+
+    async def history_coverage(self):
+        """Identify missing nominal slots between archived candidate timestamps."""
+        from datetime import timedelta
+        async with self.lock:
+            if self._closed:
+                raise RuntimeError('Capture manager is closed')
+            stamps = sorted(datetime.fromisoformat(k) for k in self.history_candidate)
+            gaps = []
+            missing = 0
+            irregular = 0
+            for older,newer in zip(stamps,stamps[1:]):
+                delta = (newer-older).total_seconds()
+                if delta <= 0 or delta % 120:
+                    irregular += 1
+                    continue
+                count = int(delta // 120) - 1
+                if count:
+                    missing += count
+                    if len(gaps) < 100:
+                        gaps.append({'first_missing':(older+timedelta(minutes=2)).isoformat(),
+                            'last_missing':(newer-timedelta(minutes=2)).isoformat(),
+                            'missing_slots_candidate':count})
+            return {'archive_count':len(stamps),'missing_slots_candidate':missing,
+                    'irregular_intervals':irregular,'gaps':gaps,
+                    'coverage_guaranteed':False,'timestamps_hardware_validated':False}
 
     async def journey_summary(self):
         """Summarize the most recent explicitly analyzed capture, not a trip database."""

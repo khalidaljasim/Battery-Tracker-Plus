@@ -68,3 +68,6 @@ Replay now honors the requested history count and requires the caller-supplied h
 
 ## Beta 11 completion revision
 Adds explicit opt-in persistent scheduling and automatic ordinary-record candidate archive import using an explicit app-equivalent timezone. Defaults remain off. Import refuses mixed frames, conflicts, errors and capacity overflow. No catch-up guarantees or HA recorder writes. The nominal 15-minute interval is below the ten-record 20-minute window, but skipped cycles and connectivity failures can still leave gaps. APK Lbg;.d gap branches expose the raw four-byte seconds field and minute-floor candidate for inspection without claiming the conditional anchor correction or record continuation is resolved. Full gap parity, recovery of older missing records, real cranking/charging and configuration parity remain open.
+
+## Beta 11 packaging and coverage repair
+Fixtures now include the actual setup completion hook and assert schedule restoration in the ZIP. The admin-only coverage service reports internal candidate archive gaps; it does not retrieve older missing records or certify timestamps.

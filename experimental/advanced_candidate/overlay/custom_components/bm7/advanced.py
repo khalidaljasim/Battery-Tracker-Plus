@@ -194,3 +194,13 @@ async def register_services(hass):
                 raise HomeAssistantError(str(exc)) from exc
         hass.services.async_register(DOMAIN,'experimental_journey_summary',journeys,
             schema=vol.Schema({vol.Required('entry_id'):str}),supports_response=SupportsResponse.ONLY)
+
+    if not hass.services.has_service(DOMAIN,'experimental_history_coverage'):
+        async def coverage(call):
+            manager = await get_manager(hass,call)
+            try:
+                return await manager.history_coverage()
+            except (ValueError,RuntimeError) as exc:
+                raise HomeAssistantError(str(exc)) from exc
+        hass.services.async_register(DOMAIN,'experimental_history_coverage',coverage,
+            schema=vol.Schema({vol.Required('entry_id'):str}),supports_response=SupportsResponse.ONLY)
