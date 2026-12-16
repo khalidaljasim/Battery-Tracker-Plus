@@ -39,3 +39,5 @@ ID | Requirement | Dependency or constraint
 
 - DAY-01. Separate batteryVolStatus from low_voltage_candidate. For attributable daily data reproduce the predicates in ALGORITHM_REFERENCE.md. Keep missing context unknown in HA and document the deviation from empty-data zero. Do not assign previous samples the current chemistry silently.
 - PARK-01. Staged parking.py subtracts 600 seconds for reminder_epoch. manager.py _parking_loop marks expired before checking pending delivery. A ten-minute timer is due for a reminder immediately and lacks the Android expiry alarm. Preserve saved timers and explicitly distinguish any existing advance alert from expiry delivery. Do not silently change legacy timers.
+
+G14-03 additional finding — history.py preserves raw samples and the one-removal storage candidate. presentation.py uses a separate all-nonzero curve. Add an explicit chart projection from the stored candidate removing at most one further zero. Keep the original data, existing export semantics and missing-sample uncertainty. Verify G14-10 alignment with staggered starts, checked but hidden series and gaps. Track G14-05 deletion separately from hiding and reordering.

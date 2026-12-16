@@ -31,3 +31,21 @@ BatteryInfo 411ee8 reads stored SOC. 4123fc invalidates the curve on a voltage c
 40a554 0032–0092 and 1c6644 0036–007c parse nonempty historical data and OR two independent flags across samples, stopping when both are set. Empty data starts both at zero. 413594 accepts temperature strictly above 100. Despite the isVoltageError name, 4135bc passes a zero override to 2af9a4 and returns its result directly. With the current device type and nominal voltage the flag means at least one sample at or above cutoff. 40a554 00b4–00c3 writes that flag to batteryVolStatus and the temperature flag to batteryTempStatus. A mixed day can contain both a low voltage sample and a positive Android voltage flag. Keep these meanings separate.
 
 The day status is written via RecordDao before remote acknowledgement. The payload uses getRecordDateCN and syncTimestamp string 0. localZone uses the default timezone offset at upload time divided successively by 60, 60 and 1000 with integer truncation. This loses fractional hours and can use a different DST offset from the recorded day. Preserve timezone-aware historical timestamps in HA.
+
+### Single battery display selection
+
+1ba2a8 at 01f3–020c applies 1b9274 to both power labels. For finite version >=2.2 (float bits 1074580685), selected starts at power 81 for type 2 lead 1, 45 for type 2 lead 2 and 67 otherwise. For lower or absent version it starts at 45 for type 2 lead 2, 61 for other type 2, 67 otherwise. The boolean has no upper clamp.
+
+1b935c separately selects the background. Both paths partition integer power at 0,1,11,21,31,45,51,61,67,71,81,91,100 with fallback outside 0–100. The 45–60 bins distinguish type 2 lead 2. At 61–66 the newer path distinguishes type 2 lead 2 and the older path distinguishes type 1. At 67–80 the newer path distinguishes type 2 lead 1. These are presentation decisions, not SOC conversion, battery health or notification thresholds.
+
+### Multi-device chart alignment
+
+1bc670 sends the existing map to 1b81a8 (sparse key 2 at 0017 → 0213) on IO. It reads checks 0–3, takes the maximum of zero and the first timestamp of each checked nonempty series and substitutes currentTimeMillis if zero. The second pass over all nonempty series retains points at or after that start, skips voltage -1 and preserves original index and timestamp. 1bb030 selector 1 invokes 186edc selector 1 on main, where visibility AND checked state control flags J–M under the chart monitor before b(start,map). A hidden checked series can influence start without being drawn. The voltage cutoff comes from 411e88, populated by 41279c through 412504.
+
+### Charge and crank results
+
+296c1c chooses charge status text 1 OK, 2 high, 3 low. 2978a4 uses crank status 1 OK, 2 low. Other statuses skip these branches. Independently, gauge labels use low below A and high at or above B. For non-24 V, charge A = 13.5 for type 1, else 13, B = 14.7 and C = 16. Crank A = 9.6 for type 1, else 8 and B = 16. Double all bounds on Volt24. Gauge progress interpolates from zero to 60 at A, then to 80 at B. Charge continues to 100 at C. Crank continues the same slope beyond B. 412848 uses mixed float/double, 4128bc and 412b44 float. Truncate before clamping to 0–100 in 426a2c.
+
+41291c and 1cca44 use float arithmetic. Through 30 mV scale to 60. From 31 through 200 subtract float 0.17647059, multiply by 100 then 0.2 and add 60. Above 200 subtract 200, multiply by 0.2 and add 80. This discontinuity matters because 296c1c at 032f branches on raw progress >80 before display clamping.
+
+297e48 filters event 9 by address ignoring case. 297e8c schedules IO on resume, 297e20 unregisters and 297de8 disposes. 1c4080 removes the first positive-zero Float before storing JSON. 412bcc parses a fresh list and removes the first remaining positive-zero Float on each call, returning empty for null. 262a64 at 0013–0049 reads this list repeatedly from the same JSON. It plots x = float((index + 1) × 0.01), y = voltage. 1bb030 selector 13 sends points to BTChart. This chart spacing alone does not establish physical sampling timing.

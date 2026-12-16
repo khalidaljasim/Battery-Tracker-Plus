@@ -465,13 +465,13 @@
     "dependencies": [
       "SOURCE"
     ],
-    "verified_behaviour": "Lo4 registers on start and unregisters on stop. Event 38 refreshes a non-null adapter.",
-    "evidence": "WORKFLOWS.md 193840,193874,19389c",
-    "ha_equivalent": "Compare production and staged candidates",
-    "implementation_gaps": "Trace identity persistence in HA config_flow.py.",
-    "acceptance": "Resolve listeners and backing state",
-    "status": "partial",
-    "uncertainties": "Trace identity persistence in HA config_flow.py."
+    "verified_behaviour": "Lo4 registers on start and unregisters on stop. Event 38 refreshes a non-null adapter. Choice stores the clicked object and posts 38.",
+    "evidence": "WORKFLOWS.md 193840,193874,19389c, WORKFLOWS.md 1937a0 1b688c 1b66d8 417af0",
+    "ha_equivalent": "config_flow.py uses discovery address.",
+    "implementation_gaps": "Grid styling inapplicable.",
+    "acceptance": "Separate choice identity from persistent device identity.",
+    "status": "verified",
+    "uncertainties": "Scoped to direct UI dispatch. Hardware and indirect consumers tracked separately."
   },
   {
     "id": "fragments-1",
@@ -507,13 +507,13 @@
     "dependencies": [
       "SOURCE"
     ],
-    "verified_behaviour": null,
-    "evidence": "experimental/beta14_audit/workflow_register.json#/fragments/3",
-    "ha_equivalent": "Compare production and staged candidates",
-    "implementation_gaps": "Unreconciled",
-    "acceptance": "Resolve listeners and backing state",
-    "status": "pending",
-    "uncertainties": "Pending direct DEX review of reachable branches and HA reconciliation"
+    "verified_behaviour": "Status, power selection, chart sentinel and raw temperature rules recorded in ALGORITHM_REFERENCE.md and WORKFLOWS.md.",
+    "evidence": "experimental/beta14_audit/workflow_register.json#/fragments/3, WORKFLOWS.md 1b9678 1b989c 1b9f0c 1ba8a8 1ba2a8 1b9274 1b935c",
+    "ha_equivalent": "Sensor values and staged history_view.py",
+    "implementation_gaps": "No Android styling required. Keep presentation independent of daily alerts.",
+    "acceptance": "Check firmware boundaries, gaps and status fallback.",
+    "status": "verified",
+    "uncertainties": "Scoped to direct UI dispatch. Hardware and indirect consumers tracked separately."
   },
   {
     "id": "fragments-4",
@@ -521,13 +521,13 @@
     "dependencies": [
       "SOURCE"
     ],
-    "verified_behaviour": "Four device slots evaluate individual voltage cutoffs.",
-    "evidence": "WORKFLOWS.md 1bd660,2af9a4",
-    "ha_equivalent": "Compare production and staged candidates",
-    "implementation_gaps": "Compare custom curves with staged history_view.py per ALGORITHM_REFERENCE.md.",
-    "acceptance": "Resolve listeners and backing state",
-    "status": "partial",
-    "uncertainties": "Compare custom curves with staged history_view.py per ALGORITHM_REFERENCE.md."
+    "verified_behaviour": "Four device slots evaluate individual voltage cutoffs. Four draw flags request redraw. Raw temperature above 60 clears selection. Max first timestamp among checked series, then filter by time and sentinel before applying visibility.",
+    "evidence": "WORKFLOWS.md 1bd660,2af9a4, WORKFLOWS.md 1bc6d8 1bc61c 1bca1c 1bcb20 1bd090, ALGORITHM_REFERENCE.md 1b81a8 186edc 412504",
+    "ha_equivalent": "Staged history_view.py",
+    "implementation_gaps": "G14-10 verify common window and masks.",
+    "acceptance": "Cover staggered starts, unchecked and hidden slots and preserved indices.",
+    "status": "verified",
+    "uncertainties": "UI dispatch verified. Hardware behavior and HA differences remain separate."
   },
   {
     "id": "fragments-5",
@@ -535,13 +535,13 @@
     "dependencies": [
       "SOURCE"
     ],
-    "verified_behaviour": "Collect checked addresses for deletion confirmation or choose add. Refresh clears checks.",
-    "evidence": "WORKFLOWS.md 1f6cd4,1f6ee4",
-    "ha_equivalent": "Compare production and staged candidates",
-    "implementation_gaps": "Compare HA removal with local and remote deletion scope.",
-    "acceptance": "Resolve listeners and backing state",
-    "status": "partial",
-    "uncertainties": "Compare HA removal with local and remote deletion scope."
+    "verified_behaviour": "Collect checked addresses for deletion confirmation or choose add. Refresh clears checks. Confirmed local removal uses ten MAC predicates, eight preference keys and conditional promotion.",
+    "evidence": "WORKFLOWS.md 1f6cd4,1f6ee4, WORKFLOWS.md 1a1548 1e7e68 2afff4 1c2680 removal_probe.py",
+    "ha_equivalent": "Staged __init__.py async_remove_entry",
+    "implementation_gaps": "Production lacks equivalent store cleanup. Preserve HA recorder.",
+    "acceptance": "Isolate deletion from reload and other devices.",
+    "status": "verified",
+    "uncertainties": "Scoped to direct UI dispatch. Hardware and indirect consumers tracked separately."
   },
   {
     "id": "fragments-6",
@@ -591,13 +591,13 @@
     "dependencies": [
       "SOURCE"
     ],
-    "verified_behaviour": "With activity, send D1550401 through Lrx.g without waiting. Timer selects page 1.",
-    "evidence": "WORKFLOWS.md 293664,1c2734,293394",
-    "ha_equivalent": "Compare production and staged candidates",
-    "implementation_gaps": "Verify cancellation and late notifications.",
-    "acceptance": "Resolve listeners and backing state",
-    "status": "partial",
-    "uncertainties": "Verify cancellation and late notifications."
+    "verified_behaviour": "With activity, send D1550401 through Lrx.g without waiting. Timer selects page 1. Countdown 6 to 0 triggers page 1 independently of result. Destroy disposes current timer.",
+    "evidence": "WORKFLOWS.md 293664,1c2734,293394, WORKFLOWS.md 29371c 293754 2934dc 293394",
+    "ha_equivalent": "Staged advanced_toolkit/manager.py",
+    "implementation_gaps": "Require explicit ordered actions and response evidence.",
+    "acceptance": "Timeout, cancellation or late packets cannot imply success.",
+    "status": "verified",
+    "uncertainties": "Scoped to direct UI dispatch. Hardware and indirect consumers tracked separately."
   },
   {
     "id": "fragments-10",
@@ -605,13 +605,13 @@
     "dependencies": [
       "SOURCE"
     ],
-    "verified_behaviour": "Send D1550402 under same conditions. Timer selects page 2.",
-    "evidence": "WORKFLOWS.md 293968,1c2734,293394",
-    "ha_equivalent": "Compare production and staged candidates",
-    "implementation_gaps": "Verify cancellation and late notifications.",
-    "acceptance": "Resolve listeners and backing state",
-    "status": "partial",
-    "uncertainties": "Verify cancellation and late notifications."
+    "verified_behaviour": "Send D1550402 under same conditions. Timer selects page 2. Countdown 6 to 0 triggers page 2 independently of result. Destroy disposes current timer.",
+    "evidence": "WORKFLOWS.md 293968,1c2734,293394, WORKFLOWS.md 293a24 293a5c 2934dc 293394",
+    "ha_equivalent": "Staged advanced_toolkit/manager.py",
+    "implementation_gaps": "Require explicit ordered actions and response evidence.",
+    "acceptance": "Timeout, cancellation or late packets cannot imply success.",
+    "status": "verified",
+    "uncertainties": "Scoped to direct UI dispatch. Hardware and indirect consumers tracked separately."
   },
   {
     "id": "fragments-11",
@@ -619,13 +619,13 @@
     "dependencies": [
       "SOURCE"
     ],
-    "verified_behaviour": "Send D1550403 under same conditions. Timer finishes activity.",
-    "evidence": "WORKFLOWS.md 293c38,1c2734,293394",
-    "ha_equivalent": "Compare production and staged candidates",
-    "implementation_gaps": "Check persisted result independently of completion.",
-    "acceptance": "Resolve listeners and backing state",
-    "status": "partial",
-    "uncertainties": "Check persisted result independently of completion."
+    "verified_behaviour": "Send D1550403 under same conditions. Timer finishes activity. Countdown 6 to 0 triggers finish independently of result. Destroy disposes current timer.",
+    "evidence": "WORKFLOWS.md 293c38,1c2734,293394, WORKFLOWS.md 293cf4 293d2c 2934dc 293394",
+    "ha_equivalent": "Staged advanced_toolkit/manager.py",
+    "implementation_gaps": "Require explicit ordered actions and response evidence.",
+    "acceptance": "Timeout, cancellation or late packets cannot imply success.",
+    "status": "verified",
+    "uncertainties": "Scoped to direct UI dispatch. Hardware and indirect consumers tracked separately."
   },
   {
     "id": "fragments-12",
@@ -647,13 +647,13 @@
     "dependencies": [
       "SOURCE"
     ],
-    "verified_behaviour": "Help or Lnf.d prerequisite to opening StepActivity with address.",
-    "evidence": "WORKFLOWS.md 297464",
-    "ha_equivalent": "Compare production and staged candidates",
-    "implementation_gaps": "Trace disconnected behavior and result.",
-    "acceptance": "Resolve listeners and backing state",
-    "status": "partial",
-    "uncertainties": "Trace disconnected behavior and result."
+    "verified_behaviour": "Help or Lnf.d prerequisite to opening StepActivity with address. Disconnected shows toast. Event 8 filters the address. Charge status independent of load gauges. Ripple compares raw progress before clamping.",
+    "evidence": "WORKFLOWS.md 297464, WORKFLOWS.md 29756c 297678 2975e8 296c1c, ALGORITHM_REFERENCE.md 296c1c 412848 4128bc 41291c 426a2c",
+    "ha_equivalent": "Staged presentation.py and result_archive.py",
+    "implementation_gaps": "Keep 6 V assessments withheld and separate status from progress.",
+    "acceptance": "Check A and B boundaries, 30/31 and 200/201 ripple and missing responses.",
+    "status": "verified",
+    "uncertainties": "UI dispatch verified. Hardware behavior and HA differences remain separate."
   },
   {
     "id": "fragments-14",
@@ -661,13 +661,13 @@
     "dependencies": [
       "SOURCE"
     ],
-    "verified_behaviour": "Crank chart 24 V type 1 spans 19.2–32, others 16–32. Otherwise type 1 spans 9.6–16, others 8–16.",
-    "evidence": "WORKFLOWS.md 2978a4 0003–002f",
-    "ha_equivalent": "Compare production and staged candidates",
-    "implementation_gaps": "Separate display bounds from classification.",
-    "acceptance": "Resolve listeners and backing state",
-    "status": "partial",
-    "uncertainties": "Separate display bounds from classification."
+    "verified_behaviour": "Crank chart 24 V type 1 spans 19.2–32, others 16–32. Otherwise type 1 spans 9.6–16, others 8–16. Event 9 filters address. Chart removes one further zero from stored JSON and plots from x=0.01.",
+    "evidence": "WORKFLOWS.md 2978a4 0003–002f, ALGORITHM_REFERENCE.md 297e48 2978a4 412b44 412bcc 262a64 1bb030",
+    "ha_equivalent": "Staged history.py and presentation.py",
+    "implementation_gaps": "G14-03 repeated zero discrepancy.",
+    "acceptance": "Preserve raw and stored curves, compare chart after two distinct removal steps.",
+    "status": "verified",
+    "uncertainties": "UI dispatch verified. Hardware behavior and HA differences remain separate."
   },
   {
     "id": "fragments-15",

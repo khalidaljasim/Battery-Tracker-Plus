@@ -124,3 +124,25 @@ Row | Additional code items | Verified behavior | HA comparison
 411538 routes event 14 to dismiss the Bluetooth dialog and 15 to re-evaluate it. 6 clears the busy display when data differs from 100. 19 requires single mode and uses status and current connection to update that display. 31 shows the single-mode progress prompt. Events 21 and 27 require a nonempty saved session, then 1f41c4 reads devices and calls 1f7a44. 1bb030 selector 9 handles that list, including first-pass per-device log checks. 411b64 writes sequence 1 to the selected address ignoring case, 0 to others, replaces the list, posts 18 and refreshes connection state.
 
 Both 2969bc and 2969d0 are annotated Ldn1 in the DEX class annotation directory for Lrn1. The first accepts Lh91, an empty class. No new-instance operand for this type occurs in classes.dex. That does not exclude dynamic delivery. Do not rely on the throwing method as a functional event.
+
+### Choice and device removal
+
+1937a0 installs a grid over Lo4.j. Lle.g 1b688c binds Lje 1b66d8. At 0052–0056 the clicked BatteryEntity enters 417af0, which stores q and sets selection by object identity. Event 38 refreshes the attached adapter (193840), with registration bounded by 193874/19389c. This transient selection differs from persistent address identity.
+
+1f6be0 and events 18/26/36 in 1f6e70 call Lnx.c 1f7430, which returns for an empty user_ssid. Event 23 invalidates the adapter. Resume 1f6ec4 calls 1f6ee4 to clear checks. 1f6cd4 collects checked addresses and asks for confirmation. Li8 1a1548 resets selection, trims the list delimiter and removes colons. Lqq selector 6 at 1e7e68 splits by comma, skips empty items and calls 2afff4 to insert colons between pairs for BatteryInfo removal and DAO calls. This formatter does not validate hex. PCs 0064–00a3 call the ten MAC predicates in removal_probe.py. None targets GPSLocation_Table.mac_list. PCs 00a6–014b remove preferences using the compact suffix for daily and abnormal notify frequency and switch, power_alarm_switch, power_alarm_value1/2 and gps_switch.
+
+At 0152–0194 a surviving sequence 1 ends the search. Otherwise promote the sole sequence >1, or the first survivor when none exceed 1. Multiple values >1 stay unchanged. Replace the list, call Lrx.h and emit true. DAO booleans are ignored, so this does not establish atomic success. Lqf 1c2680 posts event 27 with the string and reloads on true. No direct remote deletion here. Other subscribers remain separate.
+
+### Battery displays
+
+1b9678 installs the single view. Resume 1ba224 checks Bluetooth via 1ba244. 1ba8a8 binds address, name, scene, connection, chart and VersionBean.version (zero fallback at 0078). 1b9f0c event 26 copies edited name, chemistry, custom voltages, scene and fuel fields. Event 7 updates version after address comparison at 0141. 1b989c routes to add, history help, Bluetooth tips, history, crank and charge. Crank and charge attach info when present. 1b9ebc dismisses a showing dialog and unregisters.
+
+1ba2a8 clears a missing reading. Status 0 displays OK, 2 charging, 1 and other nonzero values use the low/bad path. Power is rendered directly, with separate drawable and selection rules in ALGORITHM_REFERENCE.md. Voltage uses two decimals. Raw temperature above 60 clears selected state on both views (0266–027d), independently of conversion by 2b0160 and the daily >100 rule. At 02ab–02cd skip exactly voltage -1 while retaining original indices and times for the remaining points.
+
+Multi-view 1bc6d8 binds listeners and voltage axes. 1bc61c forwards long press to click. 1bca1c changes draw flags 1–4 then schedules 1bc670. 1bcb20 routes add, detail and removal, with confirmation via 1bfb68. 1bd660 dispatches indices 0,1,2,3 in reverse code order, returning for other indices. All four clear temperature selection above 60 (03f4,0810,0c2c,1048). 1bd624 refreshes on resume. 1bd090 dismisses, disposes and unregisters.
+
+### Charging control sequence
+
+297464 opens help or requires a non-null Lnf with d true before passing mac to StepActivity. Failure shows a toast. Event 6 updates connection presentation (29756c,297678). Event 8 matches address ignoring case before rendering 296c1c. On resume 2975e8 schedules IO and returns to main. 297544 unregisters.
+
+293664/293968/293c38 require an activity and send D1550401/02/03 with Lrx.g flag false. Each starts interval(0,1,SECONDS).take(7), mapped by 1c2734 to 6 minus tick. 2934dc stores the observer disposable in g. On zero, 293394 advances to page 1, page 2 or finishes. This is independent of packet receipt. Event 6 only changes connection styling via 293754/2937e8, 293a5c or 293d2c. Stops 2937c0/293b10/293de0 unregister. View destruction 29371c/293a24/293cf4 disposes the current live g. No cancellation of a prior overwritten g is implied. Late responses still require the separate service parser in PROTOCOL_SPECIFICATION.md.

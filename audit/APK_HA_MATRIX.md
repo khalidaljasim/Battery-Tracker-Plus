@@ -51,3 +51,12 @@ Daily status is partial. Staged advanced_toolkit/history_view.py classify uses a
 ### Device presentation
 
 WORKFLOWS.md linked controls table maps the additional Android screens. Validate slot ordering separately from entry count. HA can preserve entry identity and explicit location provenance without replicating the Android map, orientation or file chooser. Check staged test eligibility before exposing controls. Preserve unknown prices across unit changes.
+
+### Device and test controls
+
+- Android grid and view styling are inapplicable. Production config_flow.py:353–354 uses discovery address and aborts duplicates. Keep identity distinct from profile, name, order and visibility. Multi-series filtering remains partial in the staged history view.
+- Explicit removal is missing a custom hook in production. Staged bm7/__init__.py:110 removes advanced and poll_stats stores by entry ID. Retain HA recorder ownership and preserve other entries. Verify shared location retention and migration separately.
+- Charging control is partial. Staged advanced.py and advanced_toolkit/capture.py require opt-in. manager.py:213–222,297–302 checks order, resets before sending and allows 180 seconds after a clean response candidate for steps 1 and 2. Step 3 additionally requires decoded dict. Preserve explicit supervision and response checks. A dict alone cannot prove a positive result. Never schedule a write from a timer or a connection event.
+
+- Multi-device chart is partial. Staged history_view.py:57 pages by calendar and series. Verify alignment across devices, inclusion masks and missing points against 1b81a8. Do not infer health from the display.
+- Staged advanced_toolkit/presentation.py and apk_parity.py match the tested 12/24 V gauge calculations. Deliberate deviation for 6 V is to withhold assessment pending appropriate evidence. result_archive.py agrees on status labels. Crank display differs for repeated zeros. See G14-03.
