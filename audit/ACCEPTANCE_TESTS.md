@@ -4,4 +4,14 @@ Python 3.12 with pytest 9.2 and pycryptodome 3.21. Run python -m pytest -q tests
 
 Run pytest separately for tests (25 passed) and validation (26 passed). Replace /homeassistant/ in the temporary tg2/validation/test-detail-core.mjs with the absolute temporary tg2 directory plus trailing slash. Node 24 passed 14 checks. No browser or HA runtime certification. Ruff baseline on custom_components and tests reported 55 findings and 13 files requiring formatting.
 
-Run python audit/history_probe.py STAGING_DIRECTORY from repository root. Four synthetic mismatches in five cases. Nonzero records encoding 0, 299 and 300 centivolts were inserted. 301 passed. Mixed 301/300/302 retained all three. Require only 301/302 after primary confirmation. Test zero markers separately. Probe intentionally exits nonzero on discrepancy.
+## Handover checks
+
+From repo root let SOURCE be the extracted private directory and STAGE a disposable copy of its beta14-gap-work. Use Python 3.12 with pycryptodome and cryptography. Run without optimization.
+
+- python audit/verify_source.py "$SOURCE" passed. Checks source hashes, index ownership, history branch and private key equivalence.
+- python audit/profile_probe.py "$SOURCE" "$STAGE" passed for 288 synthetic combinations and 33 DEX-derived float constants. The combinations do not establish UI reachability.
+- python audit/protocol_probe.py "$SOURCE" "$STAGE" passed for five synthetic AES inputs, joined notifications, six malformed lengths, five history counts, four motion pairs and charge fields. No recorded hardware packets.
+- In STAGE, pytest validation/test_history_view.py validation/test_journey_view.py passed 33 tests. One inherited expectation at 3.00 V contradicts primary evidence.
+- python audit/history_probe.py "$STAGE" exits 1 as expected until the audit gate permits fixes. Two of five match. Nonzero records encoding 0 and 299 should be excluded. 300 and 301 pass. Mixed 301/299/302 must yield 301 and 302 at offsets 0 and 120 seconds before anchor. Current code inserts all three at 0,120,240.
+
+Outstanding lifecycle tests must simulate no adapter, two independent devices, missed callbacks, disconnect during discovery, failed subscription, timeout, cancellation, entry reload and removal. Assert no pending timers after unload and no cross-entry data. Test deduplication, raw preservation, DST boundaries and configuration migration with existing entity identifiers. Physical validation remains separate.

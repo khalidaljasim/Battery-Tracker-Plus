@@ -1,12 +1,5 @@
 {
   "baseline": "ae832c8",
-  "reported_only": {
-    "definitions": 72835,
-    "executable": 68602,
-    "linked": 6376,
-    "platform_sites": 2048,
-    "errors": 0
-  },
   "expected_hashes": {
     "classes.dex": "06940009468eb2c9c3c984311a2ad1a2e20b2c6a705062349ae7055e7ed01c38",
     "classes2.dex": "82bbdf589e5d2a2e0c384b43d813521b85ca210319391da3892484dc44d238d6",
@@ -21,5 +14,37 @@
     "existing_configuration_catalog": 43
   },
   "semantic_coverage": null,
-  "gate": false
+  "gate": false,
+  "saved_scan_errors": 0,
+  "verified_index_counts": {
+    "definitions": 72835,
+    "executable": 68602,
+    "linked": 6376,
+    "platform_sites": 2048
+  },
+  "source_zip_sha256": "bed57e334ed4f7d8fd32b0e38fdb5a16d675a3b223dd9bf31c50aa3731a7c97a",
+  "method_scope": "6376 candidates are not a semantic denominator. No automatic exclusions.",
+  "verified_tasks": [
+    "SOURCE",
+    "START",
+    "INIT",
+    "HIST"
+  ],
+  "partial_tasks": [
+    "BLE",
+    "TX",
+    "protocol-0",
+    "protocol-1",
+    "protocol-2",
+    "protocol-3",
+    "protocol-4",
+    "protocol-5",
+    "protocol-6",
+    "protocol-7",
+    "protocol-8",
+    "protocol-9",
+    "protocol-10",
+    "protocol-11",
+    "protocol-12"
+  ]
 }

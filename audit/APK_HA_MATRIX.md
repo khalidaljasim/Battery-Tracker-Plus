@@ -1,10 +1,23 @@
-# Preliminary reconciliation
+# Reconciliation at ae832c8 plus private calendar patch
 
-Area | HA evidence | Assessment and next check
+Paths are relative to custom_components/bm7. Staged paths refer to the private beta14-gap-work tree only. Status applies to the named scope.
+
+Workflow | Production | Staged evidence and required action
 ---|---|---
-Ordinary history | staged advanced_toolkit/reconcile.py merge_ordinary | Likely incorrect against historical report. Verify and filter before insertion and day aggregation while preserving raw slots.
-Telemetry | custom_components/bm7/bm7_connect.py lines 152–158 and 215–249 | AES CBC with zero IV, prefers unacknowledged writes, waits for RealTime, stops notifications and disconnects in nested cleanup. Compare timeout and fallback paths to BleService and Lnf.
-Crank and charge archives | experimental/beta14_test_archives/result_archive.patch | Staged only. Confirm per-device migration and positive result retention before integration.
-Vendor identity | workflow_register.json api row 0 checkMac | Three recorded calls. Local discovery cannot demonstrate vendor verification. Trace success and rejection before deciding adaptation.
+Android process, UI, permissions and analytics | Not applicable | Use __init__.py entry setup, coordinator and platform unload. Do not collect app identifiers, upload diagnostics or require Android consent preferences.
+Beacon wake and scan | Partial | manifest.json matches exact name. No equivalent region entry. Use HA Bluetooth callbacks and check passive recovery in range. Avoid copying Android service timers.
+GATT live transaction | Partial | const.py FFF3/FFF4 and bm7_connect.py write mode selection, wait for RealTime and finally cleanup exist. Verify cancellation and no stale success across scanner retries. Preserve asynchronous correlation instead of sleeping on shared flags.
+Single-block crypto | Implemented for valid 16-byte blocks | bm7_connect.py AES key and zero IV match. For joined notifications root rejects length other than 16. Staged advanced_toolkit/protocol.py decrypts independent full blocks. Route by workflow, reject truncated frames.
+Live motion | Incorrect labels when A smaller than B | BM7RealTimeData assigns A/B directly. Staged telemetry preserves raw words and derives max/min. Expose both without changing historical entity identity. Keep guard against malformed sign and SOC.
+Live reset | Partial | Root ignores exact zero-padded sentinel. APK resets lists on prefix. Test nonzero suffixes and isolate device state intentionally.
+Profile and SOC defaults | Missing in root | Staged apk_parity.py matches supported numerical profile grid and curve constants. Verify persistence, validation, ACK handling and migrations before considering applied state.
+Ordinary history | Missing in root, incorrect in stage | advanced_toolkit/reconcile.py inserts subthreshold rows, sync.py assigns their slots, history_view.py excludes equality. Separate raw evidence from accepted records before timestamp assignment and aggregation. Correct validation/test_history_view.py as part of gated work.
+Test archives | Partial in stage | Confirm charge ripple units and crank duration, context at test time, first-zero handling, deletion and deduplication against positive captures.
+Firmware upgrade | Hardware dependent | FEE1 is separate from FFF3. Determine applicability and model constraints. No firmware writes during validation.
+Vendor calls | Unresolved applicability | Trace dependencies of vendor validation and local storage before assigning exclusions. Do not imply online vendor approval from local discovery.
 
-Other dispositions remain provisional in AUDIT_TASKS.json. No APK parity certified.
+Full register remains in AUDIT_TASKS.json. Unreviewed rows retain historical leads only.
+
+### Notifications and passive data
+
+Staged advanced_toolkit/notifications.py abnormal incorrectly excludes both 6 and 18 V relative to Lyh0.k. Its timestamp ordering, opt-in and scheduled-read guards are HA adaptations. Keep notifications opt-in. alarms.py rejects zero SOC, independently latches thresholds and coalesces crossings unlike Android priority and shared suppression. Test zero, both threshold equalities, 300000 vs 300001 ms, suppression reset and separate devices. Verify historical profile context separately from current advertising. Production lacks this passive alarm dispatch.

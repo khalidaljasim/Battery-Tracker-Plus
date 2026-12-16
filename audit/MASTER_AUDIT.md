@@ -22,3 +22,13 @@ Evidence offsets below are classes.dex code items followed by hexadecimal instru
 - 40946c unregisters receiver and event subscription, invokes scan cleanup, clears collection, shuts down executors, closes DB, conditionally removes location updates, stops foreground. 40a0f8 disposes active scan subscription before permission check and stopScan. Remaining receiver actions, event routing and exceptional teardown require review.
 
 Event 35 closes the running-service branch. At 40967c 001a–001c and 027c–02b0 the handler iterates Lrx.c, skips entries in Lrx.b() and skips when service h is non-null. Otherwise calls g then f to reset and reschedule scanning. A disposed but non-null h does not pass this test.
+
+Event 6 (40967c 036a–0455) distinguishes 100 and −1. Lrx.c 1f784c counts non-null d-true entries. On success, stop scanning in single mode, at four connected or when count reaches map size. Disconnect clears composite at zero and requests scanning below one in single mode or four otherwise. Handler 1c1024 message 1 removes pending address, clears subscriptions, resets d, cancels callbacks and posts −1. Event 16 also calls f below those mode limits. These are Android process limits, not a reason to poll four devices in HA.
+
+## Scan and receiver callbacks
+
+4090e0 selects Lx7 and Lx4 tag 1. Lcg.accept 1c6988 case 0 clears d then starts filtered scanning. The delayed subscriber stops it. A normal cycle is six seconds scanning in twelve. Lk0.r 188fc4 supplies foreground type 16 on SDK 34+. 409f3c retries with a fresh notification via the two-argument overload before stopSelf.
+
+Lx4.onScanResult 194118 002a–0094 optionally posts event 40, checks CONNECT permission on API 31+, resets observed address list/time at first result of a window, deduplicates list entries, checks BatteryInfoDao.isExist. A known device can still reach b at 017c–018b if present in Lrx.c even when manufacturer data is absent. An empty decrypted string takes an earlier exit. 19401c failure optionally posts event 40. No evidence here of immediate retry on each failure.
+
+Lx7.onReceive 19bd6c 0047–00e0 gates network work on connectivity and nonempty user_ssid. Provider change posts event 25. Adapter state 12 cancels notification 102, calls f and posts 14. State 10 posts notification 102 only with zero started activities, calls g and posts 15. Other adapter states skip those actions. HA should use adapter availability and avoid unsolicited notifications.

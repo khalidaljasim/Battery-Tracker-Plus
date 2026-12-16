@@ -61,3 +61,5 @@ other | 1 | 5 | 5
 other | other | 6 | 7
 
 BatteryInfo.getDefaultList 4120bc starts float arrays at 0015 (default), 0069 (24 V), 00bd (6 V). All 33 constants match staged apk_parity.py at float32 precision. These are profile inputs. No health formula or applied device configuration follows from them.
+
+BatteryInfo.getList 4122f0 uses getDefaultList for empty or literal [] socVoltages and Gson otherwise. Lyh0.k 231b5c reads abnormal_notify_switch, daily_notify_switch and power_alarm_switch with true fallback. These are call-site fallbacks. HA opt-in defaults intentionally differ. See ALGORITHM_REFERENCE for threshold storage and interval logic.

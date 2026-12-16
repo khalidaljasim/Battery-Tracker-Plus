@@ -22,3 +22,10 @@ ID | Requirement | Dependency or constraint
 | G14-16 | Hide/show/reorder without deletion or data loss | 05 separate lifecycle |
 | G14-17 | Redacted local support download and documentation, no cloud submission | authorization and redaction tests |
 | G14-18 | Correct inverted daily status mapping 0 normal/1 low/2 charging; reconcile live/offline motion labels while retaining wire-order fields | compatibility tests; no Bluetooth transport changes |
+
+## Primary-source corrections
+
+- HIST supersedes strict greater-than claims. Preserve 300 centivolts, skip smaller ordinary rows without consuming their two-minute slots. Treat retention of raw evidence separately from canonical history. Test zero markers and negative-temperature flags separately.
+- G14-18 needs raw plus ordered motion semantics in root. Do not infer physical acceleration from word order.
+- BLE must correlate expected responses across unrelated notifications, failed writes, late frames and session changes. Preserve per-entry isolation and bounded cancellation.
+- Profile defaults match source. Keep unverified hardware write semantics distinct from successful local encoding.
