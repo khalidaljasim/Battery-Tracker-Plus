@@ -1,0 +1,1618 @@
+{
+  "activities": [
+    {
+      "class": "com.dc.bm7_tracker.mvp.view.battery.activity.BleTipsActivity",
+      "workflow": "Connection/permissions help",
+      "disposition": "HA adaptation; Bluetooth reliability excluded"
+    },
+    {
+      "class": "com.dc.bm7_tracker.mvp.view.setting.activity.LanguageActivity",
+      "workflow": "Language preference",
+      "disposition": "G05; localization incomplete"
+    },
+    {
+      "class": "com.dc.bm7_tracker.mvp.view.battery.activity.AddNoActivity",
+      "workflow": "Device onboarding, scanned/manual serial, vendor check",
+      "disposition": "D01/D13; vendor authenticity boundary"
+    },
+    {
+      "class": "com.dc.bm7_tracker.mvp.view.battery.activity.AddNo2Activity",
+      "workflow": "Onboarding/profile selection",
+      "disposition": "D03–D09; saved versus observed context"
+    },
+    {
+      "class": "com.dc.bm7_tracker.mvp.view.battery.activity.AddNo3Activity",
+      "workflow": "Battery profile and custom curve",
+      "disposition": "D03–D09; guarded writes, full readback unproven"
+    },
+    {
+      "class": "com.dc.bm7_tracker.mvp.view.setting.activity.ShareActivity",
+      "workflow": "Month/device workbook export",
+      "disposition": "G14-09; four sheets, monthly queries"
+    },
+    {
+      "class": "com.dc.bm7_tracker.mvp.view.setting.activity.UpgradeSingleActivity",
+      "workflow": "Single-device firmware maintenance",
+      "disposition": "U06; unsupported live update until vendor evidence"
+    },
+    {
+      "class": "com.dc.bm7_tracker.mvp.view.setting.activity.UpgradeActivity",
+      "workflow": "Device firmware selection",
+      "disposition": "U06; unsupported live update until vendor evidence"
+    },
+    {
+      "class": "com.dc.bm7_tracker.mvp.view.setting.activity.FeedBackActivity",
+      "workflow": "Feedback, optional diagnostics and photos",
+      "disposition": "G14-17; local support adaptation"
+    },
+    {
+      "class": "com.dc.bm7_tracker.mvp.view.battery.activity.HistoryDesActivity",
+      "workflow": "History interpretation help",
+      "disposition": "G14-13; help text is not the daily-warning predicate"
+    },
+    {
+      "class": "com.dc.bm7_tracker.mvp.view.battery.activity.ChargeDesActivity",
+      "workflow": "Charging interpretation help",
+      "disposition": "G14-03; candidate assessments, vehicle-specific cautions"
+    },
+    {
+      "class": "com.dc.bm7_tracker.mvp.view.battery.activity.CrankDesActivity",
+      "workflow": "Cranking interpretation help",
+      "disposition": "G14-03; candidate assessments"
+    },
+    {
+      "class": "com.dc.bm7_tracker.mvp.view.web.WebActivity",
+      "workflow": "Web content, privacy/terms/help",
+      "disposition": "HA documentation and consent; vendor cloud excluded"
+    },
+    {
+      "class": "com.dc.bm7_tracker.mvp.view.setting.activity.TripLogActivity",
+      "workflow": "Trip units and currency",
+      "disposition": "G01/G03/G04/T06; explicit MPG convention"
+    },
+    {
+      "class": "com.dc.bm7_tracker.mvp.view.battery.activity.BatteryActivity",
+      "workflow": "Battery detail",
+      "disposition": "Live monitoring and TG2 configuration"
+    },
+    {
+      "class": "com.dc.bm7_tracker.mvp.view.seek.activity.SeekDetailActivity",
+      "workflow": "Parking location detail",
+      "disposition": "G14-12; source-attributed location"
+    },
+    {
+      "class": "com.dc.bm7_tracker.mvp.view.trip.activity.TripDetailActivity",
+      "workflow": "Journey details, metadata and location",
+      "disposition": "G14-04/08/12/15; no inferred GPS"
+    },
+    {
+      "class": "com.dc.bm7_tracker.mvp.view.battery.activity.HistoryActivity",
+      "workflow": "Date/device/series history chart",
+      "disposition": "G14-06/10/13/14"
+    },
+    {
+      "class": "com.dc.bm7_tracker.mvp.view.battery.activity.StepActivity",
+      "workflow": "Three guided charging stages",
+      "disposition": "G14-03; distinct idle/high-speed/ripple workflow"
+    },
+    {
+      "class": "com.dc.bm7_tracker.mvp.view.battery.activity.ChargeActivity",
+      "workflow": "Charging results and tests",
+      "disposition": "G14-01/02/03"
+    },
+    {
+      "class": "com.dc.bm7_tracker.mvp.view.battery.activity.CrankActivity",
+      "workflow": "Cranking results and tests",
+      "disposition": "G14-01/02/03"
+    },
+    {
+      "class": "com.dc.bm7_tracker.mvp.view.setting.activity.AboutActivity",
+      "workflow": "App information, help and policies",
+      "disposition": "G14-17; local diagnostics/docs, no vendor submission"
+    },
+    {
+      "class": "com.dc.bm7_tracker.mvp.view.barcode.BarcodeScanningActivity",
+      "workflow": "Serial number scan",
+      "disposition": "D01; HA discovery alternative"
+    },
+    {
+      "class": "com.dc.bm7_tracker.mvp.view.battery.activity.AddBatteryActivity",
+      "workflow": "Edit device parameters",
+      "disposition": "D02–D11; local save and physical write distinction"
+    },
+    {
+      "class": "com.dc.bm7_tracker.mvp.main.FlashActivity",
+      "workflow": "First launch and consent",
+      "disposition": "U07/U08; HA setup/permissions adaptation"
+    },
+    {
+      "class": "com.dc.bm7_tracker.mvp.main.activity.MainActivity",
+      "workflow": "Main tabs and selected-device ordering",
+      "disposition": "G08/D12; G14-16 separate visibility"
+    },
+    {
+      "class": "com.dc.bm7_tracker.mvp.view.seek.activity.SuperSeekActivity",
+      "workflow": "Find vehicle",
+      "disposition": "G14-12; location opt-in"
+    }
+  ],
+  "fragments": [
+    {
+      "layout": "fragment_add_no2",
+      "workflow": "Onboarding profile (D03–D09)",
+      "direct_layout_users": [
+        "Lo4;"
+      ]
+    },
+    {
+      "layout": "fragment_alarm1",
+      "workflow": "Parking presets (U05)",
+      "direct_layout_users": [
+        "Ld5;"
+      ]
+    },
+    {
+      "layout": "fragment_alarm2",
+      "workflow": "Custom parking duration (U05)",
+      "direct_layout_users": [
+        "Lf5;"
+      ]
+    },
+    {
+      "layout": "fragment_battery",
+      "workflow": "Single battery overview",
+      "direct_layout_users": [
+        "Lre;"
+      ]
+    },
+    {
+      "layout": "fragment_battery_much",
+      "workflow": "Multi-device overview / visibility (G08/G14-16)",
+      "direct_layout_users": [
+        "Lve;"
+      ]
+    },
+    {
+      "layout": "fragment_device",
+      "workflow": "Device management (D12/D13/G14-05/16)",
+      "direct_layout_users": [
+        "Llx;"
+      ]
+    },
+    {
+      "layout": "fragment_seek",
+      "workflow": "Parking location/timer (G14-12)",
+      "direct_layout_users": [
+        "Lug1;"
+      ]
+    },
+    {
+      "layout": "fragment_setting",
+      "workflow": "Preferences / support (43-item register/G14-17)",
+      "direct_layout_users": [
+        "Lph1;"
+      ]
+    },
+    {
+      "layout": "fragment_soc",
+      "workflow": "SOC history (G14-10)",
+      "direct_layout_users": [
+        "Ltj1;"
+      ]
+    },
+    {
+      "layout": "fragment_step1",
+      "workflow": "Idle charging stage (G14-03)",
+      "direct_layout_users": [
+        "Lql1;"
+      ]
+    },
+    {
+      "layout": "fragment_step2",
+      "workflow": "High-speed charging stage (G14-03)",
+      "direct_layout_users": [
+        "Lrl1;"
+      ]
+    },
+    {
+      "layout": "fragment_step3",
+      "workflow": "Ripple stage (G14-03)",
+      "direct_layout_users": [
+        "Lsl1;"
+      ]
+    },
+    {
+      "layout": "fragment_super_battery",
+      "workflow": "Battery parent navigation",
+      "direct_layout_users": [
+        "Lrn1;"
+      ]
+    },
+    {
+      "layout": "fragment_super_charge",
+      "workflow": "Charging presentation (G14-01–03)",
+      "direct_layout_users": [
+        "Lsn1;"
+      ]
+    },
+    {
+      "layout": "fragment_super_crank",
+      "workflow": "Cranking presentation (G14-01–03)",
+      "direct_layout_users": [
+        "Lvn1;"
+      ]
+    },
+    {
+      "layout": "fragment_super_seek",
+      "workflow": "Multi-vehicle map (G14-12)",
+      "direct_layout_users": [
+        "Lcom/dc/bm7_tracker/mvp/view/seek/frag/SuperSeekFragment;"
+      ]
+    },
+    {
+      "layout": "fragment_super_trip",
+      "workflow": "Trip summary (G14-15)",
+      "direct_layout_users": [
+        "Lbo1;"
+      ]
+    },
+    {
+      "layout": "fragment_temp",
+      "workflow": "Temperature chart (G14-10)",
+      "direct_layout_users": [
+        "Lxp1;"
+      ]
+    },
+    {
+      "layout": "fragment_trip",
+      "workflow": "Trip browsing (G14-07/08/15)",
+      "direct_layout_users": [
+        "Let1;"
+      ]
+    },
+    {
+      "layout": "fragment_voltage",
+      "workflow": "Voltage chart (G14-10)",
+      "direct_layout_users": [
+        "Lk02;"
+      ]
+    }
+  ],
+  "database": [
+    {
+      "table": "crank_test_table",
+      "code_item": "0x40ac14",
+      "instruction": "0x0",
+      "sql": "CREATE TABLE IF NOT EXISTS crank_test_table(id integer PRIMARY KEY autoincrement,mac TEXT,test_time INTEGER,test_time_cn TEXT,databean TEXT,isupload TEXT,type INTEGER,batteryVolt TEXT, constraint id unique (mac,test_time))",
+      "disposition": "G14-01/02/03: persistent positive cranking history and test context"
+    },
+    {
+      "table": "charge_test_table",
+      "code_item": "0x40ac14",
+      "instruction": "0x5",
+      "sql": "CREATE TABLE IF NOT EXISTS charge_test_table(id integer PRIMARY KEY autoincrement,mac TEXT,test_time INTEGER,test_time_cn TEXT,data TEXT,isupload TEXT,type INTEGER,batteryVolt TEXT, constraint id unique (mac,test_time))",
+      "disposition": "G14-01/02/03: persistent positive charging history and test context"
+    },
+    {
+      "table": "real_time_table",
+      "code_item": "0x40ac14",
+      "instruction": "0xa",
+      "sql": "CREATE TABLE IF NOT EXISTS real_time_table(id integer PRIMARY KEY autoincrement,mac TEXT unique,isupload TEXT,data TEXT)",
+      "disposition": "Live monitoring; HA state/recorder rather than cloud queue"
+    },
+    {
+      "table": "battery_info_table",
+      "code_item": "0x40ac14",
+      "instruction": "0xf",
+      "sql": "CREATE TABLE IF NOT EXISTS battery_info_table(id integer primary key autoincrement,mac TEXT unique,index_of INTEGER,deviceName TEXT,type INTEGER,latitude TEXT,longitude TEXT,fuelPrice TEXT,gpsTimestamp TEXT,firmwareType TEXT,firmwareVersion TEXT,leadType INTEGER,socType INTEGER,socVoltages TEXT,avgFuel TEXT,batteryVolt TEXT,scene TEXT,seq INTEGER)",
+      "disposition": "D01–D13/G14-05/16: local settings, identity, ordering, visibility"
+    },
+    {
+      "table": "HistoryUpload",
+      "code_item": "0x40ac14",
+      "instruction": "0x14",
+      "sql": "CREATE TABLE IF NOT EXISTS HistoryUpload(id integer PRIMARY KEY autoincrement,mac TEXT,time TEXT,status TEXT, constraint ids unique (mac,time))",
+      "disposition": "G14-14: local pending evidence, not cloud upload"
+    },
+    {
+      "table": "History",
+      "code_item": "0x40ac14",
+      "instruction": "0x19",
+      "sql": "CREATE TABLE IF NOT EXISTS History(id integer PRIMARY KEY autoincrement,mac TEXT,temperature TEXT,vol TEXT,soc TEXT,timeline TEXT,yyyyMMdd TEXT,yyyyMM TEXT, constraint ids unique (mac,timeline))",
+      "disposition": "G14-06/10/13/14: measurement archive and time provenance"
+    },
+    {
+      "table": "trip_table",
+      "code_item": "0x40ac14",
+      "instruction": "0x1e",
+      "sql": "CREATE TABLE IF NOT EXISTS trip_table(id integer PRIMARY KEY autoincrement,mac TEXT,start_time_cn TEXT,startTime TEXT,stallTime TEXT,addTimes TEXT,reduceTimes TEXT,parkingRate TEXT,roadToll TEXT,fuelFee TEXT,remarks TEXT,type integer,purpose integer,distance TEXT,startLatitude TEXT,startLongitude TEXT,endLatitude TEXT,endLongitude TEXT,totalFee TEXT,tripId TEXT,mapImg TEXT,startAddress TEXT,endAddress TEXT,is_cn TEXT,gpsLatlngListJson TEXT,upLoadStatus TEXT, constraint ids unique (mac,startTime))",
+      "disposition": "G14-04/07/08/12/15: journey metadata, map and summary"
+    },
+    {
+      "table": "GPSLocation_Table",
+      "code_item": "0x40ac14",
+      "instruction": "0x23",
+      "sql": "CREATE TABLE IF NOT EXISTS GPSLocation_Table(id integer PRIMARY KEY autoincrement,mac_list TEXT,time TEXT,latitude TEXT,longitude TEXT,speed TEXT)",
+      "disposition": "G14-12: opt-in external location source, no automatic phone attribution"
+    },
+    {
+      "table": "Version_Table",
+      "code_item": "0x40ac14",
+      "instruction": "0x28",
+      "sql": "CREATE TABLE IF NOT EXISTS Version_Table(id integer PRIMARY KEY autoincrement,mac TEXT unique,flag TEXT,pType TEXT,version TEXT)",
+      "disposition": "U06: firmware candidate/status; no unsafe maintenance"
+    },
+    {
+      "table": "Record_Table",
+      "code_item": "0x40ac14",
+      "instruction": "0x2d",
+      "sql": "CREATE TABLE IF NOT EXISTS Record_Table(id integer PRIMARY KEY autoincrement,mac TEXT,yyyyMMdd TEXT,yyyyMM TEXT,batteryTempStatus integer,batteryVolStatus integer, constraint ids unique (mac,yyyyMMdd))",
+      "disposition": "G14-13: historical daily warnings"
+    },
+    {
+      "table": "Trip_Point_Table",
+      "code_item": "0x40ac14",
+      "instruction": "0x32",
+      "sql": "CREATE TABLE IF NOT EXISTS Trip_Point_Table(id integer PRIMARY KEY autoincrement,mac TEXT,mark TEXT,time TEXT,rapidAcce integer,rapidDece integer, constraint ids unique (mac,time))",
+      "disposition": "G14-04/08: start/stop and raw motion evidence"
+    }
+  ],
+  "api": [
+    {
+      "method": "checkMac",
+      "category": "Identity/account/vendor verification",
+      "direct_invoke_sites": [
+        [
+          "Lcom/dc/bm7_tracker/mvp/view/battery/activity/AddNoActivity;",
+          "onClick",
+          "0x41986c",
+          144
+        ],
+        [
+          "Lo7;",
+          "run",
+          "0x19a258",
+          982
+        ],
+        [
+          "Lv4;",
+          "i",
+          "0x193e58",
+          66
+        ]
+      ],
+      "ha_scope": "Vendor service not reproduced; local functional adaptation where applicable"
+    },
+    {
+      "method": "emailLogin",
+      "category": "Identity/account/vendor verification",
+      "direct_invoke_sites": [],
+      "ha_scope": "Vendor service not reproduced; local functional adaptation where applicable"
+    },
+    {
+      "method": "sendLoginAuthCodeMail",
+      "category": "Identity/account/vendor verification",
+      "direct_invoke_sites": [],
+      "ha_scope": "Vendor service not reproduced; local functional adaptation where applicable"
+    },
+    {
+      "method": "signInThird",
+      "category": "Identity/account/vendor verification",
+      "direct_invoke_sites": [],
+      "ha_scope": "Vendor service not reproduced; local functional adaptation where applicable"
+    },
+    {
+      "method": "listDevice",
+      "category": "Identity/account/vendor verification",
+      "direct_invoke_sites": [],
+      "ha_scope": "Vendor service not reproduced; local functional adaptation where applicable"
+    },
+    {
+      "method": "add",
+      "category": "Identity/account/vendor verification",
+      "direct_invoke_sites": [
+        [
+          "Lcom/dc/bm7_tracker/mvp/view/battery/activity/AddBatteryActivity;",
+          "onClick",
+          "0x416ae0",
+          340
+        ]
+      ],
+      "ha_scope": "Vendor service not reproduced; local functional adaptation where applicable"
+    },
+    {
+      "method": "edit",
+      "category": "Identity/account/vendor verification",
+      "direct_invoke_sites": [
+        [
+          "Lcom/dc/bm7_tracker/mvp/view/battery/activity/AddBatteryActivity;",
+          "onClick",
+          "0x416ae0",
+          537
+        ]
+      ],
+      "ha_scope": "Vendor service not reproduced; local functional adaptation where applicable"
+    },
+    {
+      "method": "remove",
+      "category": "Identity/account/vendor verification",
+      "direct_invoke_sites": [],
+      "ha_scope": "Vendor service not reproduced; local functional adaptation where applicable"
+    },
+    {
+      "method": "addShow",
+      "category": "Device display synchronization",
+      "direct_invoke_sites": [
+        [
+          "Lqe;",
+          "onClick",
+          "0x1b89fc",
+          493
+        ],
+        [
+          "Lse;",
+          "onClick",
+          "0x1bacec",
+          311
+        ]
+      ],
+      "ha_scope": "Vendor service not reproduced; local functional adaptation where applicable"
+    },
+    {
+      "method": "getShow",
+      "category": "Device display synchronization",
+      "direct_invoke_sites": [],
+      "ha_scope": "Vendor service not reproduced; local functional adaptation where applicable"
+    },
+    {
+      "method": "listShow",
+      "category": "Device display synchronization",
+      "direct_invoke_sites": [],
+      "ha_scope": "Vendor service not reproduced; local functional adaptation where applicable"
+    },
+    {
+      "method": "removeShow",
+      "category": "Device display synchronization",
+      "direct_invoke_sites": [
+        [
+          "Lqd0;",
+          "b",
+          "0x21c820",
+          242
+        ]
+      ],
+      "ha_scope": "Vendor service not reproduced; local functional adaptation where applicable"
+    },
+    {
+      "method": "checkUpgrade",
+      "category": "Battery/version and firmware",
+      "direct_invoke_sites": [
+        [
+          "Lcom/dc/bm7_tracker/ble/BleService;",
+          "onMsgEvent",
+          "0x40967c",
+          861
+        ],
+        [
+          "Lf4;",
+          "onClick",
+          "0x19256c",
+          73
+        ],
+        [
+          "Luu1;",
+          "c",
+          "0x2ac124",
+          86
+        ]
+      ],
+      "ha_scope": "Vendor service not reproduced; local functional adaptation where applicable"
+    },
+    {
+      "method": "getVersion",
+      "category": "Battery/version and firmware",
+      "direct_invoke_sites": [],
+      "ha_scope": "Vendor service not reproduced; local functional adaptation where applicable"
+    },
+    {
+      "method": "uploadMacInfo",
+      "category": "Battery/version and firmware",
+      "direct_invoke_sites": [
+        [
+          "Lwf;",
+          "onLocationChanged",
+          "0x1c3644",
+          151
+        ]
+      ],
+      "ha_scope": "Vendor service not reproduced; local functional adaptation where applicable"
+    },
+    {
+      "method": "uploadSoc",
+      "category": "Battery/version and firmware",
+      "direct_invoke_sites": [
+        [
+          "Luf;",
+          "onLocationChanged",
+          "0x1c2924",
+          420
+        ],
+        [
+          "Luf;",
+          "onLocationChanged",
+          "0x1c2924",
+          934
+        ]
+      ],
+      "ha_scope": "Vendor service not reproduced; local functional adaptation where applicable"
+    },
+    {
+      "method": "getAllData",
+      "category": "History and synchronization",
+      "direct_invoke_sites": [],
+      "ha_scope": "Vendor service not reproduced; local functional adaptation where applicable"
+    },
+    {
+      "method": "getMoreHistory",
+      "category": "History and synchronization",
+      "direct_invoke_sites": [],
+      "ha_scope": "Vendor service not reproduced; local functional adaptation where applicable"
+    },
+    {
+      "method": "getSyncTimestamp",
+      "category": "History and synchronization",
+      "direct_invoke_sites": [],
+      "ha_scope": "Vendor service not reproduced; local functional adaptation where applicable"
+    },
+    {
+      "method": "uploadHistory",
+      "category": "History and synchronization",
+      "direct_invoke_sites": [
+        [
+          "Lbg;",
+          "m",
+          "0x1c6644",
+          287
+        ],
+        [
+          "Lcom/dc/bm7_tracker/ble/BleService;",
+          "j",
+          "0x40a554",
+          289
+        ]
+      ],
+      "ha_scope": "Vendor service not reproduced; local functional adaptation where applicable"
+    },
+    {
+      "method": "uploadSync",
+      "category": "History and synchronization",
+      "direct_invoke_sites": [
+        [
+          "Lcom/dc/bm7_tracker/ble/BleService;",
+          "k",
+          "0x40a800",
+          170
+        ],
+        [
+          "Lrf;",
+          "apply",
+          "0x1c2734",
+          81
+        ]
+      ],
+      "ha_scope": "Vendor service not reproduced; local functional adaptation where applicable"
+    },
+    {
+      "method": "getBatchStatus",
+      "category": "History and synchronization",
+      "direct_invoke_sites": [],
+      "ha_scope": "Vendor service not reproduced; local functional adaptation where applicable"
+    },
+    {
+      "method": "getLastCrank",
+      "category": "Cranking/charging",
+      "direct_invoke_sites": [],
+      "ha_scope": "Vendor service not reproduced; local functional adaptation where applicable"
+    },
+    {
+      "method": "getLastCharge",
+      "category": "Cranking/charging",
+      "direct_invoke_sites": [],
+      "ha_scope": "Vendor service not reproduced; local functional adaptation where applicable"
+    },
+    {
+      "method": "uploadCrank",
+      "category": "Cranking/charging",
+      "direct_invoke_sites": [
+        [
+          "Lbg;",
+          "c",
+          "0x1c4080",
+          359
+        ],
+        [
+          "Lcom/dc/bm7_tracker/ble/BleService;",
+          "i",
+          "0x40a360",
+          197
+        ]
+      ],
+      "ha_scope": "Vendor service not reproduced; local functional adaptation where applicable"
+    },
+    {
+      "method": "uploadCharge",
+      "category": "Cranking/charging",
+      "direct_invoke_sites": [
+        [
+          "Lbg;",
+          "b",
+          "0x1c3e68",
+          246
+        ],
+        [
+          "Lcom/dc/bm7_tracker/ble/BleService;",
+          "h",
+          "0x40a1b8",
+          159
+        ]
+      ],
+      "ha_scope": "Vendor service not reproduced; local functional adaptation where applicable"
+    },
+    {
+      "method": "calTrip",
+      "category": "Trips",
+      "direct_invoke_sites": [],
+      "ha_scope": "Vendor service not reproduced; local functional adaptation where applicable"
+    },
+    {
+      "method": "getTrip",
+      "category": "Trips",
+      "direct_invoke_sites": [],
+      "ha_scope": "Vendor service not reproduced; local functional adaptation where applicable"
+    },
+    {
+      "method": "getPage",
+      "category": "Trips",
+      "direct_invoke_sites": [],
+      "ha_scope": "Vendor service not reproduced; local functional adaptation where applicable"
+    },
+    {
+      "method": "uploadTrip",
+      "category": "Trips",
+      "direct_invoke_sites": [
+        [
+          "Lbg;",
+          "f",
+          "0x1c5a5c",
+          95
+        ],
+        [
+          "Lcom/dc/bm7_tracker/ble/BleService;",
+          "l",
+          "0x40a9c0",
+          95
+        ],
+        [
+          "Lcom/dc/bm7_tracker/mvp/view/trip/activity/TripDetailActivity;",
+          "onClick",
+          "0x41f544",
+          331
+        ],
+        [
+          "Lcom/dc/bm7_tracker/mvp/view/trip/activity/TripDetailActivity;",
+          "onClick",
+          "0x41f544",
+          400
+        ],
+        [
+          "Lw1;",
+          "run",
+          "0x18c34c",
+          1233
+        ]
+      ],
+      "ha_scope": "Vendor service not reproduced; local functional adaptation where applicable"
+    },
+    {
+      "method": "getParkByMac",
+      "category": "Parking",
+      "direct_invoke_sites": [],
+      "ha_scope": "Vendor service not reproduced; local functional adaptation where applicable"
+    },
+    {
+      "method": "uploadPark",
+      "category": "Parking",
+      "direct_invoke_sites": [],
+      "ha_scope": "Vendor service not reproduced; local functional adaptation where applicable"
+    },
+    {
+      "method": "uploadParkClock",
+      "category": "Parking",
+      "direct_invoke_sites": [
+        [
+          "Lqg1;",
+          "a",
+          "0x2865c4",
+          48
+        ],
+        [
+          "Lrg1;",
+          "onClick",
+          "0x28669c",
+          31
+        ]
+      ],
+      "ha_scope": "Vendor service not reproduced; local functional adaptation where applicable"
+    },
+    {
+      "method": "uploadParkImg",
+      "category": "Parking",
+      "direct_invoke_sites": [],
+      "ha_scope": "Vendor service not reproduced; local functional adaptation where applicable"
+    },
+    {
+      "method": "checkLog",
+      "category": "Support and generic upload",
+      "direct_invoke_sites": [
+        [
+          "Lcom/dc/bm7_tracker/ble/BleService;",
+          "onMsgEvent",
+          "0x40967c",
+          553
+        ],
+        [
+          "Lh4;",
+          "onError",
+          "0x192c68",
+          153
+        ],
+        [
+          "Lue;",
+          "accept",
+          "0x1bb030",
+          1216
+        ],
+        [
+          "Lz4;",
+          "onError",
+          "0x1947fc",
+          87
+        ]
+      ],
+      "ha_scope": "Vendor service not reproduced; local functional adaptation where applicable"
+    },
+    {
+      "method": "feedback",
+      "category": "Support and generic upload",
+      "direct_invoke_sites": [
+        [
+          "Ld70;",
+          "c",
+          "0x211400",
+          235
+        ]
+      ],
+      "ha_scope": "Vendor service not reproduced; local functional adaptation where applicable"
+    },
+    {
+      "method": "upload",
+      "category": "Support and generic upload",
+      "direct_invoke_sites": [
+        [
+          "Lpr0;",
+          "c",
+          "0x247838",
+          333
+        ]
+      ],
+      "ha_scope": "Vendor service not reproduced; local functional adaptation where applicable"
+    }
+  ],
+  "protocol": [
+    {
+      "literal": "D15501",
+      "disposition": "Version response; local candidate decoder",
+      "references": [
+        [
+          "Lo7;",
+          "run",
+          "0x19a258",
+          712
+        ]
+      ]
+    },
+    {
+      "literal": "D15502",
+      "disposition": "Vendor authenticity/authorization-write response; no automatic writes",
+      "references": [
+        [
+          "Lo7;",
+          "run",
+          "0x19a258",
+          1082
+        ]
+      ]
+    },
+    {
+      "literal": "D15503",
+      "disposition": "Stored cranking; FF no-data candidate; positive data pending",
+      "references": [
+        [
+          "Lo7;",
+          "run",
+          "0x19a258",
+          1135
+        ]
+      ]
+    },
+    {
+      "literal": "D1550401",
+      "disposition": "Charging stage 1 response; explicit supervised action",
+      "references": [
+        [
+          "Lo7;",
+          "run",
+          "0x19a258",
+          1227
+        ]
+      ]
+    },
+    {
+      "literal": "D1550402",
+      "disposition": "Charging stage 2 response; explicit supervised action",
+      "references": [
+        [
+          "Lo7;",
+          "run",
+          "0x19a258",
+          1261
+        ]
+      ]
+    },
+    {
+      "literal": "D1550403",
+      "disposition": "Charging stage 3/result; positive evidence pending",
+      "references": [
+        [
+          "Lo7;",
+          "run",
+          "0x19a258",
+          1295
+        ]
+      ]
+    },
+    {
+      "literal": "D15505",
+      "disposition": "History data/range; header used for progress; complete offset body missing",
+      "references": [
+        [
+          "Lo7;",
+          "run",
+          "0x19a258",
+          482
+        ]
+      ]
+    },
+    {
+      "literal": "D15506",
+      "disposition": "Stop-reading-history response; not an authorized new transmission",
+      "references": [
+        [
+          "Lo7;",
+          "run",
+          "0x19a258",
+          1454
+        ]
+      ]
+    },
+    {
+      "literal": "D15507",
+      "disposition": "Real-time data",
+      "references": [
+        [
+          "Lo7;",
+          "run",
+          "0x19a258",
+          292
+        ]
+      ]
+    },
+    {
+      "literal": "D15507FF",
+      "disposition": "Special real-time result/status branch; do not create telemetry from sentinel",
+      "references": [
+        [
+          "Lo7;",
+          "run",
+          "0x19a258",
+          1487
+        ]
+      ]
+    },
+    {
+      "literal": "D15508",
+      "disposition": "Battery type/configuration write response; not full curve readback",
+      "references": [
+        [
+          "Lo7;",
+          "run",
+          "0x19a258",
+          1022
+        ]
+      ]
+    },
+    {
+      "literal": "D15509",
+      "disposition": "Clock-related follow-up in version branch, uses currentTimeMillis; no automatic clock changes",
+      "references": [
+        [
+          "Lo7;",
+          "run",
+          "0x19a258",
+          747
+        ]
+      ]
+    },
+    {
+      "literal": "D1550F",
+      "disposition": "Maintenance path, effect unverified, disabled",
+      "references": [
+        [
+          "Lw2;",
+          "run",
+          "0x18e5fc",
+          501
+        ]
+      ]
+    }
+  ],
+  "existing_configuration_catalog": [
+    {
+      "id": "D01",
+      "label": "Serial No.",
+      "scope": "device identity",
+      "storage_key": "mac",
+      "values": "12 hex characters; scanning/manual entry",
+      "default": null,
+      "evidence": "activity_add_no.xml; AddNoActivity",
+      "ha_status": "Existing discovery / identity",
+      "notes": "Not an editable tracker configuration; bind identity, not write a MAC."
+    },
+    {
+      "id": "D02",
+      "label": "Device Name",
+      "scope": "per-device app record",
+      "storage_key": "deviceName",
+      "values": "Optional trimmed text, max 16 characters",
+      "default": "MAC fallback",
+      "evidence": "activity_add_battery.xml; AddBatteryActivity.onClick 0x416ae0 0011–0063",
+      "ha_status": "HA device name exists; parity UI absent",
+      "notes": ""
+    },
+    {
+      "id": "D03",
+      "label": "Nominal voltage",
+      "scope": "tracker profile + app record",
+      "storage_key": "batteryVolt",
+      "values": [
+        6,
+        12,
+        24
+      ],
+      "default": 12,
+      "evidence": "AddNo2Activity.l 0x4174e8 00cc–01a3; Lbg.l 0x1c6338",
+      "ha_status": "Numeric preview exists",
+      "notes": "12 V Car preselected in add screen; do not overwrite an existing tracker setting."
+    },
+    {
+      "id": "D04",
+      "label": "Battery Apply",
+      "scope": "tracker profile (energy storage distinction) + app record",
+      "storage_key": "scene",
+      "values": {
+        "6": [
+          1,
+          6,
+          7,
+          8
+        ],
+        "12": [
+          2,
+          1,
+          3,
+          7,
+          8
+        ],
+        "24": [
+          3,
+          4,
+          5,
+          7,
+          8
+        ]
+      },
+      "default": 2,
+      "evidence": "BatteryType.<clinit> 0x407d18; AddNo2Activity.l 0x4174e8; f4.onClick 0x19256c 0213–022a",
+      "ha_status": "Numeric preview exists; voltage-specific choices missing",
+      "notes": "Default Car is add-screen selection, not an asserted physical device setting."
+    },
+    {
+      "id": "D05",
+      "label": "Battery Type",
+      "scope": "tracker profile + app record",
+      "storage_key": "type",
+      "values": {
+        "1": "Lead-Acid Battery",
+        "2": "Lithium (LIFEPO4) Battery"
+      },
+      "default": 1,
+      "evidence": "AddNo3Activity.onClick 0x418a4c 0007–00d6; activity_add_no_3.xml",
+      "ha_status": "Numeric preview exists; labels missing",
+      "notes": ""
+    },
+    {
+      "id": "D06",
+      "label": "Battery subtype",
+      "scope": "tracker profile + app record",
+      "storage_key": "leadType",
+      "values": "Lead-acid: 1 regular, 2 AGM, 3 custom; LiFePO4: 1 regular, 2 custom",
+      "default": 1,
+      "evidence": "AddNo3Activity.onClick 0x418a4c; binding j 0x417b84; activity_add_no_3.xml",
+      "ha_status": "Numeric preview exists; validation missing",
+      "notes": ""
+    },
+    {
+      "id": "D07",
+      "label": "Custom Battery calculation method",
+      "scope": "tracker profile + app record",
+      "storage_key": "socType",
+      "values": {
+        "1": "Intelligent power algorithm",
+        "2": "Voltage corresponding to power"
+      },
+      "default": 1,
+      "evidence": "AddNo3Activity.onClick 0x418a4c; activity_add_no_3.xml",
+      "ha_status": "Numeric preview exists; labels missing",
+      "notes": "Custom branches only; algorithm executes on tracker; APK displays reported SOC."
+    },
+    {
+      "id": "D08",
+      "label": "Power and Voltage Correspondence Table",
+      "scope": "tracker write + app record",
+      "storage_key": "socVoltages",
+      "values": {
+        "soc_percent": [
+          100,
+          90,
+          80,
+          70,
+          60,
+          50,
+          40,
+          30,
+          20,
+          10,
+          0
+        ],
+        "step_v": 0.01,
+        "voltage_limits_v": {
+          "6": [
+            4,
+            8
+          ],
+          "12": [
+            10,
+            15
+          ],
+          "24": [
+            20,
+            30
+          ]
+        },
+        "strict_descending": true,
+        "defaults_v": {
+          "6": [
+            6.35,
+            6.29,
+            6.26,
+            6.22,
+            6.19,
+            6.16,
+            6.13,
+            6.1,
+            6.07,
+            6.03,
+            6.0
+          ],
+          "12": [
+            12.9,
+            12.8,
+            12.7,
+            12.6,
+            12.5,
+            12.4,
+            12.3,
+            12.2,
+            12.1,
+            12.0,
+            11.9
+          ],
+          "24": [
+            25.4,
+            25.14,
+            25.02,
+            24.88,
+            24.76,
+            24.64,
+            24.5,
+            24.4,
+            24.26,
+            24.12,
+            24.0
+          ]
+        }
+      },
+      "default": "APK default list if empty",
+      "evidence": "Lu4.m 0x193cf8; Leg.e 0x1c730c; Lwu1.e 0x2acec0; BatteryInfo.getDefaultList 0x4120bc",
+      "ha_status": "Local curve preview and persistence implemented; voltage-specific limits not applied",
+      "notes": "Curve values are not read back from the tracker. Default lists not independent chemistry recommendations."
+    },
+    {
+      "id": "D09",
+      "label": "Reset custom curve",
+      "scope": "app record then optional guarded tracker configuration",
+      "storage_key": "socVoltages",
+      "values": "Restore voltage-specific default list",
+      "default": "N/A",
+      "evidence": "AddNo3Activity.onClick 0169–0183; BatteryInfo.setBatteryVolt 0x4123fc",
+      "ha_status": "Local reset implemented",
+      "notes": "Changing nominal voltage clears saved curve; no tracker write on local reset in HA."
+    },
+    {
+      "id": "D10",
+      "label": "Fuel price",
+      "scope": "per-device app record/cloud metadata",
+      "storage_key": "fuelPrice",
+      "values": "Optional decimal, max 8 characters; selected currency",
+      "default": "0.0 if null",
+      "evidence": "activity_add_battery.xml; AddBatteryActivity.onClick 004d–0077; BatteryInfo.getFuelPrice 0x411ff8",
+      "ha_status": "Not in local app-profile model",
+      "notes": ""
+    },
+    {
+      "id": "D11",
+      "label": "Fuel Consumption",
+      "scope": "per-device app record/cloud metadata",
+      "storage_key": "avgFuel",
+      "values": "Optional decimal, max 8 characters; L/100KM or MPG",
+      "default": "0.0 if null",
+      "evidence": "activity_add_battery.xml; AddBatteryActivity.onClick 003b–006c; BatteryInfo.getAvgFuel 0x411f78",
+      "ha_status": "Not in local app-profile model",
+      "notes": ""
+    },
+    {
+      "id": "D12",
+      "label": "Device ordering",
+      "scope": "app record",
+      "storage_key": "seq",
+      "values": "Internal list sequence",
+      "default": null,
+      "evidence": "AddBatteryActivity.onClick 002d–0038, 0129–0133; Lrx.h 0x1f7a44",
+      "ha_status": "HA registry/dashboard ordering",
+      "notes": "Derived/managed order, not a device register."
+    },
+    {
+      "id": "D13",
+      "label": "Device add/edit/delete",
+      "scope": "app lifecycle",
+      "storage_key": "BatteryInfo and associated data",
+      "values": "Add/edit/remove, delete clears app data",
+      "default": "N/A",
+      "evidence": "fragment_device.xml; string/delete_tips; AddBatteryActivity.onClick",
+      "ha_status": "HA entry lifecycle",
+      "notes": "Separate from tracker erase; do not implement deletion of device memory as app deletion."
+    },
+    {
+      "id": "N01",
+      "label": "Daily power Notification",
+      "scope": "per-device app preference",
+      "storage_key": "daily_notify_switch + device key",
+      "values": "boolean",
+      "default": true,
+      "evidence": "Lph1.q 0000–0033; onCheckedChanged 0004–002e",
+      "ha_status": "Implemented as opt-in HA event",
+      "notes": "Runtime defaults are APK values; HA must not enable existing disabled alerts or location tracking automatically."
+    },
+    {
+      "id": "N02",
+      "label": "Daily notification interval",
+      "scope": "per-device app preference",
+      "storage_key": "daily_notify_frequency + device key",
+      "values": [
+        1,
+        3,
+        6,
+        9,
+        12,
+        24
+      ],
+      "default": 9,
+      "evidence": "Lph1.s 0x289664; Lb4.a 0x191100; resources 0x7f030001/2",
+      "ha_status": "Implemented",
+      "notes": "Runtime defaults are APK values; HA must not enable existing disabled alerts or location tracking automatically."
+    },
+    {
+      "id": "N03",
+      "label": "Abnormal cranking Notification",
+      "scope": "per-device app preference",
+      "storage_key": "abnormal_notify_switch + device key",
+      "values": "boolean",
+      "default": true,
+      "evidence": "Lph1.q 0036–0065; onCheckedChanged 0030–0057",
+      "ha_status": "Implemented as opt-in candidate event",
+      "notes": "Runtime defaults are APK values; HA must not enable existing disabled alerts or location tracking automatically."
+    },
+    {
+      "id": "N04",
+      "label": "Abnormal cranking interval",
+      "scope": "per-device app preference",
+      "storage_key": "abnormal_notify_frequency + device key",
+      "values": [
+        1,
+        3,
+        6,
+        9,
+        12,
+        24
+      ],
+      "default": 9,
+      "evidence": "Lph1.r 0x2895d4; Lnq1.a 0x29d558; resources 0x7f030001/2",
+      "ha_status": "Implemented",
+      "notes": "Runtime defaults are APK values; HA must not enable existing disabled alerts or location tracking automatically."
+    },
+    {
+      "id": "N05",
+      "label": "Power Alarm",
+      "scope": "per-device app preference",
+      "storage_key": "power_alarm_switch + device key",
+      "values": "boolean",
+      "default": true,
+      "evidence": "Lph1.q 0068–0092; onCheckedChanged 0059–007f",
+      "ha_status": "Implemented as opt-in HA event",
+      "notes": "Runtime defaults are APK values; HA must not enable existing disabled alerts or location tracking automatically."
+    },
+    {
+      "id": "N06",
+      "label": "Lower power alarm threshold",
+      "scope": "per-device app preference",
+      "storage_key": "power_alarm_value1 + device key",
+      "values": "0–100% (stored as 0–1 fraction)",
+      "default": 60,
+      "evidence": "Lph1.q 0095–00df; Llz0.q 0x26445c; Lyh0.k 0x231b5c",
+      "ha_status": "Implemented; compare boundary behavior",
+      "notes": "Runtime defaults are APK values; HA must not enable existing disabled alerts or location tracking automatically."
+    },
+    {
+      "id": "N07",
+      "label": "Upper power alarm threshold",
+      "scope": "per-device app preference",
+      "storage_key": "power_alarm_value2 + device key",
+      "values": "0–100% (stored as 0–1 fraction)",
+      "default": 80,
+      "evidence": "Lph1.q 00b0–00df; Llz0.q 0x26445c; Lyh0.k 0x231b5c",
+      "ha_status": "Implemented; compare boundary behavior",
+      "notes": "Runtime defaults are APK values; HA must not enable existing disabled alerts or location tracking automatically."
+    },
+    {
+      "id": "N08",
+      "label": "GPS Track Service",
+      "scope": "per-device app preference",
+      "storage_key": "gps_switch + device key",
+      "values": "boolean",
+      "default": true,
+      "evidence": "fragment_setting.xml; Lph1.q 00ed–010b; onCheckedChanged 0082–009b",
+      "ha_status": "Not implemented; phone GPS is external input",
+      "notes": "Runtime defaults are APK values; HA must not enable existing disabled alerts or location tracking automatically."
+    },
+    {
+      "id": "G01",
+      "label": "Distance",
+      "scope": "global app preference",
+      "storage_key": "unit_distance",
+      "values": {
+        "0": "Km, M",
+        "1": "Mile, Feet"
+      },
+      "default": 0,
+      "evidence": "TripLogActivity.l 0x41d440; onClick 0x41d7e8 0004–0022",
+      "ha_status": "HA units partly available; trip formatting absent",
+      "notes": ""
+    },
+    {
+      "id": "G02",
+      "label": "Temperature",
+      "scope": "global app preference",
+      "storage_key": "unit_temp",
+      "values": {
+        "0": "°C",
+        "1": "°F"
+      },
+      "default": 0,
+      "evidence": "TripLogActivity.onClick 0024–0040",
+      "ha_status": "Existing HA temperature setting",
+      "notes": ""
+    },
+    {
+      "id": "G03",
+      "label": "Fuel Consumption unit",
+      "scope": "global app preference",
+      "storage_key": "unit_oil",
+      "values": {
+        "0": "L/100KM",
+        "1": "MPG"
+      },
+      "default": 0,
+      "evidence": "TripLogActivity.onClick 0042–005e",
+      "ha_status": "Not implemented in app-profile model",
+      "notes": "MPG gallon convention needs formula-level verification before conversion."
+    },
+    {
+      "id": "G04",
+      "label": "Currency",
+      "scope": "global app preference",
+      "storage_key": "money",
+      "values": {
+        "0": "USD",
+        "1": "CNY",
+        "2": "CAD",
+        "3": "AUD",
+        "4": "GBP",
+        "5": "EUR",
+        "6": "JPY",
+        "7": "VND",
+        "8": "RUB",
+        "9": "HKD",
+        "10": "PLN",
+        "11": "KRW",
+        "12": "MYR",
+        "13": "NZD"
+      },
+      "default": 0,
+      "evidence": "activity_trip_log.xml; TripLogActivity.onClick 0060–012f",
+      "ha_status": "Not implemented in app-profile model",
+      "notes": "BHD is not an APK choice; adding BHD in HA would be an explicit extension, not parity."
+    },
+    {
+      "id": "G05",
+      "label": "Language",
+      "scope": "global app preference",
+      "storage_key": "language_code",
+      "values": [
+        "sys",
+        "en",
+        "es",
+        "fr",
+        "de",
+        "ru",
+        "it",
+        "ar",
+        "pl",
+        "fi",
+        "pt",
+        "nb",
+        "cs",
+        "ko",
+        "ja",
+        "vi",
+        "zh-cn",
+        "zh-hk",
+        "zh-tw"
+      ],
+      "default": "sys",
+      "evidence": "LanguageActivity.l 0x41cbfc; arrays 0x7f030009–0x7f03000b",
+      "ha_status": "Use HA frontend language",
+      "notes": "18 explicit languages plus follow system."
+    },
+    {
+      "id": "G06",
+      "label": "Map selection",
+      "scope": "global app preference",
+      "storage_key": "map",
+      "values": "Map selector; branch writes numeric 2",
+      "default": null,
+      "evidence": "SuperSeekFragment.onClick 0x41b930 00dd–0105",
+      "ha_status": "HA map integration separate",
+      "notes": "Exact provider/map enumeration not established by this branch alone."
+    },
+    {
+      "id": "G07",
+      "label": "Map view lock",
+      "scope": "transient UI state / local tip",
+      "storage_key": "gps_lock_tip",
+      "values": "Lock/unlock visible map area",
+      "default": null,
+      "evidence": "SuperSeekFragment.onClick 0050–00dc; lock_tips_lock / lock_tips_un_lock",
+      "ha_status": "Frontend only",
+      "notes": "This is camera/map framing, not tracker locking."
+    },
+    {
+      "id": "G08",
+      "label": "Single/multiple device display",
+      "scope": "derived app mode",
+      "storage_key": "is_single",
+      "values": "Derived from device list/sequence",
+      "default": null,
+      "evidence": "Lrx.h 0x1f7a44 002b–0054",
+      "ha_status": "HA dashboard layouts",
+      "notes": "Not a BLE configuration or independent tracker setting."
+    },
+    {
+      "id": "T01",
+      "label": "Trip type",
+      "scope": "per-trip metadata",
+      "storage_key": "tripType",
+      "values": {
+        "0": "Unsorted",
+        "1": "Personal",
+        "2": "Business"
+      },
+      "default": 0,
+      "evidence": "activity_trip_detail.xml; TripDetailActivity.onClick 0x41f544 00b1–00e7",
+      "ha_status": "Not implemented as editable metadata",
+      "notes": ""
+    },
+    {
+      "id": "T02",
+      "label": "Trip purpose",
+      "scope": "per-trip metadata",
+      "storage_key": "purpose",
+      "values": [
+        "Office",
+        "Meeting",
+        "Airport/Travel",
+        "Visit customers",
+        "Other"
+      ],
+      "default": null,
+      "evidence": "array/trip_purpose 0x7f03000e; TripDetailActivity.onClick 00e8–010a",
+      "ha_status": "Not implemented",
+      "notes": "Saved selected index; no inferred journey classification."
+    },
+    {
+      "id": "T03",
+      "label": "Parking fee",
+      "scope": "per-trip metadata",
+      "storage_key": "parkingRate",
+      "values": "Decimal; max 7 characters",
+      "default": "0.0 hint",
+      "evidence": "activity_trip_detail.xml; TripDetailActivity.onClick 0058",
+      "ha_status": "Not implemented",
+      "notes": ""
+    },
+    {
+      "id": "T04",
+      "label": "Toll fee",
+      "scope": "per-trip metadata",
+      "storage_key": "roadToll",
+      "values": "Decimal; max 7 characters",
+      "default": "0.0 hint",
+      "evidence": "activity_trip_detail.xml; TripDetailActivity.onClick 005d",
+      "ha_status": "Not implemented",
+      "notes": ""
+    },
+    {
+      "id": "T05",
+      "label": "Remarks",
+      "scope": "per-trip metadata",
+      "storage_key": "remarks",
+      "values": "Free text",
+      "default": null,
+      "evidence": "activity_trip_detail.xml; TripDetailActivity.onClick 0062",
+      "ha_status": "Not implemented",
+      "notes": ""
+    },
+    {
+      "id": "T06",
+      "label": "Fuel and total trip cost",
+      "scope": "derived per-trip value",
+      "storage_key": "totalFee",
+      "values": "Calculated from trip / expense inputs",
+      "default": null,
+      "evidence": "TripDetailActivity.onClick 0065–0083; setTotalFee",
+      "ha_status": "Derived, not a tracker setting",
+      "notes": ""
+    },
+    {
+      "id": "U01",
+      "label": "Export Data — date",
+      "scope": "operation input",
+      "storage_key": "ShareActivity",
+      "values": "Date selection",
+      "default": null,
+      "evidence": "activity_share.xml; ShareActivity",
+      "ha_status": "Not implemented as APK-style XLS export",
+      "notes": ""
+    },
+    {
+      "id": "U02",
+      "label": "Export Data — device",
+      "scope": "operation input",
+      "storage_key": "ShareActivity",
+      "values": "Device selection",
+      "default": null,
+      "evidence": "activity_share.xml; ShareActivity",
+      "ha_status": "Not implemented as APK-style XLS export",
+      "notes": ""
+    },
+    {
+      "id": "U03",
+      "label": "History chart interval",
+      "scope": "view input",
+      "storage_key": "days_select",
+      "values": [
+        1,
+        3,
+        5
+      ],
+      "default": null,
+      "evidence": "array/days_select 0x7f030007",
+      "ha_status": "HA dashboard history views",
+      "notes": "Resource-defined options; no tracker sampling setting."
+    },
+    {
+      "id": "U04",
+      "label": "Chart series / device selection",
+      "scope": "view input",
+      "storage_key": "single_select_chart",
+      "values": "Voltage, SoC, temperature; up to four visible device checkbox slots",
+      "default": null,
+      "evidence": "single_select_chart.xml; fragment_battery_much.xml",
+      "ha_status": "HA dashboard graphs",
+      "notes": "Four UI slots do not establish a four-device protocol limit."
+    },
+    {
+      "id": "U05",
+      "label": "Parking timer",
+      "scope": "phone operation",
+      "storage_key": "search_alarm_alarm / fragment_alarm2",
+      "values": "Hour/minute picker; minimum 10 min; reminder when 10 min remain",
+      "default": "N/A",
+      "evidence": "search_alarm_alarm.xml; fragment_alarm2.xml; strings min_time_alarm / alarm_dialog_tips",
+      "ha_status": "Use HA timer if requested",
+      "notes": "Not a tracker configuration; exact picker range still to trace."
+    },
+    {
+      "id": "U06",
+      "label": "Firmware Update",
+      "scope": "device maintenance operation",
+      "storage_key": "UpgradeActivity / UpgradeSingleActivity",
+      "values": "Select eligible device and offered firmware",
+      "default": "N/A",
+      "evidence": "fragment_setting.xml; UpgradeActivity; UpgradeSingleActivity",
+      "ha_status": "Out of scope until separately authorized",
+      "notes": "Not a polling/configuration default; no automatic flashing."
+    },
+    {
+      "id": "U07",
+      "label": "Privacy/location/Bluetooth permissions",
+      "scope": "phone authorization",
+      "storage_key": "first_tip_privacy_20240425 / Android permissions",
+      "values": "User consent and OS controls",
+      "default": "N/A",
+      "evidence": "L c80.onClick 0x2123ac; permission_*_tips.xml",
+      "ha_status": "HA permissions differ",
+      "notes": "Do not mirror phone/cloud consent state into HA."
+    },
+    {
+      "id": "U08",
+      "label": "First-use and firmware-prompt flags",
+      "scope": "internal UI state",
+      "storage_key": "first_add_no, first_tip_edit_parameter, fire_gradle_time_, gps_lock_tip",
+      "values": "App remembers acknowledgements/timing",
+      "default": "N/A",
+      "evidence": "AddNoActivity.l; Leg.e; Lwu1.e; Lf4.onClick; Lqe.onClick",
+      "ha_status": "Not user-facing config",
+      "notes": "No need to expose internal flags as switches."
+    }
+  ]
+}
