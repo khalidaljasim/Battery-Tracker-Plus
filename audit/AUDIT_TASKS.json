@@ -115,13 +115,13 @@
     "dependencies": [
       "SOURCE"
     ],
-    "verified_behaviour": "Scanner requests camera permission. Request 111 type 1 uppercases text and bounds cursor to 12. Manual entry trims, uppercases, requires length 12, formats with Llv1.h 2afff4, matches six colon-separated hex octets, rejects DAO duplicate before checkMac. Resume/pause post 39 true/false. Refresh checks 6000 ms, adapter, location and scan permissions then posts 41.",
-    "evidence": "WORKFLOWS.md, 41986c,4197b4,419b9c,419bd4,419c78",
+    "verified_behaviour": "Scanner requests camera permission. Request 111 type 1 uppercases text and bounds cursor to 12. Manual entry trims, uppercases, requires length 12, formats with Llv1.h 2afff4, matches six colon-separated hex octets, rejects DAO duplicate before checkMac. Resume/pause post 39 true/false. Refresh checks 6000 ms, adapter, location and scan permissions then posts 41. Delivered valid string 0 blocks, other fields and error callback proceed.",
+    "evidence": "WORKFLOWS.md, 41986c,4197b4,419b9c,419bd4,419c78, WORKFLOWS.md 1947ac 1948e4 1947fc 419c0c 40b3f8",
     "ha_equivalent": "Partial. config_flow.py 296–320 and 353–388 uses discovered address, case-folded name matching and unique ID rejection. No vendor validation claim.",
     "implementation_gaps": "Partial. config_flow.py 296–320 and 353–388 uses discovered address, case-folded name matching and unique ID rejection. No vendor validation claim.",
     "acceptance": "Trace lifecycle and input validation",
-    "status": "partial",
-    "uncertainties": "Cross-check linked discovery and duplicate handling with AddBattery"
+    "status": "verified",
+    "uncertainties": "Scope is local input, lifecycle and delivered callbacks. HTTP routing remains with api-0."
   },
   {
     "id": "activities-3",
@@ -745,13 +745,13 @@
     "dependencies": [
       "SOURCE"
     ],
-    "verified_behaviour": null,
-    "evidence": "experimental/beta14_audit/workflow_register.json#/database/0",
+    "verified_behaviour": "Serialized crank databean replaced per MAC and test_time. Separate existence query includes both ends of ±5 stored units.",
+    "evidence": "STORAGE.md 40ac14 40ca88,40cbc4,40c600,40c744,40c82c,40c924,40c514,40c590",
     "ha_equivalent": "Compare production and staged candidates",
     "implementation_gaps": "G14-01/02/03: persistent positive cranking history and test context",
     "acceptance": "Verify inserts, retention, conflicts and deletion",
-    "status": "pending",
-    "uncertainties": "Pending direct DEX review of reachable branches and HA reconciliation"
+    "status": "partial",
+    "uncertainties": "Prove units and callers before applying a tolerance to HA."
   },
   {
     "id": "database-1",
@@ -759,13 +759,13 @@
     "dependencies": [
       "SOURCE"
     ],
-    "verified_behaviour": null,
-    "evidence": "experimental/beta14_audit/workflow_register.json#/database/1",
+    "verified_behaviour": "Serialized charge data replaced per MAC and test_time.",
+    "evidence": "STORAGE.md 40ac14 40c2c0,40c3fc,40bf9c,40c084,40c17c,40be94,40bf10",
     "ha_equivalent": "Compare production and staged candidates",
     "implementation_gaps": "G14-01/02/03: persistent positive charging history and test context",
     "acceptance": "Verify inserts, retention, conflicts and deletion",
-    "status": "pending",
-    "uncertainties": "Pending direct DEX review of reachable branches and HA reconciliation"
+    "status": "partial",
+    "uncertainties": "Confirm timestamp origin and charge completion trigger."
   },
   {
     "id": "database-2",
@@ -773,13 +773,13 @@
     "dependencies": [
       "SOURCE"
     ],
-    "verified_behaviour": null,
-    "evidence": "experimental/beta14_audit/workflow_register.json#/database/2",
+    "verified_behaviour": "Null or unknown battery skips write. One serialized live row per MAC. Pending query uses isupload 0.",
+    "evidence": "STORAGE.md 40ac14 40e074,40dda8,40df10,40dca0,40dd1c",
     "ha_equivalent": "Compare production and staged candidates",
     "implementation_gaps": "Live monitoring; HA state/recorder rather than cloud queue",
     "acceptance": "Verify inserts, retention, conflicts and deletion",
-    "status": "pending",
-    "uncertainties": "Pending direct DEX review of reachable branches and HA reconciliation"
+    "status": "partial",
+    "uncertainties": "Check HA restore behavior after removal and restart."
   },
   {
     "id": "database-3",
@@ -787,13 +787,13 @@
     "dependencies": [
       "SOURCE"
     ],
-    "verified_behaviour": null,
-    "evidence": "experimental/beta14_audit/workflow_register.json#/database/3",
+    "verified_behaviour": "Unique MAC, existence-based update or insert, list by id descending, delete by MAC.",
+    "evidence": "STORAGE.md 40ac14 40b3f8,40b4c4,40bd7c,40bb74,40b298",
     "ha_equivalent": "Compare production and staged candidates",
     "implementation_gaps": "D01–D13/G14-05/16: local settings, identity, ordering, visibility",
     "acceptance": "Verify inserts, retention, conflicts and deletion",
-    "status": "pending",
-    "uncertainties": "Pending direct DEX review of reachable branches and HA reconciliation"
+    "status": "partial",
+    "uncertainties": "Compare migration and cleanup of associated data with config entries."
   },
   {
     "id": "database-4",
@@ -801,13 +801,13 @@
     "dependencies": [
       "SOURCE"
     ],
-    "verified_behaviour": null,
-    "evidence": "experimental/beta14_audit/workflow_register.json#/database/4",
+    "verified_behaviour": "Replace by MAC and time. Status 1 reads as uploaded, 0 selected for upload.",
+    "evidence": "STORAGE.md 40ac14 40d848,40d9ac,40da24,40daf4,40db68,40d8a4",
     "ha_equivalent": "Compare production and staged candidates",
     "implementation_gaps": "G14-14: local pending evidence, not cloud upload",
     "acceptance": "Verify inserts, retention, conflicts and deletion",
-    "status": "pending",
-    "uncertainties": "Pending direct DEX review of reachable branches and HA reconciliation"
+    "status": "partial",
+    "uncertainties": "Distinguish server acknowledgement from local HA history sync."
   },
   {
     "id": "database-5",
@@ -815,13 +815,13 @@
     "dependencies": [
       "SOURCE"
     ],
-    "verified_behaviour": null,
-    "evidence": "experimental/beta14_audit/workflow_register.json#/database/5",
+    "verified_behaviour": "Replace by MAC and timeline. Day and inclusive range ascending on text timeline. Latest casts to LONG. Month walks calendar days.",
+    "evidence": "STORAGE.md 40ac14 40d104,40d388,40d43c,40d4b0,40d5a8,40d68c,40d710,40d1c0",
     "ha_equivalent": "Compare production and staged candidates",
     "implementation_gaps": "G14-06/10/13/14: measurement archive and time provenance",
     "acceptance": "Verify inserts, retention, conflicts and deletion",
-    "status": "pending",
-    "uncertainties": "Pending direct DEX review of reachable branches and HA reconciliation"
+    "status": "partial",
+    "uncertainties": "Test sparse history, time shifts and endpoint handling."
   },
   {
     "id": "database-6",
@@ -829,13 +829,13 @@
     "dependencies": [
       "SOURCE"
     ],
-    "verified_behaviour": null,
-    "evidence": "experimental/beta14_audit/workflow_register.json#/database/6",
+    "verified_behaviour": "Unique MAC and startTime. Page by MAC/type, start ≥ lower and stall strictly below cursor or end, descending start, limit 20. Proximity queries use inclusive ±120000 around start or stall. Non-GPS update omits GPS JSON.",
+    "evidence": "STORAGE.md 40ac14 40f53c,40f78c,40f8d4,40fca4,40e698,40eb00,40f6a4,40e8f4",
     "ha_equivalent": "Compare production and staged candidates",
     "implementation_gaps": "G14-04/07/08/12/15: journey metadata, map and summary",
     "acceptance": "Verify inserts, retention, conflicts and deletion",
-    "status": "pending",
-    "uncertainties": "Pending direct DEX review of reachable branches and HA reconciliation"
+    "status": "partial",
+    "uncertainties": "Compare journey_archive.py merges, incomplete trips and pagination."
   },
   {
     "id": "database-7",
@@ -843,13 +843,13 @@
     "dependencies": [
       "SOURCE"
     ],
-    "verified_behaviour": null,
-    "evidence": "experimental/beta14_audit/workflow_register.json#/database/7",
+    "verified_behaviour": "GPS rows have no unique time key. Inclusive time search skips empty address lists and requires substring containment. Stores position and speed.",
+    "evidence": "STORAGE.md 40ac14 40cd4c,40ce6c,40ccdc",
     "ha_equivalent": "Compare production and staged candidates",
     "implementation_gaps": "G14-12: opt-in external location source, no automatic phone attribution",
     "acceptance": "Verify inserts, retention, conflicts and deletion",
-    "status": "pending",
-    "uncertainties": "Pending direct DEX review of reachable branches and HA reconciliation"
+    "status": "partial",
+    "uncertainties": "Check consent and retention. Avoid importing personal location data."
   },
   {
     "id": "database-8",
@@ -857,13 +857,13 @@
     "dependencies": [
       "SOURCE"
     ],
-    "verified_behaviour": null,
-    "evidence": "experimental/beta14_audit/workflow_register.json#/database/8",
+    "verified_behaviour": "Replace flag, product type and version by unique MAC.",
+    "evidence": "STORAGE.md 40ac14 4105b4,4106cc,4104c8,410544",
     "ha_equivalent": "Compare production and staged candidates",
     "implementation_gaps": "U06: firmware candidate/status; no unsafe maintenance",
     "acceptance": "Verify inserts, retention, conflicts and deletion",
-    "status": "pending",
-    "uncertainties": "Pending direct DEX review of reachable branches and HA reconciliation"
+    "status": "partial",
+    "uncertainties": "Trace firmware cache invalidation without device writes."
   },
   {
     "id": "database-9",
@@ -871,13 +871,13 @@
     "dependencies": [
       "SOURCE"
     ],
-    "verified_behaviour": null,
-    "evidence": "experimental/beta14_audit/workflow_register.json#/database/9",
+    "verified_behaviour": "Replace per MAC and day with temperature and voltage status. Calendar query selects by date then filters devices.",
+    "evidence": "STORAGE.md 40ac14 40e290,40e454,40e570,40e1a4",
     "ha_equivalent": "Compare production and staged candidates",
     "implementation_gaps": "G14-13: historical daily warnings",
     "acceptance": "Verify inserts, retention, conflicts and deletion",
-    "status": "pending",
-    "uncertainties": "Pending direct DEX review of reachable branches and HA reconciliation"
+    "status": "partial",
+    "uncertainties": "Verify extrema flags across missing days."
   },
   {
     "id": "database-10",
@@ -885,13 +885,13 @@
     "dependencies": [
       "SOURCE"
     ],
-    "verified_behaviour": null,
-    "evidence": "experimental/beta14_audit/workflow_register.json#/database/10",
+    "verified_behaviour": "Replace per MAC and time with mark and rapid acceleration/deceleration. Latest orders time descending.",
+    "evidence": "STORAGE.md 40ac14 410028,4101e8,4102e0,4103a0,40ff3c",
     "ha_equivalent": "Compare production and staged candidates",
     "implementation_gaps": "G14-04/08: start/stop and raw motion evidence",
     "acceptance": "Verify inserts, retention, conflicts and deletion",
-    "status": "pending",
-    "uncertainties": "Pending direct DEX review of reachable branches and HA reconciliation"
+    "status": "partial",
+    "uncertainties": "Reconcile journey event identity and thresholds."
   },
   {
     "id": "api-0",
@@ -899,13 +899,13 @@
     "dependencies": [
       "SOURCE"
     ],
-    "verified_behaviour": "Direct checkMac invocation at 41986c 0090",
-    "evidence": "experimental/beta14_audit/workflow_register.json#/api/0 and classes.dex 41986c 0090",
+    "verified_behaviour": "Direct checkMac invocation at 41986c 0090 Delivered valid string 0 blocks, other fields and error callback proceed.",
+    "evidence": "experimental/beta14_audit/workflow_register.json#/api/0 and classes.dex 41986c 0090, WORKFLOWS.md 1947ac 1948e4 1947fc 419c0c 40b3f8",
     "ha_equivalent": "Vendor service not reproduced; local functional adaptation where applicable",
-    "implementation_gaps": "Unreconciled",
+    "implementation_gaps": "HA local discovery omits vendor check",
     "acceptance": "Trace callers and error fallback",
     "status": "partial",
-    "uncertainties": "Trace request data, completion, offline fallback and local persistence"
+    "uncertainties": "Trace Lbd HTTP response routing and disposal."
   },
   {
     "id": "api-1",

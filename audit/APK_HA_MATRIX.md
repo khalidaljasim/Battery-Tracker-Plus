@@ -21,3 +21,9 @@ Full register remains in AUDIT_TASKS.json. Unreviewed rows retain historical lea
 ### Notifications and passive data
 
 Staged advanced_toolkit/notifications.py abnormal incorrectly excludes both 6 and 18 V relative to Lyh0.k. Its timestamp ordering, opt-in and scheduled-read guards are HA adaptations. Keep notifications opt-in. alarms.py rejects zero SOC, independently latches thresholds and coalesces crossings unlike Android priority and shared suppression. Test zero, both threshold equalities, 300000 vs 300001 ms, suppression reset and separate devices. Verify historical profile context separately from current advertising. Production lacks this passive alarm dispatch.
+
+### Identity and storage
+
+Manual checkMac is not applicable to local discovery. config_flow.py 296–320 and 353–388 reject duplicate unique IDs. Preserve this without vendor calls or a claim of vendor approval. Android also proceeds on the error callback described in WORKFLOWS.md.
+
+Test storage is partial in the private candidate. advanced_toolkit/result_archive.py 55–85 keys crank by raw device timestamp when available plus payload digest, otherwise reception time plus digest, including charge. Unlike STORAGE.md rows 0–1 this can retain corrected payloads for one time. Decide how to expose a single current result while preserving capture evidence. Check per-entry isolation outside the key. Historical display in advanced_toolkit/history_view.py uses rows and pagination. Reconcile sparse slots and missing-value semantics separately from the Android chart widget. No direct transfer of Android serialized objects or GPS records.

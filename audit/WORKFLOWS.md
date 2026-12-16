@@ -69,3 +69,9 @@ Row | DEX evidence | Observed action | Remaining comparison or check
 17 | 29b5a8,29b7e4,2b0160,2b0128 | unit_temp zero displays Celsius, otherwise float times 9/5 plus 32 Fahrenheit. | Check HA native units and rounding.
 18 | 2a6294,2a6c04 | Location and date popup supply trip time range and address to Lbo1.u. | Trace query limits and timezone.
 19 | 2bcb90,2bcdac | Voltage series reads getVolt and uses V. | Check scaling and limits.
+
+### AddNo callback closure
+
+41986c 0068–0074 formats with Llv1.h then calls 40b3f8. A first row from exact mac equality means duplicate. A caught query error returns false. 0090–009d attaches Lz4 constructor 1947ac (selector zero). Raw packed switches at 1948e4 PC 0004 and 1947fc PC 0002 target 00a9 and 0009 respectively. A delivered response proceeds unless valid equals string "0" (constant receiver, inverted result, so a null field also proceeds). On error, after superclass handling returns, s(true) also proceeds. 419c0c true launches AddNo2 with info, false shows a long toast. This is not proof that every HTTP failure reaches the callback. 419a8c uses scan callbacks for 40 and sends the processed list to Lod.q for 42. The final local write at 40b4c4 checks formatted identity and updates or inserts. The unique MAC constraint also applies to writes outside the manual path.
+
+4180d0 0042–0072 shows Ll2.i and hides t for eligible firmware and checked d, reversing these when unchecked. Ineligible or absent info hides i and radio group e, selects m and deselects f. Control labels still require binding resolution. 41279c stores serialized curve then immediately recomputes least voltage via 412504.

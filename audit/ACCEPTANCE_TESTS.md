@@ -23,3 +23,5 @@ Pending synthetic cases for fragment controls
 - Exercise every voltage cutoff immediately below, at and above equality with and without positive last curve point. Include All, empty string, serialized empty list and voltage change.
 - Verify 721/2161/3601 axis positions separately from stored sample counts. Check Celsius 0 and −40 against Fahrenheit 32 and −40.
 - Exercise zero span, negative gap, gap equal to span and default 60/80 percent. Isolate preferences across two synthetic devices.
+
+python audit/storage_probe.py ../recovery/files passed 11 in-memory synthetic conflict and device-isolation cases using original DEX schema statements and one inclusive ±5 crank window with adjacent misses. This exercises SQLite, not Android callback execution. Pending cases include corrected payload at equal time, repeat scan after removal, unknown battery live update, partial bulk failure, one sample exactly at next midnight, two samples in one slot, missing day and trip cursor equality. For onboarding check duplicate, "0", other, null field and error callback separately.
