@@ -60,3 +60,6 @@ WORKFLOWS.md linked controls table maps the additional Android screens. Validate
 
 - Multi-device chart is partial. Staged history_view.py:57 pages by calendar and series. Verify alignment across devices, inclusion masks and missing points against 1b81a8. Do not infer health from the display.
 - Staged advanced_toolkit/presentation.py and apk_parity.py match the tested 12/24 V gauge calculations. Deliberate deviation for 6 V is to withhold assessment pending appropriate evidence. result_archive.py agrees on status labels. Crank display differs for repeated zeros. See G14-03.
+
+- Android GPS subscriptions, compass, map selection and camera padding are inapplicable to HA. G14-12 keeps local opt-in pins distinct from phone and tracker coordinates. No map SDK or vendor analytics needed.
+- Staged notifications.py has matching hour choices and opt-in defaults instead of Android auto-enable. Preserve opt-in. Staged alarms.py is partial. It accepts narrower pairs, skips SOC zero and coalesces thresholds with per-threshold recovery. Android uses first eligible branch and address suppression. Make migration non-destructive and keep acquisition and delivery separate.

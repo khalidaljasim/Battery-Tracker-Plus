@@ -549,13 +549,13 @@
     "dependencies": [
       "SOURCE"
     ],
-    "verified_behaviour": "Active clock requires open switch and future timestamp. GPS lock tip exists. Local trip and battery information populate parking state.",
-    "evidence": "WORKFLOWS.md 286fd0 0101–0117,287650, WORKFLOWS.md 288330 287f54",
-    "ha_equivalent": "Per-entry HA state without Android map",
-    "implementation_gaps": "Confirm location permissions and listener teardown.",
-    "acceptance": "Resolve listeners and backing state",
-    "status": "partial",
-    "uncertainties": "Confirm location permissions and listener teardown."
+    "verified_behaviour": "Active clock requires open switch and future timestamp. GPS lock tip exists. Local trip and battery information populate parking state. Fine permission and both providers for registration. Phone sensors rotate marker.",
+    "evidence": "WORKFLOWS.md 286fd0 0101–0117,287650, WORKFLOWS.md 288330 287f54, WORKFLOWS.md and CONFIGURATION_REFERENCE.md 287da4 286f64 21c4e8 21cc6c 286750 286874",
+    "ha_equivalent": "Staged local parking state. Android map controls inapplicable.",
+    "implementation_gaps": "G14-12 explicit location only.",
+    "acceptance": "Check missing coordinates and teardown before map readiness.",
+    "status": "verified",
+    "uncertainties": "Static control scope only. HA acceptance tracked separately."
   },
   {
     "id": "fragments-7",
@@ -563,13 +563,13 @@
     "dependencies": [
       "SOURCE"
     ],
-    "verified_behaviour": "Per-address daily, abnormal, power and GPS switches default on. GPS posts 44. Power defaults 0.6/0.8 within 0–1. Range widget rejects span ≤0 or gap outside [0,span).",
-    "evidence": "WORKFLOWS.md 2893a4,288dd0,289664,2895d4,42a6b8",
-    "ha_equivalent": "Compare production and staged candidates",
-    "implementation_gaps": "Compare actual persisted values, frequency and alert delivery.",
-    "acceptance": "Resolve listeners and backing state",
-    "status": "partial",
-    "uncertainties": "Compare actual persisted values, frequency and alert delivery."
+    "verified_behaviour": "Per-address daily, abnormal, power and GPS switches default on. GPS posts 44. Power defaults 0.6/0.8 within 0–1. Range widget rejects span ≤0 or gap outside [0,span). Tab address is colon-delimited. Indices map to hours. Minimum interval is 0.2.",
+    "evidence": "WORKFLOWS.md 2893a4,288dd0,289664,2895d4,42a6b8, WORKFLOWS.md and CONFIGURATION_REFERENCE.md 1bb030 1934c0 26445c 191100 29d558 231b5c",
+    "ha_equivalent": "Staged alarms.py and notifications.py",
+    "implementation_gaps": "G14-11 zero SOC, spacing, cooldowns and suppression.",
+    "acceptance": "Check per-address toggles, intervals and settings_probe.py.",
+    "status": "verified",
+    "uncertainties": "Static control scope only. HA acceptance tracked separately."
   },
   {
     "id": "fragments-8",
@@ -633,13 +633,13 @@
     "dependencies": [
       "SOURCE"
     ],
-    "verified_behaviour": "Single is derived from sequence. Multi posts 16. Both post 32. Both subscriber methods have Ldn1 annotation. No new-instance Lh91 in primary DEX.",
-    "evidence": "experimental/beta14_audit/workflow_register.json#/fragments/12, WORKFLOWS.md 2968a4 2969f8 1bd148",
-    "ha_equivalent": "Per-entry HA state without Android map",
-    "implementation_gaps": "Resolve 2969bc event subscriber reachability.",
-    "acceptance": "Resolve listeners and backing state",
-    "status": "partial",
-    "uncertainties": "Dynamic delivery of Lh91 and secondary DEX producers."
+    "verified_behaviour": "Single is derived from sequence. Multi posts 16. Both post 32. Both subscriber methods have Ldn1 annotation. No new-instance Lh91 in primary DEX. Secondary DEX lacks the Lh91 descriptor. Event 12 active handler is separate.",
+    "evidence": "experimental/beta14_audit/workflow_register.json#/fragments/12, WORKFLOWS.md 2968a4 2969f8 1bd148, WORKFLOWS.md and CONFIGURATION_REFERENCE.md 2969bc 2969d0 classes2.dex",
+    "ha_equivalent": "Independent HA entries",
+    "implementation_gaps": "Android event bus inapplicable.",
+    "acceptance": "Check single transition with one remaining slot.",
+    "status": "verified",
+    "uncertainties": "No static producer found. Cannot exclude reflective or dynamic delivery."
   },
   {
     "id": "fragments-13",
@@ -675,13 +675,13 @@
     "dependencies": [
       "SOURCE"
     ],
-    "verified_behaviour": "Map refresh uses filtered stored coordinates. Map selection writes 2 and posts 34.",
-    "evidence": "experimental/beta14_audit/workflow_register.json#/fragments/15, WORKFLOWS.md 41b930 41bc74 41be60 40bc58",
-    "ha_equivalent": "Per-entry HA state without Android map",
-    "implementation_gaps": "Confirm map loading and lock effects on camera.",
-    "acceptance": "Resolve listeners and backing state",
-    "status": "partial",
-    "uncertainties": "Confirm map loading and lock effects on camera."
+    "verified_behaviour": "Map refresh uses filtered stored coordinates. Map selection writes 2 and posts 34. Map load populates markers. Selected camera fit clears selection. Cleanup depends on map readiness.",
+    "evidence": "experimental/beta14_audit/workflow_register.json#/fragments/15, WORKFLOWS.md 41b930 41bc74 41be60 40bc58, WORKFLOWS.md and CONFIGURATION_REFERENCE.md 298038 297f98 41bdac 41bd6c 41bb68 298070",
+    "ha_equivalent": "Staged local parking state. Android map controls inapplicable.",
+    "implementation_gaps": "G14-12 explicit location only.",
+    "acceptance": "Check missing coordinates and teardown before map readiness.",
+    "status": "verified",
+    "uncertainties": "Static control scope only. HA acceptance tracked separately."
   },
   {
     "id": "fragments-16",
@@ -1767,13 +1767,13 @@
     "dependencies": [
       "SOURCE"
     ],
-    "verified_behaviour": null,
-    "evidence": "experimental/beta14_audit/workflow_register.json#/existing_configuration_catalog/12",
-    "ha_equivalent": "HA entry lifecycle",
-    "implementation_gaps": "Unreconciled",
-    "acceptance": "Verify defaults, bounds, persistence and migration",
-    "status": "pending",
-    "uncertainties": "Pending direct DEX review of reachable branches and HA reconciliation"
+    "verified_behaviour": "DAO and preference removal use different address formats.",
+    "evidence": "experimental/beta14_audit/workflow_register.json#/existing_configuration_catalog/12, WORKFLOWS.md and CONFIGURATION_REFERENCE.md 1a1548 1e7e68 412018",
+    "ha_equivalent": "Staged __init__.py",
+    "implementation_gaps": "G14-05 check retention and migration across re-add.",
+    "acceptance": "Separate config deletion from unload and hiding.",
+    "status": "partial",
+    "uncertainties": "G14-05 check retention and migration across re-add."
   },
   {
     "id": "existing_configuration_catalog-13",
@@ -1781,13 +1781,13 @@
     "dependencies": [
       "SOURCE"
     ],
-    "verified_behaviour": null,
-    "evidence": "experimental/beta14_audit/workflow_register.json#/existing_configuration_catalog/13",
-    "ha_equivalent": "Implemented as opt-in HA event",
-    "implementation_gaps": "Unreconciled",
-    "acceptance": "Verify defaults, bounds, persistence and migration",
-    "status": "pending",
-    "uncertainties": "Pending direct DEX review of reachable branches and HA reconciliation"
+    "verified_behaviour": "daily switch defaults on and uses a formatted address suffix.",
+    "evidence": "experimental/beta14_audit/workflow_register.json#/existing_configuration_catalog/13, WORKFLOWS.md and CONFIGURATION_REFERENCE.md 2893a4 288dd0 231b5c",
+    "ha_equivalent": "Local opt-in controls",
+    "implementation_gaps": "Preserve opt-in and device isolation.",
+    "acceptance": "Toggle independently and reload without unintended delivery or collection.",
+    "status": "verified",
+    "uncertainties": "Static control scope only. HA acceptance tracked separately."
   },
   {
     "id": "existing_configuration_catalog-14",
@@ -1795,13 +1795,13 @@
     "dependencies": [
       "SOURCE"
     ],
-    "verified_behaviour": null,
-    "evidence": "experimental/beta14_audit/workflow_register.json#/existing_configuration_catalog/14",
-    "ha_equivalent": "Implemented",
-    "implementation_gaps": "Unreconciled",
-    "acceptance": "Verify defaults, bounds, persistence and migration",
-    "status": "pending",
-    "uncertainties": "Pending direct DEX review of reachable branches and HA reconciliation"
+    "verified_behaviour": "daily selector stores index 0–5 for 1/3/6/9/12/24 hours, default 3.",
+    "evidence": "experimental/beta14_audit/workflow_register.json#/existing_configuration_catalog/14, WORKFLOWS.md and CONFIGURATION_REFERENCE.md 288f3c 191100 29d558 289664 2895d4 231b5c",
+    "ha_equivalent": "Staged notifications.py",
+    "implementation_gaps": "Keep index distinct from hours.",
+    "acceptance": "Check both defaults and invalid hour choices.",
+    "status": "verified",
+    "uncertainties": "Static control scope only. HA acceptance tracked separately."
   },
   {
     "id": "existing_configuration_catalog-15",
@@ -1809,13 +1809,13 @@
     "dependencies": [
       "SOURCE"
     ],
-    "verified_behaviour": null,
-    "evidence": "experimental/beta14_audit/workflow_register.json#/existing_configuration_catalog/15",
-    "ha_equivalent": "Implemented as opt-in candidate event",
-    "implementation_gaps": "Unreconciled",
-    "acceptance": "Verify defaults, bounds, persistence and migration",
-    "status": "pending",
-    "uncertainties": "Pending direct DEX review of reachable branches and HA reconciliation"
+    "verified_behaviour": "abnormal switch defaults on and uses a formatted address suffix.",
+    "evidence": "experimental/beta14_audit/workflow_register.json#/existing_configuration_catalog/15, WORKFLOWS.md and CONFIGURATION_REFERENCE.md 2893a4 288dd0 231b5c",
+    "ha_equivalent": "Local opt-in controls",
+    "implementation_gaps": "Preserve opt-in and device isolation.",
+    "acceptance": "Toggle independently and reload without unintended delivery or collection.",
+    "status": "verified",
+    "uncertainties": "Static control scope only. HA acceptance tracked separately."
   },
   {
     "id": "existing_configuration_catalog-16",
@@ -1823,13 +1823,13 @@
     "dependencies": [
       "SOURCE"
     ],
-    "verified_behaviour": null,
-    "evidence": "experimental/beta14_audit/workflow_register.json#/existing_configuration_catalog/16",
-    "ha_equivalent": "Implemented",
-    "implementation_gaps": "Unreconciled",
-    "acceptance": "Verify defaults, bounds, persistence and migration",
-    "status": "pending",
-    "uncertainties": "Pending direct DEX review of reachable branches and HA reconciliation"
+    "verified_behaviour": "abnormal selector stores index 0–5 for 1/3/6/9/12/24 hours, default 3.",
+    "evidence": "experimental/beta14_audit/workflow_register.json#/existing_configuration_catalog/16, WORKFLOWS.md and CONFIGURATION_REFERENCE.md 288f3c 191100 29d558 289664 2895d4 231b5c",
+    "ha_equivalent": "Staged notifications.py",
+    "implementation_gaps": "Keep index distinct from hours.",
+    "acceptance": "Check both defaults and invalid hour choices.",
+    "status": "verified",
+    "uncertainties": "Static control scope only. HA acceptance tracked separately."
   },
   {
     "id": "existing_configuration_catalog-17",
@@ -1837,13 +1837,13 @@
     "dependencies": [
       "SOURCE"
     ],
-    "verified_behaviour": null,
-    "evidence": "experimental/beta14_audit/workflow_register.json#/existing_configuration_catalog/17",
-    "ha_equivalent": "Implemented as opt-in HA event",
-    "implementation_gaps": "Unreconciled",
-    "acceptance": "Verify defaults, bounds, persistence and migration",
-    "status": "pending",
-    "uncertainties": "Pending direct DEX review of reachable branches and HA reconciliation"
+    "verified_behaviour": "power switch defaults on and uses a formatted address suffix.",
+    "evidence": "experimental/beta14_audit/workflow_register.json#/existing_configuration_catalog/17, WORKFLOWS.md and CONFIGURATION_REFERENCE.md 2893a4 288dd0 231b5c",
+    "ha_equivalent": "Local opt-in controls",
+    "implementation_gaps": "Preserve opt-in and device isolation.",
+    "acceptance": "Toggle independently and reload without unintended delivery or collection.",
+    "status": "verified",
+    "uncertainties": "Static control scope only. HA acceptance tracked separately."
   },
   {
     "id": "existing_configuration_catalog-18",
@@ -1851,13 +1851,13 @@
     "dependencies": [
       "SOURCE"
     ],
-    "verified_behaviour": null,
-    "evidence": "experimental/beta14_audit/workflow_register.json#/existing_configuration_catalog/18",
-    "ha_equivalent": "Implemented; compare boundary behavior",
-    "implementation_gaps": "Unreconciled",
-    "acceptance": "Verify defaults, bounds, persistence and migration",
-    "status": "pending",
-    "uncertainties": "Pending direct DEX review of reachable branches and HA reconciliation"
+    "verified_behaviour": "Float default 0.6 in [0,1] with 0.2 control gap.",
+    "evidence": "experimental/beta14_audit/workflow_register.json#/existing_configuration_catalog/18, WORKFLOWS.md and CONFIGURATION_REFERENCE.md fragment_setting 27217c 42958c 42a490 428c04 26445c",
+    "ha_equivalent": "Staged alarms.py",
+    "implementation_gaps": "G14-11 narrower pairs currently accepted.",
+    "acceptance": "Test 19/20 point gaps and migration without clamping.",
+    "status": "verified",
+    "uncertainties": "Static control scope only. HA acceptance tracked separately."
   },
   {
     "id": "existing_configuration_catalog-19",
@@ -1865,13 +1865,13 @@
     "dependencies": [
       "SOURCE"
     ],
-    "verified_behaviour": null,
-    "evidence": "experimental/beta14_audit/workflow_register.json#/existing_configuration_catalog/19",
-    "ha_equivalent": "Implemented; compare boundary behavior",
-    "implementation_gaps": "Unreconciled",
-    "acceptance": "Verify defaults, bounds, persistence and migration",
-    "status": "pending",
-    "uncertainties": "Pending direct DEX review of reachable branches and HA reconciliation"
+    "verified_behaviour": "Float default 0.8 in [0,1] with 0.2 control gap.",
+    "evidence": "experimental/beta14_audit/workflow_register.json#/existing_configuration_catalog/19, WORKFLOWS.md and CONFIGURATION_REFERENCE.md fragment_setting 27217c 42958c 42a490 428c04 26445c",
+    "ha_equivalent": "Staged alarms.py",
+    "implementation_gaps": "G14-11 narrower pairs currently accepted.",
+    "acceptance": "Test 19/20 point gaps and migration without clamping.",
+    "status": "verified",
+    "uncertainties": "Static control scope only. HA acceptance tracked separately."
   },
   {
     "id": "existing_configuration_catalog-20",
@@ -1879,13 +1879,13 @@
     "dependencies": [
       "SOURCE"
     ],
-    "verified_behaviour": null,
-    "evidence": "experimental/beta14_audit/workflow_register.json#/existing_configuration_catalog/20",
-    "ha_equivalent": "Not implemented; phone GPS is external input",
-    "implementation_gaps": "Unreconciled",
-    "acceptance": "Verify defaults, bounds, persistence and migration",
-    "status": "pending",
-    "uncertainties": "Pending direct DEX review of reachable branches and HA reconciliation"
+    "verified_behaviour": "GPS switch defaults on and uses a formatted address suffix.",
+    "evidence": "experimental/beta14_audit/workflow_register.json#/existing_configuration_catalog/20, WORKFLOWS.md and CONFIGURATION_REFERENCE.md 2893a4 288dd0 408e48 1c4378 1c5f70",
+    "ha_equivalent": "Local opt-in controls",
+    "implementation_gaps": "Preserve opt-in and device isolation.",
+    "acceptance": "Toggle independently and reload without unintended delivery or collection.",
+    "status": "verified",
+    "uncertainties": "Static control scope only. HA acceptance tracked separately."
   },
   {
     "id": "existing_configuration_catalog-21",
@@ -1977,13 +1977,13 @@
     "dependencies": [
       "SOURCE"
     ],
-    "verified_behaviour": "Lock toggles selection, prompt choice persisted.",
-    "evidence": "experimental/beta14_audit/workflow_register.json#/existing_configuration_catalog/27, CONFIGURATION_REFERENCE.md and WORKFLOWS.md 41b930 41bc74 1b89fc",
-    "ha_equivalent": "Staged app_records.py or HA native preferences",
-    "implementation_gaps": "Check HA saved-setting migration and display scope.",
-    "acceptance": "Verify defaults, bounds, persistence and migration",
-    "status": "partial",
-    "uncertainties": "Check HA saved-setting migration and display scope."
+    "verified_behaviour": "Lock toggles selection, prompt choice persisted. Initially selected. Checkbox defaults false. Fit inverts active selection.",
+    "evidence": "experimental/beta14_audit/workflow_register.json#/existing_configuration_catalog/27, CONFIGURATION_REFERENCE.md and WORKFLOWS.md 41b930 41bc74 1b89fc, WORKFLOWS.md and CONFIGURATION_REFERENCE.md 2874a8 41b850 3f5ed4 286874 298070",
+    "ha_equivalent": "Staged local parking state. Android map controls inapplicable.",
+    "implementation_gaps": "No HA migration for camera state.",
+    "acceptance": "Distinguish prompt suppression and camera state.",
+    "status": "verified",
+    "uncertainties": "Static control scope only. HA acceptance tracked separately."
   },
   {
     "id": "existing_configuration_catalog-28",
