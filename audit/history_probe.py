@@ -1,4 +1,4 @@
-"""Offline comparison with APK_HISTORY_VOLTAGE_ELIGIBILITY_CLOSURE.md."""
+"""Compare staged history against classes.dex Lbg.d at 0x1c4378."""
 
 import sys
 from datetime import UTC, datetime
@@ -30,12 +30,15 @@ def probe(values):
         reference_source="synthetic",
     )
     actual = [int(r["raw_hex"][:3], 16) for r in result["records"].values()]
-    expected = [v for v in values if v > 300]
-    print(values, "stored", actual, "reported APK", expected)
-    return actual == expected
+    expected = [v for v in values if v >= 300]
+    times = [datetime.fromisoformat(k) for k in result["records"]]
+    deltas = [(times[0] - t).total_seconds() for t in times]
+    print("offsets", deltas)
+    print(values, "stored", actual, "DEX", expected)
+    return actual == expected and deltas == [120 * i for i in range(len(expected))]
 
 
 if __name__ == "__main__":
     sys.exit(
-        int(not all([probe(x) for x in [[0], [299], [300], [301], [301, 300, 302]]]))  # noqa: C419
+        int(not all([probe(x) for x in [[0], [299], [300], [301], [301, 299, 302]]]))  # noqa: C419
     )

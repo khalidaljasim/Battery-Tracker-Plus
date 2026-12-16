@@ -47,3 +47,17 @@ U05 | Parking timer | Hour/minute picker; minimum 10 min; reminder when 10 min r
 U06 | Firmware Update | Select eligible device and offered firmware | N/A | fragment_setting.xml; UpgradeActivity; UpgradeSingleActivity
 U07 | Privacy/location/Bluetooth permissions | User consent and OS controls | N/A | L c80.onClick 0x2123ac; permission_*_tips.xml
 U08 | First-use and firmware-prompt flags | App remembers acknowledgements/timing | N/A | AddNoActivity.l; Leg.e; Lwu1.e; Lf4.onClick; Lqe.onClick
+
+## Verified profile encoding
+
+BleService.c 408f8c 0000–00a0 reads BatteryInfo. The first hex digit is 1 for "6", 3 for "24", otherwise 2. BatteryType 407d18 0048–0052 sets StoredEnergy code "7", adding seven to the second digit. Other scenes use the following base digit.
+
+Type | Lead type | SOC type 1 | Other SOC type
+---|---|---|---
+1 | 1 | 1 | 1
+1 | 2 | 2 | 2
+1 | other | 3 | 4
+other | 1 | 5 | 5
+other | other | 6 | 7
+
+BatteryInfo.getDefaultList 4120bc starts float arrays at 0015 (default), 0069 (24 V), 00bd (6 V). All 33 constants match staged apk_parity.py at float32 precision. These are profile inputs. No health formula or applied device configuration follows from them.
