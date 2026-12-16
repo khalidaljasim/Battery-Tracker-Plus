@@ -129,13 +129,13 @@
     "dependencies": [
       "SOURCE"
     ],
-    "verified_behaviour": "Loads serialized info. New flag and saved scene and voltage affect selection, with 6,12,24 represented separately.",
-    "evidence": "WORKFLOWS.md, 4174e8 0000–00bb,01db–02ef",
-    "ha_equivalent": "Check saved selection on edit versus new entry and unsupported combination fallback.",
-    "implementation_gaps": "Check saved selection on edit versus new entry and unsupported combination fallback.",
+    "verified_behaviour": "Loads serialized info. New flag and saved scene and voltage affect selection, with 6,12,24 represented separately. Empty scene chooses first 12 V entry. Edits return info, new devices launch AddNo3. Initial registration does not replay selection. Null q preserves saved fields on Next.",
+    "evidence": "WORKFLOWS.md, 4174e8 0000–00bb,01db–02ef, WORKFLOWS.md 1934c0 19256c 193420, WORKFLOWS.md 29b048 29b0f0 531468",
+    "ha_equivalent": "Staged app_catalog.py and app_options.py",
+    "implementation_gaps": "Require explicit valid scene on unmatched input.",
     "acceptance": "Trace lifecycle and input validation",
-    "status": "partial",
-    "uncertainties": "Verify linked resources and listener paths against the recorded scope"
+    "status": "verified",
+    "uncertainties": "Direct UI and callbacks resolved. Runtime HA behavior remains separate."
   },
   {
     "id": "activities-4",
@@ -143,13 +143,13 @@
     "dependencies": [
       "SOURCE"
     ],
-    "verified_behaviour": "Selector q changes visibility and selection for chemistry and custom modes. Next writes type, lead type, SOC type and serialized custom table into BatteryInfo. New device opens AddBattery. Editing returns info via result and finishes.",
-    "evidence": "WORKFLOWS.md, 418a4c 0014–0114,418f18,417e60",
-    "ha_equivalent": "Stage has profile encoding. Validate edit persistence and reset before migration.",
-    "implementation_gaps": "Stage has profile encoding. Validate edit persistence and reset before migration.",
+    "verified_behaviour": "Selector q changes visibility and selection for chemistry and custom modes. Next writes type, lead type, SOC type and serialized custom table into BatteryInfo. New device opens AddBattery. Editing returns info via result and finishes. New defaults 1,1,1. Only custom selections serialize a curve. Radio selection after listener registration determines displayed chemistry.",
+    "evidence": "WORKFLOWS.md, 418a4c 0014–0114,418f18,417e60, CONFIGURATION_REFERENCE.md 417b84 4180d0 418a4c, 4180d0 193964 18d230",
+    "ha_equivalent": "advanced_toolkit/app_profile.py",
+    "implementation_gaps": "CURVE-01 confirmed by curve_transition_probe.py",
     "acceptance": "Trace lifecycle and input validation",
-    "status": "partial",
-    "uncertainties": "Verify linked resources and listener paths against the recorded scope"
+    "status": "verified",
+    "uncertainties": "No open static UI question. Device profile support requires hardware evidence."
   },
   {
     "id": "activities-5",
@@ -157,13 +157,13 @@
     "dependencies": [
       "SOURCE"
     ],
-    "verified_behaviour": "Initializes day 1 at hour/minute/second zero, preselects sequence 1, disables export when no devices. Export iterates checked addresses and dispatches IO observable with main-thread results. Dismisses showing dialog on destruction.",
-    "evidence": "WORKFLOWS.md, 41ce34,41cff8,41d164",
-    "ha_equivalent": "Stage needs per-device selection, calendar boundaries, cancellation and export schema verification.",
-    "implementation_gaps": "Stage needs per-device selection, calendar boundaries, cancellation and export schema verification.",
+    "verified_behaviour": "Initializes day 1 at hour/minute/second zero, preselects sequence 1, disables export when no devices. Export iterates checked addresses and dispatches IO observable with main-thread results. Dismisses showing dialog on destruction. Exports history, crank, charge and travel by address and calendar month.",
+    "evidence": "WORKFLOWS.md, 41ce34,41cff8,41d164, WORKFLOWS.md 1b81a8 1b6d34 28b20c 2200c0",
+    "ha_equivalent": "Staged app_records.py report and advanced.py",
+    "implementation_gaps": "EXPORT-01 missing test families.",
     "acceptance": "Trace lifecycle and input validation",
-    "status": "partial",
-    "uncertainties": "Verify linked resources and listener paths against the recorded scope"
+    "status": "verified",
+    "uncertainties": "Direct UI and callbacks resolved. Runtime HA behavior remains separate."
   },
   {
     "id": "activities-6",
@@ -171,13 +171,13 @@
     "dependencies": [
       "SOURCE"
     ],
-    "verified_behaviour": "Single upgrade reads mac and saved version, subscribes to version/connection updates. Requires non-null Lnf with d true before calling e. Destroy clears work, calls cancellation and unregisters.",
-    "evidence": "WORKFLOWS.md, 41e5d8,41e82c,41ed9c,41e7ec",
+    "verified_behaviour": "Single upgrade reads mac and saved version, subscribes to version/connection updates. Requires non-null Lnf with d true before calling e. Destroy clears work, calls cancellation and unregisters. Offer path requires cached version at least 2.2 and active connection. Busy consumes touch.",
+    "evidence": "WORKFLOWS.md, 41e5d8,41e82c,41ed9c,41e7ec, 2ac124 2ac0b4 41eb34 41e56c",
     "ha_equivalent": "Hardware dependent. No installation requested in tests.",
     "implementation_gaps": "Hardware dependent. No installation requested in tests.",
     "acceptance": "Trace lifecycle and input validation",
     "status": "partial",
-    "uncertainties": "Trace file normalization and phase response validation at 22c3b4 and 18c34c. Physical verification separate."
+    "uncertainties": "Trace posted completion, failure and progress branches for Lnq1."
   },
   {
     "id": "activities-7",
@@ -899,13 +899,13 @@
     "dependencies": [
       "SOURCE"
     ],
-    "verified_behaviour": "Direct checkMac invocation at 41986c 0090 Delivered valid string 0 blocks, other fields and error callback proceed.",
-    "evidence": "experimental/beta14_audit/workflow_register.json#/api/0 and classes.dex 41986c 0090, WORKFLOWS.md 1947ac 1948e4 1947fc 419c0c 40b3f8",
-    "ha_equivalent": "Vendor service not reproduced; local functional adaptation where applicable",
-    "implementation_gaps": "HA local discovery omits vendor check",
+    "verified_behaviour": "Direct checkMac invocation at 41986c 0090 Delivered valid string 0 blocks, other fields and error callback proceed. Callback precedes application success check. Code 401 triggers session cleanup.",
+    "evidence": "experimental/beta14_audit/workflow_register.json#/api/0 and classes.dex 41986c 0090, WORKFLOWS.md 1947ac 1948e4 1947fc 419c0c 40b3f8, WORKFLOWS.md 1b2c08 1b2c54 1b2bb4",
+    "ha_equivalent": "Local config_flow.py omits account traffic",
+    "implementation_gaps": "Resolve request encoding and upstream error mapping.",
     "acceptance": "Trace callers and error fallback",
     "status": "partial",
-    "uncertainties": "Trace Lbd HTTP response routing and disposal."
+    "uncertainties": "Resolve request encoding and upstream error mapping."
   },
   {
     "id": "api-1",
@@ -1067,8 +1067,8 @@
     "dependencies": [
       "SOURCE"
     ],
-    "verified_behaviour": "Direct checkUpgrade invocation at 40967c 035d",
-    "evidence": "experimental/beta14_audit/workflow_register.json#/api/12 and classes.dex 40967c 035d",
+    "verified_behaviour": "Direct checkUpgrade invocation at 40967c 035d Presenter 2ac124 filters by connection and cached version ≥2.2. bm7plus omits flag.",
+    "evidence": "experimental/beta14_audit/workflow_register.json#/api/12 and classes.dex 40967c 035d, PROTOCOL_SPECIFICATION.md 2ac124 2ac0b4 41eb34",
     "ha_equivalent": "Vendor service not reproduced; local functional adaptation where applicable",
     "implementation_gaps": "Unreconciled",
     "acceptance": "Trace callers and error fallback",
@@ -1599,13 +1599,13 @@
     "dependencies": [
       "SOURCE"
     ],
-    "verified_behaviour": null,
-    "evidence": "experimental/beta14_audit/workflow_register.json#/existing_configuration_catalog/0",
-    "ha_equivalent": "Existing discovery / identity",
-    "implementation_gaps": "Unreconciled",
+    "verified_behaviour": "Manual entry validates twelve hex digits and checks local duplicates.",
+    "evidence": "experimental/beta14_audit/workflow_register.json#/existing_configuration_catalog/0, WORKFLOWS.md 41986c 40b3f8",
+    "ha_equivalent": "config_flow.py discovery",
+    "implementation_gaps": "Review manual HA adaptation",
     "acceptance": "Verify defaults, bounds, persistence and migration",
-    "status": "pending",
-    "uncertainties": "Pending direct DEX review of reachable branches and HA reconciliation"
+    "status": "partial",
+    "uncertainties": "Review manual HA adaptation"
   },
   {
     "id": "existing_configuration_catalog-1",
@@ -1613,13 +1613,13 @@
     "dependencies": [
       "SOURCE"
     ],
-    "verified_behaviour": null,
-    "evidence": "experimental/beta14_audit/workflow_register.json#/existing_configuration_catalog/1",
-    "ha_equivalent": "HA device name exists; parity UI absent",
-    "implementation_gaps": "Unreconciled",
+    "verified_behaviour": "Trimmed name up to 16, blank substitutes MAC.",
+    "evidence": "CONFIGURATION_REFERENCE.md activity_add_battery 416ae0 411f78 411ff8 40b01c 40b5c8",
+    "ha_equivalent": "staged app_records.py device_settings",
+    "implementation_gaps": "Check persistence through save callback and user reset",
     "acceptance": "Verify defaults, bounds, persistence and migration",
-    "status": "pending",
-    "uncertainties": "Pending direct DEX review of reachable branches and HA reconciliation"
+    "status": "partial",
+    "uncertainties": "Trace post-save reconciliation and existing entry migration"
   },
   {
     "id": "existing_configuration_catalog-2",
@@ -1627,13 +1627,13 @@
     "dependencies": [
       "SOURCE"
     ],
-    "verified_behaviour": null,
-    "evidence": "experimental/beta14_audit/workflow_register.json#/existing_configuration_catalog/2",
-    "ha_equivalent": "Numeric preview exists",
-    "implementation_gaps": "Unreconciled",
+    "verified_behaviour": "6 and 24 choose outer pages, otherwise middle 12 V.",
+    "evidence": "experimental/beta14_audit/workflow_register.json#/existing_configuration_catalog/2, WORKFLOWS.md 4174e8 19256c",
+    "ha_equivalent": "staged app_catalog.py and app_profile.py",
+    "implementation_gaps": "Check restoration on missing or unsupported combinations",
     "acceptance": "Verify defaults, bounds, persistence and migration",
-    "status": "pending",
-    "uncertainties": "Pending direct DEX review of reachable branches and HA reconciliation"
+    "status": "partial",
+    "uncertainties": "Check restoration on missing or unsupported combinations"
   },
   {
     "id": "existing_configuration_catalog-3",
@@ -1641,13 +1641,13 @@
     "dependencies": [
       "SOURCE"
     ],
-    "verified_behaviour": null,
-    "evidence": "experimental/beta14_audit/workflow_register.json#/existing_configuration_catalog/3",
-    "ha_equivalent": "Numeric preview exists; voltage-specific choices missing",
-    "implementation_gaps": "Unreconciled",
+    "verified_behaviour": "4, 5 and 5 choices by ascending nominal voltage.",
+    "evidence": "experimental/beta14_audit/workflow_register.json#/existing_configuration_catalog/3, WORKFLOWS.md 4174e8 19256c",
+    "ha_equivalent": "staged app_catalog.py and app_profile.py",
+    "implementation_gaps": "Check restoration on missing or unsupported combinations",
     "acceptance": "Verify defaults, bounds, persistence and migration",
-    "status": "pending",
-    "uncertainties": "Pending direct DEX review of reachable branches and HA reconciliation"
+    "status": "partial",
+    "uncertainties": "Check restoration on missing or unsupported combinations"
   },
   {
     "id": "existing_configuration_catalog-4",
@@ -1655,13 +1655,13 @@
     "dependencies": [
       "SOURCE"
     ],
-    "verified_behaviour": null,
-    "evidence": "experimental/beta14_audit/workflow_register.json#/existing_configuration_catalog/4",
-    "ha_equivalent": "Numeric preview exists; labels missing",
-    "implementation_gaps": "Unreconciled",
+    "verified_behaviour": "Lead 1 or lithium 2, new defaults to 1.",
+    "evidence": "experimental/beta14_audit/workflow_register.json#/existing_configuration_catalog/4, CONFIGURATION_REFERENCE.md 4180d0 418a4c 40b01c 40b5c8 1c730c 2acec0 417e60",
+    "ha_equivalent": "staged app_catalog.py and app_profile.py",
+    "implementation_gaps": "Firmware eligibility and saved curve migration remain separate from selector parity",
     "acceptance": "Verify defaults, bounds, persistence and migration",
-    "status": "pending",
-    "uncertainties": "Pending direct DEX review of reachable branches and HA reconciliation"
+    "status": "verified",
+    "uncertainties": "No unresolved static behavior within selector scope"
   },
   {
     "id": "existing_configuration_catalog-5",
@@ -1669,13 +1669,13 @@
     "dependencies": [
       "SOURCE"
     ],
-    "verified_behaviour": null,
-    "evidence": "experimental/beta14_audit/workflow_register.json#/existing_configuration_catalog/5",
-    "ha_equivalent": "Numeric preview exists; validation missing",
-    "implementation_gaps": "Unreconciled",
+    "verified_behaviour": "Lead regular/AGM/custom 1/2/3, lithium regular/custom 1/2.",
+    "evidence": "experimental/beta14_audit/workflow_register.json#/existing_configuration_catalog/5, CONFIGURATION_REFERENCE.md 4180d0 418a4c 40b01c 40b5c8 1c730c 2acec0 417e60",
+    "ha_equivalent": "staged app_catalog.py and app_profile.py",
+    "implementation_gaps": "Firmware eligibility and saved curve migration remain separate from selector parity",
     "acceptance": "Verify defaults, bounds, persistence and migration",
-    "status": "pending",
-    "uncertainties": "Pending direct DEX review of reachable branches and HA reconciliation"
+    "status": "verified",
+    "uncertainties": "No unresolved static behavior within selector scope"
   },
   {
     "id": "existing_configuration_catalog-6",
@@ -1683,13 +1683,13 @@
     "dependencies": [
       "SOURCE"
     ],
-    "verified_behaviour": null,
-    "evidence": "experimental/beta14_audit/workflow_register.json#/existing_configuration_catalog/6",
-    "ha_equivalent": "Numeric preview exists; labels missing",
-    "implementation_gaps": "Unreconciled",
+    "verified_behaviour": "Custom ways 1/2, other modes save 1.",
+    "evidence": "experimental/beta14_audit/workflow_register.json#/existing_configuration_catalog/6, CONFIGURATION_REFERENCE.md 4180d0 418a4c 40b01c 40b5c8 1c730c 2acec0 417e60",
+    "ha_equivalent": "staged app_catalog.py and app_profile.py",
+    "implementation_gaps": "Firmware eligibility and saved curve migration remain separate from selector parity",
     "acceptance": "Verify defaults, bounds, persistence and migration",
-    "status": "pending",
-    "uncertainties": "Pending direct DEX review of reachable branches and HA reconciliation"
+    "status": "verified",
+    "uncertainties": "No unresolved static behavior within selector scope"
   },
   {
     "id": "existing_configuration_catalog-7",
@@ -1697,13 +1697,13 @@
     "dependencies": [
       "SOURCE"
     ],
-    "verified_behaviour": null,
-    "evidence": "experimental/beta14_audit/workflow_register.json#/existing_configuration_catalog/7",
-    "ha_equivalent": "Local curve preview and persistence implemented; voltage-specific limits not applied",
-    "implementation_gaps": "Unreconciled",
+    "verified_behaviour": "Eleven descending points edited by 0.01 within voltage-specific bounds.",
+    "evidence": "experimental/beta14_audit/workflow_register.json#/existing_configuration_catalog/7, CONFIGURATION_REFERENCE.md 4180d0 418a4c 40b01c 40b5c8 1c730c 2acec0 417e60",
+    "ha_equivalent": "staged app_catalog.py and app_profile.py",
+    "implementation_gaps": "Firmware eligibility and saved curve migration remain separate from selector parity",
     "acceptance": "Verify defaults, bounds, persistence and migration",
-    "status": "pending",
-    "uncertainties": "Pending direct DEX review of reachable branches and HA reconciliation"
+    "status": "partial",
+    "uncertainties": "Firmware eligibility and saved curve migration remain separate from selector parity"
   },
   {
     "id": "existing_configuration_catalog-8",
@@ -1711,13 +1711,13 @@
     "dependencies": [
       "SOURCE"
     ],
-    "verified_behaviour": null,
-    "evidence": "experimental/beta14_audit/workflow_register.json#/existing_configuration_catalog/8",
-    "ha_equivalent": "Local reset implemented",
-    "implementation_gaps": "Unreconciled",
+    "verified_behaviour": "Reset replaces adapter contents from nominal defaults.",
+    "evidence": "experimental/beta14_audit/workflow_register.json#/existing_configuration_catalog/8, CONFIGURATION_REFERENCE.md 4180d0 418a4c 40b01c 40b5c8 1c730c 2acec0 417e60",
+    "ha_equivalent": "staged app_catalog.py and app_profile.py",
+    "implementation_gaps": "Firmware eligibility and saved curve migration remain separate from selector parity",
     "acceptance": "Verify defaults, bounds, persistence and migration",
-    "status": "pending",
-    "uncertainties": "Pending direct DEX review of reachable branches and HA reconciliation"
+    "status": "partial",
+    "uncertainties": "Firmware eligibility and saved curve migration remain separate from selector parity"
   },
   {
     "id": "existing_configuration_catalog-9",
@@ -1725,13 +1725,13 @@
     "dependencies": [
       "SOURCE"
     ],
-    "verified_behaviour": null,
-    "evidence": "experimental/beta14_audit/workflow_register.json#/existing_configuration_catalog/9",
-    "ha_equivalent": "Not in local app-profile model",
-    "implementation_gaps": "Unreconciled",
+    "verified_behaviour": "Price decimal length 8, blank skips update, null getter 0.0.",
+    "evidence": "CONFIGURATION_REFERENCE.md activity_add_battery 416ae0 411f78 411ff8 40b01c 40b5c8",
+    "ha_equivalent": "staged app_records.py device_settings",
+    "implementation_gaps": "Check persistence through save callback and user reset",
     "acceptance": "Verify defaults, bounds, persistence and migration",
-    "status": "pending",
-    "uncertainties": "Pending direct DEX review of reachable branches and HA reconciliation"
+    "status": "partial",
+    "uncertainties": "Trace post-save reconciliation and existing entry migration"
   },
   {
     "id": "existing_configuration_catalog-10",
@@ -1739,13 +1739,13 @@
     "dependencies": [
       "SOURCE"
     ],
-    "verified_behaviour": null,
-    "evidence": "experimental/beta14_audit/workflow_register.json#/existing_configuration_catalog/10",
-    "ha_equivalent": "Not in local app-profile model",
-    "implementation_gaps": "Unreconciled",
+    "verified_behaviour": "Consumption decimal length 8, blank skips update, null getter 0.0.",
+    "evidence": "CONFIGURATION_REFERENCE.md activity_add_battery 416ae0 411f78 411ff8 40b01c 40b5c8",
+    "ha_equivalent": "staged app_records.py device_settings",
+    "implementation_gaps": "Check persistence through save callback and user reset",
     "acceptance": "Verify defaults, bounds, persistence and migration",
-    "status": "pending",
-    "uncertainties": "Pending direct DEX review of reachable branches and HA reconciliation"
+    "status": "partial",
+    "uncertainties": "Trace post-save reconciliation and existing entry migration"
   },
   {
     "id": "existing_configuration_catalog-11",
@@ -1753,13 +1753,13 @@
     "dependencies": [
       "SOURCE"
     ],
-    "verified_behaviour": null,
-    "evidence": "experimental/beta14_audit/workflow_register.json#/existing_configuration_catalog/11",
-    "ha_equivalent": "HA registry/dashboard ordering",
-    "implementation_gaps": "Unreconciled",
+    "verified_behaviour": "Sequence >4 becomes zero, transmitted as string.",
+    "evidence": "CONFIGURATION_REFERENCE.md activity_add_battery 416ae0 411f78 411ff8 40b01c 40b5c8",
+    "ha_equivalent": "HA device registry",
+    "implementation_gaps": "Check persistence through save callback and user reset",
     "acceptance": "Verify defaults, bounds, persistence and migration",
-    "status": "pending",
-    "uncertainties": "Pending direct DEX review of reachable branches and HA reconciliation"
+    "status": "partial",
+    "uncertainties": "Trace post-save reconciliation and existing entry migration"
   },
   {
     "id": "existing_configuration_catalog-12",

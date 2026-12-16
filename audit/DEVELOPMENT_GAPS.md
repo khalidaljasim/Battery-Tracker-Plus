@@ -31,3 +31,8 @@ ID | Requirement | Dependency or constraint
 - Profile defaults match source. Keep unverified hardware write semantics distinct from successful local encoding.
 - Check charge and crank eligibility on both controls and backend. Reject stored energy and 6 V for those test workflows without disabling monitoring. Verify missing/unknown profile behavior.
 - Numeric comparison intentionally avoids case-sensitive mismatch for A–E profiles. Require known device, validated payload and matching saved configuration.
+
+### Corrections from callback and export traces
+
+- CURVE-01. Staged app_options.py bypasses the curve form for regular profiles. manager.py 658–684 forwards the prior settings with reset default false. app_profile.py then carries the old curve into a standard profile on unchanged voltage. Reconcile by clearing the active curve on standard save and preserving any migration backup independently. Confirm no settings loss on cancelled preview. See curve_transition_probe.py.
+- EXPORT-01. advanced.py 601–622 and advanced_toolkit/app_records.py report restrict export to history and journeys. Include crank and charge records and preserve timestamp provenance. Use synthetic fixtures for sensitive fields. Confirm device isolation, calendar boundaries and pagination. See WORKFLOWS.md.

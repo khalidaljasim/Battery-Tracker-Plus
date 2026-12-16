@@ -69,3 +69,21 @@ BatteryInfo.getList 4122f0 uses getDefaultList for empty or literal [] socVoltag
 The compiled IntervalTime and NotifyIntervalTimes arrays (7f030001/2) both contain 1, 3, 6, 9, 12, 24 hours. Index 3 means nine hours. Keep the two selectors distinct. The alarm duration grid and clock wheels below have different units. See WORKFLOWS.md fragments 1, 2 and 7 for initial values and validation.
 
 The three language arrays (7f030009/a/b) align at 19 entries across observed configurations. Codes are sys, en, es, fr, de, ru, it, ar, pl, fi, pt, nb, cs, ko, ja, vi, zh-cn, zh-hk, zh-tw. Lqe0.o 223b6c uses simplified Chinese, zh-Hant-HK and traditional Chinese respectively for the final three codes. System and unsupported selections fall through to system resources at 00f9. HA uses its own locale selection.
+
+## D03–D09 control evidence
+
+See WORKFLOWS.md for the voltage and scene selector. 417b84 and 18dd48 bind d to li_battery, o to qian_battery, i/t to their containers, m/f to regular/custom lithium and x/b/q to regular/AGM/custom lead. 411e54 returns 0 on absent firmware, otherwise parses Float without a local catch. 4180d0 compares a widened float to 1.7, so "1.10" is parsed numerically as 1.1. The initial visibility branch alone cannot establish firmware capability. 193964 also changes containers on radio selection.
+
+4180d0 0110–01bc initializes new devices to (type,leadType,socType) = (1,1,1), restoring the three fields and list on edit. 418a4c 0007–00d6 encodes regular lead (1,1,1), AGM (1,2,1), custom lead (1,3,1 or 2), regular lithium (2,1,1) and custom lithium (2,2,1 or 2). Only custom paths serialize adapter contents. The others pass null to setSocVoltages. 40b01c persists the profile. 40b5c8 reads type, lead and SOC, then nominal voltage before curve and scene. See STORAGE.md for migration defaults.
+
+193cc4 initializes adapter time to zero. In 193b08 DOWN schedules a 1000 ms initial delay then repeats at 100 ms. Both UP and CANCEL dispose the interval and can apply a single edit if at least 500 ms have elapsed since the stored timestamp. That timestamp is written in this release path, so the comparison does not measure press duration. 193a9c dispatches repeats. 1c730c and 2acec0 register the disposable, and when first_tip_edit_parameter is false dispose it, invoke the tip and return without editing. 1938e4 acknowledges the tip.
+
+Subsequent edits add or subtract decimal 0.01, converting back to float. Increment at index zero checks the nominal upper bound before arithmetic. Decrement at the last index checks the lower bound. Other increments require strict separation from the previous value and decrements from the next. No general sanitization of arbitrary imported curves follows from these controls. 418a4c 0169–0183 resets the relevant adapter via 417e60. Its constants independently match the default list at 4120bc.
+
+### Visibility after restore
+
+Binary activity_add_no_3 XML places both chemistry buttons directly under type_rg, neither initially checked. The lead container starts visible, lithium hidden. Both custom groups and voltage containers start hidden and both first methods checked. After the firmware-dependent setup, 4180d0 00fd–0104 attaches 193964. Setting d then o at 01bc–01d5 triggers container updates on changed selection, showing lithium for type 2 or lead for type 1. The subtype restore at 01e4–02b5 can also expose custom controls. The change_type post at 0460–046d targets 18d230 0448 onward for scroll positioning. Therefore the initial 1.7 check is not a universal ban on chemistry selection or proof of tracker support.
+
+### Device form
+
+In activity_add_battery the nickname limit is 16, price and consumption use decimal input 0x2002 with length 8. 416ae0 0011–0077 trims all three, substitutes the MAC for blank name, resets sequence >4 to zero and updates each numeric field only if nonempty. A blank edit therefore need not clear a previous value. 411f78 and 411ff8 return string 0.0 only on null. 40b01c writes name, price and consumption, 40b5c8 restores them. Both add and edit paths serialize sequence as a string (0129 and 01ee).

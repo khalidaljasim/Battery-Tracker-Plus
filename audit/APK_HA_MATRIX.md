@@ -27,3 +27,15 @@ Staged advanced_toolkit/notifications.py abnormal incorrectly excludes both 6 an
 Manual checkMac is not applicable to local discovery. config_flow.py 296–320 and 353–388 reject duplicate unique IDs. Preserve this without vendor calls or a claim of vendor approval. Android also proceeds on the error callback described in WORKFLOWS.md.
 
 Test storage is partial in the private candidate. advanced_toolkit/result_archive.py 55–85 keys crank by raw device timestamp when available plus payload digest, otherwise reception time plus digest, including charge. Unlike STORAGE.md rows 0–1 this can retain corrected payloads for one time. Decide how to expose a single current result while preserving capture evidence. Check per-entry isolation outside the key. Historical display in advanced_toolkit/history_view.py uses rows and pagination. Reconcile sparse slots and missing-value semantics separately from the Android chart widget. No direct transfer of Android serialized objects or GPS records.
+
+### Profile editing and vendor session loss
+
+Staged advanced_toolkit/app_catalog.py validate_profile and validate_curve match the offered numeric combinations and tested input boundaries. app_profile.py profile_settings retains stored_curve_v on the same voltage when no reset or explicit curve is supplied. AddNo3 Next clears the curve on regular or AGM selection. Compare the actual HA caller on custom → regular → custom before deciding whether to retain a separately labeled draft. A saved preview cannot demonstrate the tracker applied it. Firmware gating still requires reconciliation.
+
+The account cleanup in WORKFLOWS.md is inapplicable to HA local discovery. Preserve user settings and history across service errors, including code 401. No Android account replication.
+
+The staged curve retention difference above is reproduced in all three standard transitions (CURVE-01). This is incorrect for an active Android-style profile. Do not silently overwrite existing user data during migration.
+
+ShareActivity is partial (EXPORT-01). Per-entry JSON/CSV and an exclusive upper midnight in a chosen timezone are reasonable HA adaptations. The chooser is Android-specific. The staged report omits both battery test families and does not lock a pagination snapshot. Preserve explicit opt-in for sensitive trip fields.
+
+Staged app_records.py device_settings uses trimmed Python string length 16 and allows an empty name. Keep the HA registry name fallback rather than exposing a hardware identifier. Eight-character nonnegative numeric validation is stricter than Android input filtering. Explicit blank values become unknown and omitted updates preserve prior values. Keep costs unknown when inputs are missing. Test supplementary Unicode, empty versus omitted, zero, currency changes and stale numeric data after switching fuel units.

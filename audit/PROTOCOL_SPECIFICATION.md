@@ -57,3 +57,9 @@ Lnf.e 1c24c4 stores Ltg0 in q and r, starts phase 1 and submits a 20-byte reques
 In phase 3 a nonzero first byte goes to failure callback. Zero submits the final frame at 00b7 and proceeds to success without checking the returned byte count. The app then attempts to delete the local regular file. This cannot certify installed firmware. Do not reproduce unchecked success or deletion in HA. File normalization and verification details still require review.
 
 The three manual charge steps in WORKFLOWS.md rows 9–11 use an immediate Rx tick then one per second, taking seven. 1c2734 computes 6 minus tick. At zero 293394 uses tags 0/1/2 to advance or finish without an intermediate acknowledgement prerequisite. UI progression is insufficient evidence of a successful device test.
+
+### Firmware offer versus transfer
+
+41e82c routes address-matched events 6 (refresh connection) and 7 (version, ignored during active transfer). Luu1.c 2ac124 requires a connected entry, a cached VersionBean and version ≥ float32 2.2 before requesting checkUpgrade. Case-insensitive bm7plus passes a null character argument, others use the saved flag. 2ac0b4 forwards a non-null UpgradeBean to d. This is a distinct presenter path from BleService 40967c.
+
+41eb34 checks connection again. Disconnected state uses the stored version display. Connected state sets the offer view. File type hex enables each radio according to the corresponding V1.7 or V1.8 file's existence in the external Documents Update folder. Other types disable both. File existence alone does not establish compatibility. 41ed9c rechecks the Lnf handle and d, submits the file with Lnq1, then sets busy. While busy 41e56c consumes touch and shows a toast. 29d624 and 29d5bc call Lnf.c then post UI work, 29d5f4 posts progress work. Trace posted branches before assigning success or retry. No requests or writes were made.

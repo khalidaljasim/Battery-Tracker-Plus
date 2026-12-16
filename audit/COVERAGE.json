@@ -34,15 +34,18 @@
     "activities-0",
     "activities-1",
     "activities-2",
-    "activities-9",
-    "activities-10",
-    "activities-11",
-    "activities-22"
-  ],
-  "partial_tasks": [
     "activities-3",
     "activities-4",
     "activities-5",
+    "activities-9",
+    "activities-10",
+    "activities-11",
+    "activities-22",
+    "existing_configuration_catalog-4",
+    "existing_configuration_catalog-5",
+    "existing_configuration_catalog-6"
+  ],
+  "partial_tasks": [
     "activities-6",
     "activities-7",
     "activities-8",
@@ -108,6 +111,15 @@
     "protocol-9",
     "protocol-10",
     "protocol-11",
-    "protocol-12"
+    "protocol-12",
+    "existing_configuration_catalog-0",
+    "existing_configuration_catalog-1",
+    "existing_configuration_catalog-2",
+    "existing_configuration_catalog-3",
+    "existing_configuration_catalog-7",
+    "existing_configuration_catalog-8",
+    "existing_configuration_catalog-9",
+    "existing_configuration_catalog-10",
+    "existing_configuration_catalog-11"
   ]
 }
