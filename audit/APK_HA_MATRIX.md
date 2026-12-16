@@ -41,3 +41,9 @@ ShareActivity is partial (EXPORT-01). Per-entry JSON/CSV and an exclusive upper 
 Staged app_records.py device_settings uses trimmed Python string length 16 and allows an empty name. Keep the HA registry name fallback rather than exposing a hardware identifier. Eight-character nonnegative numeric validation is stricter than Android input filtering. Explicit blank values become unknown and omitted updates preserve prior values. Keep costs unknown when inputs are missing. Test supplementary Unicode, empty versus omitted, zero, currency changes and stale numeric data after switching fuel units.
 
 Firmware controls for one or four slots are hardware dependent. The Android back handler and fixed slot layout are inapplicable. Keep any reported version distinct from an offered version and from the UI success cache. No automatic download, transfer or maintenance command in HA.
+
+### Local equivalents and exclusions
+
+See VENDOR_WORKFLOWS.md. Account feedback, photo uploads, clipboard export, device and nearby scan lists, vendor log transfer, remote session cleanup and upload acknowledgement are Android or vendor services. They are inapplicable to local HA operation. No automatic outbound diagnostic transfer. An HA diagnostic export must exclude addresses, photos, location and free text. Local configuration saves must succeed independently of these APIs. Keep removals local to the intended entry.
+
+Daily status is partial. Staged advanced_toolkit/history_view.py classify uses a low-voltage predicate and aggregate_flags treats missing data as unknown. Preserve both semantics for warnings. They cannot stand in for the Android daily export field (DAY-01). Staged advanced_toolkit/parking.py and manager.py _parking_loop implement duration, restoration and advance notice. Expiry delivery differs (PARK-01). HA per-entry state can intentionally avoid the Android vendor round trip and shared request-code-zero alarm. Keep timer delivery local and opt-in.

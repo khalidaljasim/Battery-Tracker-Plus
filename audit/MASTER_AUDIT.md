@@ -51,3 +51,7 @@ Event | PC | Effect
 47 | 0236 | Direct string argument to b.
 
 At disconnect 03fd–0427 the device is removed from Lyh0.b and both power alarm times set to current time. The service upload helpers 40a1b8, 40a360, 40a554, 40a800 and 40a9c0 call uploadCharge, uploadCrank, uploadHistory, uploadSync and uploadTrip respectively. Keep these separate from event 29. Offline persistence and upload success must not be conflated.
+
+## Feedback, uploads and clocks
+
+[VENDOR_WORKFLOWS.md](VENDOR_WORKFLOWS.md) covers delivered feedback, diagnostic collection, account writes and queue callbacks. See ALGORITHM_REFERENCE.md for daily upload flags and CONFIGURATION_REFERENCE.md U05 for the corrected expiry semantics. Direct evidence takes precedence over previous UI labels. The absence of a call in the inherited linked sample does not establish that a declared API is unreachable.

@@ -39,16 +39,20 @@
     "activities-5",
     "activities-6",
     "activities-7",
+    "activities-8",
     "activities-9",
     "activities-10",
     "activities-11",
     "activities-22",
+    "fragments-1",
+    "fragments-2",
+    "api-32",
+    "api-35",
     "existing_configuration_catalog-4",
     "existing_configuration_catalog-5",
     "existing_configuration_catalog-6"
   ],
   "partial_tasks": [
-    "activities-8",
     "activities-12",
     "activities-13",
     "activities-14",
@@ -64,8 +68,6 @@
     "activities-25",
     "activities-26",
     "fragments-0",
-    "fragments-1",
-    "fragments-2",
     "fragments-4",
     "fragments-5",
     "fragments-6",
@@ -92,6 +94,8 @@
     "database-9",
     "database-10",
     "api-0",
+    "api-5",
+    "api-6",
     "api-12",
     "api-19",
     "api-20",
@@ -99,6 +103,7 @@
     "api-25",
     "api-29",
     "api-34",
+    "api-36",
     "protocol-0",
     "protocol-1",
     "protocol-2",
@@ -120,6 +125,7 @@
     "existing_configuration_catalog-8",
     "existing_configuration_catalog-9",
     "existing_configuration_catalog-10",
-    "existing_configuration_catalog-11"
+    "existing_configuration_catalog-11",
+    "existing_configuration_catalog-39"
   ]
 }

@@ -43,7 +43,7 @@ U01 | Export Data — date | Date selection | Unknown | activity_share.xml; Shar
 U02 | Export Data — device | Device selection | Unknown | activity_share.xml; ShareActivity
 U03 | History chart interval | [1, 3, 5] | Unknown | array/days_select 0x7f030007
 U04 | Chart series / device selection | Voltage, SoC, temperature; up to four visible device checkbox slots | Unknown | single_select_chart.xml; fragment_battery_much.xml
-U05 | Parking timer | Hour/minute picker; minimum 10 min; reminder when 10 min remain | N/A | search_alarm_alarm.xml; fragment_alarm2.xml; strings min_time_alarm / alarm_dialog_tips
+U05 | Parking timer | Presets or 10–1439 minutes, exact alarm at expiry | No active timer inferred | See U05 correction below
 U06 | Firmware Update | Select eligible device and offered firmware | N/A | fragment_setting.xml; UpgradeActivity; UpgradeSingleActivity
 U07 | Privacy/location/Bluetooth permissions | User consent and OS controls | N/A | L c80.onClick 0x2123ac; permission_*_tips.xml
 U08 | First-use and firmware-prompt flags | App remembers acknowledgements/timing | N/A | AddNoActivity.l; Leg.e; Lwu1.e; Lf4.onClick; Lqe.onClick
@@ -87,3 +87,9 @@ Binary activity_add_no_3 XML places both chemistry buttons directly under type_r
 ### Device form
 
 In activity_add_battery the nickname limit is 16, price and consumption use decimal input 0x2002 with length 8. 416ae0 0011–0077 trims all three, substitutes the MAC for blank name, resets sequence >4 to zero and updates each numeric field only if nonempty. A blank edit therefore need not clear a previous value. 411f78 and 411ff8 return string 0.0 only on null. 40b01c writes name, price and consumption, 40b5c8 restores them. Both add and edit paths serialize sequence as a string (0129 and 01ee).
+
+### U05 correction from the alarm call site
+
+The earlier description of a ten-minute advance reminder came from text. 195808 offers the eight presets in WORKFLOWS.md. 195a5c supplies the duration wheels. 195c28 uses selected preset seconds (zero if none) or hours × 3600 plus minutes × 60, then dismisses. 2865c4 rejects durations below 600 seconds. It submits switch 1 and now + seconds × 1000 to uploadParkClock. 28669c submits 0 and timestamp 0 for cancellation.
+
+288164 stores that same timestamp. 288188 returns on unsuccessful response. Success updates the ParkBean. 414034 and 414094 pass the timestamp unchanged. 413e44 requires switch string 1 and strictly future time. Inactive state cancels the alarm and disposes the countdown. Active state uses 288078 and 195ff0 for immediate then one-second countdown ticks, with 196090 completion. 288188 PC 0090 or 00b5 calls setExact type 0 at expiry. From API 31, 1a39b4 checks exact alarm access and denial opens system settings. 406e5c uses alarm_notify and time_up. No ten-minute subtraction occurs on this path.

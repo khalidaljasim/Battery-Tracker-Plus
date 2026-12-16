@@ -199,13 +199,13 @@
     "dependencies": [
       "SOURCE"
     ],
-    "verified_behaviour": "Submission checks trimmed content and email, handles categories and diagnosis prompt. Result handler takes images. Scan callback checks CONNECT, deduplicates devices and collects name/address/RSSI. Teardown removes callbacks and checks SCAN before stopping.",
-    "evidence": "WORKFLOWS.md, 41c7a4,41c768,41cad4,41ca58",
-    "ha_equivalent": "Vendor feedback not applicable by default. Only user-requested redacted diagnostics.",
-    "implementation_gaps": "Vendor feedback not applicable by default. Only user-requested redacted diagnostics.",
+    "verified_behaviour": "Submission checks trimmed content and email, handles categories and diagnosis prompt. Result handler takes images. Scan callback checks CONNECT, deduplicates devices and collects name/address/RSSI. Teardown removes callbacks and checks SCAN before stopping. Category 2 can offer a diagnostic report. Feedback accepts optional photos. Success posts 29 and finishes.",
+    "evidence": "WORKFLOWS.md, 41c7a4,41c768,41cad4,41ca58, VENDOR_WORKFLOWS.md 41c7a4 186850 1c1024 1b89fc 211400 1c3978",
+    "ha_equivalent": "Vendor service inapplicable to local HA",
+    "implementation_gaps": "No automatic outbound transfer. Keep configuration and diagnostics local.",
     "acceptance": "Trace lifecycle and input validation",
-    "status": "partial",
-    "uncertainties": "Verify linked resources and listener paths against the recorded scope"
+    "status": "verified",
+    "uncertainties": "No open static question within the stated scope. Remote behavior not tested."
   },
   {
     "id": "activities-9",
@@ -479,13 +479,13 @@
     "dependencies": [
       "SOURCE"
     ],
-    "verified_behaviour": "Two-column grid offers 1800 (selected), 2700, 3600, 7200, 10800, 14400, 21600 and 28800 seconds.",
-    "evidence": "WORKFLOWS.md 195808",
-    "ha_equivalent": "Compare production and staged candidates",
-    "implementation_gaps": "Trace alarm scheduling and cancellation before exposing durations.",
+    "verified_behaviour": "Two-column grid offers 1800 (selected), 2700, 3600, 7200, 10800, 14400, 21600 and 28800 seconds. Minimum 600 seconds. Success schedules expiry at the unchanged end timestamp. Cancellation uses switch and timestamp zero.",
+    "evidence": "WORKFLOWS.md 195808, CONFIGURATION_REFERENCE.md 195c28 2865c4 28669c 288188 406e5c",
+    "ha_equivalent": "Staged parking.py and manager.py _parking_loop",
+    "implementation_gaps": "PARK-01 advance reminder only.",
     "acceptance": "Resolve listeners and backing state",
-    "status": "partial",
-    "uncertainties": "Trace alarm scheduling and cancellation before exposing durations."
+    "status": "verified",
+    "uncertainties": "No open static question within the stated scope. Remote behavior not tested."
   },
   {
     "id": "fragments-2",
@@ -493,13 +493,13 @@
     "dependencies": [
       "SOURCE"
     ],
-    "verified_behaviour": "Clock wheels use padded hours 00–23 and minutes 00–59 with listeners.",
-    "evidence": "WORKFLOWS.md 195a5c",
-    "ha_equivalent": "Compare production and staged candidates",
-    "implementation_gaps": "Check next-day rollover and storage.",
+    "verified_behaviour": "Clock wheels use padded hours 00–23 and minutes 00–59 with listeners. Minimum 600 seconds. Success schedules expiry at the unchanged end timestamp. Cancellation uses switch and timestamp zero.",
+    "evidence": "WORKFLOWS.md 195a5c, CONFIGURATION_REFERENCE.md 195c28 2865c4 28669c 288188 406e5c",
+    "ha_equivalent": "Staged parking.py and manager.py _parking_loop",
+    "implementation_gaps": "PARK-01 advance reminder only.",
     "acceptance": "Resolve listeners and backing state",
-    "status": "partial",
-    "uncertainties": "Check next-day rollover and storage."
+    "status": "verified",
+    "uncertainties": "No open static question within the stated scope. Remote behavior not tested."
   },
   {
     "id": "fragments-3",
@@ -801,13 +801,13 @@
     "dependencies": [
       "SOURCE"
     ],
-    "verified_behaviour": "Replace by MAC and time. Status 1 reads as uploaded, 0 selected for upload.",
-    "evidence": "STORAGE.md 40ac14 40d848,40d9ac,40da24,40daf4,40db68,40d8a4",
-    "ha_equivalent": "Compare production and staged candidates",
-    "implementation_gaps": "G14-14: local pending evidence, not cloud upload",
+    "verified_behaviour": "Replace by MAC and time. Status 1 reads as uploaded, 0 selected for upload. Upload computes independent daily voltage ≥ cutoff and temperature >100 flags.",
+    "evidence": "STORAGE.md 40ac14 40d848,40d9ac,40da24,40daf4,40db68,40d8a4, ALGORITHM_REFERENCE.md 40a554 1c6644 413594 4135bc 2af9a4",
+    "ha_equivalent": "Staged history_view.py",
+    "implementation_gaps": "DAY-01 warning polarity differs.",
     "acceptance": "Verify inserts, retention, conflicts and deletion",
     "status": "partial",
-    "uncertainties": "Distinguish server acknowledgement from local HA history sync."
+    "uncertainties": "Trace deletion scope and calendar display consumers."
   },
   {
     "id": "database-5",
@@ -815,13 +815,13 @@
     "dependencies": [
       "SOURCE"
     ],
-    "verified_behaviour": "Replace by MAC and timeline. Day and inclusive range ascending on text timeline. Latest casts to LONG. Month walks calendar days.",
-    "evidence": "STORAGE.md 40ac14 40d104,40d388,40d43c,40d4b0,40d5a8,40d68c,40d710,40d1c0",
-    "ha_equivalent": "Compare production and staged candidates",
-    "implementation_gaps": "G14-06/10/13/14: measurement archive and time provenance",
+    "verified_behaviour": "Replace by MAC and timeline. Day and inclusive range ascending on text timeline. Latest casts to LONG. Month walks calendar days. Upload computes independent daily voltage ≥ cutoff and temperature >100 flags.",
+    "evidence": "STORAGE.md 40ac14 40d104,40d388,40d43c,40d4b0,40d5a8,40d68c,40d710,40d1c0, ALGORITHM_REFERENCE.md 40a554 1c6644 413594 4135bc 2af9a4",
+    "ha_equivalent": "Staged history_view.py",
+    "implementation_gaps": "DAY-01 warning polarity differs.",
     "acceptance": "Verify inserts, retention, conflicts and deletion",
     "status": "partial",
-    "uncertainties": "Test sparse history, time shifts and endpoint handling."
+    "uncertainties": "Trace deletion scope and calendar display consumers."
   },
   {
     "id": "database-6",
@@ -871,13 +871,13 @@
     "dependencies": [
       "SOURCE"
     ],
-    "verified_behaviour": "Replace per MAC and day with temperature and voltage status. Calendar query selects by date then filters devices.",
-    "evidence": "STORAGE.md 40ac14 40e290,40e454,40e570,40e1a4",
-    "ha_equivalent": "Compare production and staged candidates",
-    "implementation_gaps": "G14-13: historical daily warnings",
+    "verified_behaviour": "Replace per MAC and day with temperature and voltage status. Calendar query selects by date then filters devices. Upload computes independent daily voltage ≥ cutoff and temperature >100 flags.",
+    "evidence": "STORAGE.md 40ac14 40e290,40e454,40e570,40e1a4, ALGORITHM_REFERENCE.md 40a554 1c6644 413594 4135bc 2af9a4",
+    "ha_equivalent": "Staged history_view.py",
+    "implementation_gaps": "DAY-01 warning polarity differs.",
     "acceptance": "Verify inserts, retention, conflicts and deletion",
     "status": "partial",
-    "uncertainties": "Verify extrema flags across missing days."
+    "uncertainties": "Trace deletion scope and calendar display consumers."
   },
   {
     "id": "database-10",
@@ -969,13 +969,13 @@
     "dependencies": [
       "SOURCE"
     ],
-    "verified_behaviour": null,
-    "evidence": "experimental/beta14_audit/workflow_register.json#/api/5",
-    "ha_equivalent": "Vendor service not reproduced; local functional adaptation where applicable",
-    "implementation_gaps": "Unreconciled",
+    "verified_behaviour": "Assigns sequence 1 when local DAO empty. Both response and error paths include local writes.",
+    "evidence": "experimental/beta14_audit/workflow_register.json#/api/5, VENDOR_WORKFLOWS.md 416ae0 192e50 192c68",
+    "ha_equivalent": "Vendor service inapplicable to local HA",
+    "implementation_gaps": "Preserve local state independently of account services.",
     "acceptance": "Trace callers and error fallback",
-    "status": "pending",
-    "uncertainties": "Pending direct DEX review of reachable branches and HA reconciliation"
+    "status": "partial",
+    "uncertainties": "Verify field serialization and cross-screen reconciliation."
   },
   {
     "id": "api-6",
@@ -983,13 +983,13 @@
     "dependencies": [
       "SOURCE"
     ],
-    "verified_behaviour": null,
-    "evidence": "experimental/beta14_audit/workflow_register.json#/api/6",
-    "ha_equivalent": "Vendor service not reproduced; local functional adaptation where applicable",
-    "implementation_gaps": "Unreconciled",
+    "verified_behaviour": "Posts events 26 and 30 after local write. Both response and error paths include local writes.",
+    "evidence": "experimental/beta14_audit/workflow_register.json#/api/6, VENDOR_WORKFLOWS.md 416ae0 192e50 192c68",
+    "ha_equivalent": "Vendor service inapplicable to local HA",
+    "implementation_gaps": "Preserve local state independently of account services.",
     "acceptance": "Trace callers and error fallback",
-    "status": "pending",
-    "uncertainties": "Pending direct DEX review of reachable branches and HA reconciliation"
+    "status": "partial",
+    "uncertainties": "Verify field serialization and cross-screen reconciliation."
   },
   {
     "id": "api-7",
@@ -1165,13 +1165,13 @@
     "dependencies": [
       "SOURCE"
     ],
-    "verified_behaviour": "Direct uploadHistory invocation at 40a554",
-    "evidence": "experimental/beta14_audit/workflow_register.json#/api/19 and classes.dex 40a554",
-    "ha_equivalent": "Vendor service not reproduced; local functional adaptation where applicable",
-    "implementation_gaps": "Unreconciled",
+    "verified_behaviour": "Direct uploadHistory invocation at 40a554 Day flags stored before upload, success marks uploaded. Successful service callback persists and advances the queue.",
+    "evidence": "experimental/beta14_audit/workflow_register.json#/api/19 and classes.dex 40a554, VENDOR_WORKFLOWS.md 1c3308 40a554 1c6644 1c3bc0",
+    "ha_equivalent": "Vendor service inapplicable to local HA",
+    "implementation_gaps": "Preserve local archive and separate sync status.",
     "acceptance": "Trace callers and error fallback",
     "status": "partial",
-    "uncertainties": "Trace request data, completion, offline fallback and local persistence"
+    "uncertainties": "Trace retry scheduling and remaining direct callers."
   },
   {
     "id": "api-20",
@@ -1179,13 +1179,13 @@
     "dependencies": [
       "SOURCE"
     ],
-    "verified_behaviour": "Direct uploadSync invocation at 40a800",
-    "evidence": "experimental/beta14_audit/workflow_register.json#/api/20 and classes.dex 40a800",
-    "ha_equivalent": "Vendor service not reproduced; local functional adaptation where applicable",
-    "implementation_gaps": "Unreconciled",
+    "verified_behaviour": "Direct uploadSync invocation at 40a800 Sync includes voltage, SOC, temperature and status. Successful service callback persists and advances the queue.",
+    "evidence": "experimental/beta14_audit/workflow_register.json#/api/20 and classes.dex 40a800, VENDOR_WORKFLOWS.md 1c3308 40a800 1c2734",
+    "ha_equivalent": "Vendor service inapplicable to local HA",
+    "implementation_gaps": "Preserve local archive and separate sync status.",
     "acceptance": "Trace callers and error fallback",
     "status": "partial",
-    "uncertainties": "Trace request data, completion, offline fallback and local persistence"
+    "uncertainties": "Trace retry scheduling and remaining direct callers."
   },
   {
     "id": "api-21",
@@ -1235,13 +1235,13 @@
     "dependencies": [
       "SOURCE"
     ],
-    "verified_behaviour": "Direct uploadCrank invocation at 40a360",
-    "evidence": "experimental/beta14_audit/workflow_register.json#/api/24 and classes.dex 40a360",
-    "ha_equivalent": "Vendor service not reproduced; local functional adaptation where applicable",
-    "implementation_gaps": "Unreconciled",
+    "verified_behaviour": "Direct uploadCrank invocation at 40a360 Crank voltage, duration, timestamp and status. Successful service callback persists and advances the queue.",
+    "evidence": "experimental/beta14_audit/workflow_register.json#/api/24 and classes.dex 40a360, VENDOR_WORKFLOWS.md 1c3308 40a360 1c4080 1c3978",
+    "ha_equivalent": "Vendor service inapplicable to local HA",
+    "implementation_gaps": "Preserve local archive and separate sync status.",
     "acceptance": "Trace callers and error fallback",
     "status": "partial",
-    "uncertainties": "Trace request data, completion, offline fallback and local persistence"
+    "uncertainties": "Trace retry scheduling and remaining direct callers."
   },
   {
     "id": "api-25",
@@ -1249,13 +1249,13 @@
     "dependencies": [
       "SOURCE"
     ],
-    "verified_behaviour": "Direct uploadCharge invocation at 40a1b8",
-    "evidence": "experimental/beta14_audit/workflow_register.json#/api/25 and classes.dex 40a1b8",
-    "ha_equivalent": "Vendor service not reproduced; local functional adaptation where applicable",
-    "implementation_gaps": "Unreconciled",
+    "verified_behaviour": "Direct uploadCharge invocation at 40a1b8 Charge load, no-load, ripple, timestamp and status. Successful service callback persists and advances the queue.",
+    "evidence": "experimental/beta14_audit/workflow_register.json#/api/25 and classes.dex 40a1b8, VENDOR_WORKFLOWS.md 1c3308 40a1b8 1c3e68 1c3978",
+    "ha_equivalent": "Vendor service inapplicable to local HA",
+    "implementation_gaps": "Preserve local archive and separate sync status.",
     "acceptance": "Trace callers and error fallback",
     "status": "partial",
-    "uncertainties": "Trace request data, completion, offline fallback and local persistence"
+    "uncertainties": "Trace retry scheduling and remaining direct callers."
   },
   {
     "id": "api-26",
@@ -1305,13 +1305,13 @@
     "dependencies": [
       "SOURCE"
     ],
-    "verified_behaviour": "Direct uploadTrip invocation at 40a9c0",
-    "evidence": "experimental/beta14_audit/workflow_register.json#/api/29 and classes.dex 40a9c0",
-    "ha_equivalent": "Vendor service not reproduced; local functional adaptation where applicable",
-    "implementation_gaps": "Unreconciled",
+    "verified_behaviour": "Direct uploadTrip invocation at 40a9c0 Service stores remote trip ID and image on success. Direct edit does not check success in its callback. Successful service callback persists and advances the queue.",
+    "evidence": "experimental/beta14_audit/workflow_register.json#/api/29 and classes.dex 40a9c0, VENDOR_WORKFLOWS.md 1c3308 40a9c0 1c5a5c 41f544 2a5bf0",
+    "ha_equivalent": "Vendor service inapplicable to local HA",
+    "implementation_gaps": "Preserve local archive and separate sync status.",
     "acceptance": "Trace callers and error fallback",
     "status": "partial",
-    "uncertainties": "Trace request data, completion, offline fallback and local persistence"
+    "uncertainties": "Trace retry scheduling and remaining direct callers."
   },
   {
     "id": "api-30",
@@ -1347,13 +1347,13 @@
     "dependencies": [
       "SOURCE"
     ],
-    "verified_behaviour": null,
-    "evidence": "experimental/beta14_audit/workflow_register.json#/api/32",
-    "ha_equivalent": "Vendor service not reproduced; local functional adaptation where applicable",
-    "implementation_gaps": "Unreconciled",
+    "verified_behaviour": "Minimum 600 seconds. Success schedules expiry at the unchanged end timestamp. Cancellation uses switch and timestamp zero.",
+    "evidence": "experimental/beta14_audit/workflow_register.json#/api/32, CONFIGURATION_REFERENCE.md 195c28 2865c4 28669c 288188 406e5c",
+    "ha_equivalent": "Staged parking.py and manager.py _parking_loop",
+    "implementation_gaps": "PARK-01 advance reminder only.",
     "acceptance": "Trace callers and error fallback",
-    "status": "pending",
-    "uncertainties": "Pending direct DEX review of reachable branches and HA reconciliation"
+    "status": "verified",
+    "uncertainties": "No open static question within the stated scope. Remote behavior not tested."
   },
   {
     "id": "api-33",
@@ -1375,13 +1375,13 @@
     "dependencies": [
       "SOURCE"
     ],
-    "verified_behaviour": "Direct checkLog invocation at 40967c 0229",
-    "evidence": "experimental/beta14_audit/workflow_register.json#/api/34 and classes.dex 40967c 0229",
-    "ha_equivalent": "Vendor service not reproduced; local functional adaptation where applicable",
-    "implementation_gaps": "Unreconciled",
+    "verified_behaviour": "Direct checkLog invocation at 40967c 0229 Event 29 checks connectivity and requests log settings. Success can trigger a file transfer.",
+    "evidence": "experimental/beta14_audit/workflow_register.json#/api/34 and classes.dex 40967c 0229, VENDOR_WORKFLOWS.md 40967c 1c3978 23825c",
+    "ha_equivalent": "Vendor service inapplicable to local HA",
+    "implementation_gaps": "No automatic outbound transfer. Keep configuration and diagnostics local.",
     "acceptance": "Trace callers and error fallback",
     "status": "partial",
-    "uncertainties": "Trace request data, completion, offline fallback and local persistence"
+    "uncertainties": "Reconcile additional callers and local file retention."
   },
   {
     "id": "api-35",
@@ -1389,13 +1389,13 @@
     "dependencies": [
       "SOURCE"
     ],
-    "verified_behaviour": null,
-    "evidence": "experimental/beta14_audit/workflow_register.json#/api/35",
-    "ha_equivalent": "Vendor service not reproduced; local functional adaptation where applicable",
-    "implementation_gaps": "Unreconciled",
+    "verified_behaviour": "Category 2 can offer a diagnostic report. Feedback accepts optional photos. Success posts 29 and finishes.",
+    "evidence": "experimental/beta14_audit/workflow_register.json#/api/35, VENDOR_WORKFLOWS.md 41c7a4 186850 1c1024 1b89fc 211400 1c3978",
+    "ha_equivalent": "Vendor service inapplicable to local HA",
+    "implementation_gaps": "No automatic outbound transfer. Keep configuration and diagnostics local.",
     "acceptance": "Trace callers and error fallback",
-    "status": "pending",
-    "uncertainties": "Pending direct DEX review of reachable branches and HA reconciliation"
+    "status": "verified",
+    "uncertainties": "No open static question within the stated scope. Remote behavior not tested."
   },
   {
     "id": "api-36",
@@ -1403,13 +1403,13 @@
     "dependencies": [
       "SOURCE"
     ],
-    "verified_behaviour": null,
-    "evidence": "experimental/beta14_audit/workflow_register.json#/api/36",
-    "ha_equivalent": "Vendor service not reproduced; local functional adaptation where applicable",
-    "implementation_gaps": "Unreconciled",
+    "verified_behaviour": "Multipart per-device log submission requires a local file and connection.",
+    "evidence": "experimental/beta14_audit/workflow_register.json#/api/36, VENDOR_WORKFLOWS.md 247838 193238",
+    "ha_equivalent": "Vendor service inapplicable to local HA",
+    "implementation_gaps": "No automatic outbound transfer. Keep configuration and diagnostics local.",
     "acceptance": "Trace callers and error fallback",
-    "status": "pending",
-    "uncertainties": "Pending direct DEX review of reachable branches and HA reconciliation"
+    "status": "partial",
+    "uncertainties": "Reconcile additional callers and local file retention."
   },
   {
     "id": "protocol-0",
@@ -2145,13 +2145,13 @@
     "dependencies": [
       "SOURCE"
     ],
-    "verified_behaviour": null,
-    "evidence": "experimental/beta14_audit/workflow_register.json#/existing_configuration_catalog/39",
-    "ha_equivalent": "Use HA timer if requested",
-    "implementation_gaps": "Unreconciled",
+    "verified_behaviour": "Minimum 600 seconds. Success schedules expiry at the unchanged end timestamp. Cancellation uses switch and timestamp zero.",
+    "evidence": "experimental/beta14_audit/workflow_register.json#/existing_configuration_catalog/39, CONFIGURATION_REFERENCE.md 195c28 2865c4 28669c 288188 406e5c",
+    "ha_equivalent": "Staged parking.py and manager.py _parking_loop",
+    "implementation_gaps": "PARK-01 advance reminder only.",
     "acceptance": "Verify defaults, bounds, persistence and migration",
-    "status": "pending",
-    "uncertainties": "Pending direct DEX review of reachable branches and HA reconciliation"
+    "status": "partial",
+    "uncertainties": "Confirm legacy timer restore and user-facing defaults."
   },
   {
     "id": "existing_configuration_catalog-40",
