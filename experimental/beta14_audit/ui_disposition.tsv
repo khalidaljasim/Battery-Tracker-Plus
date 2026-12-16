@@ -1,0 +1,739 @@
+resource_id	type	name	disposition	work_package	direct_const_sites_json
+0x7f0d0000	layout	abc_action_bar_title_item	platform_or_sdk_named		[]
+0x7f0d0001	layout	abc_action_bar_up_container	platform_or_sdk_named		[]
+0x7f0d0002	layout	abc_action_menu_item_layout	platform_or_sdk_named		"[[""classes.dex"",""Landroidx/appcompat/widget/b;"",""<init>"",""0x2cd000"",""0x10""]]"
+0x7f0d0003	layout	abc_action_menu_layout	platform_or_sdk_named		"[[""classes.dex"",""Landroidx/appcompat/widget/b;"",""<init>"",""0x2cd000"",""0xb""]]"
+0x7f0d0004	layout	abc_action_mode_bar	platform_or_sdk_named		[]
+0x7f0d0005	layout	abc_action_mode_close_item_material	platform_or_sdk_named		"[[""classes.dex"",""Landroidx/appcompat/widget/ActionBarContextView;"",""<init>"",""0x2cad9c"",""0x66""]]"
+0x7f0d0006	layout	abc_activity_chooser_view	platform_or_sdk_named		"[[""classes.dex"",""Landroidx/appcompat/widget/ActivityChooserView;"",""<init>"",""0x2ce328"",""0x32""]]"
+0x7f0d0007	layout	abc_activity_chooser_view_list_item	platform_or_sdk_named		"[[""classes.dex"",""Lu2;"",""getView"",""0x18e3bc"",""0x15""]]"
+0x7f0d0008	layout	abc_alert_dialog_button_bar_material	platform_or_sdk_named		[]
+0x7f0d0009	layout	abc_alert_dialog_material	platform_or_sdk_named		[]
+0x7f0d000a	layout	abc_alert_dialog_title_material	platform_or_sdk_named		[]
+0x7f0d000b	layout	abc_cascading_menu_item_layout	platform_or_sdk_named		"[[""classes.dex"",""Lyk;"",""w"",""0x1cf35c"",""0xe""]]"
+0x7f0d000c	layout	abc_dialog_title_material	platform_or_sdk_named		"[[""classes.dex"",""Lb8;"",""w"",""0x19e524"",""0x65""]]"
+0x7f0d000d	layout	abc_expanded_menu_layout	platform_or_sdk_named		"[[""classes.dex"",""Lb8;"",""E"",""0x19ef2c"",""0x12e""]]"
+0x7f0d000e	layout	abc_list_menu_item_checkbox	platform_or_sdk_named		"[[""classes.dex"",""Landroidx/appcompat/view/menu/ListMenuItemView;"",""setCheckable"",""0x2c9f14"",""0x42""],[""classes.dex"",""Landroidx/appcompat/view/menu/ListMenuItemView;"",""setChecked"",""0x2ca03c"",""0x33""]]"
+0x7f0d000f	layout	abc_list_menu_item_icon	platform_or_sdk_named		"[[""classes.dex"",""Landroidx/appcompat/view/menu/ListMenuItemView;"",""setIcon"",""0x2ca13c"",""0x1f""]]"
+0x7f0d0010	layout	abc_list_menu_item_layout	platform_or_sdk_named		"[[""classes.dex"",""Leq0;"",""getView"",""0x244b7c"",""0x6""]]"
+0x7f0d0011	layout	abc_list_menu_item_radio	platform_or_sdk_named		"[[""classes.dex"",""Landroidx/appcompat/view/menu/ListMenuItemView;"",""setCheckable"",""0x2c9f14"",""0x1e""],[""classes.dex"",""Landroidx/appcompat/view/menu/ListMenuItemView;"",""setChecked"",""0x2ca03c"",""0x12""]]"
+0x7f0d0012	layout	abc_popup_menu_header_item_layout	platform_or_sdk_named		"[[""classes.dex"",""Ldl1;"",""f"",""0x291e14"",""0x83""],[""classes.dex"",""Lyk;"",""w"",""0x1cf35c"",""0x208""]]"
+0x7f0d0013	layout	abc_popup_menu_item_layout	platform_or_sdk_named		"[[""classes.dex"",""Ldl1;"",""<init>"",""0x291b98"",""0x21""]]"
+0x7f0d0014	layout	abc_screen_content_include	platform_or_sdk_named		[]
+0x7f0d0015	layout	abc_screen_simple	platform_or_sdk_named		"[[""classes.dex"",""Lb8;"",""w"",""0x19e524"",""0xe3""]]"
+0x7f0d0016	layout	abc_screen_simple_overlay_action_mode	platform_or_sdk_named		"[[""classes.dex"",""Lb8;"",""w"",""0x19e524"",""0xd9""]]"
+0x7f0d0017	layout	abc_screen_toolbar	platform_or_sdk_named		"[[""classes.dex"",""Lb8;"",""w"",""0x19e524"",""0x98""]]"
+0x7f0d0018	layout	abc_search_dropdown_item_icons_2line	platform_or_sdk_named		"[[""classes.dex"",""Landroidx/appcompat/widget/SearchView;"",""<init>"",""0x2d7158"",""0x137""]]"
+0x7f0d0019	layout	abc_search_view	platform_or_sdk_named		"[[""classes.dex"",""Landroidx/appcompat/widget/SearchView;"",""<init>"",""0x2d7158"",""0x74""]]"
+0x7f0d001a	layout	abc_select_dialog_material	platform_or_sdk_named		[]
+0x7f0d001b	layout	abc_tooltip	platform_or_sdk_named		"[[""classes.dex"",""Lpr1;"",""c"",""0x2a0aac"",""0x42""]]"
+0x7f0d001c	layout	activity_about	workflow	G14-17/U07/U08	"[[""classes.dex"",""Lcom/dc/bm7_tracker/mvp/view/setting/activity/AboutActivity;"",""j"",""0x41c068"",""0x4""]]"
+0x7f0d001d	layout	activity_add_battery	workflow	D03-D09	"[[""classes.dex"",""Lcom/dc/bm7_tracker/mvp/view/battery/activity/AddBatteryActivity;"",""j"",""0x4163a4"",""0x4""]]"
+0x7f0d001e	layout	activity_add_no	workflow	D01/D02/D13/G14-05	"[[""classes.dex"",""Lcom/dc/bm7_tracker/mvp/view/battery/activity/AddNoActivity;"",""j"",""0x41922c"",""0x4""]]"
+0x7f0d001f	layout	activity_add_no2	workflow	D03-D09	"[[""classes.dex"",""Lcom/dc/bm7_tracker/mvp/view/battery/activity/AddNo2Activity;"",""j"",""0x4173ac"",""0x4""]]"
+0x7f0d0020	layout	activity_add_no_3	workflow	D03-D09	"[[""classes.dex"",""Lcom/dc/bm7_tracker/mvp/view/battery/activity/AddNo3Activity;"",""j"",""0x417b84"",""0x4""]]"
+0x7f0d0021	layout	activity_battery	workflow	G14-16/G08/D12	"[[""classes.dex"",""Lcom/dc/bm7_tracker/mvp/view/battery/activity/BatteryActivity;"",""j"",""0x419e1c"",""0x4""]]"
+0x7f0d0022	layout	activity_ble_tips	workflow	U07; BLE reliability excluded	"[[""classes.dex"",""Lcom/dc/bm7_tracker/mvp/view/battery/activity/BleTipsActivity;"",""j"",""0x419f0c"",""0x4""]]"
+0x7f0d0023	layout	activity_charge	workflow	G14-01/02/03	"[[""classes.dex"",""Lcom/dc/bm7_tracker/mvp/view/battery/activity/ChargeActivity;"",""j"",""0x41a218"",""0x4""]]"
+0x7f0d0024	layout	activity_charge_des	workflow	G14-01/02/03	"[[""classes.dex"",""Lcom/dc/bm7_tracker/mvp/view/battery/activity/ChargeDesActivity;"",""j"",""0x41a808"",""0x4""]]"
+0x7f0d0025	layout	activity_crank	workflow	G14-01/02/03	"[[""classes.dex"",""Lcom/dc/bm7_tracker/mvp/view/battery/activity/CrankActivity;"",""j"",""0x41a894"",""0x4""]]"
+0x7f0d0026	layout	activity_crank_des	workflow	G14-01/02/03	"[[""classes.dex"",""Lcom/dc/bm7_tracker/mvp/view/battery/activity/CrankDesActivity;"",""j"",""0x41ae98"",""0x4""]]"
+0x7f0d0027	layout	activity_feed_back	workflow	G14-17/U07/U08	"[[""classes.dex"",""Lcom/dc/bm7_tracker/mvp/view/setting/activity/FeedBackActivity;"",""j"",""0x41c4f0"",""0x4""]]"
+0x7f0d0028	layout	activity_flash	workflow	G14-17/U07/U08	"[[""classes.dex"",""Lcom/dc/bm7_tracker/mvp/main/FlashActivity;"",""j"",""0x410e78"",""0x4""]]"
+0x7f0d002a	layout	activity_history_des	workflow	G14-06/10/13/14	"[[""classes.dex"",""Lcom/dc/bm7_tracker/mvp/view/battery/activity/HistoryDesActivity;"",""j"",""0x41b0e8"",""0x4""]]"
+0x7f0d002b	layout	activity_language	workflow	G05	"[[""classes.dex"",""Lcom/dc/bm7_tracker/mvp/view/setting/activity/LanguageActivity;"",""j"",""0x41cb70"",""0x4""]]"
+0x7f0d002d	layout	activity_main	workflow	G14-16/G08/D12	"[[""classes.dex"",""Lcom/dc/bm7_tracker/mvp/main/activity/MainActivity;"",""j"",""0x4111b0"",""0x4""]]"
+0x7f0d002f	layout	activity_seek_detail	workflow	U05/G14-12	"[[""classes.dex"",""Lcom/dc/bm7_tracker/mvp/view/seek/activity/SeekDetailActivity;"",""j"",""0x41b35c"",""0x4""]]"
+0x7f0d0030	layout	activity_share	workflow	G14-09	"[[""classes.dex"",""Lcom/dc/bm7_tracker/mvp/view/setting/activity/ShareActivity;"",""j"",""0x41cd70"",""0x4""]]"
+0x7f0d0031	layout	activity_step	workflow	G14-01/02/03	"[[""classes.dex"",""Lcom/dc/bm7_tracker/mvp/view/battery/activity/StepActivity;"",""j"",""0x41b208"",""0x4""]]"
+0x7f0d0032	layout	activity_super_seek	workflow	U05/G14-12	"[[""classes.dex"",""Lcom/dc/bm7_tracker/mvp/view/seek/activity/SuperSeekActivity;"",""j"",""0x41b478"",""0x4""]]"
+0x7f0d0033	layout	activity_trip_chart_detail	workflow	G14-04/07/08/15/T01-T06	"[[""classes.dex"",""Lcom/dc/bm7_tracker/mvp/view/battery/activity/HistoryActivity;"",""j"",""0x41af50"",""0x4""]]"
+0x7f0d0034	layout	activity_trip_detail	workflow	G14-04/07/08/15/T01-T06	"[[""classes.dex"",""Lcom/dc/bm7_tracker/mvp/view/trip/activity/TripDetailActivity;"",""j"",""0x41ee90"",""0x4""]]"
+0x7f0d0035	layout	activity_trip_log	workflow	G14-04/07/08/15/T01-T06	"[[""classes.dex"",""Lcom/dc/bm7_tracker/mvp/view/setting/activity/TripLogActivity;"",""j"",""0x41d19c"",""0x4""]]"
+0x7f0d0036	layout	activity_upgrade	workflow	U06	"[[""classes.dex"",""Lcom/dc/bm7_tracker/mvp/view/setting/activity/UpgradeActivity;"",""j"",""0x41da90"",""0x4""]]"
+0x7f0d0037	layout	activity_upgrade_single	workflow	U06	"[[""classes.dex"",""Lcom/dc/bm7_tracker/mvp/view/setting/activity/UpgradeSingleActivity;"",""j"",""0x41e240"",""0x4""]]"
+0x7f0d0038	layout	activity_web	workflow	G14-17/U07/U08	"[[""classes.dex"",""Lcom/dc/bm7_tracker/mvp/view/web/WebActivity;"",""j"",""0x41f9b4"",""0x4""]]"
+0x7f0d0039	layout	add_device_layout	workflow	D01/D02/D13/G14-05	[]
+0x7f0d003a	layout	add_dialog_item	workflow	D01/D02/D13/G14-05	"[[""classes.dex"",""Lc5;"",""<init>"",""0x194ba0"",""0x5""],[""classes.dex"",""Lc5;"",""<init>"",""0x194bc8"",""0x5""]]"
+0x7f0d003b	layout	add_dialog_layout	workflow	D01/D02/D13/G14-05	"[[""classes.dex"",""Lre;"",""onClick"",""0x1b989c"",""0x147""],[""classes.dex"",""Lve;"",""u"",""0x1bf808"",""0x16""]]"
+0x7f0d003c	layout	alarm_fragment1_recycler_item	workflow	U05/G14-12	"[[""classes.dex"",""Lc5;"",""<init>"",""0x194b78"",""0x5""]]"
+0x7f0d003d	layout	alarm_loading_layout	workflow	U05/G14-12	"[[""classes.dex"",""Lo5;"",""onCreateView"",""0x196108"",""0x4""]]"
+0x7f0d003e	layout	alarm_up_layout	workflow	U05/G14-12	"[[""classes.dex"",""Lp5;"",""onCreateView"",""0x196510"",""0x8""]]"
+0x7f0d0042	layout	base_activity	generic_ui		"[[""classes.dex"",""Lcom/dc/bm7_tracker/mvp/base/BaseActivity;"",""onCreate"",""0x4108c4"",""0x1a""]]"
+0x7f0d0043	layout	base_fragment	generic_ui		"[[""classes.dex"",""Lxc;"",""onCreateView"",""0x1b1ae0"",""0x6""]]"
+0x7f0d0044	layout	base_toolbar	generic_ui		[]
+0x7f0d0045	layout	battery_item	workflow	G14-16/G08/D12	"[[""classes.dex"",""Lkx;"",""<init>"",""0x1f670c"",""0x2""]]"
+0x7f0d0046	layout	ble_tips_item	workflow	U07; BLE reliability excluded	"[[""classes.dex"",""Lg4;"",""n"",""0x192ae0"",""0x8""]]"
+0x7f0d0047	layout	bluetooth_tips	workflow	U07; BLE reliability excluded	"[[""classes.dex"",""Lcom/dc/bm7_tracker/mvp/main/activity/MainActivity;"",""r"",""0x411a38"",""0x32""]]"
+0x7f0d0048	layout	brvah_quick_view_load_more	platform_or_sdk_named		"[[""classes.dex"",""Lod;"",""h"",""0x1b398c"",""0x44""]]"
+0x7f0d0049	layout	bvp_layout	generic_ui		"[[""classes.dex"",""Lcom/zhpan/bannerview/BannerViewPager;"",""<init>"",""0x5d5638"",""0xde""]]"
+0x7f0d004a	layout	camera_scan	workflow	D01/D02/D13/G14-05	[]
+0x7f0d004b	layout	custom_dialog	generic_ui		[]
+0x7f0d004c	layout	day_item	workflow	G14-06/10/13/14	"[[""classes.dex"",""Lc5;"",""<init>"",""0x194bf0"",""0x5""]]"
+0x7f0d004d	layout	design_bottom_navigation_item	platform_or_sdk_named		"[[""classes.dex"",""Lcom/google/android/material/bottomnavigation/BottomNavigationItemView;"",""getItemLayoutResId"",""0x503978"",""0x0""]]"
+0x7f0d004e	layout	design_bottom_sheet_dialog	platform_or_sdk_named		[]
+0x7f0d004f	layout	design_layout_snackbar	platform_or_sdk_named		"[[""classes.dex"",""Lce;"",""<init>"",""0x1b603c"",""0x3c""]]"
+0x7f0d0050	layout	design_layout_snackbar_include	platform_or_sdk_named		"[[""classes.dex"",""Lpj1;"",""f"",""0x28ddec"",""0x51""]]"
+0x7f0d0051	layout	design_layout_tab_icon	platform_or_sdk_named		"[[""classes.dex"",""Lcom/google/android/material/tabs/TabLayout$TabView;"",""f"",""0x5306f0"",""0x80""]]"
+0x7f0d0052	layout	design_layout_tab_text	platform_or_sdk_named		"[[""classes.dex"",""Lcom/google/android/material/tabs/TabLayout$TabView;"",""f"",""0x5306f0"",""0x9a""]]"
+0x7f0d0053	layout	design_menu_item_action_area	platform_or_sdk_named		[]
+0x7f0d0054	layout	design_navigation_item	platform_or_sdk_named		"[[""classes.dex"",""Lyz0;"",""h"",""0x264ca8"",""0x3c""]]"
+0x7f0d0055	layout	design_navigation_item_header	platform_or_sdk_named		"[[""classes.dex"",""Lcom/google/android/material/navigation/NavigationView;"",""<init>"",""0x520f7c"",""0x2b1""]]"
+0x7f0d0056	layout	design_navigation_item_separator	platform_or_sdk_named		"[[""classes.dex"",""Lyz0;"",""h"",""0x264ca8"",""0x1c""]]"
+0x7f0d0057	layout	design_navigation_item_subheader	platform_or_sdk_named		"[[""classes.dex"",""Lyz0;"",""h"",""0x264ca8"",""0x2b""]]"
+0x7f0d0058	layout	design_navigation_menu	platform_or_sdk_named		"[[""classes.dex"",""Lcom/google/android/material/navigation/NavigationView;"",""<init>"",""0x520f7c"",""0x272""]]"
+0x7f0d0059	layout	design_navigation_menu_item	platform_or_sdk_named		"[[""classes.dex"",""Lcom/google/android/material/internal/NavigationMenuItemView;"",""<init>"",""0x5193f0"",""0x16""]]"
+0x7f0d005a	layout	design_text_input_end_icon	platform_or_sdk_named		"[[""classes.dex"",""Li30;"",""<init>"",""0x202c30"",""0x66""]]"
+0x7f0d005b	layout	design_text_input_start_icon	platform_or_sdk_named		"[[""classes.dex"",""Lel1;"",""<init>"",""0x292008"",""0x27""]]"
+0x7f0d005c	layout	dialog_day	workflow	G14-06/10/13/14	"[[""classes.dex"",""Lnu;"",""onCreate"",""0x1ec0e0"",""0x3""]]"
+0x7f0d005d	layout	dialog_month	workflow	G14-06/10/13/14	"[[""classes.dex"",""Lxx0;"",""onCreate"",""0x259bc0"",""0x3""]]"
+0x7f0d005e	layout	dialog_tip	generic_ui		"[[""classes.dex"",""Ler1;"",""onCreate"",""0x29f708"",""0x3""]]"
+0x7f0d005f	layout	dialog_wait	generic_ui		"[[""classes.dex"",""Ll02;"",""onCreate"",""0x2bcf9c"",""0x3""]]"
+0x7f0d0061	layout	empty_data_1	generic_ui		"[[""classes.dex"",""Lre;"",""onClick"",""0x1b989c"",""0x1fc""]]"
+0x7f0d0062	layout	empty_equipment	workflow	D01/D02/D13/G14-05	"[[""classes.dex"",""Lcom/dc/bm7_tracker/mvp/view/battery/activity/AddNoActivity;"",""l"",""0x419414"",""0x15""]]"
+0x7f0d0064	layout	equipment_item	workflow	D01/D02/D13/G14-05	"[[""classes.dex"",""Lcom/dc/bm7_tracker/mvp/view/battery/activity/AddNoActivity;"",""l"",""0x419414"",""0x9c""]]"
+0x7f0d0065	layout	exo_legacy_player_control_view	platform_or_sdk_named		"[[""classes.dex"",""Landroidx/media3/ui/LegacyPlayerControlView;"",""<init>"",""0x3aab70"",""0x22""]]"
+0x7f0d0066	layout	exo_list_divider	platform_or_sdk_named		"[[""classes.dex"",""Landroidx/media3/ui/TrackSelectionView;"",""<init>"",""0x3ae974"",""0x6f""]]"
+0x7f0d0067	layout	exo_player_control_ffwd_button	platform_or_sdk_named		[]
+0x7f0d0068	layout	exo_player_control_rewind_button	platform_or_sdk_named		[]
+0x7f0d0069	layout	exo_player_control_view	platform_or_sdk_named		"[[""classes.dex"",""Landroidx/media3/ui/PlayerControlView;"",""<init>"",""0x3ab94c"",""0x17""]]"
+0x7f0d006a	layout	exo_player_view	platform_or_sdk_named		"[[""classes.dex"",""Landroidx/media3/ui/PlayerView;"",""<init>"",""0x3ad0d4"",""0x7f""]]"
+0x7f0d006b	layout	exo_styled_settings_list	platform_or_sdk_named		"[[""classes.dex"",""Landroidx/media3/ui/PlayerControlView;"",""<init>"",""0x3ab94c"",""0x4a0""]]"
+0x7f0d006c	layout	exo_styled_settings_list_item	platform_or_sdk_named		"[[""classes.dex"",""Ls51;"",""h"",""0x26dd8c"",""0xa""]]"
+0x7f0d006d	layout	exo_styled_sub_settings_list_item	platform_or_sdk_named		"[[""classes.dex"",""Lm51;"",""h"",""0x26d844"",""0xa""],[""classes.dex"",""Lp51;"",""h"",""0x26dc18"",""0xa""]]"
+0x7f0d006f	layout	export_device_item	workflow	G14-09	"[[""classes.dex"",""Lc5;"",""<init>"",""0x194c9c"",""0x5""]]"
+0x7f0d0070	layout	feed_submit_layout	workflow	G14-17/U07/U08	"[[""classes.dex"",""Lmf;"",""handleMessage"",""0x1c1024"",""0x62""]]"
+0x7f0d0071	layout	first_edit_parameter_layout	workflow	D03-D09	"[[""classes.dex"",""Lcom/dc/bm7_tracker/mvp/view/battery/activity/AddNo3Activity;"",""r"",""0x419140"",""0x19""]]"
+0x7f0d0072	layout	fragment_add_no2	workflow	D03-D09	"[[""classes.dex"",""Lo4;"",""k"",""0x193710"",""0x3""]]"
+0x7f0d0073	layout	fragment_alarm1	workflow	U05/G14-12	"[[""classes.dex"",""Ld5;"",""k"",""0x195774"",""0x0""]]"
+0x7f0d0074	layout	fragment_alarm2	workflow	U05/G14-12	"[[""classes.dex"",""Lf5;"",""k"",""0x195998"",""0x0""]]"
+0x7f0d0075	layout	fragment_battery	workflow	G14-16/G08/D12	"[[""classes.dex"",""Lre;"",""k"",""0x1b8e70"",""0x3""]]"
+0x7f0d0076	layout	fragment_battery_much	workflow	G14-16/G08/D12	"[[""classes.dex"",""Lve;"",""k"",""0x1bbdb0"",""0x3""]]"
+0x7f0d0077	layout	fragment_device	workflow	D01/D02/D13/G14-05	"[[""classes.dex"",""Llx;"",""k"",""0x1f6b00"",""0x4""]]"
+0x7f0d0078	layout	fragment_seek	workflow	U05/G14-12	"[[""classes.dex"",""Lug1;"",""k"",""0x286c90"",""0x0""]]"
+0x7f0d0079	layout	fragment_setting	workflow	D02-D11/N01-N08/G01-G05/G14-17	"[[""classes.dex"",""Lph1;"",""k"",""0x288968"",""0x0""]]"
+0x7f0d007a	layout	fragment_soc	workflow	G14-06/10/13/14	"[[""classes.dex"",""Ltj1;"",""k"",""0x28e050"",""0x0""]]"
+0x7f0d007b	layout	fragment_step1	workflow	G14-01/02/03	"[[""classes.dex"",""Lql1;"",""k"",""0x293564"",""0x0""]]"
+0x7f0d007c	layout	fragment_step2	workflow	G14-01/02/03	"[[""classes.dex"",""Lrl1;"",""k"",""0x293868"",""0x0""]]"
+0x7f0d007d	layout	fragment_step3	workflow	G14-01/02/03	"[[""classes.dex"",""Lsl1;"",""k"",""0x293b38"",""0x0""]]"
+0x7f0d007e	layout	fragment_super_battery	workflow	G14-16/G08/D12	"[[""classes.dex"",""Lrn1;"",""k"",""0x296804"",""0x0""]]"
+0x7f0d007f	layout	fragment_super_charge	workflow	G14-01/02/03	"[[""classes.dex"",""Lsn1;"",""k"",""0x296a9c"",""0x0""]]"
+0x7f0d0080	layout	fragment_super_crank	workflow	G14-01/02/03	"[[""classes.dex"",""Lvn1;"",""k"",""0x297778"",""0x0""]]"
+0x7f0d0081	layout	fragment_super_seek	workflow	U05/G14-12	"[[""classes.dex"",""Lcom/dc/bm7_tracker/mvp/view/seek/frag/SuperSeekFragment;"",""k"",""0x41b520"",""0x0""]]"
+0x7f0d0082	layout	fragment_super_trip	workflow	G14-04/07/08/15/T01-T06	"[[""classes.dex"",""Lbo1;"",""k"",""0x298350"",""0x0""]]"
+0x7f0d0083	layout	fragment_temp	workflow	G14-06/10/13/14	"[[""classes.dex"",""Lxp1;"",""k"",""0x29b3bc"",""0x0""]]"
+0x7f0d0084	layout	fragment_trip	workflow	G14-04/07/08/15/T01-T06	"[[""classes.dex"",""Let1;"",""k"",""0x2a5cb0"",""0x0""]]"
+0x7f0d0085	layout	fragment_voltage	workflow	G14-06/10/13/14	"[[""classes.dex"",""Lk02;"",""k"",""0x2bc9f0"",""0x0""]]"
+0x7f0d0086	layout	history_data_pop_item	workflow	G14-06/10/13/14	"[[""classes.dex"",""Lcom/dc/bm7_tracker/util/chart/ChartView;"",""<init>"",""0x420704"",""0x2e5""]]"
+0x7f0d0087	layout	history_pop	workflow	G14-06/10/13/14	"[[""classes.dex"",""Lbj1;"",""onClick"",""0x28cca4"",""0x22""]]"
+0x7f0d0088	layout	history_pop_item	workflow	G14-06/10/13/14	"[[""classes.dex"",""Lc5;"",""<init>"",""0x194cc4"",""0x3""]]"
+0x7f0d008b	layout	include_pickerview_topbar	generic_ui		[]
+0x7f0d008c	layout	item_battery	workflow	G14-16/G08/D12	"[[""classes.dex"",""Lle;"",""h"",""0x1b6800"",""0xa""]]"
+0x7f0d008d	layout	language_item	workflow	G05	"[[""classes.dex"",""Lcom/dc/bm7_tracker/mvp/view/setting/activity/LanguageActivity;"",""l"",""0x41cbfc"",""0x84""]]"
+0x7f0d008e	layout	last_version	workflow	U06	[]
+0x7f0d008f	layout	last_version_single	workflow	U06	[]
+0x7f0d0090	layout	layout_basepickerview	generic_ui		"[[""classes.dex"",""Lt31;"",""<init>"",""0x268c40"",""0x3d""]]"
+0x7f0d0091	layout	lock_dialog_layout	workflow	U05/G14-12	"[[""classes.dex"",""Lcom/dc/bm7_tracker/mvp/view/seek/frag/SuperSeekFragment;"",""onClick"",""0x41b930"",""0x77""],[""classes.dex"",""Lug1;"",""onClick"",""0x287650"",""0x2f""]]"
+0x7f0d0097	layout	m3_button_group_overflow_button	platform_or_sdk_named		"[[""classes.dex"",""Lcom/google/android/material/button/MaterialButtonGroup;"",""<init>"",""0x506d1c"",""0x1af""]]"
+0x7f0d0098	layout	m3_navigation_menu_divider	platform_or_sdk_named		"[[""classes.dex"",""Lcom/google/android/material/navigation/NavigationBarMenuView;"",""a"",""0x51e740"",""0xf3""]]"
+0x7f0d0099	layout	m3_navigation_menu_subheader	platform_or_sdk_named		"[[""classes.dex"",""Lcom/google/android/material/navigation/NavigationBarSubheaderView;"",""<init>"",""0x51f9b4"",""0x7""]]"
+0x7f0d009a	layout	m3_overflow_linear_layout_overflow_button	platform_or_sdk_named		"[[""classes.dex"",""Lcom/google/android/material/overflow/OverflowLinearLayout;"",""<init>"",""0x523228"",""0x30""]]"
+0x7f0d009e	layout	main_popup_item	workflow	G14-16/G08/D12	"[[""classes.dex"",""Lcom/dc/bm7_tracker/mvp/view/battery/activity/ChargeActivity;"",""onClick"",""0x41a5c0"",""0x22""],[""classes.dex"",""Lcom/dc/bm7_tracker/mvp/view/battery/activity/CrankActivity;"",""onClick"",""0x41ac4c"",""0x22""],[""classes.dex"",""Let1;"",""onClick"",""0x2a6294"",""0x10d""],[""classes.dex"",""Lre;"",""onClick"",""0x1b989c"",""0x48""],[""classes.dex"",""Lug1;"",""onClick"",""0x287650"",""0xba""]]"
+0x7f0d00ad	layout	ml_barcode_camera_scan	platform_or_sdk_named		[]
+0x7f0d00ae	layout	ml_qrcode_camera_scan	platform_or_sdk_named		[]
+0x7f0d00af	layout	month_item	workflow	G14-06/10/13/14	"[[""classes.dex"",""Lc5;"",""<init>"",""0x194c1c"",""0x5""]]"
+0x7f0d00b0	layout	motion_tip	workflow	G14-04/07/08/15/T01-T06	[]
+0x7f0d00b1	layout	mtrl_alert_dialog	platform_or_sdk_named		[]
+0x7f0d00b2	layout	mtrl_alert_dialog_actions	platform_or_sdk_named		[]
+0x7f0d00b3	layout	mtrl_alert_dialog_title	platform_or_sdk_named		[]
+0x7f0d00b4	layout	mtrl_alert_select_dialog_item	platform_or_sdk_named		[]
+0x7f0d00b5	layout	mtrl_alert_select_dialog_multichoice	platform_or_sdk_named		[]
+0x7f0d00b6	layout	mtrl_alert_select_dialog_singlechoice	platform_or_sdk_named		[]
+0x7f0d00b7	layout	mtrl_auto_complete_simple_item	platform_or_sdk_named		"[[""classes.dex"",""Lcom/google/android/material/textfield/MaterialAutoCompleteTextView;"",""<init>"",""0x532998"",""0x3a""]]"
+0x7f0d00c2	layout	mtrl_layout_snackbar	platform_or_sdk_named		"[[""classes.dex"",""Lce;"",""<init>"",""0x1b603c"",""0x38""]]"
+0x7f0d00c3	layout	mtrl_layout_snackbar_include	platform_or_sdk_named		"[[""classes.dex"",""Lpj1;"",""f"",""0x28ddec"",""0x4d""]]"
+0x7f0d00c4	layout	mtrl_navigation_rail_item	platform_or_sdk_named		"[[""classes.dex"",""Lh01;"",""getItemLayoutResId"",""0x2657fc"",""0x0""]]"
+0x7f0d00cf	layout	mtrl_search_bar	platform_or_sdk_named		"[[""classes.dex"",""Lcom/google/android/material/search/SearchBar;"",""<init>"",""0x5254c8"",""0x134""]]"
+0x7f0d00d0	layout	mtrl_search_view	platform_or_sdk_named		"[[""classes.dex"",""Lcom/google/android/material/search/SearchView;"",""<init>"",""0x526620"",""0xa1""]]"
+0x7f0d00d1	layout	multi_devices_upgrade_view	workflow	U06	"[[""classes.dex"",""Lcom/dc/bm7_tracker/util/customview/MultiDevicesUpgradeView;"",""<init>"",""0x427f04"",""0xa""]]"
+0x7f0d00d2	layout	new_version	workflow	U06	[]
+0x7f0d00d3	layout	new_version_single	workflow	U06	[]
+0x7f0d00d4	layout	no_data_device	workflow	G14-16/G08/D12	"[[""classes.dex"",""Lue;"",""accept"",""0x1bb030"",""0x5d1""]]"
+0x7f0d00d5	layout	no_data_view	generic_ui		"[[""classes.dex"",""Lcom/dc/bm7_tracker/mvp/view/setting/activity/ShareActivity;"",""q"",""0x41ce34"",""0xa2""]]"
+0x7f0d00d6	layout	no_device_layout	workflow	D01/D02/D13/G14-05	[]
+0x7f0d00d7	layout	no_device_multi_layout	workflow	D01/D02/D13/G14-05	[]
+0x7f0d00d8	layout	notification_action	platform_or_sdk_named		[]
+0x7f0d00d9	layout	notification_action_tombstone	platform_or_sdk_named		[]
+0x7f0d00e0	layout	notification_template_custom_big	platform_or_sdk_named		[]
+0x7f0d00e1	layout	notification_template_icon_group	platform_or_sdk_named		[]
+0x7f0d00e5	layout	notification_template_part_chronometer	platform_or_sdk_named		[]
+0x7f0d00e6	layout	notification_template_part_time	platform_or_sdk_named		[]
+0x7f0d00e7	layout	parameter_item	workflow	D03-D09	"[[""classes.dex"",""Lu4;"",""<init>"",""0x193cc4"",""0x0""]]"
+0x7f0d00ea	layout	permission_bluetooth_tips	workflow	U07; BLE reliability excluded	"[[""classes.dex"",""Lcom/dc/bm7_tracker/mvp/main/activity/MainActivity;"",""onResume"",""0x41175c"",""0x84""]]"
+0x7f0d00eb	layout	permission_location_tips	workflow	U05/G14-12	"[[""classes.dex"",""Lcom/dc/bm7_tracker/mvp/main/activity/MainActivity;"",""onResume"",""0x41175c"",""0x12d""]]"
+0x7f0d00ee	layout	pickerview_options	platform_or_sdk_named		"[[""classes.dex"",""Lbh0;"",""<init>"",""0x22de58"",""0x20""]]"
+0x7f0d00f0	layout	pop_recycle_item	generic_ui		"[[""classes.dex"",""Ljs;"",""<init>"",""0x1e992c"",""0x2""],[""classes.dex"",""Ltl;"",""<init>"",""0x1d13d0"",""0x2""],[""classes.dex"",""Lye;"",""<init>"",""0x1bfc80"",""0x0""]]"
+0x7f0d00f1	layout	privacy_layout	workflow	G14-17/U07/U08	"[[""classes.dex"",""Lcom/dc/bm7_tracker/mvp/main/FlashActivity;"",""l"",""0x410ef0"",""0x3d""]]"
+0x7f0d00f2	layout	scan_layout	workflow	D01/D02/D13/G14-05	"[[""classes.dex"",""Lcom/dc/bm7_tracker/util/customview/ScanBar;"",""<init>"",""0x4287a8"",""0xa""]]"
+0x7f0d00f3	layout	search_alarm_alarm	workflow	U05/G14-12	"[[""classes.dex"",""Lj5;"",""onCreateView"",""0x195d4c"",""0x8""]]"
+0x7f0d00f4	layout	seek_pop	workflow	U05/G14-12	"[[""classes.dex"",""Lcom/dc/bm7_tracker/mvp/view/seek/frag/SuperSeekFragment;"",""p"",""0x41b638"",""0x6""]]"
+0x7f0d00f5	layout	select_dialog_item_material	platform_or_sdk_named		[]
+0x7f0d00f6	layout	select_dialog_multichoice_material	platform_or_sdk_named		[]
+0x7f0d00f7	layout	select_dialog_singlechoice_material	platform_or_sdk_named		[]
+0x7f0d00f8	layout	serial_no_tips_item	workflow	D01/D02/D13/G14-05	"[[""classes.dex"",""Lg4;"",""n"",""0x192ae0"",""0x2""]]"
+0x7f0d00f9	layout	serial_no_tips_layout	workflow	D01/D02/D13/G14-05	"[[""classes.dex"",""Lcom/dc/bm7_tracker/mvp/view/battery/activity/AddBatteryActivity;"",""onClick"",""0x416ae0"",""0x29f""],[""classes.dex"",""Lcom/dc/bm7_tracker/mvp/view/battery/activity/AddNo3Activity;"",""onClick"",""0x418a4c"",""0x1c3""],[""classes.dex"",""Lcom/dc/bm7_tracker/mvp/view/battery/activity/AddNoActivity;"",""r"",""0x419628"",""0x37""]]"
+0x7f0d00fb	layout	sh_item_photoview	platform_or_sdk_named		"[[""classes.dex"",""Lpj0;"",""onCreateView"",""0x2345b0"",""0x6""]]"
+0x7f0d00fc	layout	sh_layout_preview	platform_or_sdk_named		"[[""classes.dex"",""Ldj0;"",""<clinit>"",""0x233b8c"",""0x48""],[""classes.dex"",""Lhj0;"",""b"",""0x235528"",""0x3e""]]"
+0x7f0d00fe	layout	single_select_chart	workflow	G14-06/10/13/14	"[[""classes.dex"",""Lcom/dc/bm7_tracker/util/chart/SingleSelectChart;"",""<init>"",""0x423ee4"",""0x4e""]]"
+0x7f0d00ff	layout	srl_classics_footer	platform_or_sdk_named		[]
+0x7f0d0100	layout	srl_classics_header	platform_or_sdk_named		[]
+0x7f0d0101	layout	suggestion_images_layout	workflow	G14-17/U07/U08	"[[""classes.dex"",""Lc5;"",""<init>"",""0x194c74"",""0x5""]]"
+0x7f0d0102	layout	support_simple_spinner_dropdown_item	platform_or_sdk_named		"[[""classes.dex"",""Landroidx/appcompat/widget/AppCompatSpinner;"",""<init>"",""0x2d204c"",""0xb0""]]"
+0x7f0d0105	layout	tabcustomlayout	generic_ui		"[[""classes.dex"",""Lcom/dc/bm7_tracker/mvp/main/activity/MainActivity;"",""q"",""0x4112b0"",""0x87""]]"
+0x7f0d0106	layout	tag_item	generic_ui		"[[""classes.dex"",""Lcom/dc/bm7_tracker/mvp/view/trip/activity/TripDetailActivity;"",""q"",""0x41f314"",""0x96""]]"
+0x7f0d0107	layout	title_layout	generic_ui		"[[""classes.dex"",""Lcom/dc/bm7_tracker/util/customview/TitleView;"",""<init>"",""0x428938"",""0xa""]]"
+0x7f0d0108	layout	trip_item	workflow	G14-04/07/08/15/T01-T06	"[[""classes.dex"",""Lc5;"",""<init>"",""0x194c48"",""0x6""]]"
+0x7f0d0109	layout	trip_item_header	workflow	G14-04/07/08/15/T01-T06	[]
+0x7f0d010a	layout	trip_no_data_view	workflow	G14-04/07/08/15/T01-T06	"[[""classes.dex"",""Lbo1;"",""q"",""0x29894c"",""0xe5""]]"
+0x7f0d010b	layout	upgrade_dialog_layout	workflow	U06	"[[""classes.dex"",""Lou1;"",""onCreate"",""0x2ab928"",""0x3""]]"
+0x7f0d010c	layout	upgrade_view	workflow	U06	"[[""classes.dex"",""Lcom/dc/bm7_tracker/util/upgrade/UpgradeLayout;"",""<init>"",""0x42b3b4"",""0x10""]]"
+0x7f0d010d	layout	utils_toast_view	platform_or_sdk_named		[]
+0x7f0d010e	layout	view_volt_chart	workflow	G14-06/10/13/14	"[[""classes.dex"",""Lcom/dc/bm7_tracker/util/chart/VoltChart;"",""<init>"",""0x4270b4"",""0x7""]]"
+0x7f0d010f	layout	view_wheel_date_picker	workflow	G14-06/10/13/14	"[[""classes.dex"",""Lcom/aigestudio/wheelpicker/widgets/WheelDatePicker;"",""<init>"",""0x3ce8b0"",""0x7""]]"
+0x7f120000	string	Add	generic_ui		[]
+0x7f120001	string	Day	workflow	G14-06/10/13/14	[]
+0x7f120002	string	FourTitle	generic_ui		"[[""classes.dex"",""Lcom/dc/bm7_tracker/mvp/main/activity/MainActivity;"",""<init>"",""0x41123c"",""0x6""]]"
+0x7f120003	string	I_know	generic_ui		[]
+0x7f120004	string	Month	workflow	G14-06/10/13/14	[]
+0x7f120005	string	Power	workflow	G14-06/10/13/14	[]
+0x7f120006	string	ReportChargingHigh	workflow	G14-09	"[[""classes.dex"",""Lne;"",""a"",""0x1b6d34"",""0x70a""]]"
+0x7f120007	string	ReportChargingLow	workflow	G14-09	"[[""classes.dex"",""Lne;"",""a"",""0x1b6d34"",""0x715""]]"
+0x7f120008	string	ReportChargingOK	workflow	G14-09	"[[""classes.dex"",""Lne;"",""a"",""0x1b6d34"",""0x700""]]"
+0x7f120009	string	ReportCrankingLow	workflow	G14-09	"[[""classes.dex"",""Lne;"",""a"",""0x1b6d34"",""0x65c""]]"
+0x7f12000a	string	ReportCrankingOK	workflow	G14-09	"[[""classes.dex"",""Lne;"",""a"",""0x1b6d34"",""0x652""]]"
+0x7f12000b	string	ReportCrankingTimeLength	workflow	G14-09	"[[""classes.dex"",""Lne;"",""a"",""0x1b6d34"",""0x99""]]"
+0x7f12000c	string	ReportCrankingVoltage	workflow	G14-09	"[[""classes.dex"",""Lne;"",""a"",""0x1b6d34"",""0x92""]]"
+0x7f12000d	string	ReportDistance	workflow	G14-09	"[[""classes.dex"",""Lne;"",""a"",""0x1b6d34"",""0x107""]]"
+0x7f12000e	string	ReportEndDate	workflow	G14-09	"[[""classes.dex"",""Lne;"",""a"",""0x1b6d34"",""0xd3""]]"
+0x7f12000f	string	ReportFuelFee	workflow	G14-09	"[[""classes.dex"",""Lne;"",""a"",""0x1b6d34"",""0x134""]]"
+0x7f120010	string	ReportHealthStatus	workflow	G14-09	"[[""classes.dex"",""Lne;"",""a"",""0x1b6d34"",""0xa0""]]"
+0x7f120011	string	ReportLoadVol	workflow	G14-09	"[[""classes.dex"",""Lne;"",""a"",""0x1b6d34"",""0xb6""]]"
+0x7f120012	string	ReportNoloadVol	workflow	G14-09	"[[""classes.dex"",""Lne;"",""a"",""0x1b6d34"",""0xaf""]]"
+0x7f120013	string	ReportParking	workflow	G14-09	"[[""classes.dex"",""Lne;"",""a"",""0x1b6d34"",""0x116""]]"
+0x7f120014	string	ReportPurpose	workflow	G14-09	"[[""classes.dex"",""Lne;"",""a"",""0x1b6d34"",""0xe8""]]"
+0x7f120015	string	ReportRemarks	workflow	G14-09	"[[""classes.dex"",""Lne;"",""a"",""0x1b6d34"",""0x14a""]]"
+0x7f120016	string	ReportRippleVol	workflow	G14-09	"[[""classes.dex"",""Lne;"",""a"",""0x1b6d34"",""0xbd""]]"
+0x7f120017	string	ReportSoc	workflow	G14-09	"[[""classes.dex"",""Lne;"",""a"",""0x1b6d34"",""0x71""]]"
+0x7f120018	string	ReportStart	workflow	G14-09	"[[""classes.dex"",""Lne;"",""a"",""0x1b6d34"",""0xef""]]"
+0x7f120019	string	ReportStartDate	workflow	G14-09	"[[""classes.dex"",""Lne;"",""a"",""0x1b6d34"",""0xcc""]]"
+0x7f12001a	string	ReportStop	workflow	G14-09	"[[""classes.dex"",""Lne;"",""a"",""0x1b6d34"",""0xf6""]]"
+0x7f12001b	string	ReportTemp	workflow	G14-09	"[[""classes.dex"",""Lne;"",""a"",""0x1b6d34"",""0x80""]]"
+0x7f12001c	string	ReportTestTime	workflow	G14-09	"[[""classes.dex"",""Lne;"",""a"",""0x1b6d34"",""0x8b""]]"
+0x7f12001d	string	ReportTime	workflow	G14-09	"[[""classes.dex"",""Lne;"",""a"",""0x1b6d34"",""0x63""]]"
+0x7f12001e	string	ReportToll	workflow	G14-09	"[[""classes.dex"",""Lne;"",""a"",""0x1b6d34"",""0x125""]]"
+0x7f12001f	string	ReportTotal	workflow	G14-09	"[[""classes.dex"",""Lne;"",""a"",""0x1b6d34"",""0x143""]]"
+0x7f120020	string	ReportTotals	workflow	G14-09	"[[""classes.dex"",""Lne;"",""a"",""0x1b6d34"",""0x99f""]]"
+0x7f120021	string	ReportTripTime	workflow	G14-09	"[[""classes.dex"",""Lne;"",""a"",""0x1b6d34"",""0xda""]]"
+0x7f120022	string	ReportType	workflow	G14-09	"[[""classes.dex"",""Lne;"",""a"",""0x1b6d34"",""0xe1""]]"
+0x7f120023	string	ReportVolt	workflow	G14-09	"[[""classes.dex"",""Lne;"",""a"",""0x1b6d34"",""0x6a""]]"
+0x7f120024	string	Year	workflow	G14-06/10/13/14	[]
+0x7f120025	string	abc_action_bar_home_description	platform_or_sdk_named		[]
+0x7f120026	string	abc_action_bar_up_description	platform_or_sdk_named		"[[""classes.dex"",""Lnr1;"",""<init>"",""0x2a02f0"",""0x166""]]"
+0x7f120027	string	abc_action_menu_overflow_description	platform_or_sdk_named		[]
+0x7f120028	string	abc_action_mode_done	platform_or_sdk_named		[]
+0x7f120029	string	abc_activity_chooser_view_see_all	platform_or_sdk_named		[]
+0x7f12002a	string	abc_activitychooserview_choose_application	platform_or_sdk_named		[]
+0x7f12002b	string	abc_capital_off	platform_or_sdk_named		"[[""classes.dex"",""Landroidx/appcompat/widget/SwitchCompat;"",""setChecked"",""0x2d94f8"",""0x3e""],[""classes.dex"",""Landroidx/appcompat/widget/SwitchCompat;"",""setTextOff"",""0x2d97a4"",""0x1a""]]"
+0x7f12002c	string	abc_capital_on	platform_or_sdk_named		"[[""classes.dex"",""Landroidx/appcompat/widget/SwitchCompat;"",""setChecked"",""0x2d94f8"",""0x1e""],[""classes.dex"",""Landroidx/appcompat/widget/SwitchCompat;"",""setTextOn"",""0x2d9878"",""0x1a""]]"
+0x7f12002d	string	abc_menu_alt_shortcut_label	platform_or_sdk_named		"[[""classes.dex"",""Landroidx/appcompat/view/menu/ListMenuItemView;"",""c"",""0x2c9b90"",""0xaf""]]"
+0x7f12002e	string	abc_menu_ctrl_shortcut_label	platform_or_sdk_named		"[[""classes.dex"",""Landroidx/appcompat/view/menu/ListMenuItemView;"",""c"",""0x2c9b90"",""0xa3""]]"
+0x7f12002f	string	abc_menu_delete_shortcut_label	platform_or_sdk_named		"[[""classes.dex"",""Landroidx/appcompat/view/menu/ListMenuItemView;"",""c"",""0x2c9b90"",""0xfd""]]"
+0x7f120030	string	abc_menu_enter_shortcut_label	platform_or_sdk_named		"[[""classes.dex"",""Landroidx/appcompat/view/menu/ListMenuItemView;"",""c"",""0x2c9b90"",""0xf2""]]"
+0x7f120031	string	abc_menu_function_shortcut_label	platform_or_sdk_named		"[[""classes.dex"",""Landroidx/appcompat/view/menu/ListMenuItemView;"",""c"",""0x2c9b90"",""0xcf""]]"
+0x7f120032	string	abc_menu_meta_shortcut_label	platform_or_sdk_named		"[[""classes.dex"",""Landroidx/appcompat/view/menu/ListMenuItemView;"",""c"",""0x2c9b90"",""0x97""]]"
+0x7f120033	string	abc_menu_shift_shortcut_label	platform_or_sdk_named		"[[""classes.dex"",""Landroidx/appcompat/view/menu/ListMenuItemView;"",""c"",""0x2c9b90"",""0xba""]]"
+0x7f120034	string	abc_menu_space_shortcut_label	platform_or_sdk_named		"[[""classes.dex"",""Landroidx/appcompat/view/menu/ListMenuItemView;"",""c"",""0x2c9b90"",""0xe7""]]"
+0x7f120035	string	abc_menu_sym_shortcut_label	platform_or_sdk_named		"[[""classes.dex"",""Landroidx/appcompat/view/menu/ListMenuItemView;"",""c"",""0x2c9b90"",""0xc4""]]"
+0x7f120036	string	abc_prepend_shortcut_label	platform_or_sdk_named		"[[""classes.dex"",""Landroidx/appcompat/view/menu/ListMenuItemView;"",""c"",""0x2c9b90"",""0x82""]]"
+0x7f120037	string	abc_search_hint	platform_or_sdk_named		[]
+0x7f120038	string	abc_searchview_description_clear	platform_or_sdk_named		[]
+0x7f120039	string	abc_searchview_description_query	platform_or_sdk_named		[]
+0x7f12003a	string	abc_searchview_description_search	platform_or_sdk_named		"[[""classes.dex"",""Landroidx/appcompat/widget/SearchView;"",""<init>"",""0x2d7158"",""0x12b""]]"
+0x7f12003b	string	abc_searchview_description_submit	platform_or_sdk_named		[]
+0x7f12003c	string	abc_searchview_description_voice	platform_or_sdk_named		[]
+0x7f12003d	string	abc_shareactionprovider_share_with	platform_or_sdk_named		[]
+0x7f12003e	string	abc_shareactionprovider_share_with_application	platform_or_sdk_named		[]
+0x7f12003f	string	abc_toolbar_collapse_description	platform_or_sdk_named		[]
+0x7f120040	string	abnormal	workflow	G14-11	"[[""classes.dex"",""Lyh0;"",""k"",""0x231b5c"",""0x260""]]"
+0x7f120041	string	abnormal_notice	workflow	G14-11	"[[""classes.dex"",""Lyh0;"",""k"",""0x231b5c"",""0xa6""]]"
+0x7f120042	string	about	workflow	G14-17/U07/U08	"[[""classes.dex"",""Lcom/dc/bm7_tracker/mvp/view/setting/activity/AboutActivity;"",""l"",""0x41c184"",""0x0""]]"
+0x7f120043	string	add_device	workflow	D01/D02/D13/G14-05	"[[""classes.dex"",""Lcom/dc/bm7_tracker/mvp/view/battery/activity/AddBatteryActivity;"",""q"",""0x416648"",""0x178""],[""classes.dex"",""Lcom/dc/bm7_tracker/mvp/view/battery/activity/AddNo2Activity;"",""l"",""0x4174e8"",""0x57""],[""classes.dex"",""Lcom/dc/bm7_tracker/mvp/view/battery/activity/AddNo3Activity;"",""l"",""0x4180d0"",""0x163""],[""classes.dex"",""Lcom/dc/bm7_tracker/mvp/view/battery/activity/AddNoActivity;"",""l"",""0x419414"",""0x33""],[""classes.dex"",""Llx;"",""r"",""0x1f6ee4"",""0x49""]]"
+0x7f120044	string	add_device_tip	workflow	D01/D02/D13/G14-05	[]
+0x7f120045	string	add_new_device	workflow	D01/D02/D13/G14-05	[]
+0x7f120046	string	agm_battery	workflow	D03-D09	"[[""classes.dex"",""Lcom/dc/bm7_tracker/mvp/view/battery/activity/AddBatteryActivity;"",""t"",""0x4171e0"",""0x7a""]]"
+0x7f120047	string	agree	workflow	G14-17/U07/U08	[]
+0x7f12004a	string	alarm_dialog_tips	workflow	U05/G14-12	[]
+0x7f12004b	string	alarm_notify	workflow	G14-11	"[[""classes.dex"",""Lcom/dc/bm7_tracker/app/AlarmReceiver;"",""onReceive"",""0x406e5c"",""0x2""]]"
+0x7f12004c	string	all	generic_ui		"[[""classes.dex"",""Lc5;"",""m"",""0x194cec"",""0x21d""]]"
+0x7f12004d	string	and	generic_ui		"[[""classes.dex"",""Lcom/dc/bm7_tracker/mvp/main/FlashActivity;"",""l"",""0x410ef0"",""0xb1""]]"
+0x7f12004e	string	androidx_startup	platform_or_sdk_named		"[[""classes.dex"",""Lqd0;"",""x"",""0x21cb00"",""0x8""]]"
+0x7f12004f	string	app_name	workflow	G14-17/U07/U08	[]
+0x7f120050	string	app_name_main	workflow	G14-17/U07/U08	"[[""classes.dex"",""Lcom/dc/bm7_tracker/mvp/main/FlashActivity;"",""l"",""0x410ef0"",""0x72""],[""classes.dex"",""Lx7;"",""onReceive"",""0x19bd6c"",""0xb9""]]"
+0x7f120051	string	appbar_scrolling_view_behavior	generic_ui		[]
+0x7f120052	string	back	generic_ui		[]
+0x7f120053	string	battery_ok	workflow	G14-18	"[[""classes.dex"",""Lre;"",""u"",""0x1ba2a8"",""0x181""],[""classes.dex"",""Lve;"",""s"",""0x1bd660"",""0x2f5""],[""classes.dex"",""Lve;"",""s"",""0x1bd660"",""0x711""],[""classes.dex"",""Lve;"",""s"",""0x1bd660"",""0xb2d""],[""classes.dex"",""Lve;"",""s"",""0x1bd660"",""0xf49""]]"
+0x7f120054	string	battery_type	workflow	D03-D09	"[[""classes.dex"",""Lcom/dc/bm7_tracker/mvp/view/battery/activity/AddNo3Activity;"",""l"",""0x4180d0"",""0x11e""]]"
+0x7f120055	string	battery_type_subtitle	workflow	D03-D09	"[[""classes.dex"",""Lcom/dc/bm7_tracker/mvp/view/battery/activity/AddNo3Activity;"",""l"",""0x4180d0"",""0x112""]]"
+0x7f120056	string	battery_usage	workflow	D03-D09	"[[""classes.dex"",""Lcom/dc/bm7_tracker/mvp/view/battery/activity/AddNo2Activity;"",""l"",""0x4174e8"",""0x52""]]"
+0x7f120057	string	begin_test	workflow	G14-01/02/03	[]
+0x7f120059	string	ble_not_connected	workflow	U07; BLE reliability excluded	"[[""classes.dex"",""Lcom/dc/bm7_tracker/mvp/view/battery/activity/BleTipsActivity;"",""l"",""0x419ffc"",""0x5""],[""classes.dex"",""Lre;"",""q"",""0x1b9678"",""0xf""],[""classes.dex"",""Lsn1;"",""onClick"",""0x297464"",""0x59""],[""classes.dex"",""Lve;"",""q"",""0x1bc6d8"",""0x11""]]"
+0x7f12005a	string	ble_off_tips	workflow	U07; BLE reliability excluded	"[[""classes.dex"",""Lx7;"",""onReceive"",""0x19bd6c"",""0xc0""]]"
+0x7f12005b	string	ble_permission_content	workflow	U07; BLE reliability excluded	[]
+0x7f12005c	string	ble_permission_title	workflow	U07; BLE reliability excluded	[]
+0x7f12005d	string	ble_service_title	workflow	U07; BLE reliability excluded	"[[""classes.dex"",""Llv1;"",""a"",""0x2af810"",""0x2c""]]"
+0x7f12005e	string	bluetooth_1	workflow	U07; BLE reliability excluded	"[[""classes.dex"",""Lcom/dc/bm7_tracker/mvp/view/battery/activity/AddNoActivity;"",""t"",""0x419c78"",""0x1a""]]"
+0x7f12005f	string	bluetooth_2	workflow	U07; BLE reliability excluded	"[[""classes.dex"",""Let1;"",""onClick"",""0x2a6294"",""0x7d""]]"
+0x7f120060	string	bm_01	workflow	D01/D02/D13/G14-05	"[[""classes.dex"",""Lcom/dc/bm7_tracker/util/upgrade/UpgradeLayout;"",""b"",""0x42b64c"",""0xf""],[""classes.dex"",""Lve;"",""s"",""0x1bd660"",""0x1066""]]"
+0x7f120061	string	bm_02	workflow	D01/D02/D13/G14-05	"[[""classes.dex"",""Lcom/dc/bm7_tracker/util/upgrade/UpgradeLayout;"",""b"",""0x42b64c"",""0x78""],[""classes.dex"",""Lve;"",""s"",""0x1bd660"",""0xc4a""]]"
+0x7f120062	string	bm_03	workflow	D01/D02/D13/G14-05	"[[""classes.dex"",""Lcom/dc/bm7_tracker/util/upgrade/UpgradeLayout;"",""b"",""0x42b64c"",""0x55""],[""classes.dex"",""Lve;"",""s"",""0x1bd660"",""0x82e""]]"
+0x7f120063	string	bm_04	workflow	D01/D02/D13/G14-05	"[[""classes.dex"",""Lcom/dc/bm7_tracker/util/upgrade/UpgradeLayout;"",""b"",""0x42b64c"",""0x32""],[""classes.dex"",""Lve;"",""s"",""0x1bd660"",""0x412""]]"
+0x7f120064	string	bottom_sheet_behavior	generic_ui		[]
+0x7f120065	string	bottomsheet_action_collapse	platform_or_sdk_named		"[[""classes.dex"",""Lcom/google/android/material/bottomsheet/BottomSheetBehavior;"",""R"",""0x505ee0"",""0x31""]]"
+0x7f120066	string	bottomsheet_action_collapse_description	platform_or_sdk_named		"[[""classes.dex"",""Lcom/google/android/material/bottomsheet/BottomSheetDragHandleView;"",""<init>"",""0x506348"",""0x2d""]]"
+0x7f120067	string	bottomsheet_action_expand	platform_or_sdk_named		"[[""classes.dex"",""Lcom/google/android/material/bottomsheet/BottomSheetBehavior;"",""R"",""0x505ee0"",""0x3a""]]"
+0x7f120068	string	bottomsheet_action_expand_description	platform_or_sdk_named		"[[""classes.dex"",""Lcom/google/android/material/bottomsheet/BottomSheetDragHandleView;"",""<init>"",""0x506348"",""0x13""]]"
+0x7f120069	string	bottomsheet_action_expand_halfway	platform_or_sdk_named		"[[""classes.dex"",""Lcom/google/android/material/bottomsheet/BottomSheetBehavior;"",""R"",""0x505ee0"",""0xf""]]"
+0x7f12006a	string	bottomsheet_action_half_expand_description	platform_or_sdk_named		"[[""classes.dex"",""Lcom/google/android/material/bottomsheet/BottomSheetDragHandleView;"",""<init>"",""0x506348"",""0x20""]]"
+0x7f12006b	string	bottomsheet_drag_handle_content_description	platform_or_sdk_named		"[[""classes.dex"",""Lcom/google/android/material/bottomsheet/BottomSheetDragHandleView;"",""<init>"",""0x506348"",""0x50""]]"
+0x7f12006c	string	bottomsheet_state_collapsed	platform_or_sdk_named		"[[""classes.dex"",""Lzd;"",""d"",""0x1b5c38"",""0x114""]]"
+0x7f12006d	string	bottomsheet_state_expanded	platform_or_sdk_named		"[[""classes.dex"",""Lzd;"",""d"",""0x1b5c38"",""0x120""]]"
+0x7f12006e	string	bottomsheet_state_half_expanded	platform_or_sdk_named		"[[""classes.dex"",""Lzd;"",""d"",""0x1b5c38"",""0x108""]]"
+0x7f120070	string	brvah_load_end	platform_or_sdk_named		[]
+0x7f120071	string	brvah_load_failed	platform_or_sdk_named		[]
+0x7f120072	string	brvah_loading	platform_or_sdk_named		[]
+0x7f120073	string	btn_original	generic_ui		"[[""classes.dex"",""Lcc/shinichi/library/ui/ImagePreviewActivity;"",""handleMessage"",""0x3c5648"",""0x405""]]"
+0x7f12007b	string	cancel	generic_ui		"[[""classes.dex"",""Lcom/dc/bm7_tracker/mvp/view/setting/activity/FeedBackActivity;"",""onClick"",""0x41c7a4"",""0xe2""],[""classes.dex"",""Llx;"",""r"",""0x1f6ee4"",""0x15""],[""classes.dex"",""Lmf;"",""handleMessage"",""0x1c1024"",""0xa1""],[""classes.dex"",""Lph1;"",""onClick"",""0x288f3c"",""0xe""],[""classes.dex"",""Lve;"",""onClick"",""0x1bcb20"",""0x35""]]"
+0x7f12007d	string	car	workflow	D03-D09	"[[""classes.dex"",""Lcom/dc/bm7_tracker/bean/BatteryType;"",""getName"",""0x407b2c"",""0x29""]]"
+0x7f12007f	string	character_counter_content_description	platform_or_sdk_named		"[[""classes.dex"",""Lcom/google/android/material/textfield/TextInputLayout;"",""p"",""0x53795c"",""0x42""]]"
+0x7f120080	string	character_counter_overflowed_content_description	platform_or_sdk_named		"[[""classes.dex"",""Lcom/google/android/material/textfield/TextInputLayout;"",""p"",""0x53795c"",""0x3e""]]"
+0x7f120081	string	character_counter_pattern	platform_or_sdk_named		"[[""classes.dex"",""Lcom/google/android/material/textfield/TextInputLayout;"",""p"",""0x53795c"",""0x84""]]"
+0x7f120082	string	charge_load	workflow	G14-01/02/03	[]
+0x7f120083	string	charge_load_format	workflow	G14-01/02/03	"[[""classes.dex"",""Lsn1;"",""r"",""0x296c1c"",""0x22d""]]"
+0x7f120084	string	charge_noload	workflow	G14-01/02/03	[]
+0x7f120085	string	charge_noload_format	workflow	G14-01/02/03	"[[""classes.dex"",""Lsn1;"",""r"",""0x296c1c"",""0x12c""]]"
+0x7f120086	string	charge_ripple	workflow	G14-01/02/03	[]
+0x7f120087	string	charge_ripple_format	workflow	G14-01/02/03	"[[""classes.dex"",""Lsn1;"",""r"",""0x296c1c"",""0x328""]]"
+0x7f120088	string	charge_test	workflow	G14-01/02/03	"[[""classes.dex"",""Lcom/dc/bm7_tracker/mvp/view/battery/activity/ChargeDesActivity;"",""l"",""0x41a86c"",""0x0""],[""classes.dex"",""Lcom/dc/bm7_tracker/mvp/view/battery/activity/StepActivity;"",""l"",""0x41b2a4"",""0x0""]]"
+0x7f120089	string	charge_test_des	workflow	G14-01/02/03	[]
+0x7f12008a	string	charge_voltage_high	workflow	G14-01/02/03	"[[""classes.dex"",""Lsn1;"",""r"",""0x296c1c"",""0xc1""]]"
+0x7f12008b	string	charge_voltage_low	workflow	G14-01/02/03	"[[""classes.dex"",""Lsn1;"",""r"",""0x296c1c"",""0x9b""]]"
+0x7f12008c	string	charge_voltage_ok	workflow	G14-01/02/03	"[[""classes.dex"",""Lsn1;"",""r"",""0x296c1c"",""0xed""]]"
+0x7f120090	string	choose_type	workflow	G14-04/07/08/15/T01-T06	"[[""classes.dex"",""Lcom/dc/bm7_tracker/mvp/view/trip/activity/TripDetailActivity;"",""onClick"",""0x41f544"",""0xaa""]]"
+0x7f120091	string	clear_text_end_icon_content_description	generic_ui		"[[""classes.dex"",""Lon;"",""c"",""0x1d6a68"",""0x0""]]"
+0x7f120092	string	close	generic_ui		"[[""classes.dex"",""Lcom/dc/bm7_tracker/mvp/view/seek/frag/SuperSeekFragment;"",""onClick"",""0x41b930"",""0x2c""],[""classes.dex"",""Let1;"",""onClick"",""0x2a6294"",""0x7""]]"
+0x7f120093	string	close_notify	workflow	G14-11	[]
+0x7f120096	string	comment_question	workflow	G14-17/U07/U08	"[[""classes.dex"",""Lcom/dc/bm7_tracker/mvp/view/battery/activity/BleTipsActivity;"",""onClick"",""0x41a1a0"",""0x9""],[""classes.dex"",""Lcom/dc/bm7_tracker/mvp/view/setting/activity/AboutActivity;"",""onClick"",""0x41c248"",""0x58""]]"
+0x7f120097	string	common_google_play_services_enable_button	platform_or_sdk_named		[]
+0x7f120098	string	common_google_play_services_enable_text	platform_or_sdk_named		[]
+0x7f120099	string	common_google_play_services_enable_title	platform_or_sdk_named		[]
+0x7f12009a	string	common_google_play_services_install_button	platform_or_sdk_named		[]
+0x7f12009b	string	common_google_play_services_install_text	platform_or_sdk_named		[]
+0x7f12009c	string	common_google_play_services_install_title	platform_or_sdk_named		[]
+0x7f12009d	string	common_google_play_services_notification_channel_name	platform_or_sdk_named		[]
+0x7f12009e	string	common_google_play_services_notification_ticker	platform_or_sdk_named		[]
+0x7f12009f	string	common_google_play_services_unknown_issue	platform_or_sdk_named		[]
+0x7f1200a0	string	common_google_play_services_unsupported_text	platform_or_sdk_named		[]
+0x7f1200a1	string	common_google_play_services_update_button	platform_or_sdk_named		[]
+0x7f1200a2	string	common_google_play_services_update_text	platform_or_sdk_named		[]
+0x7f1200a3	string	common_google_play_services_update_title	platform_or_sdk_named		[]
+0x7f1200a4	string	common_google_play_services_updating_text	platform_or_sdk_named		[]
+0x7f1200a5	string	common_google_play_services_wear_update_text	platform_or_sdk_named		[]
+0x7f1200a6	string	common_open_on_phone	platform_or_sdk_named		[]
+0x7f1200a7	string	common_signin_button_text	platform_or_sdk_named		[]
+0x7f1200a8	string	common_signin_button_text_long	platform_or_sdk_named		[]
+0x7f1200aa	string	copy	generic_ui		"[[""classes.dex"",""Lf4;"",""onClick"",""0x19256c"",""0x199""],[""classes.dex"",""Lmf;"",""handleMessage"",""0x1c1024"",""0xb3""]]"
+0x7f1200ab	string	copyright	workflow	G14-17/U07/U08	[]
+0x7f1200ac	string	crank_test_des	workflow	G14-01/02/03	[]
+0x7f1200ad	string	crank_time	workflow	G14-01/02/03	[]
+0x7f1200ae	string	crank_voltage	workflow	G14-01/02/03	[]
+0x7f1200af	string	crank_voltage_format	workflow	G14-01/02/03	"[[""classes.dex"",""Lvn1;"",""r"",""0x2978a4"",""0x11b""]]"
+0x7f1200b0	string	crank_voltage_low	workflow	G14-01/02/03	"[[""classes.dex"",""Lvn1;"",""r"",""0x2978a4"",""0x85""]]"
+0x7f1200b1	string	crank_voltage_ok	workflow	G14-01/02/03	"[[""classes.dex"",""Lvn1;"",""r"",""0x2978a4"",""0xb1""]]"
+0x7f1200b2	string	cranking_test	workflow	G14-01/02/03	"[[""classes.dex"",""Lcom/dc/bm7_tracker/mvp/view/battery/activity/CrankDesActivity;"",""l"",""0x41af28"",""0x0""]]"
+0x7f1200b3	string	current_version	workflow	U06	"[[""classes.dex"",""Lcom/dc/bm7_tracker/mvp/view/setting/activity/UpgradeSingleActivity;"",""s"",""0x41ea18"",""0x40""],[""classes.dex"",""Lcom/dc/bm7_tracker/mvp/view/setting/activity/UpgradeSingleActivity;"",""t"",""0x41ec54"",""0x52""],[""classes.dex"",""Lcom/dc/bm7_tracker/util/customview/MultiDevicesUpgradeView;"",""onMsgEvent"",""0x4281d0"",""0xa1""],[""classes.dex"",""Lcom/dc/bm7_tracker/util/upgrade/UpgradeLayout;"",""setLastVersion"",""0x42b7e8"",""0x2e""],[""classes.dex"",""Lcom/dc/bm7_tracker/util/upgrade/UpgradeLayout;"",""setNewVersion"",""0x42b8bc"",""0x46""],[""classes.dex"",""Lou1;"",""onCreate"",""0x2ab928"",""0x83""],[""classes.dex"",""Lou1;"",""show"",""0x2abb88"",""0x60""]]"
+0x7f1200b4	string	custom_battery	workflow	D03-D09	"[[""classes.dex"",""Lcom/dc/bm7_tracker/mvp/view/battery/activity/AddBatteryActivity;"",""t"",""0x4171e0"",""0x23""]]"
+0x7f1200b5	string	custom_battery_tips1	workflow	D03-D09	"[[""classes.dex"",""Lcom/dc/bm7_tracker/mvp/view/battery/activity/AddBatteryActivity;"",""t"",""0x4171e0"",""0x20""],[""classes.dex"",""Lcom/dc/bm7_tracker/mvp/view/battery/activity/AddNo3Activity;"",""l"",""0x4180d0"",""0x314""]]"
+0x7f1200b6	string	custom_battery_tips2	workflow	D03-D09	"[[""classes.dex"",""Lcom/dc/bm7_tracker/mvp/view/battery/activity/AddNo3Activity;"",""l"",""0x4180d0"",""0x335""]]"
+0x7f1200b7	string	custom_battery_tips3	workflow	D03-D09	"[[""classes.dex"",""Lcom/dc/bm7_tracker/mvp/view/battery/activity/AddBatteryActivity;"",""t"",""0x4171e0"",""0x1d""],[""classes.dex"",""Lcom/dc/bm7_tracker/mvp/view/battery/activity/AddNo3Activity;"",""l"",""0x4180d0"",""0x35d""]]"
+0x7f1200b8	string	custom_battery_tips4	workflow	D03-D09	"[[""classes.dex"",""Lcom/dc/bm7_tracker/mvp/view/battery/activity/AddNo3Activity;"",""l"",""0x4180d0"",""0x37a""]]"
+0x7f1200ba	string	daily_notice	workflow	G14-11	"[[""classes.dex"",""Lyh0;"",""k"",""0x231b5c"",""0x234""]]"
+0x7f1200bb	string	daily_notification_content	workflow	G14-11	"[[""classes.dex"",""Lyh0;"",""k"",""0x231b5c"",""0x231""]]"
+0x7f1200bc	string	daily_notification_frequency	workflow	G14-11	"[[""classes.dex"",""Lph1;"",""r"",""0x2895d4"",""0x11""],[""classes.dex"",""Lph1;"",""s"",""0x289664"",""0x11""]]"
+0x7f1200bd	string	deal_data_wait	workflow	G14-06/10/13/14	"[[""classes.dex"",""Lcom/dc/bm7_tracker/mvp/main/activity/MainActivity;"",""onMsgEvent"",""0x411538"",""0x6f""]]"
+0x7f1200be	string	delete	workflow	D01/D02/D13/G14-05	"[[""classes.dex"",""Llx;"",""onClick"",""0x1f6cd4"",""0x71""],[""classes.dex"",""Llx;"",""r"",""0x1f6ee4"",""0x19""]]"
+0x7f1200bf	string	delete_device	workflow	D01/D02/D13/G14-05	"[[""classes.dex"",""Llx;"",""r"",""0x1f6ee4"",""0x45""]]"
+0x7f1200c0	string	delete_tips	workflow	D01/D02/D13/G14-05	"[[""classes.dex"",""Llx;"",""onClick"",""0x1f6cd4"",""0x81""]]"
+0x7f1200c2	string	device_error_s	workflow	D01/D02/D13/G14-05	"[[""classes.dex"",""Lxf;"",""b"",""0x1c3804"",""0x3f""]]"
+0x7f1200c3	string	device_is_add	workflow	D01/D02/D13/G14-05	"[[""classes.dex"",""Lcom/dc/bm7_tracker/mvp/view/battery/activity/AddNoActivity;"",""onClick"",""0x41986c"",""0x76""],[""classes.dex"",""Lv4;"",""i"",""0x193e58"",""0x27""]]"
+0x7f1200c5	string	device_nick_name	workflow	D01/D02/D13/G14-05	"[[""classes.dex"",""Lcom/dc/bm7_tracker/mvp/view/setting/activity/UpgradeSingleActivity;"",""q"",""0x41e5d8"",""0x57""]]"
+0x7f1200c6	string	device_notify	workflow	G14-11	"[[""classes.dex"",""Lxf;"",""b"",""0x1c3804"",""0x2a""]]"
+0x7f1200c7	string	device_piracy	workflow	D01/D02/D13/G14-05	"[[""classes.dex"",""Lcom/dc/bm7_tracker/mvp/view/battery/activity/AddNoActivity;"",""s"",""0x419c0c"",""0x16""]]"
+0x7f1200c8	string	device_price_oid	workflow	G14-04/07/08/15/T01-T06	"[[""classes.dex"",""Lkx;"",""m"",""0x1f6730"",""0x148""]]"
+0x7f1200c9	string	diagnosis	workflow	G14-17/U07/U08	"[[""classes.dex"",""Lcom/dc/bm7_tracker/mvp/view/setting/activity/FeedBackActivity;"",""onClick"",""0x41c7a4"",""0xcd""]]"
+0x7f1200ca	string	diagnosis_result	workflow	G14-17/U07/U08	"[[""classes.dex"",""Lmf;"",""handleMessage"",""0x1c1024"",""0x87""]]"
+0x7f1200cb	string	disagree	workflow	G14-17/U07/U08	[]
+0x7f1200cc	string	distance	workflow	G14-04/07/08/15/T01-T06	[]
+0x7f1200cd	string	distance_km	workflow	G14-04/07/08/15/T01-T06	"[[""classes.dex"",""Lcom/dc/bm7_tracker/mvp/view/seek/frag/SuperSeekFragment;"",""p"",""0x41b638"",""0x5e""],[""classes.dex"",""Ltg1;"",""onLocationChanged"",""0x286874"",""0xaf""],[""classes.dex"",""Lug1;"",""s"",""0x286fd0"",""0x1b8""]]"
+0x7f1200ce	string	distance_miles	workflow	G14-04/07/08/15/T01-T06	"[[""classes.dex"",""Lcom/dc/bm7_tracker/mvp/view/seek/frag/SuperSeekFragment;"",""p"",""0x41b638"",""0x91""],[""classes.dex"",""Ltg1;"",""onLocationChanged"",""0x286874"",""0xe2""],[""classes.dex"",""Lug1;"",""s"",""0x286fd0"",""0x1eb""]]"
+0x7f1200cf	string	distance_you	workflow	U05/G14-12	"[[""classes.dex"",""Ltg1;"",""onLocationChanged"",""0x286874"",""0x60""],[""classes.dex"",""Lug1;"",""q"",""0x2874a8"",""0x3b""],[""classes.dex"",""Lug1;"",""s"",""0x286fd0"",""0x8""]]"
+0x7f1200d1	string	downing	workflow	U06	"[[""classes.dex"",""Lue;"",""accept"",""0x1bb030"",""0x2de""]]"
+0x7f1200d2	string	download_fail	workflow	U06	"[[""classes.dex"",""Lvu1;"",""accept"",""0x2ac224"",""0xb""]]"
+0x7f1200d3	string	edit	generic_ui		[]
+0x7f1200d4	string	edit_device	workflow	D01/D02/D13/G14-05	"[[""classes.dex"",""Lcom/dc/bm7_tracker/mvp/view/battery/activity/AddBatteryActivity;"",""q"",""0x416648"",""0xde""]]"
+0x7f1200d7	string	emg_light	workflow	D03-D09	"[[""classes.dex"",""Lcom/dc/bm7_tracker/bean/BatteryType;"",""getName"",""0x407b2c"",""0x19""]]"
+0x7f1200d8	string	error_a11y_label	generic_ui		[]
+0x7f1200d9	string	error_icon_content_description	generic_ui		"[[""classes.dex"",""Li30;"",""<init>"",""0x202c30"",""0xf9""]]"
+0x7f1200dd	string	exo_controls_cc_disabled_description	platform_or_sdk_named		"[[""classes.dex"",""Landroidx/media3/ui/PlayerControlView;"",""<init>"",""0x3ab94c"",""0x4fd""]]"
+0x7f1200de	string	exo_controls_cc_enabled_description	platform_or_sdk_named		"[[""classes.dex"",""Landroidx/media3/ui/PlayerControlView;"",""<init>"",""0x3ab94c"",""0x4f4""]]"
+0x7f1200e0	string	exo_controls_fastforward_description	platform_or_sdk_named		[]
+0x7f1200e1	string	exo_controls_fullscreen_enter_description	platform_or_sdk_named		"[[""classes.dex"",""Landroidx/media3/ui/PlayerControlView;"",""<init>"",""0x3ab94c"",""0x56f""]]"
+0x7f1200e2	string	exo_controls_fullscreen_exit_description	platform_or_sdk_named		"[[""classes.dex"",""Landroidx/media3/ui/PlayerControlView;"",""<init>"",""0x3ab94c"",""0x566""]]"
+0x7f1200e3	string	exo_controls_hide	platform_or_sdk_named		"[[""classes.dex"",""Landroidx/media3/ui/PlayerView;"",""j"",""0x3ae2a0"",""0x18""]]"
+0x7f1200e4	string	exo_controls_next_description	platform_or_sdk_named		[]
+0x7f1200e5	string	exo_controls_overflow_hide_description	platform_or_sdk_named		[]
+0x7f1200e6	string	exo_controls_overflow_show_description	platform_or_sdk_named		[]
+0x7f1200e7	string	exo_controls_pause_description	platform_or_sdk_named		"[[""classes.dex"",""Landroidx/media3/ui/PlayerControlView;"",""l"",""0x3acb20"",""0x23""]]"
+0x7f1200e8	string	exo_controls_play_description	platform_or_sdk_named		"[[""classes.dex"",""Landroidx/media3/ui/PlayerControlView;"",""l"",""0x3acb20"",""0x1f""]]"
+0x7f1200e9	string	exo_controls_playback_speed	platform_or_sdk_named		"[[""classes.dex"",""Landroidx/media3/ui/PlayerControlView;"",""<init>"",""0x3ab94c"",""0x468""]]"
+0x7f1200ea	string	exo_controls_previous_description	platform_or_sdk_named		[]
+0x7f1200eb	string	exo_controls_repeat_all_description	platform_or_sdk_named		"[[""classes.dex"",""Landroidx/media3/ui/LegacyPlayerControlView;"",""<init>"",""0x3aab70"",""0x228""],[""classes.dex"",""Landroidx/media3/ui/PlayerControlView;"",""<init>"",""0x3ab94c"",""0x58a""]]"
+0x7f1200ec	string	exo_controls_repeat_off_description	platform_or_sdk_named		"[[""classes.dex"",""Landroidx/media3/ui/LegacyPlayerControlView;"",""<init>"",""0x3aab70"",""0x216""],[""classes.dex"",""Landroidx/media3/ui/PlayerControlView;"",""<init>"",""0x3ab94c"",""0x578""]]"
+0x7f1200ed	string	exo_controls_repeat_one_description	platform_or_sdk_named		"[[""classes.dex"",""Landroidx/media3/ui/LegacyPlayerControlView;"",""<init>"",""0x3aab70"",""0x21f""],[""classes.dex"",""Landroidx/media3/ui/PlayerControlView;"",""<init>"",""0x3ab94c"",""0x581""]]"
+0x7f1200ee	string	exo_controls_rewind_description	platform_or_sdk_named		[]
+0x7f1200f0	string	exo_controls_settings_description	platform_or_sdk_named		[]
+0x7f1200f1	string	exo_controls_show	platform_or_sdk_named		"[[""classes.dex"",""Landroidx/media3/ui/PlayerView;"",""j"",""0x3ae2a0"",""0x27""]]"
+0x7f1200f2	string	exo_controls_shuffle_off_description	platform_or_sdk_named		"[[""classes.dex"",""Landroidx/media3/ui/LegacyPlayerControlView;"",""<init>"",""0x3aab70"",""0x23a""],[""classes.dex"",""Landroidx/media3/ui/PlayerControlView;"",""<init>"",""0x3ab94c"",""0x59c""]]"
+0x7f1200f3	string	exo_controls_shuffle_on_description	platform_or_sdk_named		"[[""classes.dex"",""Landroidx/media3/ui/LegacyPlayerControlView;"",""<init>"",""0x3aab70"",""0x231""],[""classes.dex"",""Landroidx/media3/ui/PlayerControlView;"",""<init>"",""0x3ab94c"",""0x593""]]"
+0x7f1200f5	string	exo_controls_time_placeholder	platform_or_sdk_named		[]
+0x7f1200f6	string	exo_controls_vr_description	platform_or_sdk_named		[]
+0x7f120100	string	exo_item_list	platform_or_sdk_named		"[[""classes.dex"",""Lyh0;"",""J"",""0x231228"",""0x1a""]]"
+0x7f120101	string	exo_track_bitrate	platform_or_sdk_named		"[[""classes.dex"",""Lyh0;"",""F"",""0x230f9c"",""0x75""]]"
+0x7f120102	string	exo_track_mono	platform_or_sdk_named		"[[""classes.dex"",""Lyh0;"",""F"",""0x230f9c"",""0xed""]]"
+0x7f120103	string	exo_track_resolution	platform_or_sdk_named		"[[""classes.dex"",""Lyh0;"",""F"",""0x230f9c"",""0x91""]]"
+0x7f120104	string	exo_track_role_alternate	platform_or_sdk_named		"[[""classes.dex"",""Lyh0;"",""h"",""0x230ee8"",""0xc""]]"
+0x7f120105	string	exo_track_role_closed_captions	platform_or_sdk_named		"[[""classes.dex"",""Lyh0;"",""h"",""0x230ee8"",""0x40""]]"
+0x7f120106	string	exo_track_role_commentary	platform_or_sdk_named		"[[""classes.dex"",""Lyh0;"",""h"",""0x230ee8"",""0x2d""]]"
+0x7f120107	string	exo_track_role_supplementary	platform_or_sdk_named		"[[""classes.dex"",""Lyh0;"",""h"",""0x230ee8"",""0x1a""]]"
+0x7f120108	string	exo_track_selection_auto	platform_or_sdk_named		"[[""classes.dex"",""Landroidx/media3/ui/TrackSelectionView;"",""<init>"",""0x3ae974"",""0x84""],[""classes.dex"",""Lm51;"",""q"",""0x26da38"",""0x37""]]"
+0x7f120109	string	exo_track_selection_none	platform_or_sdk_named		"[[""classes.dex"",""Landroidx/media3/ui/TrackSelectionView;"",""<init>"",""0x3ae974"",""0x58""],[""classes.dex"",""Lm51;"",""q"",""0x26da38"",""0x8""]]"
+0x7f12010a	string	exo_track_selection_title_audio	platform_or_sdk_named		"[[""classes.dex"",""Landroidx/media3/ui/PlayerControlView;"",""<init>"",""0x3ab94c"",""0x476""]]"
+0x7f12010b	string	exo_track_stereo	platform_or_sdk_named		"[[""classes.dex"",""Lyh0;"",""F"",""0x230f9c"",""0xe5""]]"
+0x7f12010c	string	exo_track_surround	platform_or_sdk_named		"[[""classes.dex"",""Lyh0;"",""F"",""0x230f9c"",""0xcd""]]"
+0x7f12010d	string	exo_track_surround_5_point_1	platform_or_sdk_named		"[[""classes.dex"",""Lyh0;"",""F"",""0x230f9c"",""0xdd""]]"
+0x7f12010e	string	exo_track_surround_7_point_1	platform_or_sdk_named		"[[""classes.dex"",""Lyh0;"",""F"",""0x230f9c"",""0xd5""]]"
+0x7f12010f	string	exo_track_unknown	platform_or_sdk_named		"[[""classes.dex"",""Lyh0;"",""F"",""0x230f9c"",""0x136""]]"
+0x7f120110	string	exo_track_unknown_name	platform_or_sdk_named		"[[""classes.dex"",""Lyh0;"",""F"",""0x230f9c"",""0x12a""]]"
+0x7f120111	string	export	workflow	G14-09	"[[""classes.dex"",""Lmi1;"",""accept"",""0x28b20c"",""0x5a""]]"
+0x7f120112	string	export_data	workflow	G14-09	"[[""classes.dex"",""Lcom/dc/bm7_tracker/mvp/view/setting/activity/ShareActivity;"",""q"",""0x41ce34"",""0x0""]]"
+0x7f120113	string	exporting	workflow	G14-09	"[[""classes.dex"",""Lcom/dc/bm7_tracker/mvp/view/setting/activity/ShareActivity;"",""onClick"",""0x41cff8"",""0x73""]]"
+0x7f120114	string	exposed_dropdown_menu_content_description	generic_ui		"[[""classes.dex"",""Ly00;"",""c"",""0x1ff3d8"",""0x0""]]"
+0x7f120115	string	fab_transformation_scrim_behavior	platform_or_sdk_named		[]
+0x7f120116	string	fab_transformation_sheet_behavior	platform_or_sdk_named		[]
+0x7f120118	string	fail	generic_ui		"[[""classes.dex"",""Lcom/dc/bm7_tracker/mvp/view/battery/activity/AddNoActivity;"",""onActivityResult"",""0x4197b4"",""0x4d""],[""classes.dex"",""Lyf;"",""b"",""0x1c3978"",""0x34""]]"
+0x7f120119	string	feedback	workflow	G14-17/U07/U08	"[[""classes.dex"",""Lcom/dc/bm7_tracker/mvp/view/setting/activity/FeedBackActivity;"",""q"",""0x41c688"",""0x0""]]"
+0x7f12011a	string	feedback_content	workflow	G14-17/U07/U08	"[[""classes.dex"",""Lcom/dc/bm7_tracker/mvp/view/setting/activity/FeedBackActivity;"",""onClick"",""0x41c7a4"",""0x33""]]"
+0x7f12011b	string	feedback_enter_email	workflow	G14-17/U07/U08	"[[""classes.dex"",""Lcom/dc/bm7_tracker/mvp/view/setting/activity/FeedBackActivity;"",""onClick"",""0x41c7a4"",""0x40""]]"
+0x7f12011c	string	feedback_error_email	workflow	G14-17/U07/U08	"[[""classes.dex"",""Lcom/dc/bm7_tracker/mvp/view/setting/activity/FeedBackActivity;"",""onClick"",""0x41c7a4"",""0x4d""],[""classes.dex"",""Lqe;"",""onClick"",""0x1b89fc"",""0xde""]]"
+0x7f12011d	string	feedback_submit	workflow	G14-17/U07/U08	"[[""classes.dex"",""Lmf;"",""handleMessage"",""0x1c1024"",""0xa8""]]"
+0x7f12011e	string	feedback_title2_type	workflow	G14-17/U07/U08	[]
+0x7f12011f	string	feedback_title3_type	workflow	G14-17/U07/U08	[]
+0x7f120120	string	feedback_title_type	workflow	G14-17/U07/U08	[]
+0x7f120121	string	feedback_title_type1	workflow	G14-17/U07/U08	[]
+0x7f120122	string	feedback_title_type2	workflow	G14-17/U07/U08	[]
+0x7f120123	string	feedback_title_type3	workflow	G14-17/U07/U08	[]
+0x7f120124	string	feedback_title_type4	workflow	G14-17/U07/U08	[]
+0x7f120125	string	findCar	workflow	U05/G14-12	"[[""classes.dex"",""Lcom/dc/bm7_tracker/mvp/main/activity/MainActivity;"",""<init>"",""0x41123c"",""0xc""]]"
+0x7f120126	string	find_new_ver	workflow	U06	[]
+0x7f120128	string	firmware_update	workflow	U06	"[[""classes.dex"",""Lcom/dc/bm7_tracker/mvp/view/setting/activity/UpgradeActivity;"",""q"",""0x41dbb0"",""0x17""],[""classes.dex"",""Lcom/dc/bm7_tracker/mvp/view/setting/activity/UpgradeSingleActivity;"",""q"",""0x41e5d8"",""0x9""],[""classes.dex"",""Lcom/dc/bm7_tracker/mvp/view/setting/activity/UpgradeSingleActivity;"",""r"",""0x41e8cc"",""0x88""],[""classes.dex"",""Lcom/dc/bm7_tracker/mvp/view/setting/activity/UpgradeSingleActivity;"",""t"",""0x41ec54"",""0x2f""],[""classes.dex"",""Lcom/dc/bm7_tracker/util/customview/MultiDevicesUpgradeView;"",""onMsgEvent"",""0x4281d0"",""0xcb""],[""classes.dex"",""Lcom/dc/bm7_tracker/util/upgrade/UpgradeLayout;"",""setDeviceBlueStatus"",""0x42b5ac"",""0x31""],[""classes.dex"",""Lcom/dc/bm7_tracker/util/upgrade/UpgradeLayout;"",""setNewVersion"",""0x42b8bc"",""0x27""],[""classes.dex"",""Lnu1;"",""run"",""0x2ab57c"",""0xce""],[""classes.dex"",""Lou1;"",""a"",""0x2ab80c"",""0x21""],[""classes.dex"",""Lou1;"",""show"",""0x2abb88"",""0x72""],[""classes.dex"",""Lwy0;"",""run"",""0x262864"",""0x2""],[""classes.dex"",""Lz4;"",""b"",""0x1948e4"",""0x8e""]]"
+0x7f120129	string	firmware_upgrading	workflow	U06	"[[""classes.dex"",""Lku1;"",""invoke"",""0x2ab298"",""0x63""]]"
+0x7f12012a	string	firstTitle	workflow	G14-16/G08/D12	"[[""classes.dex"",""Lcom/dc/bm7_tracker/mvp/main/activity/MainActivity;"",""<init>"",""0x41123c"",""0x9""]]"
+0x7f12012b	string	fuel_oil	workflow	G14-04/07/08/15/T01-T06	[]
+0x7f120133	string	go_permission	workflow	U07; BLE reliability excluded	[]
+0x7f120135	string	gps_desc	workflow	U05/G14-12	[]
+0x7f120136	string	gps_service	workflow	U05/G14-12	[]
+0x7f120137	string	gps_service_tips	workflow	U05/G14-12	[]
+0x7f120139	string	has_new_version_format	workflow	U06	"[[""classes.dex"",""Lz4;"",""b"",""0x1948e4"",""0x9b""]]"
+0x7f12013a	string	hide_bottom_view_on_scroll_behavior	generic_ui		[]
+0x7f12013b	string	high	workflow	G14-18	"[[""classes.dex"",""Lsn1;"",""r"",""0x296c1c"",""0x129""],[""classes.dex"",""Lvn1;"",""r"",""0x2978a4"",""0x1a9""]]"
+0x7f12013c	string	history_des_title	workflow	G14-06/10/13/14	"[[""classes.dex"",""Lcom/dc/bm7_tracker/mvp/view/battery/activity/HistoryDesActivity;"",""l"",""0x41b174"",""0x0""]]"
+0x7f12013d	string	hour	workflow	U05	"[[""classes.dex"",""Lc5;"",""m"",""0x194cec"",""0x505""],[""classes.dex"",""Lne;"",""a"",""0x1b6d34"",""0x8b4""],[""classes.dex"",""Lph1;"",""onClick"",""0x288f3c"",""0x11""]]"
+0x7f12013e	string	hour_small	workflow	U05	[]
+0x7f120141	string	indicator	generic_ui		"[[""classes.dex"",""Lcc/shinichi/library/ui/ImagePreviewActivity;"",""onCreate"",""0x3c62b8"",""0x1d6""],[""classes.dex"",""Lkj0;"",""d"",""0x233f98"",""0x4d""]]"
+0x7f120144	string	input_device_nick_name	workflow	D01/D02/D13/G14-05	[]
+0x7f120145	string	input_device_price_oid	workflow	G14-04/07/08/15/T01-T06	[]
+0x7f120147	string	input_email2	workflow	G14-17/U07/U08	[]
+0x7f120148	string	input_fuel_oil	workflow	G14-04/07/08/15/T01-T06	[]
+0x7f120149	string	input_remarks	workflow	G14-04/07/08/15/T01-T06	[]
+0x7f12014a	string	input_serial_number	workflow	D01/D02/D13/G14-05	[]
+0x7f12014b	string	install_device	workflow	D01/D02/D13/G14-05	"[[""classes.dex"",""Lcom/dc/bm7_tracker/mvp/view/battery/activity/AddBatteryActivity;"",""onClick"",""0x416ae0"",""0x281""],[""classes.dex"",""Lcom/dc/bm7_tracker/mvp/view/battery/activity/AddNo3Activity;"",""onClick"",""0x418a4c"",""0x1a5""],[""classes.dex"",""Lcom/dc/bm7_tracker/mvp/view/battery/activity/AddNoActivity;"",""r"",""0x419628"",""0x19""]]"
+0x7f12014d	string	is_charging	workflow	G14-18	"[[""classes.dex"",""Lre;"",""u"",""0x1ba2a8"",""0x12c""],[""classes.dex"",""Lve;"",""s"",""0x1bd660"",""0x20c""],[""classes.dex"",""Lve;"",""s"",""0x1bd660"",""0x628""],[""classes.dex"",""Lve;"",""s"",""0x1bd660"",""0xa44""],[""classes.dex"",""Lve;"",""s"",""0x1bd660"",""0xe60""]]"
+0x7f12014e	string	is_deal_history	workflow	G14-06/10/13/14	"[[""classes.dex"",""Lcom/dc/bm7_tracker/util/chart/SingleSelectChart;"",""onMsgEvent"",""0x425034"",""0x1c""]]"
+0x7f12014f	string	is_synchronize	workflow	G14-06/10/13/14	"[[""classes.dex"",""Lcom/dc/bm7_tracker/mvp/main/activity/MainActivity;"",""onMsgEvent"",""0x411538"",""0xe7""]]"
+0x7f120150	string	is_upgrading	workflow	U06	"[[""classes.dex"",""Lcom/dc/bm7_tracker/mvp/view/setting/activity/UpgradeActivity;"",""a"",""0x41df80"",""0x8""],[""classes.dex"",""Lcom/dc/bm7_tracker/mvp/view/setting/activity/UpgradeSingleActivity;"",""dispatchTouchEvent"",""0x41e56c"",""0x4""],[""classes.dex"",""Lju1;"",""a"",""0x2ab25c"",""0x2""]]"
+0x7f120151	string	item_view_role_description	generic_ui		"[[""classes.dex"",""Lcom/google/android/material/navigation/NavigationBarItemView;"",""onInitializeAccessibilityNodeInfo"",""0x51cba4"",""0x68""],[""classes.dex"",""Lcom/google/android/material/tabs/TabLayout$TabView;"",""onInitializeAccessibilityNodeInfo"",""0x5300b4"",""0x44""],[""classes.dex"",""Lzd;"",""d"",""0x1b5c38"",""0x55""]]"
+0x7f120152	string	kefu_online	workflow	G14-17/U07/U08	[]
+0x7f120153	string	know	generic_ui		[]
+0x7f120154	string	lang	workflow	G05	"[[""classes.dex"",""Lcom/dc/bm7_tracker/mvp/model/body/BaseBody;"",""<init>"",""0x415d58"",""0x5""],[""classes.dex"",""Lcom/dc/bm7_tracker/mvp/view/battery/activity/BleTipsActivity;"",""onClick"",""0x41a1a0"",""0x17""],[""classes.dex"",""Lcom/dc/bm7_tracker/mvp/view/setting/activity/AboutActivity;"",""onClick"",""0x41c248"",""0x9""],[""classes.dex"",""Ld80;"",""onClick"",""0x212460"",""0x4""],[""classes2.dex"",""Ldd1;"",""intercept"",""0x8d768"",""0x18""]]"
+0x7f120155	string	language	workflow	G05	"[[""classes.dex"",""Lcom/dc/bm7_tracker/mvp/view/setting/activity/LanguageActivity;"",""l"",""0x41cbfc"",""0x0""]]"
+0x7f120156	string	last_car_time	workflow	U05/G14-12	"[[""classes.dex"",""Lug1;"",""q"",""0x2874a8"",""0x27""],[""classes.dex"",""Lug1;"",""s"",""0x286fd0"",""0xb""]]"
+0x7f120157	string	last_version	workflow	U06	"[[""classes.dex"",""Lcom/dc/bm7_tracker/mvp/view/setting/activity/UpgradeSingleActivity;"",""s"",""0x41ea18"",""0x54""],[""classes.dex"",""Lcom/dc/bm7_tracker/util/upgrade/UpgradeLayout;"",""setLastVersion"",""0x42b7e8"",""0x25""]]"
+0x7f120158	string	li_battery	workflow	D03-D09	"[[""classes.dex"",""Lcom/dc/bm7_tracker/mvp/view/battery/activity/AddBatteryActivity;"",""t"",""0x4171e0"",""0x92""],[""classes.dex"",""Lkx;"",""m"",""0x1f6730"",""0x194""]]"
+0x7f120159	string	loading	generic_ui		"[[""classes.dex"",""Lbd;"",""<init>"",""0x1b2b58"",""0x9""],[""classes.dex"",""Li8;"",""b"",""0x1a1548"",""0x30""],[""classes.dex"",""Lue;"",""accept"",""0x1bb030"",""0x43""]]"
+0x7f12015c	string	location_3	workflow	U05/G14-12	[]
+0x7f12015d	string	location_4	workflow	U05/G14-12	"[[""classes.dex"",""Let1;"",""onClick"",""0x2a6294"",""0x3a""]]"
+0x7f12015e	string	location_5	workflow	U05/G14-12	[]
+0x7f12015f	string	location_6	workflow	U05/G14-12	"[[""classes.dex"",""Lcom/dc/bm7_tracker/mvp/view/seek/frag/SuperSeekFragment;"",""onClick"",""0x41b930"",""0x3c""]]"
+0x7f120160	string	location_7	workflow	U05/G14-12	[]
+0x7f120161	string	location_content	workflow	U05/G14-12	[]
+0x7f120162	string	location_failed	workflow	U05/G14-12	"[[""classes.dex"",""Ltg1;"",""onLocationChanged"",""0x286874"",""0x1f1""]]"
+0x7f120163	string	location_title	workflow	U05/G14-12	[]
+0x7f120164	string	lock_tips_lock	workflow	U05/G14-12	[]
+0x7f120165	string	lock_tips_un_lock	workflow	U05/G14-12	[]
+0x7f12016e	string	low	workflow	G14-18	"[[""classes.dex"",""Lsn1;"",""r"",""0x296c1c"",""0x121""],[""classes.dex"",""Lvn1;"",""r"",""0x2978a4"",""0x152""]]"
+0x7f12016f	string	low_power	workflow	G14-11	"[[""classes.dex"",""Lyh0;"",""k"",""0x231b5c"",""0x15e""],[""classes.dex"",""Lyh0;"",""k"",""0x231b5c"",""0x1b0""]]"
+0x7f120170	string	m3_exceed_max_badge_text_suffix	platform_or_sdk_named		"[[""classes.dex"",""Lcc;"",""c"",""0x1ad774"",""0x2a""]]"
+0x7f120171	string	m3_loading_indicator_content_description	platform_or_sdk_named		[]
+0x7f120172	string	m3_overflow_linear_layout_button_content_description	platform_or_sdk_named		"[[""classes.dex"",""Lcom/google/android/material/overflow/OverflowLinearLayout;"",""<init>"",""0x523228"",""0x52""]]"
+0x7f120173	string	m3_overflow_linear_layout_button_tooltip_text	platform_or_sdk_named		"[[""classes.dex"",""Lcom/google/android/material/overflow/OverflowLinearLayout;"",""<init>"",""0x523228"",""0x3f""]]"
+0x7f12017b	string	m3_sys_motion_easing_emphasized_path_data	platform_or_sdk_named		[]
+0x7f120183	string	material_clock_display_divider	platform_or_sdk_named		[]
+0x7f12018a	string	material_motion_easing_accelerated	platform_or_sdk_named		[]
+0x7f12018b	string	material_motion_easing_decelerated	platform_or_sdk_named		[]
+0x7f12018c	string	material_motion_easing_emphasized	platform_or_sdk_named		[]
+0x7f12018d	string	material_motion_easing_linear	platform_or_sdk_named		[]
+0x7f12018e	string	material_motion_easing_standard	platform_or_sdk_named		[]
+0x7f12018f	string	material_slider_range_end	platform_or_sdk_named		"[[""classes.dex"",""Lud;"",""t"",""0x1b4f50"",""0xc8""]]"
+0x7f120190	string	material_slider_range_start	platform_or_sdk_named		"[[""classes.dex"",""Lud;"",""t"",""0x1b4f50"",""0xd7""]]"
+0x7f120191	string	material_slider_value	platform_or_sdk_named		"[[""classes.dex"",""Lud;"",""t"",""0x1b4f50"",""0xac""]]"
+0x7f1201a0	string	min	workflow	U05	"[[""classes.dex"",""Lc5;"",""m"",""0x194cec"",""0x51f""],[""classes.dex"",""Lne;"",""a"",""0x1b6d34"",""0x8c1""],[""classes.dex"",""Lne;"",""a"",""0x1b6d34"",""0x8d0""]]"
+0x7f1201a1	string	min_small	workflow	U05	[]
+0x7f1201a2	string	min_time_alarm	workflow	U05/G14-12	"[[""classes.dex"",""Lqg1;"",""a"",""0x2865c4"",""0xa""]]"
+0x7f1201a3	string	modify	workflow	D03-D09	[]
+0x7f1201a4	string	more	generic_ui		[]
+0x7f1201a5	string	motor_cycle	workflow	D03-D09	"[[""classes.dex"",""Lcom/dc/bm7_tracker/bean/BatteryType;"",""getName"",""0x407b2c"",""0x2d""]]"
+0x7f1201a6	string	mtrl_badge_numberless_content_description	platform_or_sdk_named		"[[""classes.dex"",""Ldc;"",""<init>"",""0x1ae2f4"",""0x154""]]"
+0x7f1201a7	string	mtrl_button_collapsed_content_description	platform_or_sdk_named		"[[""classes.dex"",""Lcom/google/android/material/button/MaterialButton;"",""setCheckedInternal"",""0x509b08"",""0x57""],[""classes.dex"",""Lcom/google/android/material/button/MaterialSplitButton;"",""addView"",""0x50ad58"",""0x30""]]"
+0x7f1201a8	string	mtrl_button_expanded_content_description	platform_or_sdk_named		"[[""classes.dex"",""Lcom/google/android/material/button/MaterialButton;"",""setCheckedInternal"",""0x509b08"",""0x53""],[""classes.dex"",""Lcom/google/android/material/button/MaterialSplitButton;"",""addView"",""0x50ad58"",""0x2c""]]"
+0x7f1201a9	string	mtrl_button_overflow_icon_content_description	platform_or_sdk_named		"[[""classes.dex"",""Lcom/google/android/material/button/MaterialButtonGroup;"",""<init>"",""0x506d1c"",""0x1d0""]]"
+0x7f1201aa	string	mtrl_button_snackbar_close_content_description	platform_or_sdk_named		[]
+0x7f1201ab	string	mtrl_checkbox_button_icon_path_checked	platform_or_sdk_named		[]
+0x7f1201ac	string	mtrl_checkbox_button_icon_path_group_name	platform_or_sdk_named		[]
+0x7f1201ad	string	mtrl_checkbox_button_icon_path_indeterminate	platform_or_sdk_named		[]
+0x7f1201ae	string	mtrl_checkbox_button_icon_path_name	platform_or_sdk_named		[]
+0x7f1201af	string	mtrl_checkbox_button_path_checked	platform_or_sdk_named		[]
+0x7f1201b0	string	mtrl_checkbox_button_path_group_name	platform_or_sdk_named		[]
+0x7f1201b1	string	mtrl_checkbox_button_path_name	platform_or_sdk_named		[]
+0x7f1201b2	string	mtrl_checkbox_button_path_unchecked	platform_or_sdk_named		[]
+0x7f1201b3	string	mtrl_checkbox_state_description_checked	platform_or_sdk_named		"[[""classes.dex"",""Lcom/google/android/material/checkbox/MaterialCheckBox;"",""getButtonStateDescription"",""0x50ee88"",""0x9""]]"
+0x7f1201b4	string	mtrl_checkbox_state_description_indeterminate	platform_or_sdk_named		"[[""classes.dex"",""Lcom/google/android/material/checkbox/MaterialCheckBox;"",""getButtonStateDescription"",""0x50ee88"",""0x23""]]"
+0x7f1201b5	string	mtrl_checkbox_state_description_unchecked	platform_or_sdk_named		"[[""classes.dex"",""Lcom/google/android/material/checkbox/MaterialCheckBox;"",""getButtonStateDescription"",""0x50ee88"",""0x17""]]"
+0x7f1201b6	string	mtrl_chip_close_icon_content_description	platform_or_sdk_named		"[[""classes.dex"",""Lgm;"",""t"",""0x1d2110"",""0x24""]]"
+0x7f1201b7	string	mtrl_exceed_max_badge_number_content_description	platform_or_sdk_named		"[[""classes.dex"",""Ldc;"",""<init>"",""0x1ae2f4"",""0x16c""]]"
+0x7f1201b8	string	mtrl_exceed_max_badge_number_suffix	platform_or_sdk_named		"[[""classes.dex"",""Lcc;"",""c"",""0x1ad774"",""0x5b""]]"
+0x7f1201e4	string	mtrl_switch_thumb_group_name	platform_or_sdk_named		[]
+0x7f1201e5	string	mtrl_switch_thumb_path_checked	platform_or_sdk_named		[]
+0x7f1201e6	string	mtrl_switch_thumb_path_morphing	platform_or_sdk_named		[]
+0x7f1201e7	string	mtrl_switch_thumb_path_name	platform_or_sdk_named		[]
+0x7f1201e8	string	mtrl_switch_thumb_path_pressed	platform_or_sdk_named		[]
+0x7f1201e9	string	mtrl_switch_thumb_path_unchecked	platform_or_sdk_named		[]
+0x7f1201ea	string	mtrl_switch_track_decoration_path	platform_or_sdk_named		[]
+0x7f1201eb	string	mtrl_switch_track_path	platform_or_sdk_named		[]
+0x7f1201f1	string	nearby_equipment	workflow	D01/D02/D13/G14-05	[]
+0x7f1201f2	string	net_error	generic_ui		"[[""classes.dex"",""Ld80;"",""onClick"",""0x212460"",""0x7""]]"
+0x7f1201f3	string	next	generic_ui		"[[""classes.dex"",""Lcom/dc/bm7_tracker/mvp/view/battery/activity/AddNo2Activity;"",""l"",""0x4174e8"",""0x72""],[""classes.dex"",""Lcom/dc/bm7_tracker/mvp/view/battery/activity/AddNo3Activity;"",""l"",""0x4180d0"",""0x184""],[""classes.dex"",""Lcom/dc/bm7_tracker/mvp/view/battery/activity/AddNoActivity;"",""l"",""0x419414"",""0x54""]]"
+0x7f1201f5	string	no_camera_permission	workflow	U07; BLE reliability excluded	"[[""classes.dex"",""Lbh0;"",""g"",""0x22e24c"",""0x13""]]"
+0x7f1201f7	string	no_car_record	workflow	U05/G14-12	"[[""classes.dex"",""Lug1;"",""onClick"",""0x287650"",""0x16a""]]"
+0x7f1201f8	string	no_data	generic_ui		[]
+0x7f1201fa	string	no_device	workflow	D01/D02/D13/G14-05	[]
+0x7f1201fb	string	no_equipment	workflow	D01/D02/D13/G14-05	[]
+0x7f1201fc	string	no_google_tips	workflow	U05/G14-12	"[[""classes.dex"",""Lug1;"",""onClick"",""0x287650"",""0x28e""]]"
+0x7f1201fd	string	no_gps_tip	workflow	U05/G14-12	"[[""classes.dex"",""Lug1;"",""onResume"",""0x287da4"",""0x2e""]]"
+0x7f1201fe	string	no_location_permission	workflow	U05/G14-12	"[[""classes.dex"",""Lcom/dc/bm7_tracker/mvp/view/battery/activity/AddNoActivity;"",""t"",""0x419c78"",""0xaa""],[""classes.dex"",""Lps0;"",""g"",""0x249fb4"",""0x3d""]]"
+0x7f120200	string	no_scan_permission	workflow	U07; BLE reliability excluded	"[[""classes.dex"",""Lcom/dc/bm7_tracker/mvp/view/battery/activity/AddNoActivity;"",""t"",""0x419c78"",""0x40""],[""classes.dex"",""Lps0;"",""g"",""0x249fb4"",""0x7e""]]"
+0x7f120201	string	no_tips	workflow	U06	[]
+0x7f120203	string	none	generic_ui		"[[""classes.dex"",""Lcom/dc/bm7_tracker/mvp/view/seek/frag/SuperSeekFragment;"",""p"",""0x41b638"",""0x34""],[""classes.dex"",""Let1;"",""t"",""0x2a6e8c"",""0x39""],[""classes.dex"",""Lre;"",""u"",""0x1ba2a8"",""0xf""],[""classes.dex"",""Lre;"",""v"",""0x1ba8a8"",""0xe""],[""classes.dex"",""Ltg1;"",""onLocationChanged"",""0x286874"",""0x1b3""],[""classes.dex"",""Lug1;"",""q"",""0x2874a8"",""0x1c""],[""classes.dex"",""Lug1;"",""s"",""0x286fd0"",""0x3b""],[""classes.dex"",""Lug1;"",""t"",""0x287f54"",""0xb""],[""classes.dex"",""Lve;"",""s"",""0x1bd660"",""0x18""]]"
+0x7f120204	string	normal	workflow	G14-18	"[[""classes.dex"",""Lyh0;"",""k"",""0x231b5c"",""0x29c""],[""classes.dex"",""Lsn1;"",""r"",""0x296c1c"",""0x124""],[""classes.dex"",""Lvn1;"",""r"",""0x2978a4"",""0x1f9""]]"
+0x7f120206	string	notifyStartVolLow	workflow	G14-11	"[[""classes.dex"",""Lyh0;"",""k"",""0x231b5c"",""0xb5""]]"
+0x7f120208	string	oil_100	workflow	G14-04/07/08/15/T01-T06	"[[""classes.dex"",""Lcom/dc/bm7_tracker/mvp/view/battery/activity/AddBatteryActivity;"",""q"",""0x416648"",""0x25""],[""classes.dex"",""Lkx;"",""m"",""0x1f6730"",""0x12e""]]"
+0x7f120209	string	oil_mpg	workflow	G14-04/07/08/15/T01-T06	"[[""classes.dex"",""Lcom/dc/bm7_tracker/mvp/view/battery/activity/AddBatteryActivity;"",""q"",""0x416648"",""0x29""],[""classes.dex"",""Lkx;"",""m"",""0x1f6730"",""0x132""]]"
+0x7f12020b	string	oil_used	workflow	G14-04/07/08/15/T01-T06	"[[""classes.dex"",""Lkx;"",""m"",""0x1f6730"",""0x118""]]"
+0x7f12020c	string	ok	generic_ui		"[[""classes.dex"",""Lcom/dc/bm7_tracker/mvp/view/battery/activity/AddBatteryActivity;"",""q"",""0x416648"",""0x168""],[""classes.dex"",""Lcom/dc/bm7_tracker/mvp/view/battery/activity/AddNo2Activity;"",""l"",""0x4174e8"",""0x9f""],[""classes.dex"",""Lcom/dc/bm7_tracker/mvp/view/battery/activity/AddNo3Activity;"",""l"",""0x4180d0"",""0x12e""],[""classes.dex"",""Lcom/dc/bm7_tracker/mvp/view/setting/activity/FeedBackActivity;"",""onClick"",""0x41c7a4"",""0xdb""],[""classes.dex"",""Lph1;"",""onClick"",""0x288f3c"",""0x14""]]"
+0x7f12020d	string	open	generic_ui		"[[""classes.dex"",""Lcom/dc/bm7_tracker/mvp/view/seek/frag/SuperSeekFragment;"",""onClick"",""0x41b930"",""0x1c""],[""classes.dex"",""Let1;"",""onClick"",""0x2a6294"",""0xa""]]"
+0x7f12020e	string	open_ble	workflow	U07; BLE reliability excluded	[]
+0x7f120210	string	others	workflow	D03-D09	"[[""classes.dex"",""Lcom/dc/bm7_tracker/bean/BatteryType;"",""getName"",""0x407b2c"",""0x11""]]"
+0x7f120211	string	others_subtitle	workflow	D03-D09	[]
+0x7f120212	string	park_fee	workflow	G14-04/07/08/15/T01-T06	[]
+0x7f120213	string	password_toggle_content_description	generic_ui		"[[""classes.dex"",""Lp41;"",""c"",""0x26be58"",""0x0""]]"
+0x7f120214	string	path_password_eye	platform_or_sdk_named		[]
+0x7f120215	string	path_password_eye_mask_strike_through	platform_or_sdk_named		[]
+0x7f120216	string	path_password_eye_mask_visible	platform_or_sdk_named		[]
+0x7f120217	string	path_password_strike_through	platform_or_sdk_named		[]
+0x7f12021f	string	pickerview_cancel	platform_or_sdk_named		"[[""classes.dex"",""Lt31;"",""<init>"",""0x268c40"",""0x101""]]"
+0x7f120225	string	pickerview_submit	platform_or_sdk_named		"[[""classes.dex"",""Lt31;"",""<init>"",""0x268c40"",""0xe4""]]"
+0x7f120229	string	power_alarm	workflow	G14-11	[]
+0x7f12022a	string	power_alarm1	workflow	G14-11	"[[""classes.dex"",""Lyh0;"",""k"",""0x231b5c"",""0x121""]]"
+0x7f12022b	string	power_alarm_tip	workflow	G14-11	[]
+0x7f12022c	string	power_is_charging	workflow	G14-18	"[[""classes.dex"",""Lyh0;"",""k"",""0x231b5c"",""0x2d9""]]"
+0x7f12022d	string	power_low	workflow	G14-18	"[[""classes.dex"",""Lre;"",""u"",""0x1ba2a8"",""0xfa""],[""classes.dex"",""Lve;"",""s"",""0x1bd660"",""0x15""]]"
+0x7f12022e	string	privacy	workflow	G14-17/U07/U08	[]
+0x7f12022f	string	privacy_policy	workflow	G14-17/U07/U08	"[[""classes.dex"",""Lcom/dc/bm7_tracker/mvp/main/FlashActivity;"",""l"",""0x410ef0"",""0x88""],[""classes.dex"",""Lcom/dc/bm7_tracker/mvp/view/setting/activity/AboutActivity;"",""onClick"",""0x41c248"",""0xe""],[""classes.dex"",""Ld80;"",""onClick"",""0x212460"",""0x19""]]"
+0x7f120230	string	privacy_update1	workflow	G14-17/U07/U08	"[[""classes.dex"",""Lcom/dc/bm7_tracker/mvp/main/FlashActivity;"",""l"",""0x410ef0"",""0x7d""]]"
+0x7f120231	string	privacy_update2	workflow	G14-17/U07/U08	"[[""classes.dex"",""Lcom/dc/bm7_tracker/mvp/main/FlashActivity;"",""l"",""0x410ef0"",""0xe0""]]"
+0x7f120232	string	qian_12_battery	workflow	D03-D09	"[[""classes.dex"",""Lcom/dc/bm7_tracker/mvp/view/battery/activity/AddBatteryActivity;"",""t"",""0x4171e0"",""0x87""]]"
+0x7f120233	string	qian_battery	workflow	D03-D09	"[[""classes.dex"",""Lcom/dc/bm7_tracker/mvp/view/battery/activity/AddBatteryActivity;"",""t"",""0x4171e0"",""0x2f""],[""classes.dex"",""Lkx;"",""m"",""0x1f6730"",""0x17e""]]"
+0x7f120234	string	record_aud	workflow	G14-04/07/08/15/T01-T06	[]
+0x7f120235	string	record_canada	workflow	G14-04/07/08/15/T01-T06	[]
+0x7f120236	string	record_dollar	workflow	G14-04/07/08/15/T01-T06	[]
+0x7f120237	string	record_hk	workflow	G14-04/07/08/15/T01-T06	[]
+0x7f120238	string	record_japan	workflow	G14-04/07/08/15/T01-T06	[]
+0x7f12023a	string	record_krw	workflow	G14-04/07/08/15/T01-T06	[]
+0x7f12023b	string	record_mile	workflow	G14-04/07/08/15/T01-T06	"[[""classes.dex"",""Llv1;"",""e"",""0x2affb0"",""0x11""]]"
+0x7f12023c	string	record_money	workflow	G14-04/07/08/15/T01-T06	[]
+0x7f12023d	string	record_myr	workflow	G14-04/07/08/15/T01-T06	[]
+0x7f12023e	string	record_nzd	workflow	G14-04/07/08/15/T01-T06	[]
+0x7f12023f	string	record_ou	workflow	G14-04/07/08/15/T01-T06	[]
+0x7f120240	string	record_pln	workflow	G14-04/07/08/15/T01-T06	[]
+0x7f120241	string	record_pound	workflow	G14-04/07/08/15/T01-T06	[]
+0x7f120242	string	record_renminbi	workflow	G14-04/07/08/15/T01-T06	[]
+0x7f120243	string	record_rub	workflow	G14-04/07/08/15/T01-T06	[]
+0x7f120245	string	record_vnd	workflow	G14-04/07/08/15/T01-T06	[]
+0x7f120246	string	reload_test	workflow	G14-01/02/03	"[[""classes.dex"",""Lsn1;"",""r"",""0x296c1c"",""0x49""]]"
+0x7f120247	string	remarks	workflow	G14-04/07/08/15/T01-T06	[]
+0x7f120248	string	remove	workflow	G14-16/G08/D12	"[[""classes.dex"",""Lve;"",""onClick"",""0x1bcb20"",""0x39""],[""classes.dex"",""Lve;"",""w"",""0x1bfb68"",""0x1b""]]"
+0x7f120249	string	remove_tips	workflow	G14-16/G08/D12	"[[""classes.dex"",""Lve;"",""w"",""0x1bfb68"",""0x2e""]]"
+0x7f12024a	string	reset	workflow	D03-D09	[]
+0x7f12024c	string	scan_fail	workflow	U07; BLE reliability excluded	"[[""classes.dex"",""Lcom/dc/bm7_tracker/mvp/view/battery/activity/AddNoActivity;"",""t"",""0x419c78"",""0x9f""],[""classes.dex"",""Lx4;"",""onScanFailed"",""0x19401c"",""0x46""]]"
+0x7f12024d	string	scanner_error_2	workflow	U07; BLE reliability excluded	[]
+0x7f12024e	string	search_menu_title	generic_ui		[]
+0x7f120250	string	searchview_clear_text_content_description	platform_or_sdk_named		[]
+0x7f120251	string	searchview_navigation_content_description	platform_or_sdk_named		[]
+0x7f120252	string	sec_small	workflow	U05	[]
+0x7f120253	string	secondTitle	workflow	G14-06/10/13/14	"[[""classes.dex"",""Lcom/dc/bm7_tracker/mvp/main/activity/MainActivity;"",""<init>"",""0x41123c"",""0xf""]]"
+0x7f120255	string	seek_car	workflow	U05/G14-12	[]
+0x7f120257	string	select_device	workflow	G14-16/G08/D12	"[[""classes.dex"",""Lre;"",""onClick"",""0x1b989c"",""0x1dc""],[""classes.dex"",""Lve;"",""u"",""0x1bf808"",""0xb0""]]"
+0x7f120258	string	select_input	generic_ui		[]
+0x7f120259	string	select_type	workflow	G14-04/07/08/15/T01-T06	[]
+0x7f12025c	string	serial_no	workflow	D01/D02/D13/G14-05	"[[""classes.dex"",""Lcom/dc/bm7_tracker/mvp/view/battery/activity/AddBatteryActivity;"",""onClick"",""0x416ae0"",""0x26f""],[""classes.dex"",""Lcom/dc/bm7_tracker/mvp/view/battery/activity/AddNo3Activity;"",""onClick"",""0x418a4c"",""0x193""],[""classes.dex"",""Lcom/dc/bm7_tracker/mvp/view/battery/activity/AddNoActivity;"",""r"",""0x419628"",""0x7""]]"
+0x7f12025d	string	serial_number	workflow	D01/D02/D13/G14-05	"[[""classes.dex"",""Lye;"",""m"",""0x1bfca4"",""0x48""]]"
+0x7f12025e	string	serial_number_error	workflow	D01/D02/D13/G14-05	"[[""classes.dex"",""Lcom/dc/bm7_tracker/mvp/view/battery/activity/AddNoActivity;"",""onClick"",""0x41986c"",""0x47""]]"
+0x7f12025f	string	serial_number_format	workflow	D01/D02/D13/G14-05	"[[""classes.dex"",""Lc5;"",""m"",""0x194cec"",""0x13""],[""classes.dex"",""Let1;"",""t"",""0x2a6e8c"",""0xdc""],[""classes.dex"",""Lis;"",""c"",""0x1e9794"",""0x51""],[""classes.dex"",""Ljs;"",""m"",""0x1e9954"",""0x53""],[""classes.dex"",""Lkx;"",""m"",""0x1f6730"",""0x81""],[""classes.dex"",""Lre;"",""v"",""0x1ba8a8"",""0xc5""],[""classes.dex"",""Lsl;"",""c"",""0x1d1238"",""0x51""],[""classes.dex"",""Ltl;"",""m"",""0x1d13f8"",""0x53""],[""classes.dex"",""Lug1;"",""t"",""0x287f54"",""0x49""]]"
+0x7f120262	string	service	workflow	G14-17/U07/U08	[]
+0x7f120263	string	service_notify_content	workflow	U07; BLE reliability excluded	"[[""classes.dex"",""Llv1;"",""a"",""0x2af810"",""0x74""]]"
+0x7f120265	string	set_time	workflow	U05/G14-12	[]
+0x7f120266	string	setting	generic_ui		"[[""classes.dex"",""Lug1;"",""onResume"",""0x287da4"",""0x3e""]]"
+0x7f120268	string	share	generic_ui		"[[""classes.dex"",""Li;"",""onClick"",""0x186a54"",""0x89""],[""classes.dex"",""Lug1;"",""onClick"",""0x287650"",""0x206""]]"
+0x7f120269	string	share_date	workflow	G14-09	[]
+0x7f12026a	string	share_device	workflow	G14-09	[]
+0x7f12026c	string	share_device_name	workflow	G14-09	"[[""classes.dex"",""Lne;"",""a"",""0x1b6d34"",""0x4e7""]]"
+0x7f12026d	string	share_file_name	workflow	G14-09	"[[""classes.dex"",""Lne;"",""a"",""0x1b6d34"",""0x4d""]]"
+0x7f12026f	string	share_sheetname_recharge	workflow	G14-09	"[[""classes.dex"",""Lne;"",""a"",""0x1b6d34"",""0x6a8""]]"
+0x7f120270	string	share_sheetname_start	workflow	G14-09	"[[""classes.dex"",""Lne;"",""a"",""0x1b6d34"",""0x5fe""]]"
+0x7f120271	string	share_sheetname_trip	workflow	G14-09	"[[""classes.dex"",""Lne;"",""a"",""0x1b6d34"",""0x787""]]"
+0x7f120272	string	share_sheetname_volt	workflow	G14-09	"[[""classes.dex"",""Lne;"",""a"",""0x1b6d34"",""0x4ce""]]"
+0x7f120273	string	ship	workflow	D03-D09	"[[""classes.dex"",""Lcom/dc/bm7_tracker/bean/BatteryType;"",""getName"",""0x407b2c"",""0x1d""]]"
+0x7f120274	string	show_device	workflow	G14-16/G08/D12	[]
+0x7f120275	string	side_sheet_accessibility_pane_title	generic_ui		"[[""classes.dex"",""Lcom/google/android/material/sidesheet/SideSheetBehavior;"",""l"",""0x527c04"",""0x6a""]]"
+0x7f120277	string	sn	workflow	D01/D02/D13/G14-05	[]
+0x7f120278	string	soc	workflow	G14-06/10/13/14	"[[""classes.dex"",""Lcom/dc/bm7_tracker/util/chart/SingleSelectChart;"",""i"",""0x424540"",""0x54""]]"
+0x7f12027b	string	srl_component_falsify	platform_or_sdk_named		[]
+0x7f12027c	string	srl_content_empty	platform_or_sdk_named		[]
+0x7f12027d	string	srl_footer_failed	platform_or_sdk_named		[]
+0x7f12027e	string	srl_footer_finish	platform_or_sdk_named		[]
+0x7f12027f	string	srl_footer_loading	platform_or_sdk_named		[]
+0x7f120280	string	srl_footer_nothing	platform_or_sdk_named		[]
+0x7f120281	string	srl_footer_pulling	platform_or_sdk_named		[]
+0x7f120282	string	srl_footer_refreshing	platform_or_sdk_named		[]
+0x7f120283	string	srl_footer_release	platform_or_sdk_named		[]
+0x7f120284	string	srl_header_failed	platform_or_sdk_named		[]
+0x7f120285	string	srl_header_finish	platform_or_sdk_named		[]
+0x7f120286	string	srl_header_loading	platform_or_sdk_named		[]
+0x7f120287	string	srl_header_pulling	platform_or_sdk_named		[]
+0x7f120288	string	srl_header_refreshing	platform_or_sdk_named		[]
+0x7f120289	string	srl_header_release	platform_or_sdk_named		[]
+0x7f12028a	string	srl_header_secondary	platform_or_sdk_named		[]
+0x7f12028b	string	srl_header_update	platform_or_sdk_named		[]
+0x7f12028c	string	standard	workflow	G14-01/02/03	[]
+0x7f12028d	string	status_bar_notification_info_overflow	platform_or_sdk_named		[]
+0x7f12028e	string	step_1	workflow	G14-01/02/03	[]
+0x7f12028f	string	step_1_content	workflow	G14-01/02/03	[]
+0x7f120290	string	step_1_title	workflow	G14-01/02/03	[]
+0x7f120291	string	step_2	workflow	G14-01/02/03	[]
+0x7f120292	string	step_2_content	workflow	G14-01/02/03	[]
+0x7f120293	string	step_2_title	workflow	G14-01/02/03	[]
+0x7f120294	string	step_3	workflow	G14-01/02/03	[]
+0x7f120295	string	step_3_content	workflow	G14-01/02/03	[]
+0x7f120296	string	step_3_title	workflow	G14-01/02/03	[]
+0x7f120297	string	stored_energy	workflow	D03-D09	"[[""classes.dex"",""Lcom/dc/bm7_tracker/bean/BatteryType;"",""getName"",""0x407b2c"",""0x15""]]"
+0x7f120298	string	success	generic_ui		"[[""classes.dex"",""Lct1;"",""b"",""0x2a5bf0"",""0x3""],[""classes.dex"",""Lyf;"",""b"",""0x1c3978"",""0x2c""]]"
+0x7f12029a	string	symbol	generic_ui		"[[""classes.dex"",""Lcom/dc/bm7_tracker/mvp/main/FlashActivity;"",""l"",""0x410ef0"",""0x93""]]"
+0x7f12029b	string	temp	workflow	G14-06/10/13/14	"[[""classes.dex"",""Lcom/dc/bm7_tracker/util/chart/SingleSelectChart;"",""i"",""0x424540"",""0x92""]]"
+0x7f12029d	string	temp_oc	workflow	G14-06/10/13/14	[]
+0x7f12029e	string	temp_of	workflow	G14-06/10/13/14	[]
+0x7f1202a0	string	terms_of_service	workflow	G14-17/U07/U08	"[[""classes.dex"",""Lcom/dc/bm7_tracker/mvp/main/FlashActivity;"",""l"",""0x410ef0"",""0xbc""],[""classes.dex"",""Ld80;"",""onClick"",""0x212460"",""0x43""]]"
+0x7f1202a1	string	terms_of_service_web	workflow	G14-17/U07/U08	"[[""classes.dex"",""Lcom/dc/bm7_tracker/mvp/view/setting/activity/AboutActivity;"",""onClick"",""0x41c248"",""0x33""]]"
+0x7f1202a2	string	test	workflow	G14-01/02/03	[]
+0x7f1202a3	string	test_time	workflow	G14-01/02/03	"[[""classes.dex"",""Lre;"",""u"",""0x1ba2a8"",""0xe4""],[""classes.dex"",""Lsn1;"",""r"",""0x296c1c"",""0x5f""],[""classes.dex"",""Lvn1;"",""r"",""0x2978a4"",""0x4c""]]"
+0x7f1202a4	string	test_time_format	workflow	G14-01/02/03	"[[""classes.dex"",""Lcom/dc/bm7_tracker/util/chart/MuchCurveSurfaceView;"",""e"",""0x4232f8"",""0x351""]]"
+0x7f1202a5	string	testing	workflow	G14-01/02/03	[]
+0x7f1202a6	string	thirdTitle	workflow	G14-16/G08/D12	"[[""classes.dex"",""Lcom/dc/bm7_tracker/mvp/main/activity/MainActivity;"",""<init>"",""0x41123c"",""0x3""]]"
+0x7f1202a8	string	time_loading_tips	workflow	U05/G14-12	[]
+0x7f1202a9	string	time_up	workflow	U05/G14-12	"[[""classes.dex"",""Lcom/dc/bm7_tracker/app/AlarmReceiver;"",""onReceive"",""0x406e5c"",""0x9""]]"
+0x7f1202aa	string	tips	generic_ui		"[[""classes.dex"",""Lug1;"",""onResume"",""0x287da4"",""0x1c""]]"
+0x7f1202af	string	tips5	workflow	D03-D09	[]
+0x7f1202b1	string	tips7	workflow	D03-D09	[]
+0x7f1202b2	string	tips9	workflow	D03-D09	[]
+0x7f1202b3	string	toast_deny_permission_save_failed	workflow	G14-09	"[[""classes.dex"",""Lcc/shinichi/library/ui/ImagePreviewActivity;"",""onRequestPermissionsResult"",""0x3c67b4"",""0x19""]]"
+0x7f1202b5	string	toast_save_failed	workflow	G14-09	"[[""classes.dex"",""Llz;"",""a"",""0x1fb188"",""0x5""]]"
+0x7f1202b6	string	toast_save_success	workflow	G14-09	"[[""classes.dex"",""Lhz;"",""h"",""0x1fa93c"",""0xaa""],[""classes.dex"",""Llz;"",""e"",""0x1fb204"",""0x80""]]"
+0x7f1202b7	string	toast_start_download	workflow	G14-09	"[[""classes.dex"",""Lcc/shinichi/library/ui/ImagePreviewActivity;"",""k"",""0x3c5f78"",""0x10""]]"
+0x7f1202b8	string	toll_fee	workflow	G14-04/07/08/15/T01-T06	[]
+0x7f1202b9	string	trip_add_times	workflow	G14-04/07/08/15/T01-T06	"[[""classes.dex"",""Lc5;"",""m"",""0x194cec"",""0x94""],[""classes.dex"",""Lue;"",""accept"",""0x1bb030"",""0x157""]]"
+0x7f1202ba	string	trip_category_format	workflow	G14-04/07/08/15/T01-T06	"[[""classes.dex"",""Let1;"",""q"",""0x2a5f20"",""0xbc""],[""classes.dex"",""Let1;"",""s"",""0x2a6d2c"",""0x0""]]"
+0x7f1202bb	string	trip_company	workflow	G14-04/07/08/15/T01-T06	[]
+0x7f1202bc	string	trip_company_format	workflow	G14-04/07/08/15/T01-T06	"[[""classes.dex"",""Let1;"",""q"",""0x2a5f20"",""0xf2""],[""classes.dex"",""Let1;"",""s"",""0x2a6d2c"",""0xe""]]"
+0x7f1202bd	string	trip_detail	workflow	G14-04/07/08/15/T01-T06	"[[""classes.dex"",""Lcom/dc/bm7_tracker/mvp/view/trip/activity/TripDetailActivity;"",""q"",""0x41f314"",""0xe4""]]"
+0x7f1202be	string	trip_detail_end_time_location	workflow	G14-04/07/08/15/T01-T06	[]
+0x7f1202bf	string	trip_detail_start_time_location	workflow	G14-04/07/08/15/T01-T06	[]
+0x7f1202c0	string	trip_fee	workflow	G14-04/07/08/15/T01-T06	[]
+0x7f1202c1	string	trip_fuel_fee	workflow	G14-04/07/08/15/T01-T06	[]
+0x7f1202c2	string	trip_log	workflow	G14-04/07/08/15/T01-T06	"[[""classes.dex"",""Lcom/dc/bm7_tracker/mvp/view/setting/activity/TripLogActivity;"",""l"",""0x41d440"",""0x2""]]"
+0x7f1202c4	string	trip_mileage	workflow	G14-04/07/08/15/T01-T06	[]
+0x7f1202c5	string	trip_personal	workflow	G14-04/07/08/15/T01-T06	[]
+0x7f1202c6	string	trip_personal_format	workflow	G14-04/07/08/15/T01-T06	"[[""classes.dex"",""Let1;"",""q"",""0x2a5f20"",""0xd7""],[""classes.dex"",""Let1;"",""s"",""0x2a6d2c"",""0x8""]]"
+0x7f1202c7	string	trip_reduce_times	workflow	G14-04/07/08/15/T01-T06	"[[""classes.dex"",""Lc5;"",""m"",""0x194cec"",""0xad""],[""classes.dex"",""Lue;"",""accept"",""0x1bb030"",""0x175""]]"
+0x7f1202c8	string	trip_time	workflow	G14-04/07/08/15/T01-T06	[]
+0x7f1202c9	string	trip_total_fee	workflow	G14-04/07/08/15/T01-T06	[]
+0x7f1202ca	string	trip_total_mileage	workflow	G14-04/07/08/15/T01-T06	[]
+0x7f1202cb	string	truck	workflow	D03-D09	"[[""classes.dex"",""Lcom/dc/bm7_tracker/bean/BatteryType;"",""getName"",""0x407b2c"",""0x21""]]"
+0x7f1202ce	string	unsorted	workflow	G14-04/07/08/15/T01-T06	[]
+0x7f1202d2	string	update_ver	workflow	U06	[]
+0x7f1202d3	string	upgrade_device	workflow	U06	"[[""classes.dex"",""Lou1;"",""onCreate"",""0x2ab928"",""0x3c""],[""classes.dex"",""Lou1;"",""show"",""0x2abb88"",""0x2d""]]"
+0x7f1202d4	string	upgrade_fail	workflow	U06	"[[""classes.dex"",""Liz0;"",""run"",""0x263734"",""0x44""],[""classes.dex"",""Lnu1;"",""run"",""0x2ab57c"",""0xee""],[""classes.dex"",""Lou1;"",""a"",""0x2ab80c"",""0x41""],[""classes.dex"",""Lqu1;"",""run"",""0x2abe8c"",""0xcc""]]"
+0x7f1202d5	string	upgrade_later	workflow	U06	"[[""classes.dex"",""Lou1;"",""show"",""0x2abb88"",""0x9b""]]"
+0x7f1202d7	string	upgrade_success	workflow	U06	"[[""classes.dex"",""Lh2;"",""run"",""0x18d230"",""0x98""],[""classes.dex"",""Lnu1;"",""run"",""0x2ab57c"",""0x52""],[""classes.dex"",""Lqu1;"",""run"",""0x2abe8c"",""0x90""]]"
+0x7f1202d8	string	upgrade_tip	workflow	U06	[]
+0x7f1202d9	string	van	workflow	D03-D09	"[[""classes.dex"",""Lcom/dc/bm7_tracker/bean/BatteryType;"",""getName"",""0x407b2c"",""0x25""]]"
+0x7f1202db	string	version	workflow	G14-17/U07/U08	[]
+0x7f1202dc	string	video_not_supported	generic_ui		"[[""classes.dex"",""Lpj0;"",""onResume"",""0x234a94"",""0x279""]]"
+0x7f1202dd	string	volt_test_des	workflow	G14-06/10/13/14	[]
+0x7f1202de	string	voltage	workflow	G14-06/10/13/14	"[[""classes.dex"",""Lcom/dc/bm7_tracker/util/chart/SingleSelectChart;"",""i"",""0x424540"",""0x14""]]"
+0x7f1202e0	string	week1	workflow	G14-06/10/13/14	[]
+0x7f1202e1	string	week2	workflow	G14-06/10/13/14	[]
+0x7f1202e2	string	week3	workflow	G14-06/10/13/14	[]
+0x7f1202e3	string	week4	workflow	G14-06/10/13/14	[]
+0x7f1202e4	string	week5	workflow	G14-06/10/13/14	[]
+0x7f1202e5	string	week6	workflow	G14-06/10/13/14	[]
+0x7f1202e6	string	week7	workflow	G14-06/10/13/14	[]
+0x7f1202e7	string	welcome_app	workflow	G14-17/U07/U08	[]
+0x7f1202e8	string	zui_da	workflow	D03-D09	"[[""classes.dex"",""Leg;"",""e"",""0x1c730c"",""0x3a""],[""classes.dex"",""Lwu1;"",""e"",""0x2acec0"",""0x3a""]]"
+0x7f1202e9	string	zui_xiao	workflow	D03-D09	"[[""classes.dex"",""Leg;"",""e"",""0x1c730c"",""0x10e""],[""classes.dex"",""Lwu1;"",""e"",""0x2acec0"",""0x10e""]]"
