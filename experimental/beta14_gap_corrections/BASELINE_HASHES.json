@@ -1,0 +1,26 @@
+{
+  "custom_components/bm7/advanced_toolkit/notifications.py": {
+    "base_git_blob": "1e653a17eb54f176170a567cfca51cec966db8b0",
+    "patched_git_blob": "c28a4544b22777f90397d9ab1d2f4eb0f0e4504c"
+  },
+  "custom_components/bm7/advanced_toolkit/presentation.py": {
+    "base_git_blob": "ef942b3e3418ca210f372476bd5518588834366c",
+    "patched_git_blob": "3d0f1af1d07a4251da1a9de1502b3dd94ed14f87"
+  },
+  "custom_components/bm7/advanced_toolkit/history.py": {
+    "base_git_blob": "18c655427a87c5f4bfedd950d1b04fece5d17451",
+    "patched_git_blob": "36010ff8a00beb998276a9e4abab3cc8a249a375"
+  },
+  "custom_components/bm7/advanced_toolkit/protocol.py": {
+    "base_git_blob": "e4f288e7afcc9efae39cc7a66c6424c50442ec8a",
+    "patched_git_blob": "83f3341a1f5d2d2bafdcd1b2d0f55d6a83cb7fec"
+  },
+  "custom_components/bm7/coordinator.py": {
+    "base_git_blob": "a5635929cac45f4db323e6cffb57f03aed41a3c1",
+    "patched_git_blob": "aeca6606be39224ec5d2911842a60cc964005beb"
+  },
+  "custom_components/bm7/sensor.py": {
+    "base_git_blob": "b169c05f4284e439efcc25b28a20d2d7faabd358",
+    "patched_git_blob": "f5bd82ba52661a56542affeb945618fe321b9c14"
+  }
+}
