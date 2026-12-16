@@ -1,0 +1,49 @@
+# Configuration Reference
+
+Use [the existing configuration map](../experimental/beta13_consolidated/Battery_Tracker_Plus_APK_Configuration_Map.md) with workflow_register.json. These are inherited claims. Unknown defaults must remain unset until verified.
+
+ID | Item | Values | Default | Source
+---|---|---|---|---
+D01 | Serial No. | 12 hex characters; scanning/manual entry | Unknown | activity_add_no.xml; AddNoActivity
+D02 | Device Name | Optional trimmed text, max 16 characters | MAC fallback | activity_add_battery.xml; AddBatteryActivity.onClick 0x416ae0 0011–0063
+D03 | Nominal voltage | [6, 12, 24] | 12 | AddNo2Activity.l 0x4174e8 00cc–01a3; Lbg.l 0x1c6338
+D04 | Battery Apply | {'6': [1, 6, 7, 8], '12': [2, 1, 3, 7, 8], '24': [3, 4, 5, 7, 8]} | 2 | BatteryType.<clinit> 0x407d18; AddNo2Activity.l 0x4174e8; f4.onClick 0x19256c 0213–022a
+D05 | Battery Type | {'1': 'Lead-Acid Battery', '2': 'Lithium (LIFEPO4) Battery'} | 1 | AddNo3Activity.onClick 0x418a4c 0007–00d6; activity_add_no_3.xml
+D06 | Battery subtype | Lead-acid: 1 regular, 2 AGM, 3 custom; LiFePO4: 1 regular, 2 custom | 1 | AddNo3Activity.onClick 0x418a4c; binding j 0x417b84; activity_add_no_3.xml
+D07 | Custom Battery calculation method | {'1': 'Intelligent power algorithm', '2': 'Voltage corresponding to power'} | 1 | AddNo3Activity.onClick 0x418a4c; activity_add_no_3.xml
+D08 | Power and Voltage Correspondence Table | {'soc_percent': [100, 90, 80, 70, 60, 50, 40, 30, 20, 10, 0], 'step_v': 0.01, 'voltage_limits_v': {'6': [4, 8], '12': [10, 15], '24': [20, 30]}, 'strict_descending': True, 'defaults_v': {'6': [6.35, 6.29, 6.26, 6.22, 6.19, 6.16, 6.13, 6.1, 6.07, 6.03, 6.0], '12': [12.9, 12.8, 12.7, 12.6, 12.5, 12.4, 12.3, 12.2, 12.1, 12.0, 11.9], '24': [25.4, 25.14, 25.02, 24.88, 24.76, 24.64, 24.5, 24.4, 24.26, 24.12, 24.0]}} | APK default list if empty | Lu4.m 0x193cf8; Leg.e 0x1c730c; Lwu1.e 0x2acec0; BatteryInfo.getDefaultList 0x4120bc
+D09 | Reset custom curve | Restore voltage-specific default list | N/A | AddNo3Activity.onClick 0169–0183; BatteryInfo.setBatteryVolt 0x4123fc
+D10 | Fuel price | Optional decimal, max 8 characters; selected currency | 0.0 if null | activity_add_battery.xml; AddBatteryActivity.onClick 004d–0077; BatteryInfo.getFuelPrice 0x411ff8
+D11 | Fuel Consumption | Optional decimal, max 8 characters; L/100KM or MPG | 0.0 if null | activity_add_battery.xml; AddBatteryActivity.onClick 003b–006c; BatteryInfo.getAvgFuel 0x411f78
+D12 | Device ordering | Internal list sequence | Unknown | AddBatteryActivity.onClick 002d–0038, 0129–0133; Lrx.h 0x1f7a44
+D13 | Device add/edit/delete | Add/edit/remove, delete clears app data | N/A | fragment_device.xml; string/delete_tips; AddBatteryActivity.onClick
+N01 | Daily power Notification | boolean | True | Lph1.q 0000–0033; onCheckedChanged 0004–002e
+N02 | Daily notification interval | [1, 3, 6, 9, 12, 24] | 9 | Lph1.s 0x289664; Lb4.a 0x191100; resources 0x7f030001/2
+N03 | Abnormal cranking Notification | boolean | True | Lph1.q 0036–0065; onCheckedChanged 0030–0057
+N04 | Abnormal cranking interval | [1, 3, 6, 9, 12, 24] | 9 | Lph1.r 0x2895d4; Lnq1.a 0x29d558; resources 0x7f030001/2
+N05 | Power Alarm | boolean | True | Lph1.q 0068–0092; onCheckedChanged 0059–007f
+N06 | Lower power alarm threshold | 0–100% (stored as 0–1 fraction) | 60 | Lph1.q 0095–00df; Llz0.q 0x26445c; Lyh0.k 0x231b5c
+N07 | Upper power alarm threshold | 0–100% (stored as 0–1 fraction) | 80 | Lph1.q 00b0–00df; Llz0.q 0x26445c; Lyh0.k 0x231b5c
+N08 | GPS Track Service | boolean | True | fragment_setting.xml; Lph1.q 00ed–010b; onCheckedChanged 0082–009b
+G01 | Distance | {'0': 'Km, M', '1': 'Mile, Feet'} | 0 | TripLogActivity.l 0x41d440; onClick 0x41d7e8 0004–0022
+G02 | Temperature | {'0': '°C', '1': '°F'} | 0 | TripLogActivity.onClick 0024–0040
+G03 | Fuel Consumption unit | {'0': 'L/100KM', '1': 'MPG'} | 0 | TripLogActivity.onClick 0042–005e
+G04 | Currency | {'0': 'USD', '1': 'CNY', '2': 'CAD', '3': 'AUD', '4': 'GBP', '5': 'EUR', '6': 'JPY', '7': 'VND', '8': 'RUB', '9': 'HKD', '10': 'PLN', '11': 'KRW', '12': 'MYR', '13': 'NZD'} | 0 | activity_trip_log.xml; TripLogActivity.onClick 0060–012f
+G05 | Language | ['sys', 'en', 'es', 'fr', 'de', 'ru', 'it', 'ar', 'pl', 'fi', 'pt', 'nb', 'cs', 'ko', 'ja', 'vi', 'zh-cn', 'zh-hk', 'zh-tw'] | sys | LanguageActivity.l 0x41cbfc; arrays 0x7f030009–0x7f03000b
+G06 | Map selection | Map selector; branch writes numeric 2 | Unknown | SuperSeekFragment.onClick 0x41b930 00dd–0105
+G07 | Map view lock | Lock/unlock visible map area | Unknown | SuperSeekFragment.onClick 0050–00dc; lock_tips_lock / lock_tips_un_lock
+G08 | Single/multiple device display | Derived from device list/sequence | Unknown | Lrx.h 0x1f7a44 002b–0054
+T01 | Trip type | {'0': 'Unsorted', '1': 'Personal', '2': 'Business'} | 0 | activity_trip_detail.xml; TripDetailActivity.onClick 0x41f544 00b1–00e7
+T02 | Trip purpose | ['Office', 'Meeting', 'Airport/Travel', 'Visit customers', 'Other'] | Unknown | array/trip_purpose 0x7f03000e; TripDetailActivity.onClick 00e8–010a
+T03 | Parking fee | Decimal; max 7 characters | 0.0 hint | activity_trip_detail.xml; TripDetailActivity.onClick 0058
+T04 | Toll fee | Decimal; max 7 characters | 0.0 hint | activity_trip_detail.xml; TripDetailActivity.onClick 005d
+T05 | Remarks | Free text | Unknown | activity_trip_detail.xml; TripDetailActivity.onClick 0062
+T06 | Fuel and total trip cost | Calculated from trip / expense inputs | Unknown | TripDetailActivity.onClick 0065–0083; setTotalFee
+U01 | Export Data — date | Date selection | Unknown | activity_share.xml; ShareActivity
+U02 | Export Data — device | Device selection | Unknown | activity_share.xml; ShareActivity
+U03 | History chart interval | [1, 3, 5] | Unknown | array/days_select 0x7f030007
+U04 | Chart series / device selection | Voltage, SoC, temperature; up to four visible device checkbox slots | Unknown | single_select_chart.xml; fragment_battery_much.xml
+U05 | Parking timer | Hour/minute picker; minimum 10 min; reminder when 10 min remain | N/A | search_alarm_alarm.xml; fragment_alarm2.xml; strings min_time_alarm / alarm_dialog_tips
+U06 | Firmware Update | Select eligible device and offered firmware | N/A | fragment_setting.xml; UpgradeActivity; UpgradeSingleActivity
+U07 | Privacy/location/Bluetooth permissions | User consent and OS controls | N/A | L c80.onClick 0x2123ac; permission_*_tips.xml
+U08 | First-use and firmware-prompt flags | App remembers acknowledgements/timing | N/A | AddNoActivity.l; Leg.e; Lwu1.e; Lf4.onClick; Lqe.onClick

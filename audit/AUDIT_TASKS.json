@@ -1,0 +1,2638 @@
+[
+  {
+    "id": "SOURCE",
+    "apk_reference": "1.4.4 build 29",
+    "dependencies": [],
+    "verified_behaviour": null,
+    "evidence": "COVERAGE.json",
+    "ha_equivalent": "offline audit",
+    "implementation_gaps": "Parity unknown",
+    "acceptance": "Match hashes and bind index to DEX offsets",
+    "status": "blocked",
+    "uncertainties": "Primary bytes unavailable"
+  },
+  {
+    "id": "START",
+    "apk_reference": "MyApp.onCreate 0x407024",
+    "dependencies": [
+      "SOURCE"
+    ],
+    "verified_behaviour": null,
+    "evidence": "prior checkpoint",
+    "ha_equivalent": "__init__.py",
+    "implementation_gaps": "Parity unknown",
+    "acceptance": "Resolve owner and trace branches, invokes, exceptions and side effects",
+    "status": "pending",
+    "uncertainties": "Primary bytes unavailable"
+  },
+  {
+    "id": "INIT",
+    "apk_reference": "MyApp callees",
+    "dependencies": [
+      "START"
+    ],
+    "verified_behaviour": null,
+    "evidence": "prior checkpoint",
+    "ha_equivalent": "__init__.py",
+    "implementation_gaps": "Parity unknown",
+    "acceptance": "Resolve initialization order, callbacks and native loads",
+    "status": "pending",
+    "uncertainties": "Primary bytes unavailable"
+  },
+  {
+    "id": "BLE",
+    "apk_reference": "BleService",
+    "dependencies": [
+      "INIT"
+    ],
+    "verified_behaviour": null,
+    "evidence": "prior checkpoint",
+    "ha_equivalent": "bm7_connect.py",
+    "implementation_gaps": "Parity unknown",
+    "acceptance": "Map start, bind, reconnect, timeout and teardown",
+    "status": "pending",
+    "uncertainties": "Primary bytes unavailable"
+  },
+  {
+    "id": "TX",
+    "apk_reference": "Lnf",
+    "dependencies": [
+      "BLE"
+    ],
+    "verified_behaviour": null,
+    "evidence": "prior checkpoint",
+    "ha_equivalent": "bm7_connect.py",
+    "implementation_gaps": "Parity unknown",
+    "acceptance": "Map writes, acknowledgments, retries and terminal states",
+    "status": "pending",
+    "uncertainties": "Primary bytes unavailable"
+  },
+  {
+    "id": "HIST",
+    "apk_reference": "Lbg.d 0x1c4378",
+    "dependencies": [
+      "SOURCE"
+    ],
+    "verified_behaviour": null,
+    "evidence": "ALGORITHM_REFERENCE.md",
+    "ha_equivalent": "advanced_toolkit/reconcile.py",
+    "implementation_gaps": "Parity unknown",
+    "acceptance": "Confirm strict threshold and pass mixed history probe without shifting timestamps",
+    "status": "pending",
+    "uncertainties": "Primary bytes unavailable"
+  },
+  {
+    "id": "activities-0",
+    "apk_reference": "com.dc.bm7_tracker.mvp.view.battery.activity.BleTipsActivity",
+    "dependencies": [
+      "SOURCE"
+    ],
+    "verified_behaviour": null,
+    "evidence": "experimental/beta14_audit/workflow_register.json#/activities/0",
+    "ha_equivalent": "Compare production and staged candidates",
+    "implementation_gaps": "HA adaptation; Bluetooth reliability excluded",
+    "acceptance": "Trace lifecycle and input validation",
+    "status": "pending",
+    "uncertainties": "Primary bytes unavailable"
+  },
+  {
+    "id": "activities-1",
+    "apk_reference": "com.dc.bm7_tracker.mvp.view.setting.activity.LanguageActivity",
+    "dependencies": [
+      "SOURCE"
+    ],
+    "verified_behaviour": null,
+    "evidence": "experimental/beta14_audit/workflow_register.json#/activities/1",
+    "ha_equivalent": "Compare production and staged candidates",
+    "implementation_gaps": "G05; localization incomplete",
+    "acceptance": "Trace lifecycle and input validation",
+    "status": "pending",
+    "uncertainties": "Primary bytes unavailable"
+  },
+  {
+    "id": "activities-2",
+    "apk_reference": "com.dc.bm7_tracker.mvp.view.battery.activity.AddNoActivity",
+    "dependencies": [
+      "SOURCE"
+    ],
+    "verified_behaviour": null,
+    "evidence": "experimental/beta14_audit/workflow_register.json#/activities/2",
+    "ha_equivalent": "Compare production and staged candidates",
+    "implementation_gaps": "D01/D13; vendor authenticity boundary",
+    "acceptance": "Trace lifecycle and input validation",
+    "status": "pending",
+    "uncertainties": "Primary bytes unavailable"
+  },
+  {
+    "id": "activities-3",
+    "apk_reference": "com.dc.bm7_tracker.mvp.view.battery.activity.AddNo2Activity",
+    "dependencies": [
+      "SOURCE"
+    ],
+    "verified_behaviour": null,
+    "evidence": "experimental/beta14_audit/workflow_register.json#/activities/3",
+    "ha_equivalent": "Compare production and staged candidates",
+    "implementation_gaps": "D03–D09; saved versus observed context",
+    "acceptance": "Trace lifecycle and input validation",
+    "status": "pending",
+    "uncertainties": "Primary bytes unavailable"
+  },
+  {
+    "id": "activities-4",
+    "apk_reference": "com.dc.bm7_tracker.mvp.view.battery.activity.AddNo3Activity",
+    "dependencies": [
+      "SOURCE"
+    ],
+    "verified_behaviour": null,
+    "evidence": "experimental/beta14_audit/workflow_register.json#/activities/4",
+    "ha_equivalent": "Compare production and staged candidates",
+    "implementation_gaps": "D03–D09; guarded writes, full readback unproven",
+    "acceptance": "Trace lifecycle and input validation",
+    "status": "pending",
+    "uncertainties": "Primary bytes unavailable"
+  },
+  {
+    "id": "activities-5",
+    "apk_reference": "com.dc.bm7_tracker.mvp.view.setting.activity.ShareActivity",
+    "dependencies": [
+      "SOURCE"
+    ],
+    "verified_behaviour": null,
+    "evidence": "experimental/beta14_audit/workflow_register.json#/activities/5",
+    "ha_equivalent": "Compare production and staged candidates",
+    "implementation_gaps": "G14-09; four sheets, monthly queries",
+    "acceptance": "Trace lifecycle and input validation",
+    "status": "pending",
+    "uncertainties": "Primary bytes unavailable"
+  },
+  {
+    "id": "activities-6",
+    "apk_reference": "com.dc.bm7_tracker.mvp.view.setting.activity.UpgradeSingleActivity",
+    "dependencies": [
+      "SOURCE"
+    ],
+    "verified_behaviour": null,
+    "evidence": "experimental/beta14_audit/workflow_register.json#/activities/6",
+    "ha_equivalent": "Compare production and staged candidates",
+    "implementation_gaps": "U06; unsupported live update until vendor evidence",
+    "acceptance": "Trace lifecycle and input validation",
+    "status": "pending",
+    "uncertainties": "Primary bytes unavailable"
+  },
+  {
+    "id": "activities-7",
+    "apk_reference": "com.dc.bm7_tracker.mvp.view.setting.activity.UpgradeActivity",
+    "dependencies": [
+      "SOURCE"
+    ],
+    "verified_behaviour": null,
+    "evidence": "experimental/beta14_audit/workflow_register.json#/activities/7",
+    "ha_equivalent": "Compare production and staged candidates",
+    "implementation_gaps": "U06; unsupported live update until vendor evidence",
+    "acceptance": "Trace lifecycle and input validation",
+    "status": "pending",
+    "uncertainties": "Primary bytes unavailable"
+  },
+  {
+    "id": "activities-8",
+    "apk_reference": "com.dc.bm7_tracker.mvp.view.setting.activity.FeedBackActivity",
+    "dependencies": [
+      "SOURCE"
+    ],
+    "verified_behaviour": null,
+    "evidence": "experimental/beta14_audit/workflow_register.json#/activities/8",
+    "ha_equivalent": "Compare production and staged candidates",
+    "implementation_gaps": "G14-17; local support adaptation",
+    "acceptance": "Trace lifecycle and input validation",
+    "status": "pending",
+    "uncertainties": "Primary bytes unavailable"
+  },
+  {
+    "id": "activities-9",
+    "apk_reference": "com.dc.bm7_tracker.mvp.view.battery.activity.HistoryDesActivity",
+    "dependencies": [
+      "SOURCE"
+    ],
+    "verified_behaviour": null,
+    "evidence": "experimental/beta14_audit/workflow_register.json#/activities/9",
+    "ha_equivalent": "Compare production and staged candidates",
+    "implementation_gaps": "G14-13; help text is not the daily-warning predicate",
+    "acceptance": "Trace lifecycle and input validation",
+    "status": "pending",
+    "uncertainties": "Primary bytes unavailable"
+  },
+  {
+    "id": "activities-10",
+    "apk_reference": "com.dc.bm7_tracker.mvp.view.battery.activity.ChargeDesActivity",
+    "dependencies": [
+      "SOURCE"
+    ],
+    "verified_behaviour": null,
+    "evidence": "experimental/beta14_audit/workflow_register.json#/activities/10",
+    "ha_equivalent": "Compare production and staged candidates",
+    "implementation_gaps": "G14-03; candidate assessments, vehicle-specific cautions",
+    "acceptance": "Trace lifecycle and input validation",
+    "status": "pending",
+    "uncertainties": "Primary bytes unavailable"
+  },
+  {
+    "id": "activities-11",
+    "apk_reference": "com.dc.bm7_tracker.mvp.view.battery.activity.CrankDesActivity",
+    "dependencies": [
+      "SOURCE"
+    ],
+    "verified_behaviour": null,
+    "evidence": "experimental/beta14_audit/workflow_register.json#/activities/11",
+    "ha_equivalent": "Compare production and staged candidates",
+    "implementation_gaps": "G14-03; candidate assessments",
+    "acceptance": "Trace lifecycle and input validation",
+    "status": "pending",
+    "uncertainties": "Primary bytes unavailable"
+  },
+  {
+    "id": "activities-12",
+    "apk_reference": "com.dc.bm7_tracker.mvp.view.web.WebActivity",
+    "dependencies": [
+      "SOURCE"
+    ],
+    "verified_behaviour": null,
+    "evidence": "experimental/beta14_audit/workflow_register.json#/activities/12",
+    "ha_equivalent": "Compare production and staged candidates",
+    "implementation_gaps": "HA documentation and consent; vendor cloud excluded",
+    "acceptance": "Trace lifecycle and input validation",
+    "status": "pending",
+    "uncertainties": "Primary bytes unavailable"
+  },
+  {
+    "id": "activities-13",
+    "apk_reference": "com.dc.bm7_tracker.mvp.view.setting.activity.TripLogActivity",
+    "dependencies": [
+      "SOURCE"
+    ],
+    "verified_behaviour": null,
+    "evidence": "experimental/beta14_audit/workflow_register.json#/activities/13",
+    "ha_equivalent": "Compare production and staged candidates",
+    "implementation_gaps": "G01/G03/G04/T06; explicit MPG convention",
+    "acceptance": "Trace lifecycle and input validation",
+    "status": "pending",
+    "uncertainties": "Primary bytes unavailable"
+  },
+  {
+    "id": "activities-14",
+    "apk_reference": "com.dc.bm7_tracker.mvp.view.battery.activity.BatteryActivity",
+    "dependencies": [
+      "SOURCE"
+    ],
+    "verified_behaviour": null,
+    "evidence": "experimental/beta14_audit/workflow_register.json#/activities/14",
+    "ha_equivalent": "Compare production and staged candidates",
+    "implementation_gaps": "Live monitoring and TG2 configuration",
+    "acceptance": "Trace lifecycle and input validation",
+    "status": "pending",
+    "uncertainties": "Primary bytes unavailable"
+  },
+  {
+    "id": "activities-15",
+    "apk_reference": "com.dc.bm7_tracker.mvp.view.seek.activity.SeekDetailActivity",
+    "dependencies": [
+      "SOURCE"
+    ],
+    "verified_behaviour": null,
+    "evidence": "experimental/beta14_audit/workflow_register.json#/activities/15",
+    "ha_equivalent": "Compare production and staged candidates",
+    "implementation_gaps": "G14-12; source-attributed location",
+    "acceptance": "Trace lifecycle and input validation",
+    "status": "pending",
+    "uncertainties": "Primary bytes unavailable"
+  },
+  {
+    "id": "activities-16",
+    "apk_reference": "com.dc.bm7_tracker.mvp.view.trip.activity.TripDetailActivity",
+    "dependencies": [
+      "SOURCE"
+    ],
+    "verified_behaviour": null,
+    "evidence": "experimental/beta14_audit/workflow_register.json#/activities/16",
+    "ha_equivalent": "Compare production and staged candidates",
+    "implementation_gaps": "G14-04/08/12/15; no inferred GPS",
+    "acceptance": "Trace lifecycle and input validation",
+    "status": "pending",
+    "uncertainties": "Primary bytes unavailable"
+  },
+  {
+    "id": "activities-17",
+    "apk_reference": "com.dc.bm7_tracker.mvp.view.battery.activity.HistoryActivity",
+    "dependencies": [
+      "SOURCE"
+    ],
+    "verified_behaviour": null,
+    "evidence": "experimental/beta14_audit/workflow_register.json#/activities/17",
+    "ha_equivalent": "Compare production and staged candidates",
+    "implementation_gaps": "G14-06/10/13/14",
+    "acceptance": "Trace lifecycle and input validation",
+    "status": "pending",
+    "uncertainties": "Primary bytes unavailable"
+  },
+  {
+    "id": "activities-18",
+    "apk_reference": "com.dc.bm7_tracker.mvp.view.battery.activity.StepActivity",
+    "dependencies": [
+      "SOURCE"
+    ],
+    "verified_behaviour": null,
+    "evidence": "experimental/beta14_audit/workflow_register.json#/activities/18",
+    "ha_equivalent": "Compare production and staged candidates",
+    "implementation_gaps": "G14-03; distinct idle/high-speed/ripple workflow",
+    "acceptance": "Trace lifecycle and input validation",
+    "status": "pending",
+    "uncertainties": "Primary bytes unavailable"
+  },
+  {
+    "id": "activities-19",
+    "apk_reference": "com.dc.bm7_tracker.mvp.view.battery.activity.ChargeActivity",
+    "dependencies": [
+      "SOURCE"
+    ],
+    "verified_behaviour": null,
+    "evidence": "experimental/beta14_audit/workflow_register.json#/activities/19",
+    "ha_equivalent": "Compare production and staged candidates",
+    "implementation_gaps": "G14-01/02/03",
+    "acceptance": "Trace lifecycle and input validation",
+    "status": "pending",
+    "uncertainties": "Primary bytes unavailable"
+  },
+  {
+    "id": "activities-20",
+    "apk_reference": "com.dc.bm7_tracker.mvp.view.battery.activity.CrankActivity",
+    "dependencies": [
+      "SOURCE"
+    ],
+    "verified_behaviour": null,
+    "evidence": "experimental/beta14_audit/workflow_register.json#/activities/20",
+    "ha_equivalent": "Compare production and staged candidates",
+    "implementation_gaps": "G14-01/02/03",
+    "acceptance": "Trace lifecycle and input validation",
+    "status": "pending",
+    "uncertainties": "Primary bytes unavailable"
+  },
+  {
+    "id": "activities-21",
+    "apk_reference": "com.dc.bm7_tracker.mvp.view.setting.activity.AboutActivity",
+    "dependencies": [
+      "SOURCE"
+    ],
+    "verified_behaviour": null,
+    "evidence": "experimental/beta14_audit/workflow_register.json#/activities/21",
+    "ha_equivalent": "Compare production and staged candidates",
+    "implementation_gaps": "G14-17; local diagnostics/docs, no vendor submission",
+    "acceptance": "Trace lifecycle and input validation",
+    "status": "pending",
+    "uncertainties": "Primary bytes unavailable"
+  },
+  {
+    "id": "activities-22",
+    "apk_reference": "com.dc.bm7_tracker.mvp.view.barcode.BarcodeScanningActivity",
+    "dependencies": [
+      "SOURCE"
+    ],
+    "verified_behaviour": null,
+    "evidence": "experimental/beta14_audit/workflow_register.json#/activities/22",
+    "ha_equivalent": "Compare production and staged candidates",
+    "implementation_gaps": "D01; HA discovery alternative",
+    "acceptance": "Trace lifecycle and input validation",
+    "status": "pending",
+    "uncertainties": "Primary bytes unavailable"
+  },
+  {
+    "id": "activities-23",
+    "apk_reference": "com.dc.bm7_tracker.mvp.view.battery.activity.AddBatteryActivity",
+    "dependencies": [
+      "SOURCE"
+    ],
+    "verified_behaviour": null,
+    "evidence": "experimental/beta14_audit/workflow_register.json#/activities/23",
+    "ha_equivalent": "Compare production and staged candidates",
+    "implementation_gaps": "D02–D11; local save and physical write distinction",
+    "acceptance": "Trace lifecycle and input validation",
+    "status": "pending",
+    "uncertainties": "Primary bytes unavailable"
+  },
+  {
+    "id": "activities-24",
+    "apk_reference": "com.dc.bm7_tracker.mvp.main.FlashActivity",
+    "dependencies": [
+      "SOURCE"
+    ],
+    "verified_behaviour": null,
+    "evidence": "experimental/beta14_audit/workflow_register.json#/activities/24",
+    "ha_equivalent": "Compare production and staged candidates",
+    "implementation_gaps": "U07/U08; HA setup/permissions adaptation",
+    "acceptance": "Trace lifecycle and input validation",
+    "status": "pending",
+    "uncertainties": "Primary bytes unavailable"
+  },
+  {
+    "id": "activities-25",
+    "apk_reference": "com.dc.bm7_tracker.mvp.main.activity.MainActivity",
+    "dependencies": [
+      "SOURCE"
+    ],
+    "verified_behaviour": null,
+    "evidence": "experimental/beta14_audit/workflow_register.json#/activities/25",
+    "ha_equivalent": "Compare production and staged candidates",
+    "implementation_gaps": "G08/D12; G14-16 separate visibility",
+    "acceptance": "Trace lifecycle and input validation",
+    "status": "pending",
+    "uncertainties": "Primary bytes unavailable"
+  },
+  {
+    "id": "activities-26",
+    "apk_reference": "com.dc.bm7_tracker.mvp.view.seek.activity.SuperSeekActivity",
+    "dependencies": [
+      "SOURCE"
+    ],
+    "verified_behaviour": null,
+    "evidence": "experimental/beta14_audit/workflow_register.json#/activities/26",
+    "ha_equivalent": "Compare production and staged candidates",
+    "implementation_gaps": "G14-12; location opt-in",
+    "acceptance": "Trace lifecycle and input validation",
+    "status": "pending",
+    "uncertainties": "Primary bytes unavailable"
+  },
+  {
+    "id": "fragments-0",
+    "apk_reference": "fragment_add_no2",
+    "dependencies": [
+      "SOURCE"
+    ],
+    "verified_behaviour": null,
+    "evidence": "experimental/beta14_audit/workflow_register.json#/fragments/0",
+    "ha_equivalent": "Compare production and staged candidates",
+    "implementation_gaps": "Unreconciled",
+    "acceptance": "Resolve listeners and backing state",
+    "status": "pending",
+    "uncertainties": "Primary bytes unavailable"
+  },
+  {
+    "id": "fragments-1",
+    "apk_reference": "fragment_alarm1",
+    "dependencies": [
+      "SOURCE"
+    ],
+    "verified_behaviour": null,
+    "evidence": "experimental/beta14_audit/workflow_register.json#/fragments/1",
+    "ha_equivalent": "Compare production and staged candidates",
+    "implementation_gaps": "Unreconciled",
+    "acceptance": "Resolve listeners and backing state",
+    "status": "pending",
+    "uncertainties": "Primary bytes unavailable"
+  },
+  {
+    "id": "fragments-2",
+    "apk_reference": "fragment_alarm2",
+    "dependencies": [
+      "SOURCE"
+    ],
+    "verified_behaviour": null,
+    "evidence": "experimental/beta14_audit/workflow_register.json#/fragments/2",
+    "ha_equivalent": "Compare production and staged candidates",
+    "implementation_gaps": "Unreconciled",
+    "acceptance": "Resolve listeners and backing state",
+    "status": "pending",
+    "uncertainties": "Primary bytes unavailable"
+  },
+  {
+    "id": "fragments-3",
+    "apk_reference": "fragment_battery",
+    "dependencies": [
+      "SOURCE"
+    ],
+    "verified_behaviour": null,
+    "evidence": "experimental/beta14_audit/workflow_register.json#/fragments/3",
+    "ha_equivalent": "Compare production and staged candidates",
+    "implementation_gaps": "Unreconciled",
+    "acceptance": "Resolve listeners and backing state",
+    "status": "pending",
+    "uncertainties": "Primary bytes unavailable"
+  },
+  {
+    "id": "fragments-4",
+    "apk_reference": "fragment_battery_much",
+    "dependencies": [
+      "SOURCE"
+    ],
+    "verified_behaviour": null,
+    "evidence": "experimental/beta14_audit/workflow_register.json#/fragments/4",
+    "ha_equivalent": "Compare production and staged candidates",
+    "implementation_gaps": "Unreconciled",
+    "acceptance": "Resolve listeners and backing state",
+    "status": "pending",
+    "uncertainties": "Primary bytes unavailable"
+  },
+  {
+    "id": "fragments-5",
+    "apk_reference": "fragment_device",
+    "dependencies": [
+      "SOURCE"
+    ],
+    "verified_behaviour": null,
+    "evidence": "experimental/beta14_audit/workflow_register.json#/fragments/5",
+    "ha_equivalent": "Compare production and staged candidates",
+    "implementation_gaps": "Unreconciled",
+    "acceptance": "Resolve listeners and backing state",
+    "status": "pending",
+    "uncertainties": "Primary bytes unavailable"
+  },
+  {
+    "id": "fragments-6",
+    "apk_reference": "fragment_seek",
+    "dependencies": [
+      "SOURCE"
+    ],
+    "verified_behaviour": null,
+    "evidence": "experimental/beta14_audit/workflow_register.json#/fragments/6",
+    "ha_equivalent": "Compare production and staged candidates",
+    "implementation_gaps": "Unreconciled",
+    "acceptance": "Resolve listeners and backing state",
+    "status": "pending",
+    "uncertainties": "Primary bytes unavailable"
+  },
+  {
+    "id": "fragments-7",
+    "apk_reference": "fragment_setting",
+    "dependencies": [
+      "SOURCE"
+    ],
+    "verified_behaviour": null,
+    "evidence": "experimental/beta14_audit/workflow_register.json#/fragments/7",
+    "ha_equivalent": "Compare production and staged candidates",
+    "implementation_gaps": "Unreconciled",
+    "acceptance": "Resolve listeners and backing state",
+    "status": "pending",
+    "uncertainties": "Primary bytes unavailable"
+  },
+  {
+    "id": "fragments-8",
+    "apk_reference": "fragment_soc",
+    "dependencies": [
+      "SOURCE"
+    ],
+    "verified_behaviour": null,
+    "evidence": "experimental/beta14_audit/workflow_register.json#/fragments/8",
+    "ha_equivalent": "Compare production and staged candidates",
+    "implementation_gaps": "Unreconciled",
+    "acceptance": "Resolve listeners and backing state",
+    "status": "pending",
+    "uncertainties": "Primary bytes unavailable"
+  },
+  {
+    "id": "fragments-9",
+    "apk_reference": "fragment_step1",
+    "dependencies": [
+      "SOURCE"
+    ],
+    "verified_behaviour": null,
+    "evidence": "experimental/beta14_audit/workflow_register.json#/fragments/9",
+    "ha_equivalent": "Compare production and staged candidates",
+    "implementation_gaps": "Unreconciled",
+    "acceptance": "Resolve listeners and backing state",
+    "status": "pending",
+    "uncertainties": "Primary bytes unavailable"
+  },
+  {
+    "id": "fragments-10",
+    "apk_reference": "fragment_step2",
+    "dependencies": [
+      "SOURCE"
+    ],
+    "verified_behaviour": null,
+    "evidence": "experimental/beta14_audit/workflow_register.json#/fragments/10",
+    "ha_equivalent": "Compare production and staged candidates",
+    "implementation_gaps": "Unreconciled",
+    "acceptance": "Resolve listeners and backing state",
+    "status": "pending",
+    "uncertainties": "Primary bytes unavailable"
+  },
+  {
+    "id": "fragments-11",
+    "apk_reference": "fragment_step3",
+    "dependencies": [
+      "SOURCE"
+    ],
+    "verified_behaviour": null,
+    "evidence": "experimental/beta14_audit/workflow_register.json#/fragments/11",
+    "ha_equivalent": "Compare production and staged candidates",
+    "implementation_gaps": "Unreconciled",
+    "acceptance": "Resolve listeners and backing state",
+    "status": "pending",
+    "uncertainties": "Primary bytes unavailable"
+  },
+  {
+    "id": "fragments-12",
+    "apk_reference": "fragment_super_battery",
+    "dependencies": [
+      "SOURCE"
+    ],
+    "verified_behaviour": null,
+    "evidence": "experimental/beta14_audit/workflow_register.json#/fragments/12",
+    "ha_equivalent": "Compare production and staged candidates",
+    "implementation_gaps": "Unreconciled",
+    "acceptance": "Resolve listeners and backing state",
+    "status": "pending",
+    "uncertainties": "Primary bytes unavailable"
+  },
+  {
+    "id": "fragments-13",
+    "apk_reference": "fragment_super_charge",
+    "dependencies": [
+      "SOURCE"
+    ],
+    "verified_behaviour": null,
+    "evidence": "experimental/beta14_audit/workflow_register.json#/fragments/13",
+    "ha_equivalent": "Compare production and staged candidates",
+    "implementation_gaps": "Unreconciled",
+    "acceptance": "Resolve listeners and backing state",
+    "status": "pending",
+    "uncertainties": "Primary bytes unavailable"
+  },
+  {
+    "id": "fragments-14",
+    "apk_reference": "fragment_super_crank",
+    "dependencies": [
+      "SOURCE"
+    ],
+    "verified_behaviour": null,
+    "evidence": "experimental/beta14_audit/workflow_register.json#/fragments/14",
+    "ha_equivalent": "Compare production and staged candidates",
+    "implementation_gaps": "Unreconciled",
+    "acceptance": "Resolve listeners and backing state",
+    "status": "pending",
+    "uncertainties": "Primary bytes unavailable"
+  },
+  {
+    "id": "fragments-15",
+    "apk_reference": "fragment_super_seek",
+    "dependencies": [
+      "SOURCE"
+    ],
+    "verified_behaviour": null,
+    "evidence": "experimental/beta14_audit/workflow_register.json#/fragments/15",
+    "ha_equivalent": "Compare production and staged candidates",
+    "implementation_gaps": "Unreconciled",
+    "acceptance": "Resolve listeners and backing state",
+    "status": "pending",
+    "uncertainties": "Primary bytes unavailable"
+  },
+  {
+    "id": "fragments-16",
+    "apk_reference": "fragment_super_trip",
+    "dependencies": [
+      "SOURCE"
+    ],
+    "verified_behaviour": null,
+    "evidence": "experimental/beta14_audit/workflow_register.json#/fragments/16",
+    "ha_equivalent": "Compare production and staged candidates",
+    "implementation_gaps": "Unreconciled",
+    "acceptance": "Resolve listeners and backing state",
+    "status": "pending",
+    "uncertainties": "Primary bytes unavailable"
+  },
+  {
+    "id": "fragments-17",
+    "apk_reference": "fragment_temp",
+    "dependencies": [
+      "SOURCE"
+    ],
+    "verified_behaviour": null,
+    "evidence": "experimental/beta14_audit/workflow_register.json#/fragments/17",
+    "ha_equivalent": "Compare production and staged candidates",
+    "implementation_gaps": "Unreconciled",
+    "acceptance": "Resolve listeners and backing state",
+    "status": "pending",
+    "uncertainties": "Primary bytes unavailable"
+  },
+  {
+    "id": "fragments-18",
+    "apk_reference": "fragment_trip",
+    "dependencies": [
+      "SOURCE"
+    ],
+    "verified_behaviour": null,
+    "evidence": "experimental/beta14_audit/workflow_register.json#/fragments/18",
+    "ha_equivalent": "Compare production and staged candidates",
+    "implementation_gaps": "Unreconciled",
+    "acceptance": "Resolve listeners and backing state",
+    "status": "pending",
+    "uncertainties": "Primary bytes unavailable"
+  },
+  {
+    "id": "fragments-19",
+    "apk_reference": "fragment_voltage",
+    "dependencies": [
+      "SOURCE"
+    ],
+    "verified_behaviour": null,
+    "evidence": "experimental/beta14_audit/workflow_register.json#/fragments/19",
+    "ha_equivalent": "Compare production and staged candidates",
+    "implementation_gaps": "Unreconciled",
+    "acceptance": "Resolve listeners and backing state",
+    "status": "pending",
+    "uncertainties": "Primary bytes unavailable"
+  },
+  {
+    "id": "database-0",
+    "apk_reference": "crank_test_table",
+    "dependencies": [
+      "SOURCE"
+    ],
+    "verified_behaviour": null,
+    "evidence": "experimental/beta14_audit/workflow_register.json#/database/0",
+    "ha_equivalent": "Compare production and staged candidates",
+    "implementation_gaps": "G14-01/02/03: persistent positive cranking history and test context",
+    "acceptance": "Verify inserts, retention, conflicts and deletion",
+    "status": "pending",
+    "uncertainties": "Primary bytes unavailable"
+  },
+  {
+    "id": "database-1",
+    "apk_reference": "charge_test_table",
+    "dependencies": [
+      "SOURCE"
+    ],
+    "verified_behaviour": null,
+    "evidence": "experimental/beta14_audit/workflow_register.json#/database/1",
+    "ha_equivalent": "Compare production and staged candidates",
+    "implementation_gaps": "G14-01/02/03: persistent positive charging history and test context",
+    "acceptance": "Verify inserts, retention, conflicts and deletion",
+    "status": "pending",
+    "uncertainties": "Primary bytes unavailable"
+  },
+  {
+    "id": "database-2",
+    "apk_reference": "real_time_table",
+    "dependencies": [
+      "SOURCE"
+    ],
+    "verified_behaviour": null,
+    "evidence": "experimental/beta14_audit/workflow_register.json#/database/2",
+    "ha_equivalent": "Compare production and staged candidates",
+    "implementation_gaps": "Live monitoring; HA state/recorder rather than cloud queue",
+    "acceptance": "Verify inserts, retention, conflicts and deletion",
+    "status": "pending",
+    "uncertainties": "Primary bytes unavailable"
+  },
+  {
+    "id": "database-3",
+    "apk_reference": "battery_info_table",
+    "dependencies": [
+      "SOURCE"
+    ],
+    "verified_behaviour": null,
+    "evidence": "experimental/beta14_audit/workflow_register.json#/database/3",
+    "ha_equivalent": "Compare production and staged candidates",
+    "implementation_gaps": "D01–D13/G14-05/16: local settings, identity, ordering, visibility",
+    "acceptance": "Verify inserts, retention, conflicts and deletion",
+    "status": "pending",
+    "uncertainties": "Primary bytes unavailable"
+  },
+  {
+    "id": "database-4",
+    "apk_reference": "HistoryUpload",
+    "dependencies": [
+      "SOURCE"
+    ],
+    "verified_behaviour": null,
+    "evidence": "experimental/beta14_audit/workflow_register.json#/database/4",
+    "ha_equivalent": "Compare production and staged candidates",
+    "implementation_gaps": "G14-14: local pending evidence, not cloud upload",
+    "acceptance": "Verify inserts, retention, conflicts and deletion",
+    "status": "pending",
+    "uncertainties": "Primary bytes unavailable"
+  },
+  {
+    "id": "database-5",
+    "apk_reference": "History",
+    "dependencies": [
+      "SOURCE"
+    ],
+    "verified_behaviour": null,
+    "evidence": "experimental/beta14_audit/workflow_register.json#/database/5",
+    "ha_equivalent": "Compare production and staged candidates",
+    "implementation_gaps": "G14-06/10/13/14: measurement archive and time provenance",
+    "acceptance": "Verify inserts, retention, conflicts and deletion",
+    "status": "pending",
+    "uncertainties": "Primary bytes unavailable"
+  },
+  {
+    "id": "database-6",
+    "apk_reference": "trip_table",
+    "dependencies": [
+      "SOURCE"
+    ],
+    "verified_behaviour": null,
+    "evidence": "experimental/beta14_audit/workflow_register.json#/database/6",
+    "ha_equivalent": "Compare production and staged candidates",
+    "implementation_gaps": "G14-04/07/08/12/15: journey metadata, map and summary",
+    "acceptance": "Verify inserts, retention, conflicts and deletion",
+    "status": "pending",
+    "uncertainties": "Primary bytes unavailable"
+  },
+  {
+    "id": "database-7",
+    "apk_reference": "GPSLocation_Table",
+    "dependencies": [
+      "SOURCE"
+    ],
+    "verified_behaviour": null,
+    "evidence": "experimental/beta14_audit/workflow_register.json#/database/7",
+    "ha_equivalent": "Compare production and staged candidates",
+    "implementation_gaps": "G14-12: opt-in external location source, no automatic phone attribution",
+    "acceptance": "Verify inserts, retention, conflicts and deletion",
+    "status": "pending",
+    "uncertainties": "Primary bytes unavailable"
+  },
+  {
+    "id": "database-8",
+    "apk_reference": "Version_Table",
+    "dependencies": [
+      "SOURCE"
+    ],
+    "verified_behaviour": null,
+    "evidence": "experimental/beta14_audit/workflow_register.json#/database/8",
+    "ha_equivalent": "Compare production and staged candidates",
+    "implementation_gaps": "U06: firmware candidate/status; no unsafe maintenance",
+    "acceptance": "Verify inserts, retention, conflicts and deletion",
+    "status": "pending",
+    "uncertainties": "Primary bytes unavailable"
+  },
+  {
+    "id": "database-9",
+    "apk_reference": "Record_Table",
+    "dependencies": [
+      "SOURCE"
+    ],
+    "verified_behaviour": null,
+    "evidence": "experimental/beta14_audit/workflow_register.json#/database/9",
+    "ha_equivalent": "Compare production and staged candidates",
+    "implementation_gaps": "G14-13: historical daily warnings",
+    "acceptance": "Verify inserts, retention, conflicts and deletion",
+    "status": "pending",
+    "uncertainties": "Primary bytes unavailable"
+  },
+  {
+    "id": "database-10",
+    "apk_reference": "Trip_Point_Table",
+    "dependencies": [
+      "SOURCE"
+    ],
+    "verified_behaviour": null,
+    "evidence": "experimental/beta14_audit/workflow_register.json#/database/10",
+    "ha_equivalent": "Compare production and staged candidates",
+    "implementation_gaps": "G14-04/08: start/stop and raw motion evidence",
+    "acceptance": "Verify inserts, retention, conflicts and deletion",
+    "status": "pending",
+    "uncertainties": "Primary bytes unavailable"
+  },
+  {
+    "id": "api-0",
+    "apk_reference": "checkMac",
+    "dependencies": [
+      "SOURCE"
+    ],
+    "verified_behaviour": null,
+    "evidence": "experimental/beta14_audit/workflow_register.json#/api/0",
+    "ha_equivalent": "Vendor service not reproduced; local functional adaptation where applicable",
+    "implementation_gaps": "Unreconciled",
+    "acceptance": "Trace callers and error fallback",
+    "status": "pending",
+    "uncertainties": "Primary bytes unavailable"
+  },
+  {
+    "id": "api-1",
+    "apk_reference": "emailLogin",
+    "dependencies": [
+      "SOURCE"
+    ],
+    "verified_behaviour": null,
+    "evidence": "experimental/beta14_audit/workflow_register.json#/api/1",
+    "ha_equivalent": "Vendor service not reproduced; local functional adaptation where applicable",
+    "implementation_gaps": "Unreconciled",
+    "acceptance": "Trace callers and error fallback",
+    "status": "pending",
+    "uncertainties": "Primary bytes unavailable"
+  },
+  {
+    "id": "api-2",
+    "apk_reference": "sendLoginAuthCodeMail",
+    "dependencies": [
+      "SOURCE"
+    ],
+    "verified_behaviour": null,
+    "evidence": "experimental/beta14_audit/workflow_register.json#/api/2",
+    "ha_equivalent": "Vendor service not reproduced; local functional adaptation where applicable",
+    "implementation_gaps": "Unreconciled",
+    "acceptance": "Trace callers and error fallback",
+    "status": "pending",
+    "uncertainties": "Primary bytes unavailable"
+  },
+  {
+    "id": "api-3",
+    "apk_reference": "signInThird",
+    "dependencies": [
+      "SOURCE"
+    ],
+    "verified_behaviour": null,
+    "evidence": "experimental/beta14_audit/workflow_register.json#/api/3",
+    "ha_equivalent": "Vendor service not reproduced; local functional adaptation where applicable",
+    "implementation_gaps": "Unreconciled",
+    "acceptance": "Trace callers and error fallback",
+    "status": "pending",
+    "uncertainties": "Primary bytes unavailable"
+  },
+  {
+    "id": "api-4",
+    "apk_reference": "listDevice",
+    "dependencies": [
+      "SOURCE"
+    ],
+    "verified_behaviour": null,
+    "evidence": "experimental/beta14_audit/workflow_register.json#/api/4",
+    "ha_equivalent": "Vendor service not reproduced; local functional adaptation where applicable",
+    "implementation_gaps": "Unreconciled",
+    "acceptance": "Trace callers and error fallback",
+    "status": "pending",
+    "uncertainties": "Primary bytes unavailable"
+  },
+  {
+    "id": "api-5",
+    "apk_reference": "add",
+    "dependencies": [
+      "SOURCE"
+    ],
+    "verified_behaviour": null,
+    "evidence": "experimental/beta14_audit/workflow_register.json#/api/5",
+    "ha_equivalent": "Vendor service not reproduced; local functional adaptation where applicable",
+    "implementation_gaps": "Unreconciled",
+    "acceptance": "Trace callers and error fallback",
+    "status": "pending",
+    "uncertainties": "Primary bytes unavailable"
+  },
+  {
+    "id": "api-6",
+    "apk_reference": "edit",
+    "dependencies": [
+      "SOURCE"
+    ],
+    "verified_behaviour": null,
+    "evidence": "experimental/beta14_audit/workflow_register.json#/api/6",
+    "ha_equivalent": "Vendor service not reproduced; local functional adaptation where applicable",
+    "implementation_gaps": "Unreconciled",
+    "acceptance": "Trace callers and error fallback",
+    "status": "pending",
+    "uncertainties": "Primary bytes unavailable"
+  },
+  {
+    "id": "api-7",
+    "apk_reference": "remove",
+    "dependencies": [
+      "SOURCE"
+    ],
+    "verified_behaviour": null,
+    "evidence": "experimental/beta14_audit/workflow_register.json#/api/7",
+    "ha_equivalent": "Vendor service not reproduced; local functional adaptation where applicable",
+    "implementation_gaps": "Unreconciled",
+    "acceptance": "Trace callers and error fallback",
+    "status": "pending",
+    "uncertainties": "Primary bytes unavailable"
+  },
+  {
+    "id": "api-8",
+    "apk_reference": "addShow",
+    "dependencies": [
+      "SOURCE"
+    ],
+    "verified_behaviour": null,
+    "evidence": "experimental/beta14_audit/workflow_register.json#/api/8",
+    "ha_equivalent": "Vendor service not reproduced; local functional adaptation where applicable",
+    "implementation_gaps": "Unreconciled",
+    "acceptance": "Trace callers and error fallback",
+    "status": "pending",
+    "uncertainties": "Primary bytes unavailable"
+  },
+  {
+    "id": "api-9",
+    "apk_reference": "getShow",
+    "dependencies": [
+      "SOURCE"
+    ],
+    "verified_behaviour": null,
+    "evidence": "experimental/beta14_audit/workflow_register.json#/api/9",
+    "ha_equivalent": "Vendor service not reproduced; local functional adaptation where applicable",
+    "implementation_gaps": "Unreconciled",
+    "acceptance": "Trace callers and error fallback",
+    "status": "pending",
+    "uncertainties": "Primary bytes unavailable"
+  },
+  {
+    "id": "api-10",
+    "apk_reference": "listShow",
+    "dependencies": [
+      "SOURCE"
+    ],
+    "verified_behaviour": null,
+    "evidence": "experimental/beta14_audit/workflow_register.json#/api/10",
+    "ha_equivalent": "Vendor service not reproduced; local functional adaptation where applicable",
+    "implementation_gaps": "Unreconciled",
+    "acceptance": "Trace callers and error fallback",
+    "status": "pending",
+    "uncertainties": "Primary bytes unavailable"
+  },
+  {
+    "id": "api-11",
+    "apk_reference": "removeShow",
+    "dependencies": [
+      "SOURCE"
+    ],
+    "verified_behaviour": null,
+    "evidence": "experimental/beta14_audit/workflow_register.json#/api/11",
+    "ha_equivalent": "Vendor service not reproduced; local functional adaptation where applicable",
+    "implementation_gaps": "Unreconciled",
+    "acceptance": "Trace callers and error fallback",
+    "status": "pending",
+    "uncertainties": "Primary bytes unavailable"
+  },
+  {
+    "id": "api-12",
+    "apk_reference": "checkUpgrade",
+    "dependencies": [
+      "SOURCE"
+    ],
+    "verified_behaviour": null,
+    "evidence": "experimental/beta14_audit/workflow_register.json#/api/12",
+    "ha_equivalent": "Vendor service not reproduced; local functional adaptation where applicable",
+    "implementation_gaps": "Unreconciled",
+    "acceptance": "Trace callers and error fallback",
+    "status": "pending",
+    "uncertainties": "Primary bytes unavailable"
+  },
+  {
+    "id": "api-13",
+    "apk_reference": "getVersion",
+    "dependencies": [
+      "SOURCE"
+    ],
+    "verified_behaviour": null,
+    "evidence": "experimental/beta14_audit/workflow_register.json#/api/13",
+    "ha_equivalent": "Vendor service not reproduced; local functional adaptation where applicable",
+    "implementation_gaps": "Unreconciled",
+    "acceptance": "Trace callers and error fallback",
+    "status": "pending",
+    "uncertainties": "Primary bytes unavailable"
+  },
+  {
+    "id": "api-14",
+    "apk_reference": "uploadMacInfo",
+    "dependencies": [
+      "SOURCE"
+    ],
+    "verified_behaviour": null,
+    "evidence": "experimental/beta14_audit/workflow_register.json#/api/14",
+    "ha_equivalent": "Vendor service not reproduced; local functional adaptation where applicable",
+    "implementation_gaps": "Unreconciled",
+    "acceptance": "Trace callers and error fallback",
+    "status": "pending",
+    "uncertainties": "Primary bytes unavailable"
+  },
+  {
+    "id": "api-15",
+    "apk_reference": "uploadSoc",
+    "dependencies": [
+      "SOURCE"
+    ],
+    "verified_behaviour": null,
+    "evidence": "experimental/beta14_audit/workflow_register.json#/api/15",
+    "ha_equivalent": "Vendor service not reproduced; local functional adaptation where applicable",
+    "implementation_gaps": "Unreconciled",
+    "acceptance": "Trace callers and error fallback",
+    "status": "pending",
+    "uncertainties": "Primary bytes unavailable"
+  },
+  {
+    "id": "api-16",
+    "apk_reference": "getAllData",
+    "dependencies": [
+      "SOURCE"
+    ],
+    "verified_behaviour": null,
+    "evidence": "experimental/beta14_audit/workflow_register.json#/api/16",
+    "ha_equivalent": "Vendor service not reproduced; local functional adaptation where applicable",
+    "implementation_gaps": "Unreconciled",
+    "acceptance": "Trace callers and error fallback",
+    "status": "pending",
+    "uncertainties": "Primary bytes unavailable"
+  },
+  {
+    "id": "api-17",
+    "apk_reference": "getMoreHistory",
+    "dependencies": [
+      "SOURCE"
+    ],
+    "verified_behaviour": null,
+    "evidence": "experimental/beta14_audit/workflow_register.json#/api/17",
+    "ha_equivalent": "Vendor service not reproduced; local functional adaptation where applicable",
+    "implementation_gaps": "Unreconciled",
+    "acceptance": "Trace callers and error fallback",
+    "status": "pending",
+    "uncertainties": "Primary bytes unavailable"
+  },
+  {
+    "id": "api-18",
+    "apk_reference": "getSyncTimestamp",
+    "dependencies": [
+      "SOURCE"
+    ],
+    "verified_behaviour": null,
+    "evidence": "experimental/beta14_audit/workflow_register.json#/api/18",
+    "ha_equivalent": "Vendor service not reproduced; local functional adaptation where applicable",
+    "implementation_gaps": "Unreconciled",
+    "acceptance": "Trace callers and error fallback",
+    "status": "pending",
+    "uncertainties": "Primary bytes unavailable"
+  },
+  {
+    "id": "api-19",
+    "apk_reference": "uploadHistory",
+    "dependencies": [
+      "SOURCE"
+    ],
+    "verified_behaviour": null,
+    "evidence": "experimental/beta14_audit/workflow_register.json#/api/19",
+    "ha_equivalent": "Vendor service not reproduced; local functional adaptation where applicable",
+    "implementation_gaps": "Unreconciled",
+    "acceptance": "Trace callers and error fallback",
+    "status": "pending",
+    "uncertainties": "Primary bytes unavailable"
+  },
+  {
+    "id": "api-20",
+    "apk_reference": "uploadSync",
+    "dependencies": [
+      "SOURCE"
+    ],
+    "verified_behaviour": null,
+    "evidence": "experimental/beta14_audit/workflow_register.json#/api/20",
+    "ha_equivalent": "Vendor service not reproduced; local functional adaptation where applicable",
+    "implementation_gaps": "Unreconciled",
+    "acceptance": "Trace callers and error fallback",
+    "status": "pending",
+    "uncertainties": "Primary bytes unavailable"
+  },
+  {
+    "id": "api-21",
+    "apk_reference": "getBatchStatus",
+    "dependencies": [
+      "SOURCE"
+    ],
+    "verified_behaviour": null,
+    "evidence": "experimental/beta14_audit/workflow_register.json#/api/21",
+    "ha_equivalent": "Vendor service not reproduced; local functional adaptation where applicable",
+    "implementation_gaps": "Unreconciled",
+    "acceptance": "Trace callers and error fallback",
+    "status": "pending",
+    "uncertainties": "Primary bytes unavailable"
+  },
+  {
+    "id": "api-22",
+    "apk_reference": "getLastCrank",
+    "dependencies": [
+      "SOURCE"
+    ],
+    "verified_behaviour": null,
+    "evidence": "experimental/beta14_audit/workflow_register.json#/api/22",
+    "ha_equivalent": "Vendor service not reproduced; local functional adaptation where applicable",
+    "implementation_gaps": "Unreconciled",
+    "acceptance": "Trace callers and error fallback",
+    "status": "pending",
+    "uncertainties": "Primary bytes unavailable"
+  },
+  {
+    "id": "api-23",
+    "apk_reference": "getLastCharge",
+    "dependencies": [
+      "SOURCE"
+    ],
+    "verified_behaviour": null,
+    "evidence": "experimental/beta14_audit/workflow_register.json#/api/23",
+    "ha_equivalent": "Vendor service not reproduced; local functional adaptation where applicable",
+    "implementation_gaps": "Unreconciled",
+    "acceptance": "Trace callers and error fallback",
+    "status": "pending",
+    "uncertainties": "Primary bytes unavailable"
+  },
+  {
+    "id": "api-24",
+    "apk_reference": "uploadCrank",
+    "dependencies": [
+      "SOURCE"
+    ],
+    "verified_behaviour": null,
+    "evidence": "experimental/beta14_audit/workflow_register.json#/api/24",
+    "ha_equivalent": "Vendor service not reproduced; local functional adaptation where applicable",
+    "implementation_gaps": "Unreconciled",
+    "acceptance": "Trace callers and error fallback",
+    "status": "pending",
+    "uncertainties": "Primary bytes unavailable"
+  },
+  {
+    "id": "api-25",
+    "apk_reference": "uploadCharge",
+    "dependencies": [
+      "SOURCE"
+    ],
+    "verified_behaviour": null,
+    "evidence": "experimental/beta14_audit/workflow_register.json#/api/25",
+    "ha_equivalent": "Vendor service not reproduced; local functional adaptation where applicable",
+    "implementation_gaps": "Unreconciled",
+    "acceptance": "Trace callers and error fallback",
+    "status": "pending",
+    "uncertainties": "Primary bytes unavailable"
+  },
+  {
+    "id": "api-26",
+    "apk_reference": "calTrip",
+    "dependencies": [
+      "SOURCE"
+    ],
+    "verified_behaviour": null,
+    "evidence": "experimental/beta14_audit/workflow_register.json#/api/26",
+    "ha_equivalent": "Vendor service not reproduced; local functional adaptation where applicable",
+    "implementation_gaps": "Unreconciled",
+    "acceptance": "Trace callers and error fallback",
+    "status": "pending",
+    "uncertainties": "Primary bytes unavailable"
+  },
+  {
+    "id": "api-27",
+    "apk_reference": "getTrip",
+    "dependencies": [
+      "SOURCE"
+    ],
+    "verified_behaviour": null,
+    "evidence": "experimental/beta14_audit/workflow_register.json#/api/27",
+    "ha_equivalent": "Vendor service not reproduced; local functional adaptation where applicable",
+    "implementation_gaps": "Unreconciled",
+    "acceptance": "Trace callers and error fallback",
+    "status": "pending",
+    "uncertainties": "Primary bytes unavailable"
+  },
+  {
+    "id": "api-28",
+    "apk_reference": "getPage",
+    "dependencies": [
+      "SOURCE"
+    ],
+    "verified_behaviour": null,
+    "evidence": "experimental/beta14_audit/workflow_register.json#/api/28",
+    "ha_equivalent": "Vendor service not reproduced; local functional adaptation where applicable",
+    "implementation_gaps": "Unreconciled",
+    "acceptance": "Trace callers and error fallback",
+    "status": "pending",
+    "uncertainties": "Primary bytes unavailable"
+  },
+  {
+    "id": "api-29",
+    "apk_reference": "uploadTrip",
+    "dependencies": [
+      "SOURCE"
+    ],
+    "verified_behaviour": null,
+    "evidence": "experimental/beta14_audit/workflow_register.json#/api/29",
+    "ha_equivalent": "Vendor service not reproduced; local functional adaptation where applicable",
+    "implementation_gaps": "Unreconciled",
+    "acceptance": "Trace callers and error fallback",
+    "status": "pending",
+    "uncertainties": "Primary bytes unavailable"
+  },
+  {
+    "id": "api-30",
+    "apk_reference": "getParkByMac",
+    "dependencies": [
+      "SOURCE"
+    ],
+    "verified_behaviour": null,
+    "evidence": "experimental/beta14_audit/workflow_register.json#/api/30",
+    "ha_equivalent": "Vendor service not reproduced; local functional adaptation where applicable",
+    "implementation_gaps": "Unreconciled",
+    "acceptance": "Trace callers and error fallback",
+    "status": "pending",
+    "uncertainties": "Primary bytes unavailable"
+  },
+  {
+    "id": "api-31",
+    "apk_reference": "uploadPark",
+    "dependencies": [
+      "SOURCE"
+    ],
+    "verified_behaviour": null,
+    "evidence": "experimental/beta14_audit/workflow_register.json#/api/31",
+    "ha_equivalent": "Vendor service not reproduced; local functional adaptation where applicable",
+    "implementation_gaps": "Unreconciled",
+    "acceptance": "Trace callers and error fallback",
+    "status": "pending",
+    "uncertainties": "Primary bytes unavailable"
+  },
+  {
+    "id": "api-32",
+    "apk_reference": "uploadParkClock",
+    "dependencies": [
+      "SOURCE"
+    ],
+    "verified_behaviour": null,
+    "evidence": "experimental/beta14_audit/workflow_register.json#/api/32",
+    "ha_equivalent": "Vendor service not reproduced; local functional adaptation where applicable",
+    "implementation_gaps": "Unreconciled",
+    "acceptance": "Trace callers and error fallback",
+    "status": "pending",
+    "uncertainties": "Primary bytes unavailable"
+  },
+  {
+    "id": "api-33",
+    "apk_reference": "uploadParkImg",
+    "dependencies": [
+      "SOURCE"
+    ],
+    "verified_behaviour": null,
+    "evidence": "experimental/beta14_audit/workflow_register.json#/api/33",
+    "ha_equivalent": "Vendor service not reproduced; local functional adaptation where applicable",
+    "implementation_gaps": "Unreconciled",
+    "acceptance": "Trace callers and error fallback",
+    "status": "pending",
+    "uncertainties": "Primary bytes unavailable"
+  },
+  {
+    "id": "api-34",
+    "apk_reference": "checkLog",
+    "dependencies": [
+      "SOURCE"
+    ],
+    "verified_behaviour": null,
+    "evidence": "experimental/beta14_audit/workflow_register.json#/api/34",
+    "ha_equivalent": "Vendor service not reproduced; local functional adaptation where applicable",
+    "implementation_gaps": "Unreconciled",
+    "acceptance": "Trace callers and error fallback",
+    "status": "pending",
+    "uncertainties": "Primary bytes unavailable"
+  },
+  {
+    "id": "api-35",
+    "apk_reference": "feedback",
+    "dependencies": [
+      "SOURCE"
+    ],
+    "verified_behaviour": null,
+    "evidence": "experimental/beta14_audit/workflow_register.json#/api/35",
+    "ha_equivalent": "Vendor service not reproduced; local functional adaptation where applicable",
+    "implementation_gaps": "Unreconciled",
+    "acceptance": "Trace callers and error fallback",
+    "status": "pending",
+    "uncertainties": "Primary bytes unavailable"
+  },
+  {
+    "id": "api-36",
+    "apk_reference": "upload",
+    "dependencies": [
+      "SOURCE"
+    ],
+    "verified_behaviour": null,
+    "evidence": "experimental/beta14_audit/workflow_register.json#/api/36",
+    "ha_equivalent": "Vendor service not reproduced; local functional adaptation where applicable",
+    "implementation_gaps": "Unreconciled",
+    "acceptance": "Trace callers and error fallback",
+    "status": "pending",
+    "uncertainties": "Primary bytes unavailable"
+  },
+  {
+    "id": "protocol-0",
+    "apk_reference": "D15501",
+    "dependencies": [
+      "SOURCE"
+    ],
+    "verified_behaviour": null,
+    "evidence": "experimental/beta14_audit/workflow_register.json#/protocol/0",
+    "ha_equivalent": "Compare production and staged candidates",
+    "implementation_gaps": "Version response; local candidate decoder",
+    "acceptance": "Verify direction, payload, sequencing and rejection",
+    "status": "pending",
+    "uncertainties": "Primary bytes unavailable"
+  },
+  {
+    "id": "protocol-1",
+    "apk_reference": "D15502",
+    "dependencies": [
+      "SOURCE"
+    ],
+    "verified_behaviour": null,
+    "evidence": "experimental/beta14_audit/workflow_register.json#/protocol/1",
+    "ha_equivalent": "Compare production and staged candidates",
+    "implementation_gaps": "Vendor authenticity/authorization-write response; no automatic writes",
+    "acceptance": "Verify direction, payload, sequencing and rejection",
+    "status": "pending",
+    "uncertainties": "Primary bytes unavailable"
+  },
+  {
+    "id": "protocol-2",
+    "apk_reference": "D15503",
+    "dependencies": [
+      "SOURCE"
+    ],
+    "verified_behaviour": null,
+    "evidence": "experimental/beta14_audit/workflow_register.json#/protocol/2",
+    "ha_equivalent": "Compare production and staged candidates",
+    "implementation_gaps": "Stored cranking; FF no-data candidate; positive data pending",
+    "acceptance": "Verify direction, payload, sequencing and rejection",
+    "status": "pending",
+    "uncertainties": "Primary bytes unavailable"
+  },
+  {
+    "id": "protocol-3",
+    "apk_reference": "D1550401",
+    "dependencies": [
+      "SOURCE"
+    ],
+    "verified_behaviour": null,
+    "evidence": "experimental/beta14_audit/workflow_register.json#/protocol/3",
+    "ha_equivalent": "Compare production and staged candidates",
+    "implementation_gaps": "Charging stage 1 response; explicit supervised action",
+    "acceptance": "Verify direction, payload, sequencing and rejection",
+    "status": "pending",
+    "uncertainties": "Primary bytes unavailable"
+  },
+  {
+    "id": "protocol-4",
+    "apk_reference": "D1550402",
+    "dependencies": [
+      "SOURCE"
+    ],
+    "verified_behaviour": null,
+    "evidence": "experimental/beta14_audit/workflow_register.json#/protocol/4",
+    "ha_equivalent": "Compare production and staged candidates",
+    "implementation_gaps": "Charging stage 2 response; explicit supervised action",
+    "acceptance": "Verify direction, payload, sequencing and rejection",
+    "status": "pending",
+    "uncertainties": "Primary bytes unavailable"
+  },
+  {
+    "id": "protocol-5",
+    "apk_reference": "D1550403",
+    "dependencies": [
+      "SOURCE"
+    ],
+    "verified_behaviour": null,
+    "evidence": "experimental/beta14_audit/workflow_register.json#/protocol/5",
+    "ha_equivalent": "Compare production and staged candidates",
+    "implementation_gaps": "Charging stage 3/result; positive evidence pending",
+    "acceptance": "Verify direction, payload, sequencing and rejection",
+    "status": "pending",
+    "uncertainties": "Primary bytes unavailable"
+  },
+  {
+    "id": "protocol-6",
+    "apk_reference": "D15505",
+    "dependencies": [
+      "SOURCE"
+    ],
+    "verified_behaviour": null,
+    "evidence": "experimental/beta14_audit/workflow_register.json#/protocol/6",
+    "ha_equivalent": "Compare production and staged candidates",
+    "implementation_gaps": "History data/range; header used for progress; complete offset body missing",
+    "acceptance": "Verify direction, payload, sequencing and rejection",
+    "status": "pending",
+    "uncertainties": "Primary bytes unavailable"
+  },
+  {
+    "id": "protocol-7",
+    "apk_reference": "D15506",
+    "dependencies": [
+      "SOURCE"
+    ],
+    "verified_behaviour": null,
+    "evidence": "experimental/beta14_audit/workflow_register.json#/protocol/7",
+    "ha_equivalent": "Compare production and staged candidates",
+    "implementation_gaps": "Stop-reading-history response; not an authorized new transmission",
+    "acceptance": "Verify direction, payload, sequencing and rejection",
+    "status": "pending",
+    "uncertainties": "Primary bytes unavailable"
+  },
+  {
+    "id": "protocol-8",
+    "apk_reference": "D15507",
+    "dependencies": [
+      "SOURCE"
+    ],
+    "verified_behaviour": null,
+    "evidence": "experimental/beta14_audit/workflow_register.json#/protocol/8",
+    "ha_equivalent": "Compare production and staged candidates",
+    "implementation_gaps": "Real-time data",
+    "acceptance": "Verify direction, payload, sequencing and rejection",
+    "status": "pending",
+    "uncertainties": "Primary bytes unavailable"
+  },
+  {
+    "id": "protocol-9",
+    "apk_reference": "D15507FF",
+    "dependencies": [
+      "SOURCE"
+    ],
+    "verified_behaviour": null,
+    "evidence": "experimental/beta14_audit/workflow_register.json#/protocol/9",
+    "ha_equivalent": "Compare production and staged candidates",
+    "implementation_gaps": "Special real-time result/status branch; do not create telemetry from sentinel",
+    "acceptance": "Verify direction, payload, sequencing and rejection",
+    "status": "pending",
+    "uncertainties": "Primary bytes unavailable"
+  },
+  {
+    "id": "protocol-10",
+    "apk_reference": "D15508",
+    "dependencies": [
+      "SOURCE"
+    ],
+    "verified_behaviour": null,
+    "evidence": "experimental/beta14_audit/workflow_register.json#/protocol/10",
+    "ha_equivalent": "Compare production and staged candidates",
+    "implementation_gaps": "Battery type/configuration write response; not full curve readback",
+    "acceptance": "Verify direction, payload, sequencing and rejection",
+    "status": "pending",
+    "uncertainties": "Primary bytes unavailable"
+  },
+  {
+    "id": "protocol-11",
+    "apk_reference": "D15509",
+    "dependencies": [
+      "SOURCE"
+    ],
+    "verified_behaviour": null,
+    "evidence": "experimental/beta14_audit/workflow_register.json#/protocol/11",
+    "ha_equivalent": "Compare production and staged candidates",
+    "implementation_gaps": "Clock-related follow-up in version branch, uses currentTimeMillis; no automatic clock changes",
+    "acceptance": "Verify direction, payload, sequencing and rejection",
+    "status": "pending",
+    "uncertainties": "Primary bytes unavailable"
+  },
+  {
+    "id": "protocol-12",
+    "apk_reference": "D1550F",
+    "dependencies": [
+      "SOURCE"
+    ],
+    "verified_behaviour": null,
+    "evidence": "experimental/beta14_audit/workflow_register.json#/protocol/12",
+    "ha_equivalent": "Compare production and staged candidates",
+    "implementation_gaps": "Maintenance path, effect unverified, disabled",
+    "acceptance": "Verify direction, payload, sequencing and rejection",
+    "status": "pending",
+    "uncertainties": "Primary bytes unavailable"
+  },
+  {
+    "id": "existing_configuration_catalog-0",
+    "apk_reference": "D01",
+    "dependencies": [
+      "SOURCE"
+    ],
+    "verified_behaviour": null,
+    "evidence": "experimental/beta14_audit/workflow_register.json#/existing_configuration_catalog/0",
+    "ha_equivalent": "Existing discovery / identity",
+    "implementation_gaps": "Unreconciled",
+    "acceptance": "Verify defaults, bounds, persistence and migration",
+    "status": "pending",
+    "uncertainties": "Primary bytes unavailable"
+  },
+  {
+    "id": "existing_configuration_catalog-1",
+    "apk_reference": "D02",
+    "dependencies": [
+      "SOURCE"
+    ],
+    "verified_behaviour": null,
+    "evidence": "experimental/beta14_audit/workflow_register.json#/existing_configuration_catalog/1",
+    "ha_equivalent": "HA device name exists; parity UI absent",
+    "implementation_gaps": "Unreconciled",
+    "acceptance": "Verify defaults, bounds, persistence and migration",
+    "status": "pending",
+    "uncertainties": "Primary bytes unavailable"
+  },
+  {
+    "id": "existing_configuration_catalog-2",
+    "apk_reference": "D03",
+    "dependencies": [
+      "SOURCE"
+    ],
+    "verified_behaviour": null,
+    "evidence": "experimental/beta14_audit/workflow_register.json#/existing_configuration_catalog/2",
+    "ha_equivalent": "Numeric preview exists",
+    "implementation_gaps": "Unreconciled",
+    "acceptance": "Verify defaults, bounds, persistence and migration",
+    "status": "pending",
+    "uncertainties": "Primary bytes unavailable"
+  },
+  {
+    "id": "existing_configuration_catalog-3",
+    "apk_reference": "D04",
+    "dependencies": [
+      "SOURCE"
+    ],
+    "verified_behaviour": null,
+    "evidence": "experimental/beta14_audit/workflow_register.json#/existing_configuration_catalog/3",
+    "ha_equivalent": "Numeric preview exists; voltage-specific choices missing",
+    "implementation_gaps": "Unreconciled",
+    "acceptance": "Verify defaults, bounds, persistence and migration",
+    "status": "pending",
+    "uncertainties": "Primary bytes unavailable"
+  },
+  {
+    "id": "existing_configuration_catalog-4",
+    "apk_reference": "D05",
+    "dependencies": [
+      "SOURCE"
+    ],
+    "verified_behaviour": null,
+    "evidence": "experimental/beta14_audit/workflow_register.json#/existing_configuration_catalog/4",
+    "ha_equivalent": "Numeric preview exists; labels missing",
+    "implementation_gaps": "Unreconciled",
+    "acceptance": "Verify defaults, bounds, persistence and migration",
+    "status": "pending",
+    "uncertainties": "Primary bytes unavailable"
+  },
+  {
+    "id": "existing_configuration_catalog-5",
+    "apk_reference": "D06",
+    "dependencies": [
+      "SOURCE"
+    ],
+    "verified_behaviour": null,
+    "evidence": "experimental/beta14_audit/workflow_register.json#/existing_configuration_catalog/5",
+    "ha_equivalent": "Numeric preview exists; validation missing",
+    "implementation_gaps": "Unreconciled",
+    "acceptance": "Verify defaults, bounds, persistence and migration",
+    "status": "pending",
+    "uncertainties": "Primary bytes unavailable"
+  },
+  {
+    "id": "existing_configuration_catalog-6",
+    "apk_reference": "D07",
+    "dependencies": [
+      "SOURCE"
+    ],
+    "verified_behaviour": null,
+    "evidence": "experimental/beta14_audit/workflow_register.json#/existing_configuration_catalog/6",
+    "ha_equivalent": "Numeric preview exists; labels missing",
+    "implementation_gaps": "Unreconciled",
+    "acceptance": "Verify defaults, bounds, persistence and migration",
+    "status": "pending",
+    "uncertainties": "Primary bytes unavailable"
+  },
+  {
+    "id": "existing_configuration_catalog-7",
+    "apk_reference": "D08",
+    "dependencies": [
+      "SOURCE"
+    ],
+    "verified_behaviour": null,
+    "evidence": "experimental/beta14_audit/workflow_register.json#/existing_configuration_catalog/7",
+    "ha_equivalent": "Local curve preview and persistence implemented; voltage-specific limits not applied",
+    "implementation_gaps": "Unreconciled",
+    "acceptance": "Verify defaults, bounds, persistence and migration",
+    "status": "pending",
+    "uncertainties": "Primary bytes unavailable"
+  },
+  {
+    "id": "existing_configuration_catalog-8",
+    "apk_reference": "D09",
+    "dependencies": [
+      "SOURCE"
+    ],
+    "verified_behaviour": null,
+    "evidence": "experimental/beta14_audit/workflow_register.json#/existing_configuration_catalog/8",
+    "ha_equivalent": "Local reset implemented",
+    "implementation_gaps": "Unreconciled",
+    "acceptance": "Verify defaults, bounds, persistence and migration",
+    "status": "pending",
+    "uncertainties": "Primary bytes unavailable"
+  },
+  {
+    "id": "existing_configuration_catalog-9",
+    "apk_reference": "D10",
+    "dependencies": [
+      "SOURCE"
+    ],
+    "verified_behaviour": null,
+    "evidence": "experimental/beta14_audit/workflow_register.json#/existing_configuration_catalog/9",
+    "ha_equivalent": "Not in local app-profile model",
+    "implementation_gaps": "Unreconciled",
+    "acceptance": "Verify defaults, bounds, persistence and migration",
+    "status": "pending",
+    "uncertainties": "Primary bytes unavailable"
+  },
+  {
+    "id": "existing_configuration_catalog-10",
+    "apk_reference": "D11",
+    "dependencies": [
+      "SOURCE"
+    ],
+    "verified_behaviour": null,
+    "evidence": "experimental/beta14_audit/workflow_register.json#/existing_configuration_catalog/10",
+    "ha_equivalent": "Not in local app-profile model",
+    "implementation_gaps": "Unreconciled",
+    "acceptance": "Verify defaults, bounds, persistence and migration",
+    "status": "pending",
+    "uncertainties": "Primary bytes unavailable"
+  },
+  {
+    "id": "existing_configuration_catalog-11",
+    "apk_reference": "D12",
+    "dependencies": [
+      "SOURCE"
+    ],
+    "verified_behaviour": null,
+    "evidence": "experimental/beta14_audit/workflow_register.json#/existing_configuration_catalog/11",
+    "ha_equivalent": "HA registry/dashboard ordering",
+    "implementation_gaps": "Unreconciled",
+    "acceptance": "Verify defaults, bounds, persistence and migration",
+    "status": "pending",
+    "uncertainties": "Primary bytes unavailable"
+  },
+  {
+    "id": "existing_configuration_catalog-12",
+    "apk_reference": "D13",
+    "dependencies": [
+      "SOURCE"
+    ],
+    "verified_behaviour": null,
+    "evidence": "experimental/beta14_audit/workflow_register.json#/existing_configuration_catalog/12",
+    "ha_equivalent": "HA entry lifecycle",
+    "implementation_gaps": "Unreconciled",
+    "acceptance": "Verify defaults, bounds, persistence and migration",
+    "status": "pending",
+    "uncertainties": "Primary bytes unavailable"
+  },
+  {
+    "id": "existing_configuration_catalog-13",
+    "apk_reference": "N01",
+    "dependencies": [
+      "SOURCE"
+    ],
+    "verified_behaviour": null,
+    "evidence": "experimental/beta14_audit/workflow_register.json#/existing_configuration_catalog/13",
+    "ha_equivalent": "Implemented as opt-in HA event",
+    "implementation_gaps": "Unreconciled",
+    "acceptance": "Verify defaults, bounds, persistence and migration",
+    "status": "pending",
+    "uncertainties": "Primary bytes unavailable"
+  },
+  {
+    "id": "existing_configuration_catalog-14",
+    "apk_reference": "N02",
+    "dependencies": [
+      "SOURCE"
+    ],
+    "verified_behaviour": null,
+    "evidence": "experimental/beta14_audit/workflow_register.json#/existing_configuration_catalog/14",
+    "ha_equivalent": "Implemented",
+    "implementation_gaps": "Unreconciled",
+    "acceptance": "Verify defaults, bounds, persistence and migration",
+    "status": "pending",
+    "uncertainties": "Primary bytes unavailable"
+  },
+  {
+    "id": "existing_configuration_catalog-15",
+    "apk_reference": "N03",
+    "dependencies": [
+      "SOURCE"
+    ],
+    "verified_behaviour": null,
+    "evidence": "experimental/beta14_audit/workflow_register.json#/existing_configuration_catalog/15",
+    "ha_equivalent": "Implemented as opt-in candidate event",
+    "implementation_gaps": "Unreconciled",
+    "acceptance": "Verify defaults, bounds, persistence and migration",
+    "status": "pending",
+    "uncertainties": "Primary bytes unavailable"
+  },
+  {
+    "id": "existing_configuration_catalog-16",
+    "apk_reference": "N04",
+    "dependencies": [
+      "SOURCE"
+    ],
+    "verified_behaviour": null,
+    "evidence": "experimental/beta14_audit/workflow_register.json#/existing_configuration_catalog/16",
+    "ha_equivalent": "Implemented",
+    "implementation_gaps": "Unreconciled",
+    "acceptance": "Verify defaults, bounds, persistence and migration",
+    "status": "pending",
+    "uncertainties": "Primary bytes unavailable"
+  },
+  {
+    "id": "existing_configuration_catalog-17",
+    "apk_reference": "N05",
+    "dependencies": [
+      "SOURCE"
+    ],
+    "verified_behaviour": null,
+    "evidence": "experimental/beta14_audit/workflow_register.json#/existing_configuration_catalog/17",
+    "ha_equivalent": "Implemented as opt-in HA event",
+    "implementation_gaps": "Unreconciled",
+    "acceptance": "Verify defaults, bounds, persistence and migration",
+    "status": "pending",
+    "uncertainties": "Primary bytes unavailable"
+  },
+  {
+    "id": "existing_configuration_catalog-18",
+    "apk_reference": "N06",
+    "dependencies": [
+      "SOURCE"
+    ],
+    "verified_behaviour": null,
+    "evidence": "experimental/beta14_audit/workflow_register.json#/existing_configuration_catalog/18",
+    "ha_equivalent": "Implemented; compare boundary behavior",
+    "implementation_gaps": "Unreconciled",
+    "acceptance": "Verify defaults, bounds, persistence and migration",
+    "status": "pending",
+    "uncertainties": "Primary bytes unavailable"
+  },
+  {
+    "id": "existing_configuration_catalog-19",
+    "apk_reference": "N07",
+    "dependencies": [
+      "SOURCE"
+    ],
+    "verified_behaviour": null,
+    "evidence": "experimental/beta14_audit/workflow_register.json#/existing_configuration_catalog/19",
+    "ha_equivalent": "Implemented; compare boundary behavior",
+    "implementation_gaps": "Unreconciled",
+    "acceptance": "Verify defaults, bounds, persistence and migration",
+    "status": "pending",
+    "uncertainties": "Primary bytes unavailable"
+  },
+  {
+    "id": "existing_configuration_catalog-20",
+    "apk_reference": "N08",
+    "dependencies": [
+      "SOURCE"
+    ],
+    "verified_behaviour": null,
+    "evidence": "experimental/beta14_audit/workflow_register.json#/existing_configuration_catalog/20",
+    "ha_equivalent": "Not implemented; phone GPS is external input",
+    "implementation_gaps": "Unreconciled",
+    "acceptance": "Verify defaults, bounds, persistence and migration",
+    "status": "pending",
+    "uncertainties": "Primary bytes unavailable"
+  },
+  {
+    "id": "existing_configuration_catalog-21",
+    "apk_reference": "G01",
+    "dependencies": [
+      "SOURCE"
+    ],
+    "verified_behaviour": null,
+    "evidence": "experimental/beta14_audit/workflow_register.json#/existing_configuration_catalog/21",
+    "ha_equivalent": "HA units partly available; trip formatting absent",
+    "implementation_gaps": "Unreconciled",
+    "acceptance": "Verify defaults, bounds, persistence and migration",
+    "status": "pending",
+    "uncertainties": "Primary bytes unavailable"
+  },
+  {
+    "id": "existing_configuration_catalog-22",
+    "apk_reference": "G02",
+    "dependencies": [
+      "SOURCE"
+    ],
+    "verified_behaviour": null,
+    "evidence": "experimental/beta14_audit/workflow_register.json#/existing_configuration_catalog/22",
+    "ha_equivalent": "Existing HA temperature setting",
+    "implementation_gaps": "Unreconciled",
+    "acceptance": "Verify defaults, bounds, persistence and migration",
+    "status": "pending",
+    "uncertainties": "Primary bytes unavailable"
+  },
+  {
+    "id": "existing_configuration_catalog-23",
+    "apk_reference": "G03",
+    "dependencies": [
+      "SOURCE"
+    ],
+    "verified_behaviour": null,
+    "evidence": "experimental/beta14_audit/workflow_register.json#/existing_configuration_catalog/23",
+    "ha_equivalent": "Not implemented in app-profile model",
+    "implementation_gaps": "Unreconciled",
+    "acceptance": "Verify defaults, bounds, persistence and migration",
+    "status": "pending",
+    "uncertainties": "Primary bytes unavailable"
+  },
+  {
+    "id": "existing_configuration_catalog-24",
+    "apk_reference": "G04",
+    "dependencies": [
+      "SOURCE"
+    ],
+    "verified_behaviour": null,
+    "evidence": "experimental/beta14_audit/workflow_register.json#/existing_configuration_catalog/24",
+    "ha_equivalent": "Not implemented in app-profile model",
+    "implementation_gaps": "Unreconciled",
+    "acceptance": "Verify defaults, bounds, persistence and migration",
+    "status": "pending",
+    "uncertainties": "Primary bytes unavailable"
+  },
+  {
+    "id": "existing_configuration_catalog-25",
+    "apk_reference": "G05",
+    "dependencies": [
+      "SOURCE"
+    ],
+    "verified_behaviour": null,
+    "evidence": "experimental/beta14_audit/workflow_register.json#/existing_configuration_catalog/25",
+    "ha_equivalent": "Use HA frontend language",
+    "implementation_gaps": "Unreconciled",
+    "acceptance": "Verify defaults, bounds, persistence and migration",
+    "status": "pending",
+    "uncertainties": "Primary bytes unavailable"
+  },
+  {
+    "id": "existing_configuration_catalog-26",
+    "apk_reference": "G06",
+    "dependencies": [
+      "SOURCE"
+    ],
+    "verified_behaviour": null,
+    "evidence": "experimental/beta14_audit/workflow_register.json#/existing_configuration_catalog/26",
+    "ha_equivalent": "HA map integration separate",
+    "implementation_gaps": "Unreconciled",
+    "acceptance": "Verify defaults, bounds, persistence and migration",
+    "status": "pending",
+    "uncertainties": "Primary bytes unavailable"
+  },
+  {
+    "id": "existing_configuration_catalog-27",
+    "apk_reference": "G07",
+    "dependencies": [
+      "SOURCE"
+    ],
+    "verified_behaviour": null,
+    "evidence": "experimental/beta14_audit/workflow_register.json#/existing_configuration_catalog/27",
+    "ha_equivalent": "Frontend only",
+    "implementation_gaps": "Unreconciled",
+    "acceptance": "Verify defaults, bounds, persistence and migration",
+    "status": "pending",
+    "uncertainties": "Primary bytes unavailable"
+  },
+  {
+    "id": "existing_configuration_catalog-28",
+    "apk_reference": "G08",
+    "dependencies": [
+      "SOURCE"
+    ],
+    "verified_behaviour": null,
+    "evidence": "experimental/beta14_audit/workflow_register.json#/existing_configuration_catalog/28",
+    "ha_equivalent": "HA dashboard layouts",
+    "implementation_gaps": "Unreconciled",
+    "acceptance": "Verify defaults, bounds, persistence and migration",
+    "status": "pending",
+    "uncertainties": "Primary bytes unavailable"
+  },
+  {
+    "id": "existing_configuration_catalog-29",
+    "apk_reference": "T01",
+    "dependencies": [
+      "SOURCE"
+    ],
+    "verified_behaviour": null,
+    "evidence": "experimental/beta14_audit/workflow_register.json#/existing_configuration_catalog/29",
+    "ha_equivalent": "Not implemented as editable metadata",
+    "implementation_gaps": "Unreconciled",
+    "acceptance": "Verify defaults, bounds, persistence and migration",
+    "status": "pending",
+    "uncertainties": "Primary bytes unavailable"
+  },
+  {
+    "id": "existing_configuration_catalog-30",
+    "apk_reference": "T02",
+    "dependencies": [
+      "SOURCE"
+    ],
+    "verified_behaviour": null,
+    "evidence": "experimental/beta14_audit/workflow_register.json#/existing_configuration_catalog/30",
+    "ha_equivalent": "Not implemented",
+    "implementation_gaps": "Unreconciled",
+    "acceptance": "Verify defaults, bounds, persistence and migration",
+    "status": "pending",
+    "uncertainties": "Primary bytes unavailable"
+  },
+  {
+    "id": "existing_configuration_catalog-31",
+    "apk_reference": "T03",
+    "dependencies": [
+      "SOURCE"
+    ],
+    "verified_behaviour": null,
+    "evidence": "experimental/beta14_audit/workflow_register.json#/existing_configuration_catalog/31",
+    "ha_equivalent": "Not implemented",
+    "implementation_gaps": "Unreconciled",
+    "acceptance": "Verify defaults, bounds, persistence and migration",
+    "status": "pending",
+    "uncertainties": "Primary bytes unavailable"
+  },
+  {
+    "id": "existing_configuration_catalog-32",
+    "apk_reference": "T04",
+    "dependencies": [
+      "SOURCE"
+    ],
+    "verified_behaviour": null,
+    "evidence": "experimental/beta14_audit/workflow_register.json#/existing_configuration_catalog/32",
+    "ha_equivalent": "Not implemented",
+    "implementation_gaps": "Unreconciled",
+    "acceptance": "Verify defaults, bounds, persistence and migration",
+    "status": "pending",
+    "uncertainties": "Primary bytes unavailable"
+  },
+  {
+    "id": "existing_configuration_catalog-33",
+    "apk_reference": "T05",
+    "dependencies": [
+      "SOURCE"
+    ],
+    "verified_behaviour": null,
+    "evidence": "experimental/beta14_audit/workflow_register.json#/existing_configuration_catalog/33",
+    "ha_equivalent": "Not implemented",
+    "implementation_gaps": "Unreconciled",
+    "acceptance": "Verify defaults, bounds, persistence and migration",
+    "status": "pending",
+    "uncertainties": "Primary bytes unavailable"
+  },
+  {
+    "id": "existing_configuration_catalog-34",
+    "apk_reference": "T06",
+    "dependencies": [
+      "SOURCE"
+    ],
+    "verified_behaviour": null,
+    "evidence": "experimental/beta14_audit/workflow_register.json#/existing_configuration_catalog/34",
+    "ha_equivalent": "Derived, not a tracker setting",
+    "implementation_gaps": "Unreconciled",
+    "acceptance": "Verify defaults, bounds, persistence and migration",
+    "status": "pending",
+    "uncertainties": "Primary bytes unavailable"
+  },
+  {
+    "id": "existing_configuration_catalog-35",
+    "apk_reference": "U01",
+    "dependencies": [
+      "SOURCE"
+    ],
+    "verified_behaviour": null,
+    "evidence": "experimental/beta14_audit/workflow_register.json#/existing_configuration_catalog/35",
+    "ha_equivalent": "Not implemented as APK-style XLS export",
+    "implementation_gaps": "Unreconciled",
+    "acceptance": "Verify defaults, bounds, persistence and migration",
+    "status": "pending",
+    "uncertainties": "Primary bytes unavailable"
+  },
+  {
+    "id": "existing_configuration_catalog-36",
+    "apk_reference": "U02",
+    "dependencies": [
+      "SOURCE"
+    ],
+    "verified_behaviour": null,
+    "evidence": "experimental/beta14_audit/workflow_register.json#/existing_configuration_catalog/36",
+    "ha_equivalent": "Not implemented as APK-style XLS export",
+    "implementation_gaps": "Unreconciled",
+    "acceptance": "Verify defaults, bounds, persistence and migration",
+    "status": "pending",
+    "uncertainties": "Primary bytes unavailable"
+  },
+  {
+    "id": "existing_configuration_catalog-37",
+    "apk_reference": "U03",
+    "dependencies": [
+      "SOURCE"
+    ],
+    "verified_behaviour": null,
+    "evidence": "experimental/beta14_audit/workflow_register.json#/existing_configuration_catalog/37",
+    "ha_equivalent": "HA dashboard history views",
+    "implementation_gaps": "Unreconciled",
+    "acceptance": "Verify defaults, bounds, persistence and migration",
+    "status": "pending",
+    "uncertainties": "Primary bytes unavailable"
+  },
+  {
+    "id": "existing_configuration_catalog-38",
+    "apk_reference": "U04",
+    "dependencies": [
+      "SOURCE"
+    ],
+    "verified_behaviour": null,
+    "evidence": "experimental/beta14_audit/workflow_register.json#/existing_configuration_catalog/38",
+    "ha_equivalent": "HA dashboard graphs",
+    "implementation_gaps": "Unreconciled",
+    "acceptance": "Verify defaults, bounds, persistence and migration",
+    "status": "pending",
+    "uncertainties": "Primary bytes unavailable"
+  },
+  {
+    "id": "existing_configuration_catalog-39",
+    "apk_reference": "U05",
+    "dependencies": [
+      "SOURCE"
+    ],
+    "verified_behaviour": null,
+    "evidence": "experimental/beta14_audit/workflow_register.json#/existing_configuration_catalog/39",
+    "ha_equivalent": "Use HA timer if requested",
+    "implementation_gaps": "Unreconciled",
+    "acceptance": "Verify defaults, bounds, persistence and migration",
+    "status": "pending",
+    "uncertainties": "Primary bytes unavailable"
+  },
+  {
+    "id": "existing_configuration_catalog-40",
+    "apk_reference": "U06",
+    "dependencies": [
+      "SOURCE"
+    ],
+    "verified_behaviour": null,
+    "evidence": "experimental/beta14_audit/workflow_register.json#/existing_configuration_catalog/40",
+    "ha_equivalent": "Out of scope until separately authorized",
+    "implementation_gaps": "Unreconciled",
+    "acceptance": "Verify defaults, bounds, persistence and migration",
+    "status": "pending",
+    "uncertainties": "Primary bytes unavailable"
+  },
+  {
+    "id": "existing_configuration_catalog-41",
+    "apk_reference": "U07",
+    "dependencies": [
+      "SOURCE"
+    ],
+    "verified_behaviour": null,
+    "evidence": "experimental/beta14_audit/workflow_register.json#/existing_configuration_catalog/41",
+    "ha_equivalent": "HA permissions differ",
+    "implementation_gaps": "Unreconciled",
+    "acceptance": "Verify defaults, bounds, persistence and migration",
+    "status": "pending",
+    "uncertainties": "Primary bytes unavailable"
+  },
+  {
+    "id": "existing_configuration_catalog-42",
+    "apk_reference": "U08",
+    "dependencies": [
+      "SOURCE"
+    ],
+    "verified_behaviour": null,
+    "evidence": "experimental/beta14_audit/workflow_register.json#/existing_configuration_catalog/42",
+    "ha_equivalent": "Not user-facing config",
+    "implementation_gaps": "Unreconciled",
+    "acceptance": "Verify defaults, bounds, persistence and migration",
+    "status": "pending",
+    "uncertainties": "Primary bytes unavailable"
+  },
+  {
+    "id": "G14-01",
+    "apk_reference": "APK_FUNCTIONAL_GAP_CLOSURE.md G14-01",
+    "dependencies": [
+      "SOURCE"
+    ],
+    "verified_behaviour": null,
+    "evidence": "experimental/beta14_audit/APK_FUNCTIONAL_GAP_CLOSURE.md",
+    "ha_equivalent": "Beta13 + both staged patches",
+    "implementation_gaps": "Persistent positive crank/charge archives; no-data/failure must not replace positive evidence; bounded paging and dedupe",
+    "acceptance": "Persistent positive crank/charge archives; no-data/failure must not replace positive evidence; bounded paging and dedupe / storage schema and migration",
+    "status": "pending",
+    "uncertainties": "Primary bytes unavailable"
+  },
+  {
+    "id": "G14-02",
+    "apk_reference": "APK_FUNCTIONAL_GAP_CLOSURE.md G14-02",
+    "dependencies": [
+      "SOURCE"
+    ],
+    "verified_behaviour": null,
+    "evidence": "experimental/beta14_audit/APK_FUNCTIONAL_GAP_CLOSURE.md",
+    "ha_equivalent": "Beta13 + both staged patches",
+    "implementation_gaps": "Immutable local test-time context; device time candidate distinct from HA receipt",
+    "acceptance": "Immutable local test-time context; device time candidate distinct from HA receipt / 01",
+    "status": "pending",
+    "uncertainties": "Primary bytes unavailable"
+  },
+  {
+    "id": "G14-03",
+    "apk_reference": "APK_FUNCTIONAL_GAP_CLOSURE.md G14-03",
+    "dependencies": [
+      "SOURCE"
+    ],
+    "verified_behaviour": null,
+    "evidence": "experimental/beta14_audit/APK_FUNCTIONAL_GAP_CLOSURE.md",
+    "ha_equivalent": "Beta13 + both staged patches",
+    "implementation_gaps": "Status labels, first-zero curve treatment, raw preservation, exact gauge operation order, guided three-stage workflow",
+    "acceptance": "Status labels, first-zero curve treatment, raw preservation, exact gauge operation order, guided three-stage workflow / 01/02; positive hardware validation separate",
+    "status": "pending",
+    "uncertainties": "Primary bytes unavailable"
+  },
+  {
+    "id": "G14-04",
+    "apk_reference": "APK_FUNCTIONAL_GAP_CLOSURE.md G14-04",
+    "dependencies": [
+      "SOURCE"
+    ],
+    "verified_behaviour": null,
+    "evidence": "experimental/beta14_audit/APK_FUNCTIONAL_GAP_CLOSURE.md",
+    "ha_equivalent": "Beta13 + both staged patches",
+    "implementation_gaps": "Journey stop-motion raw fields and candidate labels",
+    "acceptance": "Journey stop-motion raw fields and candidate labels / 08",
+    "status": "pending",
+    "uncertainties": "Primary bytes unavailable"
+  },
+  {
+    "id": "G14-05",
+    "apk_reference": "APK_FUNCTIONAL_GAP_CLOSURE.md G14-05",
+    "dependencies": [
+      "SOURCE"
+    ],
+    "verified_behaviour": null,
+    "evidence": "experimental/beta14_audit/APK_FUNCTIONAL_GAP_CLOSURE.md",
+    "ha_equivalent": "Beta13 + both staged patches",
+    "implementation_gaps": "Explicit entry removal cleanup; unload/reload non-destructive",
+    "acceptance": "Explicit entry removal cleanup; unload/reload non-destructive / storage lifecycle",
+    "status": "pending",
+    "uncertainties": "Primary bytes unavailable"
+  },
+  {
+    "id": "G14-06",
+    "apk_reference": "APK_FUNCTIONAL_GAP_CLOSURE.md G14-06",
+    "dependencies": [
+      "SOURCE"
+    ],
+    "verified_behaviour": null,
+    "evidence": "experimental/beta14_audit/APK_FUNCTIONAL_GAP_CLOSURE.md",
+    "ha_equivalent": "Beta13 + both staged patches",
+    "implementation_gaps": "Timezone-aware history month/day availability; no fabricated activity",
+    "acceptance": "Timezone-aware history month/day availability; no fabricated activity / 14",
+    "status": "pending",
+    "uncertainties": "Primary bytes unavailable"
+  },
+  {
+    "id": "G14-07",
+    "apk_reference": "APK_FUNCTIONAL_GAP_CLOSURE.md G14-07",
+    "dependencies": [
+      "SOURCE"
+    ],
+    "verified_behaviour": null,
+    "evidence": "experimental/beta14_audit/APK_FUNCTIONAL_GAP_CLOSURE.md",
+    "ha_equivalent": "Beta13 + both staged patches",
+    "implementation_gaps": "Journey calendar and day list",
+    "acceptance": "Journey calendar and day list / 08",
+    "status": "pending",
+    "uncertainties": "Primary bytes unavailable"
+  },
+  {
+    "id": "G14-08",
+    "apk_reference": "APK_FUNCTIONAL_GAP_CLOSURE.md G14-08",
+    "dependencies": [
+      "SOURCE"
+    ],
+    "verified_behaviour": null,
+    "evidence": "experimental/beta14_audit/APK_FUNCTIONAL_GAP_CLOSURE.md",
+    "ha_equivalent": "Beta13 + both staged patches",
+    "implementation_gaps": "Stable evidence-aware journey identity, overlap/conflict review and annotation preservation",
+    "acceptance": "Stable evidence-aware journey identity, overlap/conflict review and annotation preservation / 14; real anchored events",
+    "status": "pending",
+    "uncertainties": "Primary bytes unavailable"
+  },
+  {
+    "id": "G14-09",
+    "apk_reference": "APK_FUNCTIONAL_GAP_CLOSURE.md G14-09",
+    "dependencies": [
+      "SOURCE"
+    ],
+    "verified_behaviour": null,
+    "evidence": "experimental/beta14_audit/APK_FUNCTIONAL_GAP_CLOSURE.md",
+    "ha_equivalent": "Beta13 + both staged patches",
+    "implementation_gaps": "Four-category downloadable workbook, CSV/JSON, monthly/range/device selection; snapshot coherence",
+    "acceptance": "Four-category downloadable workbook, CSV/JSON, monthly/range/device selection; snapshot coherence / 01/07/14",
+    "status": "pending",
+    "uncertainties": "Primary bytes unavailable"
+  },
+  {
+    "id": "G14-10",
+    "apk_reference": "APK_FUNCTIONAL_GAP_CLOSURE.md G14-10",
+    "dependencies": [
+      "SOURCE"
+    ],
+    "verified_behaviour": null,
+    "evidence": "experimental/beta14_audit/APK_FUNCTIONAL_GAP_CLOSURE.md",
+    "ha_equivalent": "Beta13 + both staged patches",
+    "implementation_gaps": "Separate tracker-history charts, saved period/series, measured extrema and point inspection; preserve recorder graphs",
+    "acceptance": "Separate tracker-history charts, saved period/series, measured extrema and point inspection; preserve recorder graphs / 06/14",
+    "status": "pending",
+    "uncertainties": "Primary bytes unavailable"
+  },
+  {
+    "id": "G14-11",
+    "apk_reference": "APK_FUNCTIONAL_GAP_CLOSURE.md G14-11",
+    "dependencies": [
+      "SOURCE"
+    ],
+    "verified_behaviour": null,
+    "evidence": "experimental/beta14_audit/APK_FUNCTIONAL_GAP_CLOSURE.md",
+    "ha_equivalent": "Beta13 + both staged patches",
+    "implementation_gaps": "Opt-in HA notification destinations/status, preserve existing event contract and threshold policies",
+    "acceptance": "Opt-in HA notification destinations/status, preserve existing event contract and threshold policies / 18",
+    "status": "pending",
+    "uncertainties": "Primary bytes unavailable"
+  },
+  {
+    "id": "G14-12",
+    "apk_reference": "APK_FUNCTIONAL_GAP_CLOSURE.md G14-12",
+    "dependencies": [
+      "SOURCE"
+    ],
+    "verified_behaviour": null,
+    "evidence": "experimental/beta14_audit/APK_FUNCTIONAL_GAP_CLOSURE.md",
+    "ha_equivalent": "Beta13 + both staged patches",
+    "implementation_gaps": "Explicit per-device attributed location/parking pin and local map; no automatic GPS or cloud",
+    "acceptance": "Explicit per-device attributed location/parking pin and local map; no automatic GPS or cloud / authorized location source or manual pin",
+    "status": "pending",
+    "uncertainties": "Primary bytes unavailable"
+  },
+  {
+    "id": "G14-13",
+    "apk_reference": "APK_FUNCTIONAL_GAP_CLOSURE.md G14-13",
+    "dependencies": [
+      "SOURCE"
+    ],
+    "verified_behaviour": null,
+    "evidence": "experimental/beta14_audit/APK_FUNCTIONAL_GAP_CLOSURE.md",
+    "ha_equivalent": "Beta13 + both staged patches",
+    "implementation_gaps": "Historical daily warning flags, exact recovered chemistry predicates and temperature >100, context/provenance, excluded history samples distinct",
+    "acceptance": "Historical daily warning flags, exact recovered chemistry predicates and temperature >100, context/provenance, excluded history samples distinct / 06/14",
+    "status": "pending",
+    "uncertainties": "Primary bytes unavailable"
+  },
+  {
+    "id": "G14-14",
+    "apk_reference": "APK_FUNCTIONAL_GAP_CLOSURE.md G14-14",
+    "dependencies": [
+      "SOURCE"
+    ],
+    "verified_behaviour": null,
+    "evidence": "experimental/beta14_audit/APK_FUNCTIONAL_GAP_CLOSURE.md",
+    "ha_equivalent": "Beta13 + both staged patches",
+    "implementation_gaps": "Bounded pending evidence inbox, purpose isolation, progress/processing, eligibility >3.0 V as separate APK presentation classification, reconciliation and explicit retention",
+    "acceptance": "Bounded pending evidence inbox, purpose isolation, progress/processing, eligibility >3.0 V as separate APK presentation classification, reconciliation and explicit retention / migration; independently anchored import only",
+    "status": "pending",
+    "uncertainties": "Primary bytes unavailable"
+  },
+  {
+    "id": "G14-15",
+    "apk_reference": "APK_FUNCTIONAL_GAP_CLOSURE.md G14-15",
+    "dependencies": [
+      "SOURCE"
+    ],
+    "verified_behaviour": null,
+    "evidence": "experimental/beta14_audit/APK_FUNCTIONAL_GAP_CLOSURE.md",
+    "ha_equivalent": "Beta13 + both staged patches",
+    "implementation_gaps": "Classification filters, complete dataset aggregates, currencies separate, missing values explicit",
+    "acceptance": "Classification filters, complete dataset aggregates, currencies separate, missing values explicit / 07/08",
+    "status": "pending",
+    "uncertainties": "Primary bytes unavailable"
+  },
+  {
+    "id": "G14-16",
+    "apk_reference": "APK_FUNCTIONAL_GAP_CLOSURE.md G14-16",
+    "dependencies": [
+      "SOURCE"
+    ],
+    "verified_behaviour": null,
+    "evidence": "experimental/beta14_audit/APK_FUNCTIONAL_GAP_CLOSURE.md",
+    "ha_equivalent": "Beta13 + both staged patches",
+    "implementation_gaps": "Hide/show/reorder without deletion or data loss",
+    "acceptance": "Hide/show/reorder without deletion or data loss / 05 separate lifecycle",
+    "status": "pending",
+    "uncertainties": "Primary bytes unavailable"
+  },
+  {
+    "id": "G14-17",
+    "apk_reference": "APK_FUNCTIONAL_GAP_CLOSURE.md G14-17",
+    "dependencies": [
+      "SOURCE"
+    ],
+    "verified_behaviour": null,
+    "evidence": "experimental/beta14_audit/APK_FUNCTIONAL_GAP_CLOSURE.md",
+    "ha_equivalent": "Beta13 + both staged patches",
+    "implementation_gaps": "Redacted local support download and documentation, no cloud submission",
+    "acceptance": "Redacted local support download and documentation, no cloud submission / authorization and redaction tests",
+    "status": "pending",
+    "uncertainties": "Primary bytes unavailable"
+  },
+  {
+    "id": "G14-18",
+    "apk_reference": "APK_FUNCTIONAL_GAP_CLOSURE.md G14-18",
+    "dependencies": [
+      "SOURCE"
+    ],
+    "verified_behaviour": null,
+    "evidence": "experimental/beta14_audit/APK_FUNCTIONAL_GAP_CLOSURE.md",
+    "ha_equivalent": "Beta13 + both staged patches",
+    "implementation_gaps": "Correct inverted daily status mapping 0 normal/1 low/2 charging; reconcile live/offline motion labels while retaining wire-order fields",
+    "acceptance": "Correct inverted daily status mapping 0 normal/1 low/2 charging; reconcile live/offline motion labels while retaining wire-order fields / compatibility tests; no Bluetooth transport changes",
+    "status": "pending",
+    "uncertainties": "Primary bytes unavailable"
+  },
+  {
+    "id": "FINAL",
+    "apk_reference": "Both DEX, resources and native splits",
+    "dependencies": [
+      "SOURCE",
+      "START",
+      "INIT",
+      "BLE",
+      "TX",
+      "HIST",
+      "activities-0",
+      "activities-1",
+      "activities-2",
+      "activities-3",
+      "activities-4",
+      "activities-5",
+      "activities-6",
+      "activities-7",
+      "activities-8",
+      "activities-9",
+      "activities-10",
+      "activities-11",
+      "activities-12",
+      "activities-13",
+      "activities-14",
+      "activities-15",
+      "activities-16",
+      "activities-17",
+      "activities-18",
+      "activities-19",
+      "activities-20",
+      "activities-21",
+      "activities-22",
+      "activities-23",
+      "activities-24",
+      "activities-25",
+      "activities-26",
+      "fragments-0",
+      "fragments-1",
+      "fragments-2",
+      "fragments-3",
+      "fragments-4",
+      "fragments-5",
+      "fragments-6",
+      "fragments-7",
+      "fragments-8",
+      "fragments-9",
+      "fragments-10",
+      "fragments-11",
+      "fragments-12",
+      "fragments-13",
+      "fragments-14",
+      "fragments-15",
+      "fragments-16",
+      "fragments-17",
+      "fragments-18",
+      "fragments-19",
+      "database-0",
+      "database-1",
+      "database-2",
+      "database-3",
+      "database-4",
+      "database-5",
+      "database-6",
+      "database-7",
+      "database-8",
+      "database-9",
+      "database-10",
+      "api-0",
+      "api-1",
+      "api-2",
+      "api-3",
+      "api-4",
+      "api-5",
+      "api-6",
+      "api-7",
+      "api-8",
+      "api-9",
+      "api-10",
+      "api-11",
+      "api-12",
+      "api-13",
+      "api-14",
+      "api-15",
+      "api-16",
+      "api-17",
+      "api-18",
+      "api-19",
+      "api-20",
+      "api-21",
+      "api-22",
+      "api-23",
+      "api-24",
+      "api-25",
+      "api-26",
+      "api-27",
+      "api-28",
+      "api-29",
+      "api-30",
+      "api-31",
+      "api-32",
+      "api-33",
+      "api-34",
+      "api-35",
+      "api-36",
+      "protocol-0",
+      "protocol-1",
+      "protocol-2",
+      "protocol-3",
+      "protocol-4",
+      "protocol-5",
+      "protocol-6",
+      "protocol-7",
+      "protocol-8",
+      "protocol-9",
+      "protocol-10",
+      "protocol-11",
+      "protocol-12",
+      "existing_configuration_catalog-0",
+      "existing_configuration_catalog-1",
+      "existing_configuration_catalog-2",
+      "existing_configuration_catalog-3",
+      "existing_configuration_catalog-4",
+      "existing_configuration_catalog-5",
+      "existing_configuration_catalog-6",
+      "existing_configuration_catalog-7",
+      "existing_configuration_catalog-8",
+      "existing_configuration_catalog-9",
+      "existing_configuration_catalog-10",
+      "existing_configuration_catalog-11",
+      "existing_configuration_catalog-12",
+      "existing_configuration_catalog-13",
+      "existing_configuration_catalog-14",
+      "existing_configuration_catalog-15",
+      "existing_configuration_catalog-16",
+      "existing_configuration_catalog-17",
+      "existing_configuration_catalog-18",
+      "existing_configuration_catalog-19",
+      "existing_configuration_catalog-20",
+      "existing_configuration_catalog-21",
+      "existing_configuration_catalog-22",
+      "existing_configuration_catalog-23",
+      "existing_configuration_catalog-24",
+      "existing_configuration_catalog-25",
+      "existing_configuration_catalog-26",
+      "existing_configuration_catalog-27",
+      "existing_configuration_catalog-28",
+      "existing_configuration_catalog-29",
+      "existing_configuration_catalog-30",
+      "existing_configuration_catalog-31",
+      "existing_configuration_catalog-32",
+      "existing_configuration_catalog-33",
+      "existing_configuration_catalog-34",
+      "existing_configuration_catalog-35",
+      "existing_configuration_catalog-36",
+      "existing_configuration_catalog-37",
+      "existing_configuration_catalog-38",
+      "existing_configuration_catalog-39",
+      "existing_configuration_catalog-40",
+      "existing_configuration_catalog-41",
+      "existing_configuration_catalog-42",
+      "G14-01",
+      "G14-02",
+      "G14-03",
+      "G14-04",
+      "G14-05",
+      "G14-06",
+      "G14-07",
+      "G14-08",
+      "G14-09",
+      "G14-10",
+      "G14-11",
+      "G14-12",
+      "G14-13",
+      "G14-14",
+      "G14-15",
+      "G14-16",
+      "G14-17",
+      "G14-18"
+    ],
+    "verified_behaviour": null,
+    "evidence": "prior checkpoint",
+    "ha_equivalent": "custom_components/bm7",
+    "implementation_gaps": "Parity unknown",
+    "acceptance": "Reconcile all remaining methods, dynamic targets, exclusions, gaps and acceptance tests against original bytes",
+    "status": "pending",
+    "uncertainties": "Primary bytes unavailable"
+  }
+]

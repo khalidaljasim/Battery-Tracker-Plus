@@ -1,0 +1,25 @@
+{
+  "baseline": "ae832c8",
+  "reported_only": {
+    "definitions": 72835,
+    "executable": 68602,
+    "linked": 6376,
+    "platform_sites": 2048,
+    "errors": 0
+  },
+  "expected_hashes": {
+    "classes.dex": "06940009468eb2c9c3c984311a2ad1a2e20b2c6a705062349ae7055e7ed01c38",
+    "classes2.dex": "82bbdf589e5d2a2e0c384b43d813521b85ca210319391da3892484dc44d238d6",
+    "resources.arsc": "e47c3490b6be29fa9e6d9ea29acd9f09c528dc48e072063bcb5b9bfbd915627c"
+  },
+  "counted_register_rows": {
+    "activities": 27,
+    "fragments": 20,
+    "database": 11,
+    "api": 37,
+    "protocol": 13,
+    "existing_configuration_catalog": 43
+  },
+  "semantic_coverage": null,
+  "gate": false
+}

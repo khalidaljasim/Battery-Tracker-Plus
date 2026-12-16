@@ -1,0 +1,24 @@
+# Development Gaps
+
+Inherited acceptance scope from experimental/beta14_audit/APK_FUNCTIONAL_GAP_CLOSURE.md. All require revalidation after overlays. Also track HIST separately.
+
+ID | Requirement | Dependency or constraint
+---|---|---
+| G14-01 | Persistent positive crank/charge archives; no-data/failure must not replace positive evidence; bounded paging and dedupe | storage schema and migration |
+| G14-02 | Immutable local test-time context; device time candidate distinct from HA receipt | 01 |
+| G14-03 | Status labels, first-zero curve treatment, raw preservation, exact gauge operation order, guided three-stage workflow | 01/02; positive hardware validation separate |
+| G14-04 | Journey stop-motion raw fields and candidate labels | 08 |
+| G14-05 | Explicit entry removal cleanup; unload/reload non-destructive | storage lifecycle |
+| G14-06 | Timezone-aware history month/day availability; no fabricated activity | 14 |
+| G14-07 | Journey calendar and day list | 08 |
+| G14-08 | Stable evidence-aware journey identity, overlap/conflict review and annotation preservation | 14; real anchored events |
+| G14-09 | Four-category downloadable workbook, CSV/JSON, monthly/range/device selection; snapshot coherence | 01/07/14 |
+| G14-10 | Separate tracker-history charts, saved period/series, measured extrema and point inspection; preserve recorder graphs | 06/14 |
+| G14-11 | Opt-in HA notification destinations/status, preserve existing event contract and threshold policies | 18 |
+| G14-12 | Explicit per-device attributed location/parking pin and local map; no automatic GPS or cloud | authorized location source or manual pin |
+| G14-13 | Historical daily warning flags, exact recovered chemistry predicates and temperature >100, context/provenance, excluded history samples distinct | 06/14 |
+| G14-14 | Bounded pending evidence inbox, purpose isolation, progress/processing, eligibility >3.0 V as separate APK presentation classification, reconciliation and explicit retention | migration; independently anchored import only |
+| G14-15 | Classification filters, complete dataset aggregates, currencies separate, missing values explicit | 07/08 |
+| G14-16 | Hide/show/reorder without deletion or data loss | 05 separate lifecycle |
+| G14-17 | Redacted local support download and documentation, no cloud submission | authorization and redaction tests |
+| G14-18 | Correct inverted daily status mapping 0 normal/1 low/2 charging; reconcile live/offline motion labels while retaining wire-order fields | compatibility tests; no Bluetooth transport changes |
