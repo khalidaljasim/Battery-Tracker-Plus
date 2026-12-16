@@ -1,0 +1,799 @@
+diff --git a/custom_components/bm7/advanced.py b/custom_components/bm7/advanced.py
+index c365ba1..6b6593d 100644
+--- a/custom_components/bm7/advanced.py
++++ b/custom_components/bm7/advanced.py
+@@ -383,6 +383,21 @@ async def register_services(hass):
+                 vol.Required('battery_type'):vol.All(int,vol.Range(min=0,max=255))}),
+             supports_response=SupportsResponse.ONLY)
+ 
++    if not hass.services.has_service(DOMAIN,'experimental_test_archive'):
++        async def test_archive(call):
++            manager=await get_manager(hass,call)
++            try:
++                return await manager.read_test_archive(**{k:v for k,v in call.data.items() if k!='entry_id'})
++            except (ValueError,RuntimeError,TypeError,KeyError,OverflowError) as exc:
++                raise HomeAssistantError(str(exc)) from exc
++        hass.services.async_register(DOMAIN,'experimental_test_archive',test_archive,
++            schema=vol.Schema({vol.Required('entry_id'):str,
++                vol.Optional('kind'):vol.In(('cranking','charging_stage_3')),
++                vol.Optional('start'):str,vol.Optional('end'):str,
++                vol.Optional('limit',default=25):vol.All(int,vol.Range(min=1,max=50)),
++                vol.Optional('offset',default=0):vol.All(int,vol.Range(min=0,max=256)),
++                vol.Optional('revision'):str,vol.Optional('record_id'):str}),supports_response=SupportsResponse.ONLY)
++
+     if not hass.services.has_service(DOMAIN,'experimental_app_range_plan'):
+         async def app_range_plan(call):
+             await get_manager(hass,call)
+@@ -577,7 +592,7 @@ async def register_services(hass):
+             raise HomeAssistantError(str(exc)) from exc
+     register_app_action('experimental_parking_timer',parking_timer,{
+         vol.Required('action'):vol.In(('status','start','cancel')),
+-        vol.Optional('minutes'):vol.All(choice_int,vol.Range(min=10,max=1440)),
++        vol.Optional('minutes'):vol.All(choice_int,vol.Range(min=10,max=1439)),
+         vol.Optional('replace_active',default=False):bool,vol.Optional('commit',default=False):bool})
+ 
+     if not hass.services.has_service(DOMAIN,'experimental_read_profile'):
+diff --git a/custom_components/bm7/advanced_toolkit/manager.py b/custom_components/bm7/advanced_toolkit/manager.py
+index bc15f58..1bd7a81 100644
+--- a/custom_components/bm7/advanced_toolkit/manager.py
++++ b/custom_components/bm7/advanced_toolkit/manager.py
+@@ -28,6 +28,9 @@ class AdvancedManager:
+         self.parking_timer = None
+         self._parking_task = None
+         self.last_candidate = {}
++        self.test_archive = {}
++        self.test_archive_error = None
++        self._test_archive_unparsed = None
+         self.history_candidate = {}
+         self._listeners = set()
+         self._closed = False
+@@ -124,6 +127,21 @@ class AdvancedManager:
+                 self.journey_candidate = {k:v for k,v in journeys.items() if isinstance(v,dict)}
+             self.latest = {k:v for k,v in latest.items() if k in REQUESTS and isinstance(v,dict)}
+             self.last_candidate = {k:v for k,v in candidates.items() if k in REQUESTS and isinstance(v,dict)}
++            from . import result_archive as tests
++            if 'test_archive' in data:
++                try:
++                    self.test_archive=tests.restore(data['test_archive'])
++                except (ValueError,TypeError,KeyError,OverflowError):
++                    # Preserve unreadable store bytes on later unrelated saves.
++                    self._test_archive_unparsed=data['test_archive']
++                    self.test_archive_error='stored_archive_requires_review'
++            else:
++                # Only retained clean positive captures are recoverable. No
++                # retrospective configuration or fabricated history.
++                for kind in tests.KINDS:
++                    for record in (self.last_candidate.get(kind),self.latest.get(kind)):
++                        self.test_archive,_=tests.add(self.test_archive,tests.candidate(record,legacy=True))
++
+             schedule = data.get('history_schedule')
+             self._history_schedule_saved = schedule if isinstance(schedule, dict) else None
+             from .history_ledger import restore
+@@ -186,6 +204,12 @@ class AdvancedManager:
+                     raise PermissionError('Scheduled crank read not enabled or charging test in progress')
+             if guided and not kind.startswith('charging_stage_'):
+                 raise ValueError('Guided mode is only for charging')
++            from . import result_archive as tests
++            if kind == 'cranking' or kind.startswith('charging_stage_'):
++                if self.test_archive_error or not tests.capacity(self.test_archive)['can_capture']:
++                    raise RuntimeError('Test archive requires review or has reached capacity; existing evidence retained')
++                if any((self.latest.get(k) or {}).get('test_archive_outcome')=='archive_capacity' for k in tests.KINDS):
++                    raise RuntimeError('Unarchived test evidence requires review before another capture')
+             if kind.startswith('charging_stage_'):
+                 stage = int(kind[-1])
+                 if guided:
+@@ -247,6 +271,10 @@ class AdvancedManager:
+                     and not session_error and not capture.get('transport_error')
+                     and not capture.get('notification_cleanup_error') and not capture.get('invalid_frames')):
+                 self.last_candidate[kind] = record
++            previous_test_archive=self.test_archive
++            if kind in tests.KINDS:
++                archived=tests.candidate(record,profile=self.app_profile_settings)
++                self.test_archive,record['test_archive_outcome']=tests.add(self.test_archive,archived)
+             previous_notifications=self.notification_state
+             if (kind=='cranking' and cancelled is None and not self._closed
+                     and capture['outcome']=='end_marker_candidate' and not session_error
+@@ -263,6 +291,7 @@ class AdvancedManager:
+             except BaseException:
+                 self.latest = previous_latest
+                 self.last_candidate = previous_candidates
++                self.test_archive = previous_test_archive
+                 self.notification_state=previous_notifications
+                 raise
+             if (guided and not self._closed and cancelled is None and not session_error
+@@ -277,7 +306,14 @@ class AdvancedManager:
+             return record
+ 
+     async def _save(self):
+-        await self.storage.async_save({'latest':self.latest,'last_candidate':self.last_candidate,'offset_observation':self.offset_observation,'profile_observation':self.profile_observation,'app_profile_settings':self.app_profile_settings,'app_profile_legacy_review':self.app_profile_legacy_review,'app_device_settings':self.app_device_settings,'app_trip_metadata':self.app_trip_metadata,'parking_timer':self.parking_timer,'history_candidate':self.history_candidate,'journey_candidate':self.journey_candidate,'journey_points':self.journey_points,'journey_barriers':self.journey_barriers,'history_schedule':self._history_schedule_saved,'alarm_settings':self.alarm_settings,'alarm_sent':self.alarm_sent,'configuration_attempt':self.configuration_attempt,'notification_settings':self.notification_settings,'notification_state':self.notification_state,'scheduled_attempts':self.scheduled_attempts,'scheduled_attempts_dropped':self.scheduled_attempts_dropped})
++        await self.storage.async_save({'test_archive':self._test_archive_unparsed if self.test_archive_error else self.test_archive,'latest':self.latest,'last_candidate':self.last_candidate,'offset_observation':self.offset_observation,'profile_observation':self.profile_observation,'app_profile_settings':self.app_profile_settings,'app_profile_legacy_review':self.app_profile_legacy_review,'app_device_settings':self.app_device_settings,'app_trip_metadata':self.app_trip_metadata,'parking_timer':self.parking_timer,'history_candidate':self.history_candidate,'journey_candidate':self.journey_candidate,'journey_points':self.journey_points,'journey_barriers':self.journey_barriers,'history_schedule':self._history_schedule_saved,'alarm_settings':self.alarm_settings,'alarm_sent':self.alarm_sent,'configuration_attempt':self.configuration_attempt,'notification_settings':self.notification_settings,'notification_state':self.notification_state,'scheduled_attempts':self.scheduled_attempts,'scheduled_attempts_dropped':self.scheduled_attempts_dropped})
++
++    async def read_test_archive(self,**options):
++        from . import result_archive as tests
++        async with self.lock:
++            if self._closed: raise RuntimeError('Capture manager is closed')
++            if self.test_archive_error: raise ValueError('Stored test archive requires review')
++            return tests.page(self.test_archive,**options)
+ 
+     def guided_status(self):
+         remaining = max(0, self._guided_deadline-asyncio.get_running_loop().time())
+diff --git a/custom_components/bm7/advanced_toolkit/parking.py b/custom_components/bm7/advanced_toolkit/parking.py
+index 9a3a3f6..bd6ff6d 100644
+--- a/custom_components/bm7/advanced_toolkit/parking.py
++++ b/custom_components/bm7/advanced_toolkit/parking.py
+@@ -1,7 +1,7 @@
+ """APK-style ten-minute parking reminder, local HA adaptation.
+ 
+-The APK's precise maximum/presets are unresolved. HA imposes an explicit
+-10–1440 minute limit. No tracker commands, location acquisition or implicit
++APK picker bounds/presets recovered. New timers use 10–1439 minutes;
++legacy 1440-minute timers remain restorable. No tracker commands, location acquisition or implicit
+ start. The caller owns persistent state and reminder delivery.
+ """
+ from datetime import datetime,timezone
+@@ -9,13 +9,15 @@ import math
+ from uuid import uuid4
+ 
+ MINUTES_MIN=10
+-MINUTES_MAX=1440
++MINUTES_MAX=1439
++LEGACY_MAX=1440
++PRESETS=(30,45,60,120,180,240,360,480)
+ REMINDER_SECONDS=600
+ 
+ 
+ def create_timer(minutes,now):
+     if type(minutes) is not int or not MINUTES_MIN<=minutes<=MINUTES_MAX:
+-        raise ValueError('Parking duration must be 10–1440 minutes (HA limit)')
++        raise ValueError('Parking duration must be 10–1439 minutes')
+     if type(now) not in (int,float) or not math.isfinite(now):
+         raise ValueError('Invalid current time')
+     end=now+minutes*60
+@@ -30,7 +32,7 @@ def restore_timer(raw):
+         if (not isinstance(raw['id'],str) or len(raw['id'])!=32 or
+                 any(c not in '0123456789abcdef' for c in raw['id']) or
+                 raw['state'] not in ('active','expired','cancelled') or
+-                type(raw['minutes']) is not int or not MINUTES_MIN<=raw['minutes']<=MINUTES_MAX or
++                type(raw['minutes']) is not int or not MINUTES_MIN<=raw['minutes']<=LEGACY_MAX or
+                 raw['reminder_state'] not in ('pending','dispatched','missed','cancelled')):
+             return None
+         for key in ('started_epoch','reminder_epoch','ends_epoch'):
+@@ -46,7 +48,7 @@ def restore_timer(raw):
+ def status(timer,now):
+     result={'state':'idle','remaining_seconds':0,'reminder_lead_seconds':REMINDER_SECONDS,
+             'minimum_minutes':MINUTES_MIN,'maximum_minutes_HA_limit':MINUTES_MAX,
+-            'apk_maximum_verified':False,'tracker_write_performed':False,'location_collection_active':False}
++            'apk_maximum_verified':True,'maximum_minutes_apk_picker':MINUTES_MAX,'preset_minutes':list(PRESETS),'tracker_write_performed':False,'location_collection_active':False}
+     if timer is None: return result
+     def utc(value): return datetime.fromtimestamp(value,timezone.utc).isoformat()
+     actual='expired' if timer['state']=='active' and timer['ends_epoch']<=now else timer['state']
+diff --git a/custom_components/bm7/advanced_toolkit/result_archive.py b/custom_components/bm7/advanced_toolkit/result_archive.py
+new file mode 100644
+index 0000000..4fbf966
+--- /dev/null
++++ b/custom_components/bm7/advanced_toolkit/result_archive.py
+@@ -0,0 +1,142 @@
++"""Bounded local candidate test history, not verified physical test results."""
++from copy import deepcopy
++from datetime import datetime, timezone
++import hashlib
++import json
++
++MAX_RECORDS = 256
++MAX_BYTES = 16 * 1024 * 1024
++# Reserve room for one bounded capture, including its replay data and context.
++RESERVE_BYTES = 2 * 1024 * 1024
++KINDS = ('cranking', 'charging_stage_3')
++LABELS = {'cranking': {1:'voltage_ok',2:'voltage_low'},
++          'charging_stage_3': {1:'voltage_ok',2:'voltage_high',3:'voltage_low'}}
++
++
++def canonical(value):
++    return json.dumps(value, sort_keys=True, separators=(',', ':'), allow_nan=False).encode()
++
++
++def digest(value):
++    return hashlib.sha256(canonical(value)).hexdigest()
++
++
++def stamp(value):
++    if not isinstance(value,str):
++        raise ValueError('Timestamp must be an ISO datetime')
++    dt=datetime.fromisoformat(value)
++    if dt.utcoffset() is None:
++        raise ValueError('Timestamp requires timezone')
++    return dt.astimezone(timezone.utc)
++
++
++def context_snapshot(profile):
++    if (not isinstance(profile,dict) or type(profile.get('nominal_voltage')) is not int
++            or profile['nominal_voltage'] not in (6,12,24) or type(profile.get('battery_type')) is not int
++            or profile['battery_type'] not in (1,2)):
++        return None
++    return {'source':'saved_local_profile_at_capture','settings':deepcopy(profile),
++            'physical_profile_verified':False}
++
++
++def candidate(record, *, profile=None, legacy=False):
++    """Use independent replay, not a cached decoded dictionary, for eligibility."""
++    from .report import replay
++    if not isinstance(record,dict): return None
++    c=record.get('capture')
++    if not isinstance(c,dict) or c.get('kind') not in KINDS: return None
++    kind=c['kind']
++    expected='end_marker_candidate' if kind=='cranking' else 'response_candidate'
++    if (c.get('outcome')!=expected or record.get('session_error') or record.get('decode_error')
++        or any(c.get(k) for k in ('transport_error','notification_cleanup_error','invalid_frames','rejected_notification_bytes'))):
++        return None
++    try:
++        received=stamp(record['received_at']).isoformat()
++        result=replay(c)
++        d=result.get('decoded')
++        if result.get('reconstructed_outcome')!=expected or result['capture'].get('invalid_frames') or not isinstance(d,dict): return None
++        if d.get('no_data') or d.get('status_raw') not in LABELS[kind]: return None
++        if kind=='cranking' and (not d.get('curve_voltage_v') or not d.get('duration_ms') or not d.get('voltage_v')): return None
++        payload=result['capture']['candidate_payload_hex']
++        payload_hash=hashlib.sha256(bytes.fromhex(payload)).hexdigest()
++        # Same stored crank event and payload: duplicate. Charging has no device
++        # event timestamp, so separate acquisitions must not be collapsed.
++        key=[kind,d.get('timestamp_raw'),payload_hash] if kind=='cranking' and d.get('timestamp_raw') else [kind,received,payload_hash]
++        event_id=digest(key)
++        return {'id':event_id,'kind':kind,'received_at':received,'payload_sha256':payload_hash,
++                'device_timestamp_candidate_utc':d.get('event_timestamp_candidate_utc'),
++                'device_timestamp_raw':d.get('timestamp_raw'), 'decoded':deepcopy(d),
++                'status_label_candidate':LABELS[kind][d['status_raw']],
++                'profile_context':None if legacy else context_snapshot(profile),
++                'source':'retained_legacy_capture' if legacy else 'explicit_or_scheduled_capture',
++                'capture':deepcopy(c),'hardware_validated':False}
++    except (ValueError,KeyError,TypeError,OverflowError):
++        return None
++
++
++def capacity(rows):
++    size=len(canonical(rows))
++    return {'record_count':len(rows),'max_records':MAX_RECORDS,'serialized_bytes':size,
++            'max_bytes':MAX_BYTES,'can_capture':len(rows)<MAX_RECORDS and size<=MAX_BYTES-RESERVE_BYTES}
++
++
++def add(rows, row):
++    if row is None: return rows,'not_positive_candidate'
++    if row['id'] in rows: return rows,'duplicate'
++    updated={**rows,row['id']:row}
++    if len(updated)>MAX_RECORDS or len(canonical(updated))>MAX_BYTES:
++        return rows,'archive_capacity'
++    return updated,'archived_candidate'
++
++
++def restore(raw):
++    if not isinstance(raw,dict) or len(raw)>MAX_RECORDS or len(canonical(raw))>MAX_BYTES:
++        raise ValueError('Unsupported test archive')
++    for key,row in raw.items():
++        if not isinstance(row,dict) or key!=row.get('id') or row.get('kind') not in KINDS:
++            raise ValueError('Malformed test archive')
++        stamp(row['received_at'])
++        if not isinstance(row.get('decoded'),dict) or not isinstance(row.get('capture'),dict):
++            raise ValueError('Missing test evidence')
++        rebuilt=candidate({'capture':row['capture'],'received_at':row['received_at']},legacy=True)
++        if rebuilt is None or any(row.get(k)!=rebuilt[k] for k in ('id','kind','payload_sha256','decoded','status_label_candidate','device_timestamp_raw','device_timestamp_candidate_utc')):
++            raise ValueError('Stored evidence does not match replay')
++        ctx=row.get('profile_context')
++        if ctx is not None and (not isinstance(ctx,dict) or ctx!=context_snapshot(ctx.get('settings'))):
++            raise ValueError('Invalid stored profile context')
++        if row.get('hardware_validated') is not False:
++            raise ValueError('Unsupported validation status')
++    return deepcopy(raw)
++
++
++def page(rows, *, kind=None,start=None,end=None,limit=25,offset=0,revision=None,record_id=None):
++    if kind is not None and kind not in KINDS: raise ValueError('Unknown test kind')
++    if type(limit) is not int or not 1<=limit<=50 or type(offset) is not int or not 0<=offset<=MAX_RECORDS:
++        raise ValueError('Invalid test archive page')
++    lo=stamp(start) if start is not None else None
++    hi=stamp(end) if end is not None else None
++    if lo is not None and hi is not None and hi<=lo: raise ValueError('End must follow start')
++    rev=digest([rows,kind,start,end])
++    if (offset and revision is None) or (revision is not None and revision!=rev):
++        raise ValueError('Archive revision changed; restart browsing')
++    def summary(row):
++        out={k:deepcopy(v) for k,v in row.items() if k not in ('capture','decoded')}
++        d=row['decoded']; out['decoded_summary']={k:v for k,v in d.items() if not isinstance(v,(list,dict))}
++        ts=row.get('device_timestamp_raw')
++        out['conflicting_event_candidate']=bool(row['kind']=='cranking' and ts and any(
++            other['id']!=row['id'] and other['kind']=='cranking' and other.get('device_timestamp_raw')==ts for other in rows.values()))
++        return out
++    if record_id is not None:
++        row=rows.get(record_id)
++        if row is None: raise ValueError('Unknown archived test')
++        result={**deepcopy(row),**summary(row),'assessment':None}
++        ctx=row.get('profile_context'); p=(ctx or {}).get('settings') or {}
++        if p.get('nominal_voltage') in (12,24) and p.get('battery_type') in (1,2):
++            from .presentation import assessment
++            result['assessment']=assessment(p['nominal_voltage'],p['battery_type'],**({'crank':row['decoded']} if row['kind']=='cranking' else {'charging':row['decoded']}))
++        return {'record':result,'hardware_validated':False}
++    selected=[r for r in rows.values() if (kind is None or r['kind']==kind) and (lo is None or stamp(r['received_at'])>=lo) and (hi is None or stamp(r['received_at'])<hi)]
++    selected.sort(key=lambda r:(r['received_at'],r['id']),reverse=True)
++    return {'records':[summary(r) for r in selected[offset:offset+limit]],'total':len(selected),
++            'next_offset':offset+limit if offset+limit<len(selected) else None,'revision':rev,
++            'time_basis':'HA acquisition time; half-open interval','capacity':capacity(rows),'hardware_validated':False}
+diff --git a/custom_components/bm7/services.yaml b/custom_components/bm7/services.yaml
+index 3c18d83..60e5845 100644
+--- a/custom_components/bm7/services.yaml
++++ b/custom_components/bm7/services.yaml
+@@ -1181,7 +1181,7 @@ experimental_app_export:
+       default: json
+ experimental_parking_timer:
+   name: Local parking reminder
+-  description: Preview, explicitly start, cancel or read a local timer. 10-minute warning, 10–1440 minute HA limit; no tracker operation or GPS. Only commit starts or cancels. Reminder delivered as a HA event if available.
++  description: Preview, explicitly start, cancel or read a local timer. 10-minute warning, 10–1439 minute APK picker limit; no tracker operation or GPS. Only commit starts or cancels. Reminder delivered as a HA event if available.
+   fields:
+     entry_id:
+       required: true
+@@ -1193,11 +1193,11 @@ experimental_parking_timer:
+         select:
+           options: [status, start, cancel]
+     minutes:
+-      description: Required for starting a timer. 10-minute minimum; maximum is an HA adaptation, not verified APK picker limit.
++      description: Required for starting a timer. 10-minute minimum; maximum is 1439 minutes; existing legacy 1440-minute timers remain restorable.
+       selector:
+         number:
+           min: 10
+-          max: 1440
++          max: 1439
+           step: 1
+           mode: box
+     replace_active:
+@@ -1208,3 +1208,44 @@ experimental_parking_timer:
+       default: false
+       selector:
+         boolean: {}
++
++experimental_test_archive:
++  name: Stored cranking and charging candidates
++  description: Read local positive test candidates without contacting the tracker. Date bounds are timezone-aware acquisition times, start inclusive and end exclusive. Reuse revision for additional pages. Record ID returns one detailed record and a saved-context assessment when available.
++  fields:
++    entry_id:
++      required: true
++      selector:
++        text: {}
++    kind:
++      selector:
++        select:
++          options: [cranking, charging_stage_3]
++    start:
++      selector:
++        text: {}
++    end:
++      selector:
++        text: {}
++    limit:
++      default: 25
++      selector:
++        number:
++          min: 1
++          max: 50
++          step: 1
++          mode: box
++    offset:
++      default: 0
++      selector:
++        number:
++          min: 0
++          max: 256
++          step: 1
++          mode: box
++    revision:
++      selector:
++        text: {}
++    record_id:
++      selector:
++        text: {}
+diff --git a/tg2/validation/test-detail-browser.py b/tg2/validation/test-detail-browser.py
+index 34941cc..37c47c3 100644
+--- a/tg2/validation/test-detail-browser.py
++++ b/tg2/validation/test-detail-browser.py
+@@ -12,6 +12,10 @@ prefs={"settings":{"device_name":"","distance_unit":"km","fuel_unit":"L/100KM","
+ extra="""
+ const response=m=>{
+  const s=m.service,a=m.service_data;
++ if(s==="experimental_test_archive"){
++  if(a.record_id)return {record:{id:a.record_id,decoded:{voltage_v:9.3},profile_context:null},hardware_validated:false};
++  const i=a.offset||0;return {records:[{id:"fixture-"+i,kind:"cranking",received_at:"2026-12-15T00:00:00Z",status_label_candidate:"voltage_ok"}],total:2,next_offset:i?null:1,revision:"fixture-revision",capacity:{can_capture:true}};
++ }
+  if(s==="experimental_app_configuration_catalog")return CATALOG;
+  if(s==="experimental_app_preferences_status")return PREFS;
+  if(s==="experimental_app_profile_status")return {settings:window.positive?{nominal_voltage:12,battery_type:2,profile_label:"Custom fixture",profile_id:"lithium_custom_voltage",scene:1,custom_curve_payload_branch:true,effective_curve_v:[12.9,12.8,12.7,12.6,12.5,12.4,12.3,12.2,12.1,12,11.9]}:null};
+@@ -20,7 +24,7 @@ const response=m=>{
+ };
+ """
+ mock=fixture["mock"].replace("const response=m=>","const legacyResponse=m=>")+extra
+-parent=("<!doctype html><style>home-assistant{--primary-text-color:#ededed;--secondary-text-color:#aaa;--ha-card-background:#202b33;--primary-background-color:#172027}</style><home-assistant></home-assistant><script>const SERVICES="+json.dumps(fixture["services"])+";const CATALOG="+json.dumps(catalog)+";const PREFS="+json.dumps(prefs)+";"+mock+
++parent=("<!doctype html><style>home-assistant{--primary-text-color:#ededed;--secondary-text-color:#aaa;--ha-card-background:#202b33;--primary-background-color:#172027}</style><home-assistant></home-assistant><script>const SERVICES="+json.dumps({**fixture["services"],"experimental_test_archive":json.loads((Path(os.environ.get("BM7_WWW_ROOT","/homeassistant/www"))/"bm7-console/contracts.json").read_text())["experimental_test_archive"]})+";const CATALOG="+json.dumps(catalog)+";const PREFS="+json.dumps(prefs)+";"+mock+
+ """if(location.search.includes("stale")){states[h].attributes.last_outcome="failed";states[h].attributes.last_success="2026-12-15T00:00:00Z";}
+ if(location.search.includes("ducati")){
+  const ha=document.querySelector("home-assistant").hass;
+@@ -46,7 +50,7 @@ class Tests(unittest.TestCase):
+  @classmethod
+  def setUpClass(c):
+   c.server=ThreadingHTTPServer(("127.0.0.1",0),Handler);threading.Thread(target=c.server.serve_forever,daemon=True).start()
+-  c.pw=sync_playwright().start();c.browser=c.pw.chromium.launch(headless=True,args=["--no-sandbox"])
++  c.pw=sync_playwright().start();c.browser=c.pw.chromium.launch(headless=True,executable_path=os.environ.get("CHROMIUM_EXECUTABLE"),args=["--no-sandbox"])
+  @classmethod
+  def tearDownClass(c):c.browser.close();c.pw.stop();c.server.shutdown()
+  def setUp(self):
+@@ -87,6 +91,13 @@ class Tests(unittest.TestCase):
+   self.p.evaluate("window.journeys=true");self.f.locator("#refresh").click();self.done();self.open("journey")
+   self.f.locator("#remarks").fill("Draft only");self.f.locator("#journey-form button").click();self.done()
+   self.assertEqual(self.calls()[-1]["service"],"experimental_journey_metadata");self.assertFalse(self.calls()[-1]["service_data"]["commit"])
++ def test_archived_test_filters_pagination_detail_read(self):
++  self.open("tests");self.f.locator("#test-archive-kind").select_option("cranking");self.f.locator("#test-archive-start").fill("2026-12-15");self.f.locator("#test-archive-end").fill("2026-12-15");self.f.locator("#test-archive-form button").first.click();self.done()
++  a=self.calls()[-1]["service_data"];self.assertEqual(a["start"],"2026-12-15T00:00:00.000Z");self.assertEqual(a["end"],"2026-12-16T00:00:00.000Z");self.assertNotIn("commit",a)
++  self.f.locator("#test-archive-next").click();self.done();self.assertEqual(self.calls()[-1]["service_data"]["revision"],"fixture-revision")
++  self.f.locator("#test-archive-id").select_option("fixture-1");self.f.locator("#test-archive-read").click();self.done();self.assertEqual(self.calls()[-1]["service_data"]["record_id"],"fixture-1");self.assertIn("9.3",self.f.locator("#response").text_content())
++ def test_parking_preset_is_preview_only(self):
++  self.open("parking");self.f.locator("#parking-preset").select_option("480");self.assertEqual(self.f.locator("#minutes").input_value(),"480");self.f.locator("#parking-form button").click();self.done();self.assertEqual(self.calls()[-1]["service_data"]["minutes"],480);self.assertFalse(self.calls()[-1]["service_data"]["commit"])
+  def test_parking_preview_has_no_live_timer(self):
+   self.open("parking");self.f.locator("#parking-form button").click();self.done();self.assertEqual(self.p.evaluate("window.park.state"),"idle");self.assertFalse(self.calls()[-1]["service_data"]["commit"])
+  def test_export_json_csv_and_paging(self):
+diff --git a/tg2/validation/test-detail-core.mjs b/tg2/validation/test-detail-core.mjs
+index de99d48..47f3e17 100644
+--- a/tg2/validation/test-detail-core.mjs
++++ b/tg2/validation/test-detail-core.mjs
+@@ -15,7 +15,7 @@ function fixture(){
+  }};
+  return {calls,hass,client:new DetailClient(()=>hass,"sensor.anchor",{}),change:v=>{id=v;}};
+ }
+-test("all19mapped actions exist and require responses",()=>{assert.equal(Object.keys(ACTIONS).length,19);for(const [name]of Object.values(ACTIONS))assert.equal(services[name].response.optional,false);});
++test("all20mapped actions exist and require responses",()=>{assert.equal(Object.keys(ACTIONS).length,20);for(const [name]of Object.values(ACTIONS))assert.equal(services[name].response.optional,false);});
+ test("all caller mutation/entry/action overrides rejected",()=>{for(const key of ["commit","entry_id","enable","action","allow_active_test"])assert.throws(()=>permitted("named",{[key]:true}));});
+ test("unknown physical actions cannot be called",()=>{for(const op of ["capture_new","apply_saved_profile","observe_profile","configure_notifications","reconcile_offset"])assert.throws(()=>permitted(op,{}));});
+ test("profile compatible applications enforced",()=>{profileCheck({nominal_voltage:"12",profile:"lifepo4",scene:"1"},catalog);assert.throws(()=>profileCheck({nominal_voltage:"24",profile:"lifepo4",scene:"1"},catalog));});
+@@ -27,4 +27,6 @@ test("profile preview forced commit false",async()=>{const f=fixture();await f.c
+ test("nonadmin rejected before network",async()=>{const f=fixture();f.hass.user.is_admin=false;await assert.rejects(f.client.call("profile"),/administrator/);assert.equal(f.calls.length,0);});
+ test("duplicate pending calls cannot be transmitted",async()=>{const f=fixture();f.client.lock.busy=true;await assert.rejects(f.client.call("profile"),/pending/);assert.equal(f.calls.length,0);});
+ test("unexpected mutation fails loudly",async()=>{const f=fixture(),original=f.hass.callWS;f.hass.callWS=m=>m.type==="call_service"?Promise.resolve({response:{persisted_locally:true}}):original(m);await assert.rejects(f.client.call("profile"),/Unexpected mutation/);});
+-test("export dates and parking bounds validated",()=>{for(const minutes of [9,1441,60.1])assert.throws(()=>permitted("parking_preview",{minutes}));assert.throws(()=>permitted("export",{kind:"history",format:"json",start_date:"2026-02-30",end_date:"2026-12-15",timezone:"Asia/Riyadh"}));});
++test("export dates and parking bounds validated",()=>{for(const minutes of [9,1440,1441,60.1])assert.throws(()=>permitted("parking_preview",{minutes}));assert.throws(()=>permitted("export",{kind:"history",format:"json",start_date:"2026-02-30",end_date:"2026-12-15",timezone:"Asia/Riyadh"}));});
++
++test("archive read dynamically resolves entry without mutation",async()=>{const f=fixture();await f.client.call("test_archive",{kind:"cranking",limit:25});const m=f.calls.at(-1);assert.equal(m.service,"experimental_test_archive");assert.equal(m.service_data.entry_id,"fixture-entry-a");assert.equal(m.return_response,true);assert.equal("commit" in m.service_data,false);});
+diff --git a/tg2/www/bm7-console/contracts.json b/tg2/www/bm7-console/contracts.json
+index 39c77fe..8c0eec4 100644
+--- a/tg2/www/bm7-console/contracts.json
++++ b/tg2/www/bm7-console/contracts.json
+@@ -1903,7 +1903,7 @@
+         "selector": {
+           "number": {
+             "min": 10,
+-            "max": 1440,
++            "max": 1439,
+             "step": 1,
+             "mode": "box"
+           }
+@@ -1922,7 +1922,7 @@
+         }
+       }
+     },
+-    "description": "Preview, explicitly start, cancel or read a local timer. 10-minute warning, 10\u20131440 minute HA limit; no tracker operation or GPS. Only commit starts or cancels. Reminder delivered as a HA event if available.",
++    "description": "Preview, explicitly start, cancel or read a local timer. 10-minute warning, 10\u20131439 minute APK picker limit; no tracker operation or GPS. Only commit starts or cancels. Reminder delivered as a HA event if available.",
+     "name": "Local parking reminder",
+     "response": {
+       "optional": false
+@@ -2192,5 +2192,70 @@
+     "response": {
+       "optional": false
+     }
++  },
++  "experimental_test_archive": {
++    "fields": {
++      "entry_id": {
++        "required": true,
++        "selector": {
++          "text": {}
++        }
++      },
++      "kind": {
++        "selector": {
++          "select": {
++            "options": [
++              "cranking",
++              "charging_stage_3"
++            ]
++          }
++        }
++      },
++      "start": {
++        "selector": {
++          "text": {}
++        }
++      },
++      "end": {
++        "selector": {
++          "text": {}
++        }
++      },
++      "revision": {
++        "selector": {
++          "text": {}
++        }
++      },
++      "record_id": {
++        "selector": {
++          "text": {}
++        }
++      },
++      "limit": {
++        "default": 25,
++        "selector": {
++          "number": {
++            "min": 1,
++            "max": 50,
++            "step": 1,
++            "mode": "box"
++          }
++        }
++      },
++      "offset": {
++        "default": 0,
++        "selector": {
++          "number": {
++            "min": 0,
++            "max": 256,
++            "step": 1,
++            "mode": "box"
++          }
++        }
++      }
++    },
++    "response": {
++      "optional": false
++    }
+   }
+-}
+\ No newline at end of file
++}
+diff --git a/tg2/www/bm7-console/core.mjs b/tg2/www/bm7-console/core.mjs
+index 5ac7e37..fb39bba 100644
+--- a/tg2/www/bm7-console/core.mjs
++++ b/tg2/www/bm7-console/core.mjs
+@@ -54,8 +54,8 @@ export function validateOperation(op, data) {
+   if (fixedAction && "action" in data && data.action !== fixedAction) throw Error("Only the status branch is exposed here");
+   if (op === "parking") {
+     if (!["status", "start", "cancel"].includes(data.action)) throw Error("Invalid parking operation");
+-    if (data.action === "start" && (!Number.isInteger(data.minutes) || data.minutes < 10 || data.minutes > 1440))
+-      throw Error("Choose 10–1440 whole minutes");
++    if (data.action === "start" && (!Number.isInteger(data.minutes) || data.minutes < 10 || data.minutes > 1439))
++      throw Error("Choose 10–1439 whole minutes");
+     if (typeof data.commit !== "boolean") throw Error("Explicit local commit flag required");
+   }
+   if (["metadata", "soc"].includes(op) && typeof data.commit !== "boolean") throw Error("Explicit local commit flag required");
+diff --git a/tg2/www/bm7-console/detail-core.mjs b/tg2/www/bm7-console/detail-core.mjs
+index a8cde28..d8df574 100644
+--- a/tg2/www/bm7-console/detail-core.mjs
++++ b/tg2/www/bm7-console/detail-core.mjs
+@@ -18,6 +18,7 @@ export const ACTIONS = Object.freeze({
+   metadata: ["experimental_journey_metadata", {commit: false}],
+   plan: ["experimental_plan_history", {cap: 10}],
+   capture: ["experimental_read_capture", {candidate: false}],
++  test_archive: ["experimental_test_archive", {}],
+   assessment: ["experimental_assessment_preview", {}],
+   export: ["experimental_app_export", {limit: 100}],
+ });
+@@ -26,8 +27,8 @@ export function permitted(op, parameters) {
+   for (const key of ["entry_id", "commit", "action", "enable", "allow_active_test"])
+     if (key in parameters) throw Error("The detail page does not accept " + key + " overrides");
+   if (op === "export") validateOperation("export", parameters);
+-  if (op === "parking_preview" && (!Number.isInteger(parameters.minutes) || parameters.minutes < 10 || parameters.minutes > 1440))
+-    throw Error("Choose 10–1440 whole minutes");
++  if (op === "parking_preview" && (!Number.isInteger(parameters.minutes) || parameters.minutes < 10 || parameters.minutes > 1439))
++    throw Error("Choose 10–1439 whole minutes");
+ }
+ export function curveCheck(values, volts, catalog) {
+   const limits = catalog?.curve?.[String(volts)]?.limits_v;
+diff --git a/tg2/www/bm7-console/detail.html b/tg2/www/bm7-console/detail.html
+index d9d371a..b63e7d4 100644
+--- a/tg2/www/bm7-console/detail.html
++++ b/tg2/www/bm7-console/detail.html
+@@ -33,6 +33,7 @@
+ <details id="tests"><summary><span class="icon" data-icon="pulse"></span><span>Cranking & charging<small id="tests-brief">Evidence not checked</small></span><b>›</b></summary><div class="body">
+   <dl id="test-status"></dl><label>Existing capture<select id="capture-kind"></select></label>
+   <div class="buttons"><button id="capture-read">Read saved capture</button><button id="assessment" disabled>Preview stored test assessment</button></div><p id="assessment-reason" class="note"></p>
++  <h3>Stored test history</h3><form id="test-archive-form"><div class="fields"><label>Test type<select id="test-archive-kind"><option value="">All</option><option value="cranking">Cranking</option><option value="charging_stage_3">Charging</option></select></label><label>Start date (UTC, optional)<input type="date" id="test-archive-start"></label><label>End date (UTC, inclusive, optional)<input type="date" id="test-archive-end"></label></div><div class="buttons"><button>Browse stored tests</button><button type="button" id="test-archive-next" disabled>Next page</button></div></form><p class="note" id="test-archive-status">Not checked. Dates refer to acquisition, not confirmed engine-start time.</p><label>Archived test<select id="test-archive-id"></select></label><button id="test-archive-read" disabled>Read archived result</button>
+   <p class="note">No active test is launched. Display calculations and clean candidate captures are not verified battery-health conclusions.</p>
+ </div></details>
+ <details id="alerts"><summary><span class="icon" data-icon="bell"></span><span>Notifications & alerts<small id="alerts-brief">Not checked</small></span><b>›</b></summary><div class="body">
+@@ -45,7 +46,7 @@
+   <p class="note">Rebuild requires anchored history and existing event evidence. No invented trips, distances, fees, timestamps or journey IDs. Metadata previews do not save annotations.</p>
+ </div></details>
+ <details id="parking"><summary><span class="icon" data-icon="export"></span><span>Parking & export<small id="parking-brief">Not checked</small></span><b>›</b></summary><div class="body">
+-  <dl id="parking-status"></dl><form id="parking-form"><label>Parking duration preview (10–1440 minutes)<input id="minutes" type="number" min="10" max="1440" step="1" value="60" required></label><button>Preview local reminder</button></form>
++  <dl id="parking-status"></dl><form id="parking-form"><label>Duration preset<select id="parking-preset"><option value="">Custom</option><option value="30">30 minutes</option><option value="45">45 minutes</option><option value="60">60 minutes</option><option value="120">120 minutes</option><option value="180">180 minutes</option><option value="240">240 minutes</option><option value="360">360 minutes</option><option value="480">480 minutes</option></select></label><label>Parking duration preview (10–1439 minutes)<input id="minutes" type="number" min="10" max="1439" step="1" value="60" required></label><button>Preview local reminder</button></form>
+   <p class="note">Preview does not start, cancel or replace a reminder. Timer changes are withheld under the no-settings-change scope.</p>
+   <form id="export-form"><h3>Export existing local records</h3><div class="fields"><label>Records<select id="export-kind"><option value="history">History</option><option value="journeys">Journeys</option></select></label><label>Format<select id="export-format"><option value="json">JSON</option><option value="csv">CSV</option></select></label><label>Start date<input type="date" id="start-date" required></label><label>End date (inclusive)<input type="date" id="end-date" required></label></div><p id="timezone" class="note"></p><div class="buttons"><button>Export first page</button><button type="button" id="export-next" disabled>Next page</button><button type="button" id="export-select" disabled>Select export text</button></div></form>
+   <p id="export-summary" class="note">Date-filtered JSON/CSV export is supported. No export has been requested from this page yet.</p><textarea id="export-output" readonly hidden rows="6" aria-label="Export text"></textarea>
+diff --git a/tg2/www/bm7-console/detail.mjs b/tg2/www/bm7-console/detail.mjs
+index 6aba613..9c1167c 100644
+--- a/tg2/www/bm7-console/detail.mjs
++++ b/tg2/www/bm7-console/detail.mjs
+@@ -2,7 +2,7 @@ import {DetailClient, profileCheck, curveCheck, freshness, cleanCapture} from ".
+ const $ = id => document.getElementById(id), query = new URLSearchParams(location.search);
+ const ANCHORS = ["sensor.honda_cbr600rr_poll_outcome", "sensor.ducati_panigale_v4_speciale_poll_outcome"];
+ const anchor = query.get("entity");
+-let client, rows = [], state = {}, busy = true, ready = false, page = null, selectedJourney = null;
++let client, rows = [], state = {}, busy = true, ready = false, page = null, selectedJourney = null, testPage = null;
+ const hass = () => { try { return parent.document.querySelector("home-assistant")?.hass; } catch { return null; } };
+ const known = v => v !== null && v !== undefined && !["unknown", "unavailable", ""].includes(v);
+ const value = v => known(v) ? Array.isArray(v) ? v.join(" / ") : String(v) : "Unavailable";
+@@ -38,6 +38,8 @@ function gates() {
+   const positive = cleanCapture(state.summary, "cranking") || cleanCapture(state.summary, "charging_stage_3");
+   $("assessment").disabled = Boolean(off || !p || ![12,24].includes(p.nominal_voltage) || !positive);
+   $("journey-fields").disabled = Boolean(off || !state.journeys?.available || !state.journeys?.journeys?.length);
++  $("test-archive-next").disabled = Boolean(off || !Number.isInteger(testPage?.result?.next_offset) || testPage.signature !== testArchiveSignature());
++  $("test-archive-read").disabled = Boolean(off || !$("test-archive-id").value);
+   $("export-next").disabled = Boolean(off || !Number.isInteger(page?.result?.next_offset) || page?.signature !== JSON.stringify(exportParams()));
+   $("export-select").disabled = Boolean(off || $("export-output").hidden);
+   $("refresh").disabled = Boolean(busy || client?.lock.busy || !client);
+@@ -330,6 +332,30 @@ $("journey-form").onsubmit=e=>{e.preventDefault();run(async()=>{
+   for(const k of ["parking_fee","toll_fee"])if(p[k]&&!/^\d+(?:\.\d+)?$/.test(p[k]))throw Error("Fees must be nonnegative decimal text");
+   response("Journey metadata preview · NOT saved",await client.call("metadata",p));
+ });};
++function testArchiveSignature(){return JSON.stringify([$("test-archive-kind").value,$("test-archive-start").value,$("test-archive-end").value]);}
++function testArchiveParams(){
++  const kind=$("test-archive-kind").value,start=$("test-archive-start").value,end=$("test-archive-end").value;
++  if(start && end && start>end)throw Error("End date precedes start date");
++  const p={limit:25};if(kind)p.kind=kind;
++  if(start)p.start=new Date(start+"T00:00:00Z").toISOString();
++  if(end){const d=new Date(end+"T00:00:00Z");d.setUTCDate(d.getUTCDate()+1);p.end=d.toISOString();}
++  return p;
++}
++async function browseTests(offset=0){
++  const signature=testArchiveSignature(),p=testArchiveParams();
++  if(offset){if(testPage?.signature!==signature)throw Error("Refresh the first page after changing filters");p.offset=offset;p.revision=testPage.result.revision;}
++  const result=await client.call("test_archive",p);testPage={signature,result};
++  const select=$("test-archive-id");select.replaceChildren(option("","Select stored result"));
++  for(const r of result.records||[]){select.append(option(r.id,`${time(r.received_at)} · ${r.kind==="cranking"?"Cranking":"Charging"} · ${r.status_label_candidate || "Unknown"}${r.conflicting_event_candidate?" · conflicting event candidate":""}`));}
++  set("test-archive-status",`${result.total} matching local candidates · ${(result.records||[]).length} shown · ${result.capacity?.can_capture===false?"Archive capacity reached; review required":"Not hardware validated"}. An empty list does not prove empty tracker memory.`);
++}
++$("test-archive-form").onsubmit=e=>{e.preventDefault();run(()=>browseTests());};
++$("test-archive-next").onclick=()=>run(()=>browseTests(testPage.result.next_offset));
++$("test-archive-id").onchange=gates;
++$("test-archive-read").onclick=()=>run(async()=>{const record_id=$("test-archive-id").value;if(!record_id)throw Error("Select a stored result");response("Archived test · saved context, not health certification",await client.call("test_archive",{record_id}));});
++for(const id of ["test-archive-kind","test-archive-start","test-archive-end"])$(id).onchange=()=>{testPage=null;$("test-archive-id").replaceChildren();set("test-archive-status","Filters changed · browse again");gates();};
++$("parking-preset").onchange=()=>{if($("parking-preset").value)$("minutes").value=$("parking-preset").value;};
++$("minutes").oninput=()=>{$("parking-preset").value="";};
+ $("parking-form").onsubmit=e=>{e.preventDefault();run(async()=>response("Parking reminder preview · NOT started",await client.call("parking_preview",{minutes:Number($("minutes").value)})));};
+ $("export-form").onsubmit=e=>{e.preventDefault();run(()=>exportRun());};
+ $("export-next").onclick=()=>run(async()=>{if(!Number.isInteger(page?.result?.next_offset)||page.signature!==JSON.stringify(exportParams()))throw Error("Export the first page again after changing filters");await exportRun(page.result.next_offset);});
+diff --git a/validation/test_result_archive.py b/validation/test_result_archive.py
+new file mode 100644
+index 0000000..e7cab36
+--- /dev/null
++++ b/validation/test_result_archive.py
+@@ -0,0 +1,129 @@
++"""Synthetic tests, no HA runtime or physical tracker."""
++import asyncio
++from contextlib import asynccontextmanager
++from copy import deepcopy
++from pathlib import Path
++import sys,types
++import pytest
++ROOT=Path(__file__).resolve().parents[1]/'custom_components'/'bm7'
++for name,where in [('bm7',ROOT),('bm7.advanced_toolkit',ROOT/'advanced_toolkit')]:
++    if name not in sys.modules:
++        mod=types.ModuleType(name); mod.__path__=[str(where)];sys.modules[name]=mod
++from bm7.advanced_toolkit import result_archive as a, manager as m, protocol as p, history as h, parking
++
++
++def capture(kind='cranking', *, ts=1,status=1,voltage=900,outcome=None):
++    if kind=='cranking':
++        if status==255: payload=bytes.fromhex('d15503ff'); end='no_data_candidate'
++        else:
++            payload=bytes.fromhex('d15503')+bytes([status])+voltage.to_bytes(2,'big')+bytes.fromhex('012c')+ts.to_bytes(4,'big')+h.CRANK_CURVE_START+bytes.fromhex('38438e')+h.END
++            end='end_marker_candidate'
++    else:
++        payload=bytes.fromhex('d1550403')+bytes([status])+bytes.fromhex('0528053c000a');end='response_candidate'
++    frames=[p.encrypt_command(payload[i:i+16]).hex() for i in range(0,len(payload),16)]
++    return dict(kind=kind,frames_hex=frames,frame_times_ms=list(range(len(frames))),outcome=outcome or end,invalid_frames=0)
++
++
++def record(kind='cranking',received='2026-12-16T00:00:00+00:00',**kw):
++    return {'received_at':received,'capture':capture(kind,**kw),'session_error':None}
++
++@pytest.mark.parametrize('kind,status,label',[('cranking',1,'voltage_ok'),('cranking',2,'voltage_low'),('charging_stage_3',1,'voltage_ok'),('charging_stage_3',2,'voltage_high'),('charging_stage_3',3,'voltage_low')])
++def test_replay_and_label(kind,status,label):
++    r=a.candidate(record(kind,status=status));assert r['status_label_candidate']==label and not r['hardware_validated']
++    assert r['capture']['frames_hex'];assert r['decoded']
++
++@pytest.mark.parametrize('kw',[{'status':255},{'status':0},{'outcome':'timeout'},{'voltage':0}])
++def test_not_positive(kw): assert a.candidate(record(**kw)) is None
++
++@pytest.mark.parametrize('field',['transport_error','notification_cleanup_error','invalid_frames','rejected_notification_bytes'])
++def test_bad_capture(field):
++    r=record();r['capture'][field]=1;assert a.candidate(r) is None
++
++def test_corrupt_and_false_decoded():
++    r=record();r['capture']['frames_hex']=['00'];r['report']={'decoded':{'status_raw':1}};assert a.candidate(r) is None
++
++def test_duplicate_and_conflicting_crank():
++    r=a.candidate(record());rows,reason=a.add({},r);assert reason=='archived_candidate'
++    other=a.candidate(record(received='2026-12-16T01:00:00+00:00'));assert a.add(rows,other)==(rows,'duplicate')
++    conflict=a.candidate(record(voltage=901));rows,reason=a.add(rows,conflict);assert len(rows)==2
++    assert all(x['conflicting_event_candidate'] for x in a.page(rows)['records'])
++
++def test_charging_distinct_times_and_pagination():
++    rows={}
++    for hour in range(3):
++        rows,_=a.add(rows,a.candidate(record('charging_stage_3',received=f'2026-12-16T0{hour}:00:00+00:00')))
++    assert len(rows)==3
++    first=a.page(rows,limit=1);assert first['total']==3 and first['next_offset']==1
++    second=a.page(rows,limit=1,offset=1,revision=first['revision']);assert second['records'][0]['received_at'].startswith('2026-12-16T01')
++    with pytest.raises(ValueError):a.page(rows,offset=1)
++    with pytest.raises(ValueError):a.page({},offset=1,revision=first['revision'])
++    filtered=a.page(rows,start='2026-12-16T04:00:00+03:00',end='2026-12-16T05:00:00+03:00');assert filtered['total']==1
++
++def test_snapshot_and_legacy():
++    profile={'nominal_voltage':12,'battery_type':2,'stored_curve_v':[13.0]}
++    r=a.candidate(record(),profile=profile);profile['battery_type']=1;profile['stored_curve_v'][0]=10
++    detail=a.page({r['id']:r},record_id=r['id'])['record'];assert detail['assessment']['numeric_battery_type']==2
++    assert detail['profile_context']['settings']['stored_curve_v']==[13.0]
++    legacy=a.candidate(record(),profile=profile,legacy=True);assert legacy['profile_context'] is None
++    assert a.page({legacy['id']:legacy},record_id=legacy['id'])['record']['assessment'] is None
++
++def test_capacity(monkeypatch):
++    row=a.candidate(record());monkeypatch.setattr(a,'MAX_RECORDS',1);rows,_=a.add({},row)
++    assert not a.capacity(rows)['can_capture'];assert a.add(rows,a.candidate(record(ts=2)))==(rows,'archive_capacity')
++
++def test_restore_and_isolation():
++    row=a.candidate(record());data={row['id']:row};out=a.restore(data);out[row['id']]['decoded']['voltage_v']=0
++    assert data[row['id']]['decoded']['voltage_v']==9
++    with pytest.raises(ValueError):a.restore({'wrong':row})
++
++class Storage:
++    def __init__(self,data=None):self.data=deepcopy(data);self.fail=False
++    async def async_load(self):return deepcopy(self.data)
++    async def async_save(self,d):
++        if self.fail:raise OSError('synthetic failure')
++        self.data=deepcopy(d)
++
++@asynccontextmanager
++async def connector():yield None
++
++def make(s):return m.AdvancedManager(asyncio.Lock(),connector,s)
++
++def test_manager_archive_persistence_no_data_and_rollback(monkeypatch):
++    async def case():
++        storage=Storage();manager=make(storage);manager.app_profile_settings={'nominal_voltage':12,'battery_type':2}
++        queue=[capture(),capture(status=255),capture(ts=2),capture('charging_stage_3')]
++        async def fake(*args,**kw):return queue.pop(0)
++        monkeypatch.setattr(m,'capture_session',fake)
++        first=await manager.run('cranking',enable=True);assert first['test_archive_outcome']=='archived_candidate'
++        await manager.run('cranking',enable=True);assert len(manager.test_archive)==1
++        storage.fail=True
++        with pytest.raises(OSError):await manager.run('cranking',enable=True)
++        assert len(manager.test_archive)==1 and manager.latest['cranking']['capture']['outcome']=='no_data_candidate'
++        storage.fail=False
++        await manager.run('charging_stage_3',enable=True,allow_active_test=True)
++        restored=make(storage);await restored.load();assert len(restored.test_archive)==2
++        assert (await restored.read_test_archive())['total']==2
++        other=make(Storage());await other.load();assert (await other.read_test_archive())['total']==0
++    asyncio.run(case())
++
++def test_legacy_migration_and_corrupt_store_preservation():
++    async def case():
++        s=Storage({'latest':{'cranking':record(status=255)},'last_candidate':{'cranking':record()}})
++        manager=make(s);await manager.load();assert len(manager.test_archive)==1
++        assert next(iter(manager.test_archive.values()))['profile_context'] is None
++        await manager._save();restored=make(s);await restored.load();assert len(restored.test_archive)==1
++        raw={'invalid':{'original':'preserve'}};s=Storage({'test_archive':raw});manager=make(s);await manager.load()
++        with pytest.raises(ValueError):await manager.read_test_archive()
++        await manager._save();assert s.data['test_archive']==raw
++        with pytest.raises(RuntimeError):await manager.run('cranking',enable=True)
++    asyncio.run(case())
++
++@pytest.mark.parametrize('minutes',[9,1440,1441,True])
++def test_parking_new_bounds(minutes):
++    with pytest.raises(ValueError):parking.create_timer(minutes,1000)
++
++def test_parking_presets_and_legacy():
++    assert parking.status(None,1000)['preset_minutes']==[30,45,60,120,180,240,360,480]
++    assert parking.create_timer(1439,1000)['minutes']==1439
++    legacy=parking.create_timer(1439,1000);legacy['minutes']=1440;legacy['ends_epoch']+=60;legacy['reminder_epoch']+=60
++    assert parking.restore_timer(legacy)==legacy

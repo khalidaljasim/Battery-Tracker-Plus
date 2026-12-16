@@ -1,0 +1,54 @@
+{
+  "custom_components/bm7/advanced.py": {
+    "base_git_blob": "c365ba19811143c7235171d6307ba1ea4f04451a",
+    "patched_git_blob": "6b6593d8b91c8e2474eede81269fdccc52e46a81"
+  },
+  "custom_components/bm7/advanced_toolkit/manager.py": {
+    "base_git_blob": "bc15f584701d95ed15894ea9d45735c38739880f",
+    "patched_git_blob": "1bd7a8180bd7d38cfecc10273b10628a14a35170"
+  },
+  "custom_components/bm7/advanced_toolkit/parking.py": {
+    "base_git_blob": "9a3a3f6ef70681f0ab35a8554cd48680c0c6a793",
+    "patched_git_blob": "bd6ff6d376d27dc50f04d6fbb670c612fb5bb06c"
+  },
+  "custom_components/bm7/advanced_toolkit/result_archive.py": {
+    "base_git_blob": null,
+    "patched_git_blob": "4fbf96601e5e73635e50d72df6c40bf0bf2e6cc9"
+  },
+  "custom_components/bm7/services.yaml": {
+    "base_git_blob": "3c18d8322924f19d86f2adce656115a574a2c99e",
+    "patched_git_blob": "60e5845c6d27a87ddd9641971fb53000a35f2bc4"
+  },
+  "tg2/validation/test-detail-browser.py": {
+    "base_git_blob": "34941cc68e28a28bc083fb112dfec17ad153faa4",
+    "patched_git_blob": "37c47c34940154e63cdf8deb43a294b4930f4436"
+  },
+  "tg2/validation/test-detail-core.mjs": {
+    "base_git_blob": "de99d4825a79fc55b0241bc649da5d0ed152c0aa",
+    "patched_git_blob": "47f3e17c10165029dad5c572643435b985307ee4"
+  },
+  "tg2/www/bm7-console/contracts.json": {
+    "base_git_blob": "39c77fe2e78ee77546654243a1444cf28fdfbbb4",
+    "patched_git_blob": "8c0eec4a3f6ee298c1c59ba0b7382bdd9d4511d6"
+  },
+  "tg2/www/bm7-console/core.mjs": {
+    "base_git_blob": "5ac7e37d7d5a653bc82816448dad366c21cdcb60",
+    "patched_git_blob": "fb39bbac2b74c3af1bb4bb2426dbc111fa9b257e"
+  },
+  "tg2/www/bm7-console/detail-core.mjs": {
+    "base_git_blob": "a8cde28d5f5d593787c39bba0d70464e0a3d574e",
+    "patched_git_blob": "d8df5745be5517576fb035d6869b296e717a6fa4"
+  },
+  "tg2/www/bm7-console/detail.html": {
+    "base_git_blob": "d9d371a5401be1564750d1b4664726927c7ea105",
+    "patched_git_blob": "b63e7d403343b83368c5a337b1ff6370f6d73563"
+  },
+  "tg2/www/bm7-console/detail.mjs": {
+    "base_git_blob": "6aba61315e9791fcdbe415ce0a3d1354cd515a95",
+    "patched_git_blob": "9c1167c864219301b635df05f60c51b5ac612f01"
+  },
+  "validation/test_result_archive.py": {
+    "base_git_blob": null,
+    "patched_git_blob": "e7cab3634456405d3149d5e492cce69b58c74566"
+  }
+}
