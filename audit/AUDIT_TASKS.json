@@ -577,13 +577,13 @@
     "dependencies": [
       "SOURCE"
     ],
-    "verified_behaviour": "Up to four power series. Day windows 1/3/5 use inclusive X slots 0–720/2160/3600 and stride 30/720/720.",
-    "evidence": "WORKFLOWS.md 28e228,28e428,407f3c,28dfc4",
-    "ha_equivalent": "Compare production and staged candidates",
-    "implementation_gaps": "Check day boundaries and extrema against staged history.",
-    "acceptance": "Resolve listeners and backing state",
-    "status": "partial",
-    "uncertainties": "Check day boundaries and extrema against staged history."
+    "verified_behaviour": "Up to four power series. Day windows 1/3/5 use inclusive X slots 0–720/2160/3600 and stride 30/720/720. Power falls back to SOC only at -1. Single active series retains first tied extrema.",
+    "evidence": "WORKFLOWS.md 28e228,28e428,407f3c,28dfc4, STORAGE.md and ALGORITHM_REFERENCE.md 421444 424954 22d2b4 28e228 413614",
+    "ha_equivalent": "Staged history_view.py",
+    "implementation_gaps": "G14-10 align multi-day slots and inspection.",
+    "acceptance": "Check chart_probe.py plus gaps, tied extrema and one versus multiple active series.",
+    "status": "verified",
+    "uncertainties": "Hardware anchor not tested. Multi-day reset reachability depends on selected C."
   },
   {
     "id": "fragments-9",
@@ -689,13 +689,13 @@
     "dependencies": [
       "SOURCE"
     ],
-    "verified_behaviour": "Fewer than 20 trip rows exhaust page. Refresh resets pagination.",
-    "evidence": "WORKFLOWS.md 2984c8,298ba0",
-    "ha_equivalent": "Compare production and staged candidates",
-    "implementation_gaps": "Check ordering and duplicate timestamps.",
-    "acceptance": "Resolve listeners and backing state",
-    "status": "partial",
-    "uncertainties": "Check ordering and duplicate timestamps."
+    "verified_behaviour": "Fewer than 20 trip rows exhaust page. Refresh resets pagination. Last start is strict stall cursor. All-type counts use inclusive starts.",
+    "evidence": "WORKFLOWS.md 2984c8,298ba0, STORAGE.md 298d24 298cc4 2984c8 2a66ac 2a6c04",
+    "ha_equivalent": "Staged journey_view.py",
+    "implementation_gaps": "G14-15 preserve tied keys and distinguish filtered totals.",
+    "acceptance": "Check adjacent stalls, boundary crossing and tied IDs in trip_page_probe.py.",
+    "status": "verified",
+    "uncertainties": "Local UI and query path only. Remote response not tested."
   },
   {
     "id": "fragments-17",
@@ -703,13 +703,13 @@
     "dependencies": [
       "SOURCE"
     ],
-    "verified_behaviour": "unit_temp zero displays Celsius, otherwise float times 9/5 plus 32 Fahrenheit.",
-    "evidence": "WORKFLOWS.md 29b5a8,29b7e4,2b0160,2b0128",
-    "ha_equivalent": "Compare production and staged candidates",
-    "implementation_gaps": "Check HA native units and rounding.",
-    "acceptance": "Resolve listeners and backing state",
-    "status": "partial",
-    "uncertainties": "Check HA native units and rounding."
+    "verified_behaviour": "unit_temp zero displays Celsius, otherwise float times 9/5 plus 32 Fahrenheit. Missing -1001 is preserved before conversion. Single active series retains first tied extrema.",
+    "evidence": "WORKFLOWS.md 29b5a8,29b7e4,2b0160,2b0128, STORAGE.md and ALGORITHM_REFERENCE.md 421444 424954 22d2b4 29b5a8 413638 2b0160",
+    "ha_equivalent": "Staged history_view.py",
+    "implementation_gaps": "G14-10 align multi-day slots and inspection.",
+    "acceptance": "Check chart_probe.py plus gaps, tied extrema and one versus multiple active series.",
+    "status": "verified",
+    "uncertainties": "Hardware anchor not tested. Multi-day reset reachability depends on selected C."
   },
   {
     "id": "fragments-18",
@@ -717,13 +717,13 @@
     "dependencies": [
       "SOURCE"
     ],
-    "verified_behaviour": "Location and date popup supply trip time range and address to Lbo1.u.",
-    "evidence": "WORKFLOWS.md 2a6294,2a6c04",
-    "ha_equivalent": "Compare production and staged candidates",
-    "implementation_gaps": "Trace query limits and timezone.",
-    "acceptance": "Resolve listeners and backing state",
-    "status": "partial",
-    "uncertainties": "Trace query limits and timezone."
+    "verified_behaviour": "Location and date popup supply trip time range and address to Lbo1.u. Last start is strict stall cursor. All-type counts use inclusive starts.",
+    "evidence": "WORKFLOWS.md 2a6294,2a6c04, STORAGE.md 298d24 298cc4 2984c8 2a66ac 2a6c04",
+    "ha_equivalent": "Staged journey_view.py",
+    "implementation_gaps": "G14-15 preserve tied keys and distinguish filtered totals.",
+    "acceptance": "Check adjacent stalls, boundary crossing and tied IDs in trip_page_probe.py.",
+    "status": "verified",
+    "uncertainties": "Local UI and query path only. Remote response not tested."
   },
   {
     "id": "fragments-19",
@@ -731,13 +731,13 @@
     "dependencies": [
       "SOURCE"
     ],
-    "verified_behaviour": "Voltage series reads getVolt and uses V.",
-    "evidence": "WORKFLOWS.md 2bcb90,2bcdac",
-    "ha_equivalent": "Compare production and staged candidates",
-    "implementation_gaps": "Check scaling and limits.",
-    "acceptance": "Resolve listeners and backing state",
-    "status": "partial",
-    "uncertainties": "Check scaling and limits."
+    "verified_behaviour": "Voltage series reads getVolt and uses V. Voltage uses clamped piecewise interpolation between five ticks. Single active series retains first tied extrema.",
+    "evidence": "WORKFLOWS.md 2bcb90,2bcdac, STORAGE.md and ALGORITHM_REFERENCE.md 421444 424954 22d2b4 2bcdac 4089e4 4088ac",
+    "ha_equivalent": "Staged history_view.py",
+    "implementation_gaps": "G14-10 align multi-day slots and inspection.",
+    "acceptance": "Check chart_probe.py plus gaps, tied extrema and one versus multiple active series.",
+    "status": "verified",
+    "uncertainties": "Hardware anchor not tested. Multi-day reset reachability depends on selected C."
   },
   {
     "id": "database-0",
@@ -815,13 +815,13 @@
     "dependencies": [
       "SOURCE"
     ],
-    "verified_behaviour": "Replace by MAC and timeline. Day and inclusive range ascending on text timeline. Latest casts to LONG. Month walks calendar days. Upload computes independent daily voltage ≥ cutoff and temperature >100 flags.",
-    "evidence": "STORAGE.md 40ac14 40d104,40d388,40d43c,40d4b0,40d5a8,40d68c,40d710,40d1c0, ALGORITHM_REFERENCE.md 40a554 1c6644 413594 4135bc 2af9a4",
+    "verified_behaviour": "Replace by MAC and timeline. Day and inclusive range ascending on text timeline. Latest casts to LONG. Month walks calendar days. Upload computes independent daily voltage ≥ cutoff and temperature >100 flags. Verified query bounds, allocation and deletion.",
+    "evidence": "STORAGE.md 40ac14 40d104,40d388,40d43c,40d4b0,40d5a8,40d68c,40d710,40d1c0, ALGORITHM_REFERENCE.md 40a554 1c6644 413594 4135bc 2af9a4, STORAGE.md 424954 22d2b4 40d1c0 chart_probe.py",
     "ha_equivalent": "Staged history_view.py",
     "implementation_gaps": "DAY-01 warning polarity differs.",
     "acceptance": "Verify inserts, retention, conflicts and deletion",
     "status": "partial",
-    "uncertainties": "Trace deletion scope and calendar display consumers."
+    "uncertainties": "Resolve retention outside explicit device deletion and restore policy."
   },
   {
     "id": "database-6",
@@ -829,13 +829,13 @@
     "dependencies": [
       "SOURCE"
     ],
-    "verified_behaviour": "Unique MAC and startTime. Page by MAC/type, start ≥ lower and stall strictly below cursor or end, descending start, limit 20. Proximity queries use inclusive ±120000 around start or stall. Non-GPS update omits GPS JSON.",
-    "evidence": "STORAGE.md 40ac14 40f53c,40f78c,40f8d4,40fca4,40e698,40eb00,40f6a4,40e8f4",
-    "ha_equivalent": "Compare production and staged candidates",
+    "verified_behaviour": "Unique MAC and startTime. Page by MAC/type, start ≥ lower and stall strictly below cursor or end, descending start, limit 20. Proximity queries use inclusive ±120000 around start or stall. Non-GPS update omits GPS JSON. Verified cursor, aggregate and deletion paths. Staged reconstruction needs contiguous two-minute pairs and rejects conflicting points.",
+    "evidence": "STORAGE.md 40ac14 40f53c,40f78c,40f8d4,40fca4,40e698,40eb00,40f6a4,40e8f4, STORAGE.md 298cc4 40f410 40e8f4 trip_page_probe.py",
+    "ha_equivalent": "Staged journey_archive.py and journey_view.py",
     "implementation_gaps": "G14-04/07/08/12/15: journey metadata, map and summary",
     "acceptance": "Verify inserts, retention, conflicts and deletion",
     "status": "partial",
-    "uncertainties": "Compare journey_archive.py merges, incomplete trips and pagination."
+    "uncertainties": "Resolve retention outside explicit device deletion and restore policy."
   },
   {
     "id": "database-7",
