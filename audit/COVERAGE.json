@@ -37,6 +37,8 @@
     "activities-3",
     "activities-4",
     "activities-5",
+    "activities-6",
+    "activities-7",
     "activities-9",
     "activities-10",
     "activities-11",
@@ -46,8 +48,6 @@
     "existing_configuration_catalog-6"
   ],
   "partial_tasks": [
-    "activities-6",
-    "activities-7",
     "activities-8",
     "activities-12",
     "activities-13",

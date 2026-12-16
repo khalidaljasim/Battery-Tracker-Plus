@@ -171,13 +171,13 @@
     "dependencies": [
       "SOURCE"
     ],
-    "verified_behaviour": "Single upgrade reads mac and saved version, subscribes to version/connection updates. Requires non-null Lnf with d true before calling e. Destroy clears work, calls cancellation and unregisters. Offer path requires cached version at least 2.2 and active connection. Busy consumes touch.",
-    "evidence": "WORKFLOWS.md, 41e5d8,41e82c,41ed9c,41e7ec, 2ac124 2ac0b4 41eb34 41e56c",
-    "ha_equivalent": "Hardware dependent. No installation requested in tests.",
-    "implementation_gaps": "Hardware dependent. No installation requested in tests.",
+    "verified_behaviour": "Single upgrade reads mac and saved version, subscribes to version/connection updates. Requires non-null Lnf with d true before calling e. Destroy clears work, calls cancellation and unregisters. Offer path requires cached version at least 2.2 and active connection. Busy consumes touch. Single success updates version cache, both terminal callbacks schedule maintenance and release busy state.",
+    "evidence": "WORKFLOWS.md, 41e5d8,41e82c,41ed9c,41e7ec, 2ac124 2ac0b4 41eb34 41e56c, PROTOCOL_SPECIFICATION.md 29d624 29d5bc 18d230 263734",
+    "ha_equivalent": "Hardware dependent, Android slot and back controls inapplicable",
+    "implementation_gaps": "Keep offered versions distinct from device readback. No automated firmware writes.",
     "acceptance": "Trace lifecycle and input validation",
-    "status": "partial",
-    "uncertainties": "Trace posted completion, failure and progress branches for Lnq1."
+    "status": "verified",
+    "uncertainties": "Physical outcomes unverified. Separate vendor API scope remains open."
   },
   {
     "id": "activities-7",
@@ -185,13 +185,13 @@
     "dependencies": [
       "SOURCE"
     ],
-    "verified_behaviour": "Multi-device upgrade populates slots from battery sequence. Matches version and connection events to addresses and selects among four layouts. Unregisters on destroy.",
-    "evidence": "WORKFLOWS.md, 41dbb0,41e028,41dfb8",
-    "ha_equivalent": "Maintain per-device version evidence. Android layout not applicable.",
-    "implementation_gaps": "Maintain per-device version evidence. Android layout not applicable.",
+    "verified_behaviour": "Multi-device upgrade populates slots from battery sequence. Matches version and connection events to addresses and selects among four layouts. Unregisters on destroy. Four slots use sequence minus one, active address set controls back navigation through success and failure.",
+    "evidence": "WORKFLOWS.md, 41dbb0,41e028,41dfb8, PROTOCOL_SPECIFICATION.md 41dbb0 41e1a0 2abd84 264788 264680 2abe8c",
+    "ha_equivalent": "Hardware dependent, Android slot and back controls inapplicable",
+    "implementation_gaps": "Keep offered versions distinct from device readback. No automated firmware writes.",
     "acceptance": "Trace lifecycle and input validation",
-    "status": "partial",
-    "uncertainties": "Verify linked resources and listener paths against the recorded scope"
+    "status": "verified",
+    "uncertainties": "Physical outcomes unverified. Separate vendor API scope remains open."
   },
   {
     "id": "activities-8",
