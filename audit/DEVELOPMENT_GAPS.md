@@ -29,3 +29,5 @@ ID | Requirement | Dependency or constraint
 - G14-18 needs raw plus ordered motion semantics in root. Do not infer physical acceleration from word order.
 - BLE must correlate expected responses across unrelated notifications, failed writes, late frames and session changes. Preserve per-entry isolation and bounded cancellation.
 - Profile defaults match source. Keep unverified hardware write semantics distinct from successful local encoding.
+- Check charge and crank eligibility on both controls and backend. Reject stored energy and 6 V for those test workflows without disabling monitoring. Verify missing/unknown profile behavior.
+- Numeric comparison intentionally avoids case-sensitive mismatch for A–E profiles. Require known device, validated payload and matching saved configuration.

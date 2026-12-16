@@ -45,3 +45,15 @@ Constants 4129dc array payloads 0058,0076,007c,0082,0088,008e,0094,009a directly
 ## Advertisement
 
 Lx4 194118 calls Lyh0.I 230af4, which requires at least nine bytes and 11 FF at offsets 7–8. The caller searches first 11FF in hex and decrypts the next 16 bytes. At 0112–0173 zero-based plaintext bytes 6–7 encode centivolts, 8 power, 9 state, 10 profile, 11–12 cranking centivolts, 13 cranking state. Only a matching BleService.c profile string and positive voltage lead to Lyh0.k. The check is String.equals. Confirm hex letter case for profiles A–E. Do not use the marker for authentication. Staged configuration.raw_profile instead parses bounded AD structures and validates values. Check reconstructed manufacturer bytes and profile context on real devices.
+
+### Case-sensitive advertisement comparison
+
+194118 at 00f3 uses one-argument bytes2HexString. 3debd8 passes true and 3debf4 selects HEX_DIGITS_UPPER. BleService.c 408f8c 0081–00a0 uses lowercase Integer.toHexString without normalization. Therefore equal numeric profiles with low digits a–e fail String.equals at 0165. Preserve numeric comparison in HA as a deliberate correction and verify per-device context separately.
+
+### Upgrade state and cancellation
+
+Lnf.e 1c24c4 stores Ltg0 in q and r, starts phase 1 and submits a 20-byte request via h. Read callback 1c205c clears o before validation, discards null/empty values, checks FEE1 and matching address, branches on Ltg0.f. Phase 1 requires length 20 for the information object, otherwise passes null to b. Ltg0.b 22c3b4 checks regular file, hex or HEX suffix, size and record syntax. At 054a transitions to 2 before the next request. Phase 2 starts Lw1 tag 13. At 18c34c 0104–01e6 program and verify loops check cancellation, compare returned write length to requested size, report progress and set phase 3. Ltg0.a 22c388 reports cancellation when g is set. Lnf.a 1c1f3c sets g, clears q, disposes p and drops r.
+
+In phase 3 a nonzero first byte goes to failure callback. Zero submits the final frame at 00b7 and proceeds to success without checking the returned byte count. The app then attempts to delete the local regular file. This cannot certify installed firmware. Do not reproduce unchecked success or deletion in HA. File normalization and verification details still require review.
+
+The three manual charge steps in WORKFLOWS.md rows 9–11 use an immediate Rx tick then one per second, taking seven. 1c2734 computes 6 minus tick. At zero 293394 uses tags 0/1/2 to advance or finish without an intermediate acknowledgement prerequisite. UI progression is insufficient evidence of a successful device test.

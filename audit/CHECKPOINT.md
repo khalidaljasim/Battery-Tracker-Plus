@@ -1,5 +1,5 @@
-# Resume BLE events and transport dependencies
+# Resume onboarding and storage
 
 Private source is in /workspace/recovery/files, disposable calendar candidate in /workspace/recovery/stage. If absent, restore the verified archive outside Git using MASTER_AUDIT.md. Do not regenerate structural inventories. Targeted disassembly files in /workspace/recovery use code-item hex names. If needed, decode only selected owners from methods.tsv. Retain switch cases and use raw DEX to check ambiguous operands.
 
-Run python audit/next_task.py. BLE entry, scan scheduler, foreground fallback, receiver, advertising, connection and events 6/16/35 reviewed. Next trace BleService.onMsgEvent 40967c events 7,10,32,39,41,47,29,30,43,44 and map effects to 40a1b8 through 40a9c0. Resolve Lyh0 suppression removal, profile string case and exceptional teardown. Continue TX at 1c205c, 18c34c, 22c388 and 22c3b4. Compare recovered staged calendar patch before closing any gaps. HIST is verified for the plain branch only. Development remains gated, with three failing synthetic history comparisons. No deployment or hardware tests.
+Run python audit/next_task.py. Continue activities-2 with 419a8c result paths, AddBattery duplicates and checkMac callbacks. Then follow 4180d0 firmware visibility and 41279c curve updates. Inspect charge and crank persistence independently of timer success. See WORKFLOWS.md for direct entry points already reviewed. Development remains gated. History and alert probes show three and two discrepancies respectively. No deployment or hardware tests.

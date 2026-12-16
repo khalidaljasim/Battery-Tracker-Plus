@@ -63,3 +63,9 @@ other | other | 6 | 7
 BatteryInfo.getDefaultList 4120bc starts float arrays at 0015 (default), 0069 (24 V), 00bd (6 V). All 33 constants match staged apk_parity.py at float32 precision. These are profile inputs. No health formula or applied device configuration follows from them.
 
 BatteryInfo.getList 4122f0 uses getDefaultList for empty or literal [] socVoltages and Gson otherwise. Lyh0.k 231b5c reads abnormal_notify_switch, daily_notify_switch and power_alarm_switch with true fallback. These are call-site fallbacks. HA opt-in defaults intentionally differ. See ALGORITHM_REFERENCE for threshold storage and interval logic.
+
+## Resource and preference evidence
+
+The compiled IntervalTime and NotifyIntervalTimes arrays (7f030001/2) both contain 1, 3, 6, 9, 12, 24 hours. Index 3 means nine hours. Keep the two selectors distinct. The alarm duration grid and clock wheels below have different units. See WORKFLOWS.md fragments 1, 2 and 7 for initial values and validation.
+
+The three language arrays (7f030009/a/b) align at 19 entries across observed configurations. Codes are sys, en, es, fr, de, ru, it, ar, pl, fi, pt, nb, cs, ko, ja, vi, zh-cn, zh-hk, zh-tw. Lqe0.o 223b6c uses simplified Chinese, zh-Hant-HK and traditional Chinese respectively for the final three codes. System and unsupported selections fall through to system resources at 00f9. HA uses its own locale selection.

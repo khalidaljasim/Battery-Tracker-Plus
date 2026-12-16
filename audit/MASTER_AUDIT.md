@@ -32,3 +32,22 @@ Event 6 (40967c 036a–0455) distinguishes 100 and −1. Lrx.c 1f784c counts non
 Lx4.onScanResult 194118 002a–0094 optionally posts event 40, checks CONNECT permission on API 31+, resets observed address list/time at first result of a window, deduplicates list entries, checks BatteryInfoDao.isExist. A known device can still reach b at 017c–018b if present in Lrx.c even when manufacturer data is absent. An empty decrypted string takes an earlier exit. 19401c failure optionally posts event 40. No evidence here of immediate retry on each failure.
 
 Lx7.onReceive 19bd6c 0047–00e0 gates network work on connectivity and nonempty user_ssid. Provider change posts event 25. Adapter state 12 cancels notification 102, calls f and posts 14. State 10 posts notification 102 only with zero started activities, calls g and posts 15. Other adapter states skip those actions. HA should use adapter availability and avoid unsolicited notifications.
+
+## BleService event dispatcher
+
+40967c 0004–003a checks numeric types. In addition to 6,16,35 above, the observed transitions are as follows.
+
+Event | PC | Effect
+---|---|---
+7 | 030f | Non-null VersionBean and version at least float32 2.2 enter upgrade query using MAC, flag, version and product type. This does not authorize installing firmware.
+10 | 02f1 | RealTimeBean only. Calls Lyh0.k with power and status, both crank fields −1.
+29 | 0205 | Checks connectivity before vendor checkLog. Do not send logs in HA.
+30 | 007f | Reads BatteryInfo, resets coordinates, submits Lo7 case 11 and checks d-ready connection. Clears history trigger p and builds profile. Short mode calls Lrx.g, extended mode starts Lqa. Separate from auto profile path.
+32 | 02b1 | Single mode with exactly one connected calls g. Other single counts call f, as does multi mode.
+39 | 0271 | Boolean data controls b for reporting scan events.
+41 | 024b | Window younger than 120000 ms posts observed address list JSON as event 42. Otherwise calls f.
+43 | 005f | Nonempty string posts Lo7 case 10 after 200 ms. At 19a258 00aa transforms via Llv1.h then invokes b.
+44 | 003c | If GPS selection predicate d and any connected device, calls Lqd0.k. If d false calls T. No connected device with d true returns.
+47 | 0236 | Direct string argument to b.
+
+At disconnect 03fd–0427 the device is removed from Lyh0.b and both power alarm times set to current time. The service upload helpers 40a1b8, 40a360, 40a554, 40a800 and 40a9c0 call uploadCharge, uploadCrank, uploadHistory, uploadSync and uploadTrip respectively. Keep these separate from event 29. Offline persistence and upload success must not be conflated.

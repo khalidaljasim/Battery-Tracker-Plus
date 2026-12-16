@@ -17,3 +17,11 @@ Lyh0.k 231b5c receives per-device state from Lx4 194118 or Lbg.c 1c4080 00c0–0
 - 0022–00c0 abnormal notifications default on. Require crank status 2 and **6 through 18 V inclusive**. Branches 0044 if-ltz and 004a if-gtz admit equality. Elapsed time must strictly exceed configured hours times 3600000. Stores timestamp before notification.
 - 00c9–01c6 power defaults on, requires SOC above −1 and address absent from suppression set. Thresholds are float32 0.6 and 0.8 times 100 by default. Lower or equal selects first, otherwise lower or equal to second selects second. Prior age must exceed 300000 ms. A suppressed first branch does not fall through to second. Firing adds address to the set and cancels daily notification for that address. Resolve removal and persistence paths before implementing rearm.
 - 01cd–02ec daily defaults on and checks nonnegative SOC and suppression set again. Daily and abnormal use distinct resource arrays with default index 3. Interval comparison is strict. Daily handles status 1, 0 and 2 separately. Unknown status bypasses emission.
+
+Suppression reset confirmed at 40967c 03fd–0427. Removing the device from the set on disconnect also restarts both cooldowns, even without a threshold recovery. Event 10 passes live fields and invalid crank sentinels. Event-triggered power updates and advertisement-triggered alerts share this state.
+
+## Multi-device voltage indicator
+
+Lve 1bd660 calls Llv1.b 2af9a4 at 03c1, 07dd, 0bf9 and 1015. Inputs include voltage, whether type equals 1, voltage enum and least SOC voltage. Positive custom cutoff wins. For 6/12/24 V (Lkv1 2af784) the type 1 thresholds are 6.1/12.3/24.6 and others 6.5/13.05/26.1 V. All falls back to 13.05. The comparison accepts equality. 408620 handles All, 6, 12 and 24 with All fallback. The staged advanced_toolkit/history_view.py has matching historical defaults without this override. This indicator alone cannot establish health or a complete SOC calculation.
+
+BatteryInfo 411ee8 reads stored SOC. 4123fc invalidates the curve on a voltage change from a non-null value. 412504 maps empty input to −1, otherwise parses a list and calls Lb70.k(1,list) 210d70 to select its last element. No explicit empty-list guard at this call. Check serialized [] separately from an empty string.

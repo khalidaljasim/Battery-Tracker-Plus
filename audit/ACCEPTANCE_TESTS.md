@@ -15,3 +15,11 @@ From repo root let SOURCE be the extracted private directory and STAGE a disposa
 - python audit/history_probe.py "$STAGE" exits 1 as expected until the audit gate permits fixes. Two of five match. Nonzero records encoding 0 and 299 should be excluded. 300 and 301 pass. Mixed 301/299/302 must yield 301 and 302 at offsets 0 and 120 seconds before anchor. Current code inserts all three at 0,120,240.
 
 Outstanding lifecycle tests must simulate no adapter, two independent devices, missed callbacks, disconnect during discovery, failed subscription, timeout, cancellation, entry reload and removal. Assert no pending timers after unload and no cross-entry data. Test deduplication, raw preservation, DST boundaries and configuration migration with existing entity identifiers. Physical validation remains separate.
+
+- python audit/alert_probe.py "$STAGE" compared 36 synthetic combinations. Exactly two mismatches at 6 and 18 V, status 2 and 32401 seconds elapsed. At 32400 seconds both implementations suppress the alert.
+
+Pending synthetic cases for fragment controls
+- Simulate ticks 0–6 per step with no reply, late reply and disposal. Assert one matching command per accepted action and no fabricated result from timer completion.
+- Exercise every voltage cutoff immediately below, at and above equality with and without positive last curve point. Include All, empty string, serialized empty list and voltage change.
+- Verify 721/2161/3601 axis positions separately from stored sample counts. Check Celsius 0 and −40 against Fahrenheit 32 and −40.
+- Exercise zero span, negative gap, gap equal to span and default 60/80 percent. Isolate preferences across two synthetic devices.

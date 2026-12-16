@@ -45,13 +45,13 @@
     "dependencies": [
       "INIT"
     ],
-    "verified_behaviour": "Guarded timer, pending deduplication, eight-second watchdog and connection count limits.",
+    "verified_behaviour": "Service entry and teardown, adapter receiver, all 14 dispatcher cases and watchdogs mapped.",
     "evidence": "MASTER_AUDIT.md 409370,408ec4,409198,40967c,40946c",
     "ha_equivalent": "bm7_connect.py",
     "implementation_gaps": "Lifecycle and cancellation tests needed",
     "acceptance": "Map start, bind, reconnect, timeout and teardown",
-    "status": "partial",
-    "uncertainties": "Resolve scan callbacks, receiver, foreground exceptions and remaining event cases"
+    "status": "verified",
+    "uncertainties": "Physical timings pending. Secondary consumers tracked separately."
   },
   {
     "id": "TX",
@@ -64,8 +64,8 @@
     "ha_equivalent": "bm7_connect.py",
     "implementation_gaps": "Correlate expected replies and isolate sessions",
     "acceptance": "Map writes, acknowledgments, retries and terminal states",
-    "status": "partial",
-    "uncertainties": "Trace upgrade phase callbacks and caller failure handling"
+    "status": "verified",
+    "uncertainties": "Ordinary command transitions verified. Upgrade-specific branches remain in activities-6 and activities-7."
   },
   {
     "id": "HIST",
@@ -87,13 +87,13 @@
     "dependencies": [
       "SOURCE"
     ],
-    "verified_behaviour": null,
-    "evidence": "experimental/beta14_audit/workflow_register.json#/activities/0",
-    "ha_equivalent": "Compare production and staged candidates",
-    "implementation_gaps": "HA adaptation; Bluetooth reliability excluded",
+    "verified_behaviour": "Binds five illustrated help items. Question opens localized help through WebActivity.p, service click records ServiceLine analytics.",
+    "evidence": "WORKFLOWS.md, 419f0c,419ffc,41a1a0, 1c7888 and layout activity_ble_tips",
+    "ha_equivalent": "Android UI not applicable. Retain user-facing connectivity help in documentation without analytics.",
+    "implementation_gaps": "Android UI not applicable. Retain user-facing connectivity help in documentation without analytics.",
     "acceptance": "Trace lifecycle and input validation",
-    "status": "pending",
-    "uncertainties": "Pending direct DEX review of reachable branches and HA reconciliation"
+    "status": "verified",
+    "uncertainties": "No open Android control question within this scope"
   },
   {
     "id": "activities-1",
@@ -101,13 +101,13 @@
     "dependencies": [
       "SOURCE"
     ],
-    "verified_behaviour": null,
-    "evidence": "experimental/beta14_audit/workflow_register.json#/activities/1",
-    "ha_equivalent": "Compare production and staged candidates",
-    "implementation_gaps": "G05; localization incomplete",
+    "verified_behaviour": "Reads language labels, codes and descriptions. Current selection is a no-op. Otherwise clears previous selection, marks new one, persists language_code, applies Lqe0.O, updates notification and reopens Main after finishing activities.",
+    "evidence": "WORKFLOWS.md, 41cbfc and 190f08 0043–00b8, 223b6c and CONFIGURATION_REFERENCE.md",
+    "ha_equivalent": "HA owns language selection. Coverage of translations remains separate.",
+    "implementation_gaps": "HA owns language selection. Coverage of translations remains separate.",
     "acceptance": "Trace lifecycle and input validation",
-    "status": "pending",
-    "uncertainties": "Pending direct DEX review of reachable branches and HA reconciliation"
+    "status": "verified",
+    "uncertainties": "No open Android control question within this scope"
   },
   {
     "id": "activities-2",
@@ -115,13 +115,13 @@
     "dependencies": [
       "SOURCE"
     ],
-    "verified_behaviour": null,
-    "evidence": "experimental/beta14_audit/workflow_register.json#/activities/2",
-    "ha_equivalent": "Compare production and staged candidates",
-    "implementation_gaps": "D01/D13; vendor authenticity boundary",
+    "verified_behaviour": "Scanner requests camera permission. Request 111 type 1 uppercases text and bounds cursor to 12. Manual entry trims, uppercases, requires length 12, formats with Llv1.h 2afff4, matches six colon-separated hex octets, rejects DAO duplicate before checkMac. Resume/pause post 39 true/false. Refresh checks 6000 ms, adapter, location and scan permissions then posts 41.",
+    "evidence": "WORKFLOWS.md, 41986c,4197b4,419b9c,419bd4,419c78",
+    "ha_equivalent": "Partial. config_flow.py 296–320 and 353–388 uses discovered address, case-folded name matching and unique ID rejection. No vendor validation claim.",
+    "implementation_gaps": "Partial. config_flow.py 296–320 and 353–388 uses discovered address, case-folded name matching and unique ID rejection. No vendor validation claim.",
     "acceptance": "Trace lifecycle and input validation",
-    "status": "pending",
-    "uncertainties": "Pending direct DEX review of reachable branches and HA reconciliation"
+    "status": "partial",
+    "uncertainties": "Cross-check linked discovery and duplicate handling with AddBattery"
   },
   {
     "id": "activities-3",
@@ -129,13 +129,13 @@
     "dependencies": [
       "SOURCE"
     ],
-    "verified_behaviour": null,
-    "evidence": "experimental/beta14_audit/workflow_register.json#/activities/3",
-    "ha_equivalent": "Compare production and staged candidates",
-    "implementation_gaps": "D03–D09; saved versus observed context",
+    "verified_behaviour": "Loads serialized info. New flag and saved scene and voltage affect selection, with 6,12,24 represented separately.",
+    "evidence": "WORKFLOWS.md, 4174e8 0000–00bb,01db–02ef",
+    "ha_equivalent": "Check saved selection on edit versus new entry and unsupported combination fallback.",
+    "implementation_gaps": "Check saved selection on edit versus new entry and unsupported combination fallback.",
     "acceptance": "Trace lifecycle and input validation",
-    "status": "pending",
-    "uncertainties": "Pending direct DEX review of reachable branches and HA reconciliation"
+    "status": "partial",
+    "uncertainties": "Verify linked resources and listener paths against the recorded scope"
   },
   {
     "id": "activities-4",
@@ -143,13 +143,13 @@
     "dependencies": [
       "SOURCE"
     ],
-    "verified_behaviour": null,
-    "evidence": "experimental/beta14_audit/workflow_register.json#/activities/4",
-    "ha_equivalent": "Compare production and staged candidates",
-    "implementation_gaps": "D03–D09; guarded writes, full readback unproven",
+    "verified_behaviour": "Selector q changes visibility and selection for chemistry and custom modes. Next writes type, lead type, SOC type and serialized custom table into BatteryInfo. New device opens AddBattery. Editing returns info via result and finishes.",
+    "evidence": "WORKFLOWS.md, 418a4c 0014–0114,418f18,417e60",
+    "ha_equivalent": "Stage has profile encoding. Validate edit persistence and reset before migration.",
+    "implementation_gaps": "Stage has profile encoding. Validate edit persistence and reset before migration.",
     "acceptance": "Trace lifecycle and input validation",
-    "status": "pending",
-    "uncertainties": "Pending direct DEX review of reachable branches and HA reconciliation"
+    "status": "partial",
+    "uncertainties": "Verify linked resources and listener paths against the recorded scope"
   },
   {
     "id": "activities-5",
@@ -157,13 +157,13 @@
     "dependencies": [
       "SOURCE"
     ],
-    "verified_behaviour": null,
-    "evidence": "experimental/beta14_audit/workflow_register.json#/activities/5",
-    "ha_equivalent": "Compare production and staged candidates",
-    "implementation_gaps": "G14-09; four sheets, monthly queries",
+    "verified_behaviour": "Initializes day 1 at hour/minute/second zero, preselects sequence 1, disables export when no devices. Export iterates checked addresses and dispatches IO observable with main-thread results. Dismisses showing dialog on destruction.",
+    "evidence": "WORKFLOWS.md, 41ce34,41cff8,41d164",
+    "ha_equivalent": "Stage needs per-device selection, calendar boundaries, cancellation and export schema verification.",
+    "implementation_gaps": "Stage needs per-device selection, calendar boundaries, cancellation and export schema verification.",
     "acceptance": "Trace lifecycle and input validation",
-    "status": "pending",
-    "uncertainties": "Pending direct DEX review of reachable branches and HA reconciliation"
+    "status": "partial",
+    "uncertainties": "Verify linked resources and listener paths against the recorded scope"
   },
   {
     "id": "activities-6",
@@ -171,13 +171,13 @@
     "dependencies": [
       "SOURCE"
     ],
-    "verified_behaviour": null,
-    "evidence": "experimental/beta14_audit/workflow_register.json#/activities/6",
-    "ha_equivalent": "Compare production and staged candidates",
-    "implementation_gaps": "U06; unsupported live update until vendor evidence",
+    "verified_behaviour": "Single upgrade reads mac and saved version, subscribes to version/connection updates. Requires non-null Lnf with d true before calling e. Destroy clears work, calls cancellation and unregisters.",
+    "evidence": "WORKFLOWS.md, 41e5d8,41e82c,41ed9c,41e7ec",
+    "ha_equivalent": "Hardware dependent. No installation requested in tests.",
+    "implementation_gaps": "Hardware dependent. No installation requested in tests.",
     "acceptance": "Trace lifecycle and input validation",
-    "status": "pending",
-    "uncertainties": "Pending direct DEX review of reachable branches and HA reconciliation"
+    "status": "partial",
+    "uncertainties": "Trace file normalization and phase response validation at 22c3b4 and 18c34c. Physical verification separate."
   },
   {
     "id": "activities-7",
@@ -185,13 +185,13 @@
     "dependencies": [
       "SOURCE"
     ],
-    "verified_behaviour": null,
-    "evidence": "experimental/beta14_audit/workflow_register.json#/activities/7",
-    "ha_equivalent": "Compare production and staged candidates",
-    "implementation_gaps": "U06; unsupported live update until vendor evidence",
+    "verified_behaviour": "Multi-device upgrade populates slots from battery sequence. Matches version and connection events to addresses and selects among four layouts. Unregisters on destroy.",
+    "evidence": "WORKFLOWS.md, 41dbb0,41e028,41dfb8",
+    "ha_equivalent": "Maintain per-device version evidence. Android layout not applicable.",
+    "implementation_gaps": "Maintain per-device version evidence. Android layout not applicable.",
     "acceptance": "Trace lifecycle and input validation",
-    "status": "pending",
-    "uncertainties": "Pending direct DEX review of reachable branches and HA reconciliation"
+    "status": "partial",
+    "uncertainties": "Verify linked resources and listener paths against the recorded scope"
   },
   {
     "id": "activities-8",
@@ -199,13 +199,13 @@
     "dependencies": [
       "SOURCE"
     ],
-    "verified_behaviour": null,
-    "evidence": "experimental/beta14_audit/workflow_register.json#/activities/8",
-    "ha_equivalent": "Compare production and staged candidates",
-    "implementation_gaps": "G14-17; local support adaptation",
+    "verified_behaviour": "Submission checks trimmed content and email, handles categories and diagnosis prompt. Result handler takes images. Scan callback checks CONNECT, deduplicates devices and collects name/address/RSSI. Teardown removes callbacks and checks SCAN before stopping.",
+    "evidence": "WORKFLOWS.md, 41c7a4,41c768,41cad4,41ca58",
+    "ha_equivalent": "Vendor feedback not applicable by default. Only user-requested redacted diagnostics.",
+    "implementation_gaps": "Vendor feedback not applicable by default. Only user-requested redacted diagnostics.",
     "acceptance": "Trace lifecycle and input validation",
-    "status": "pending",
-    "uncertainties": "Pending direct DEX review of reachable branches and HA reconciliation"
+    "status": "partial",
+    "uncertainties": "Verify linked resources and listener paths against the recorded scope"
   },
   {
     "id": "activities-9",
@@ -213,13 +213,13 @@
     "dependencies": [
       "SOURCE"
     ],
-    "verified_behaviour": null,
-    "evidence": "experimental/beta14_audit/workflow_register.json#/activities/9",
-    "ha_equivalent": "Compare production and staged candidates",
-    "implementation_gaps": "G14-13; help text is not the daily-warning predicate",
+    "verified_behaviour": "History help binds his_des and white background. Below 600 dp requests orientation 0, otherwise −1.",
+    "evidence": "WORKFLOWS.md, 41b0e8,41b174,41b1cc",
+    "ha_equivalent": "Android display policy not applicable.",
+    "implementation_gaps": "Android display policy not applicable.",
     "acceptance": "Trace lifecycle and input validation",
-    "status": "pending",
-    "uncertainties": "Pending direct DEX review of reachable branches and HA reconciliation"
+    "status": "verified",
+    "uncertainties": "Activity behavior only. Linked controls and resources tracked separately."
   },
   {
     "id": "activities-10",
@@ -227,13 +227,13 @@
     "dependencies": [
       "SOURCE"
     ],
-    "verified_behaviour": null,
-    "evidence": "experimental/beta14_audit/workflow_register.json#/activities/10",
-    "ha_equivalent": "Compare production and staged candidates",
-    "implementation_gaps": "G14-03; candidate assessments, vehicle-specific cautions",
+    "verified_behaviour": "Inflates activity_charge_des and sets charge test title. No command in either method.",
+    "evidence": "WORKFLOWS.md, 41a808,41a86c",
+    "ha_equivalent": "Android help shell not applicable. Evaluate instructions separately from test actions.",
+    "implementation_gaps": "Android help shell not applicable. Evaluate instructions separately from test actions.",
     "acceptance": "Trace lifecycle and input validation",
-    "status": "pending",
-    "uncertainties": "Pending direct DEX review of reachable branches and HA reconciliation"
+    "status": "verified",
+    "uncertainties": "Activity behavior only. Linked controls and resources tracked separately."
   },
   {
     "id": "activities-11",
@@ -241,13 +241,13 @@
     "dependencies": [
       "SOURCE"
     ],
-    "verified_behaviour": null,
-    "evidence": "experimental/beta14_audit/workflow_register.json#/activities/11",
-    "ha_equivalent": "Compare production and staged candidates",
-    "implementation_gaps": "G14-03; candidate assessments",
+    "verified_behaviour": "Binds activity_crank_des and cranking test title. No acquisition in these methods.",
+    "evidence": "WORKFLOWS.md, 41ae98,41af28",
+    "ha_equivalent": "Android help shell not applicable.",
+    "implementation_gaps": "Android help shell not applicable.",
     "acceptance": "Trace lifecycle and input validation",
-    "status": "pending",
-    "uncertainties": "Pending direct DEX review of reachable branches and HA reconciliation"
+    "status": "verified",
+    "uncertainties": "Activity behavior only. Linked controls and resources tracked separately."
   },
   {
     "id": "activities-12",
@@ -255,13 +255,13 @@
     "dependencies": [
       "SOURCE"
     ],
-    "verified_behaviour": null,
-    "evidence": "experimental/beta14_audit/workflow_register.json#/activities/12",
-    "ha_equivalent": "Compare production and staged candidates",
-    "implementation_gaps": "HA documentation and consent; vendor cloud excluded",
+    "verified_behaviour": "Starts with title and URL extras, loads URL, installs client callbacks and enables JavaScript and DOM storage. New intent reruns l. Removes views and destroys WebView at teardown.",
+    "evidence": "WORKFLOWS.md, 41fc10,41fa68,41fb88,41fbf0,41fbb4",
+    "ha_equivalent": "Android WebView not applicable. No embedded browser needed.",
+    "implementation_gaps": "Android WebView not applicable. No embedded browser needed.",
     "acceptance": "Trace lifecycle and input validation",
-    "status": "pending",
-    "uncertainties": "Pending direct DEX review of reachable branches and HA reconciliation"
+    "status": "partial",
+    "uncertainties": "Verify linked resources and listener paths against the recorded scope"
   },
   {
     "id": "activities-13",
@@ -269,13 +269,13 @@
     "dependencies": [
       "SOURCE"
     ],
-    "verified_behaviour": null,
-    "evidence": "experimental/beta14_audit/workflow_register.json#/activities/13",
-    "ha_equivalent": "Compare production and staged candidates",
-    "implementation_gaps": "G01/G03/G04/T06; explicit MPG convention",
+    "verified_behaviour": "Reads four integer preferences defaulting to zero. Writes distance km/miles, temperature C/F and consumption per 100/MPG as 0/1. Currency choices 0–13, then event 23.",
+    "evidence": "WORKFLOWS.md, 41d440,41d7e8",
+    "ha_equivalent": "HA units need explicit conversions. Preserve travel preferences separately from raw battery measurements.",
+    "implementation_gaps": "HA units need explicit conversions. Preserve travel preferences separately from raw battery measurements.",
     "acceptance": "Trace lifecycle and input validation",
-    "status": "pending",
-    "uncertainties": "Pending direct DEX review of reachable branches and HA reconciliation"
+    "status": "partial",
+    "uncertainties": "Verify linked resources and listener paths against the recorded scope"
   },
   {
     "id": "activities-14",
@@ -283,13 +283,13 @@
     "dependencies": [
       "SOURCE"
     ],
-    "verified_behaviour": null,
-    "evidence": "experimental/beta14_audit/workflow_register.json#/activities/14",
-    "ha_equivalent": "Compare production and staged candidates",
-    "implementation_gaps": "Live monitoring and TG2 configuration",
+    "verified_behaviour": "Passes serialized info and isDetail true into Lre.",
+    "evidence": "WORKFLOWS.md, 419e80",
+    "ha_equivalent": "Trace fragment separately. Device detail uses an HA entry.",
+    "implementation_gaps": "Trace fragment separately. Device detail uses an HA entry.",
     "acceptance": "Trace lifecycle and input validation",
-    "status": "pending",
-    "uncertainties": "Pending direct DEX review of reachable branches and HA reconciliation"
+    "status": "partial",
+    "uncertainties": "Verify linked resources and listener paths against the recorded scope"
   },
   {
     "id": "activities-15",
@@ -297,13 +297,13 @@
     "dependencies": [
       "SOURCE"
     ],
-    "verified_behaviour": null,
-    "evidence": "experimental/beta14_audit/workflow_register.json#/activities/15",
-    "ha_equivalent": "Compare production and staged candidates",
-    "implementation_gaps": "G14-12; source-attributed location",
+    "verified_behaviour": "Passes info and lat/lng doubles defaulting to zero to Lug1.",
+    "evidence": "WORKFLOWS.md, 41b3c0",
+    "ha_equivalent": "Do not interpret missing coordinates as an actual location.",
+    "implementation_gaps": "Do not interpret missing coordinates as an actual location.",
     "acceptance": "Trace lifecycle and input validation",
-    "status": "pending",
-    "uncertainties": "Pending direct DEX review of reachable branches and HA reconciliation"
+    "status": "partial",
+    "uncertainties": "Verify linked resources and listener paths against the recorded scope"
   },
   {
     "id": "activities-16",
@@ -311,13 +311,13 @@
     "dependencies": [
       "SOURCE"
     ],
-    "verified_behaviour": null,
-    "evidence": "experimental/beta14_audit/workflow_register.json#/activities/16",
-    "ha_equivalent": "Compare production and staged candidates",
-    "implementation_gaps": "G14-04/08/12/15; no inferred GPS",
+    "verified_behaviour": "Parses nonempty parking and toll floats, uses zero for blanks. Stores remarks and formats total including fuel to one decimal. Requires a classification, stores type 0/1/2, handles purpose, replaces local trip and prepares upload.",
+    "evidence": "WORKFLOWS.md, 41f544",
+    "ha_equivalent": "Local edits and classification need validation. Do not upload location.",
+    "implementation_gaps": "Local edits and classification need validation. Do not upload location.",
     "acceptance": "Trace lifecycle and input validation",
-    "status": "pending",
-    "uncertainties": "Pending direct DEX review of reachable branches and HA reconciliation"
+    "status": "partial",
+    "uncertainties": "Verify linked resources and listener paths against the recorded scope"
   },
   {
     "id": "activities-17",
@@ -325,13 +325,13 @@
     "dependencies": [
       "SOURCE"
     ],
-    "verified_behaviour": null,
-    "evidence": "experimental/beta14_audit/workflow_register.json#/activities/17",
-    "ha_equivalent": "Compare production and staged candidates",
-    "implementation_gaps": "G14-06/10/13/14",
+    "verified_behaviour": "Initializes chart with extrema enabled and supplies BatteryInfo on start. Orientation policy uses 600 dp break like history help.",
+    "evidence": "WORKFLOWS.md, 41afdc,41b07c,41b0ac",
+    "ha_equivalent": "Preserve extrema and selected-device separation. Android orientation not applicable.",
+    "implementation_gaps": "Preserve extrema and selected-device separation. Android orientation not applicable.",
     "acceptance": "Trace lifecycle and input validation",
-    "status": "pending",
-    "uncertainties": "Pending direct DEX review of reachable branches and HA reconciliation"
+    "status": "partial",
+    "uncertainties": "Verify linked resources and listener paths against the recorded scope"
   },
   {
     "id": "activities-18",
@@ -339,13 +339,13 @@
     "dependencies": [
       "SOURCE"
     ],
-    "verified_behaviour": null,
-    "evidence": "experimental/beta14_audit/workflow_register.json#/activities/18",
-    "ha_equivalent": "Compare production and staged candidates",
-    "implementation_gaps": "G14-03; distinct idle/high-speed/ripple workflow",
+    "verified_behaviour": "Three pages, offscreen limit 3, user swiping disabled, reads mac extra.",
+    "evidence": "WORKFLOWS.md, 41b2a4",
+    "ha_equivalent": "Sequence belongs to test controls rather than a pager.",
+    "implementation_gaps": "Sequence belongs to test controls rather than a pager.",
     "acceptance": "Trace lifecycle and input validation",
-    "status": "pending",
-    "uncertainties": "Pending direct DEX review of reachable branches and HA reconciliation"
+    "status": "partial",
+    "uncertainties": "Verify linked resources and listener paths against the recorded scope"
   },
   {
     "id": "activities-19",
@@ -353,13 +353,13 @@
     "dependencies": [
       "SOURCE"
     ],
-    "verified_behaviour": null,
-    "evidence": "experimental/beta14_audit/workflow_register.json#/activities/19",
-    "ha_equivalent": "Compare production and staged candidates",
-    "implementation_gaps": "G14-01/02/03",
+    "verified_behaviour": "Both device lists skip parsed StoredEnergy and nominal string 6. Event 6 sets selected status for matching MAC when data equals 100. Popup selection via 41a5c0/41ac4c, event unregister via 41a770/41ae00.",
+    "evidence": "WORKFLOWS.md, 41a378,41a9f4 0029–0043 and 41a798,41ae28",
+    "ha_equivalent": "Enforce test eligibility independently of telemetry support. Check direct service calls as well as UI.",
+    "implementation_gaps": "Enforce test eligibility independently of telemetry support. Check direct service calls as well as UI.",
     "acceptance": "Trace lifecycle and input validation",
-    "status": "pending",
-    "uncertainties": "Pending direct DEX review of reachable branches and HA reconciliation"
+    "status": "partial",
+    "uncertainties": "Verify linked resources and listener paths against the recorded scope"
   },
   {
     "id": "activities-20",
@@ -367,13 +367,13 @@
     "dependencies": [
       "SOURCE"
     ],
-    "verified_behaviour": null,
-    "evidence": "experimental/beta14_audit/workflow_register.json#/activities/20",
-    "ha_equivalent": "Compare production and staged candidates",
-    "implementation_gaps": "G14-01/02/03",
+    "verified_behaviour": "Both device lists skip parsed StoredEnergy and nominal string 6. Event 6 sets selected status for matching MAC when data equals 100. Popup selection via 41a5c0/41ac4c, event unregister via 41a770/41ae00.",
+    "evidence": "WORKFLOWS.md, 41a378,41a9f4 0029–0043 and 41a798,41ae28",
+    "ha_equivalent": "Enforce test eligibility independently of telemetry support. Check direct service calls as well as UI.",
+    "implementation_gaps": "Enforce test eligibility independently of telemetry support. Check direct service calls as well as UI.",
     "acceptance": "Trace lifecycle and input validation",
-    "status": "pending",
-    "uncertainties": "Pending direct DEX review of reachable branches and HA reconciliation"
+    "status": "partial",
+    "uncertainties": "Verify linked resources and listener paths against the recorded scope"
   },
   {
     "id": "activities-21",
@@ -381,13 +381,13 @@
     "dependencies": [
       "SOURCE"
     ],
-    "verified_behaviour": null,
-    "evidence": "experimental/beta14_audit/workflow_register.json#/activities/21",
-    "ha_equivalent": "Compare production and staged candidates",
-    "implementation_gaps": "G14-17; local diagnostics/docs, no vendor submission",
+    "verified_behaviour": "Opens privacy, terms, questions or feedback. Three uptime slots and a 1000 ms comparison on copyright expose crash/log file chooser.",
+    "evidence": "WORKFLOWS.md, 41c158,41c248",
+    "ha_equivalent": "Android-specific links and logs not applicable. Keep support output redacted.",
+    "implementation_gaps": "Android-specific links and logs not applicable. Keep support output redacted.",
     "acceptance": "Trace lifecycle and input validation",
-    "status": "pending",
-    "uncertainties": "Pending direct DEX review of reachable branches and HA reconciliation"
+    "status": "partial",
+    "uncertainties": "Verify linked resources and listener paths against the recorded scope"
   },
   {
     "id": "activities-22",
@@ -395,13 +395,13 @@
     "dependencies": [
       "SOURCE"
     ],
-    "verified_behaviour": null,
-    "evidence": "experimental/beta14_audit/workflow_register.json#/activities/22",
-    "ha_equivalent": "Compare production and staged candidates",
-    "implementation_gaps": "D01; HA discovery alternative",
+    "verified_behaviour": "Enables beep and vibration. Uses first scan display value, rejects empty input, requires twelve hexadecimal characters by full Matcher.matches. Stops analysis and returns type 1 and original string via result −1.",
+    "evidence": "WORKFLOWS.md, 4161bc,4161ec,416258 and classes2.dex 8cab8",
+    "ha_equivalent": "Camera not applicable. Test local identity normalization separately.",
+    "implementation_gaps": "Camera not applicable. Test local identity normalization separately.",
     "acceptance": "Trace lifecycle and input validation",
-    "status": "pending",
-    "uncertainties": "Pending direct DEX review of reachable branches and HA reconciliation"
+    "status": "verified",
+    "uncertainties": "Activity behavior only. Linked controls and resources tracked separately."
   },
   {
     "id": "activities-23",
@@ -409,13 +409,13 @@
     "dependencies": [
       "SOURCE"
     ],
-    "verified_behaviour": null,
-    "evidence": "experimental/beta14_audit/workflow_register.json#/activities/23",
-    "ha_equivalent": "Compare production and staged candidates",
-    "implementation_gaps": "D02–D11; local save and physical write distinction",
+    "verified_behaviour": "Reads form and info. Save trims device name, resets sequence above four to zero and applies nonempty fuel fields. New-device branch reverses the curve list before serialization. Add and edit call different vendor methods.",
+    "evidence": "WORKFLOWS.md, 416648,416ae0",
+    "ha_equivalent": "Verify profile round-trip and preserve local names without vendor registration.",
+    "implementation_gaps": "Verify profile round-trip and preserve local names without vendor registration.",
     "acceptance": "Trace lifecycle and input validation",
-    "status": "pending",
-    "uncertainties": "Pending direct DEX review of reachable branches and HA reconciliation"
+    "status": "partial",
+    "uncertainties": "Verify linked resources and listener paths against the recorded scope"
   },
   {
     "id": "activities-24",
@@ -423,13 +423,13 @@
     "dependencies": [
       "SOURCE"
     ],
-    "verified_behaviour": null,
-    "evidence": "experimental/beta14_audit/workflow_register.json#/activities/24",
-    "ha_equivalent": "Compare production and staged candidates",
-    "implementation_gaps": "U07/U08; HA setup/permissions adaptation",
+    "verified_behaviour": "Duplicate launcher intent outside task root finishes. Existing privacy flag opens Main. Otherwise shows noncancelable dialog. Decline dismisses and finishes. Accept sets flag, starts Main, launches background identity and analytics init, finishes.",
+    "evidence": "WORKFLOWS.md, 410ef0,2123ac,18d230 022a–0239",
+    "ha_equivalent": "Android consent screen not applicable. HA must remain local.",
+    "implementation_gaps": "Android consent screen not applicable. HA must remain local.",
     "acceptance": "Trace lifecycle and input validation",
-    "status": "pending",
-    "uncertainties": "Pending direct DEX review of reachable branches and HA reconciliation"
+    "status": "partial",
+    "uncertainties": "Verify linked resources and listener paths against the recorded scope"
   },
   {
     "id": "activities-25",
@@ -437,13 +437,13 @@
     "dependencies": [
       "SOURCE"
     ],
-    "verified_behaviour": null,
-    "evidence": "experimental/beta14_audit/workflow_register.json#/activities/25",
-    "ha_equivalent": "Compare production and staged candidates",
-    "implementation_gaps": "G08/D12; G14-16 separate visibility",
+    "verified_behaviour": "Sets four-page offscreen limit and disables user swiping. Calls Llv1.v directly and registers event subscriber. Resume evaluates Android permissions and manages prompt.",
+    "evidence": "WORKFLOWS.md, 4112b0,411538,41175c",
+    "ha_equivalent": "This second activation path means iBeacon is not required for all starts. Use HA entry startup.",
+    "implementation_gaps": "This second activation path means iBeacon is not required for all starts. Use HA entry startup.",
     "acceptance": "Trace lifecycle and input validation",
-    "status": "pending",
-    "uncertainties": "Pending direct DEX review of reachable branches and HA reconciliation"
+    "status": "partial",
+    "uncertainties": "Verify linked resources and listener paths against the recorded scope"
   },
   {
     "id": "activities-26",
@@ -451,13 +451,13 @@
     "dependencies": [
       "SOURCE"
     ],
-    "verified_behaviour": null,
-    "evidence": "experimental/beta14_audit/workflow_register.json#/activities/26",
-    "ha_equivalent": "Compare production and staged candidates",
-    "implementation_gaps": "G14-12; location opt-in",
+    "verified_behaviour": "Activity binds content and invokes base display setup.",
+    "evidence": "WORKFLOWS.md, 41b478,41b508",
+    "ha_equivalent": "Review seek fragment separately from shell.",
+    "implementation_gaps": "Review seek fragment separately from shell.",
     "acceptance": "Trace lifecycle and input validation",
-    "status": "pending",
-    "uncertainties": "Pending direct DEX review of reachable branches and HA reconciliation"
+    "status": "partial",
+    "uncertainties": "Verify linked resources and listener paths against the recorded scope"
   },
   {
     "id": "fragments-0",
@@ -465,13 +465,13 @@
     "dependencies": [
       "SOURCE"
     ],
-    "verified_behaviour": null,
-    "evidence": "experimental/beta14_audit/workflow_register.json#/fragments/0",
+    "verified_behaviour": "Lo4 registers on start and unregisters on stop. Event 38 refreshes a non-null adapter.",
+    "evidence": "WORKFLOWS.md 193840,193874,19389c",
     "ha_equivalent": "Compare production and staged candidates",
-    "implementation_gaps": "Unreconciled",
+    "implementation_gaps": "Trace identity persistence in HA config_flow.py.",
     "acceptance": "Resolve listeners and backing state",
-    "status": "pending",
-    "uncertainties": "Pending direct DEX review of reachable branches and HA reconciliation"
+    "status": "partial",
+    "uncertainties": "Trace identity persistence in HA config_flow.py."
   },
   {
     "id": "fragments-1",
@@ -479,13 +479,13 @@
     "dependencies": [
       "SOURCE"
     ],
-    "verified_behaviour": null,
-    "evidence": "experimental/beta14_audit/workflow_register.json#/fragments/1",
+    "verified_behaviour": "Two-column grid offers 1800 (selected), 2700, 3600, 7200, 10800, 14400, 21600 and 28800 seconds.",
+    "evidence": "WORKFLOWS.md 195808",
     "ha_equivalent": "Compare production and staged candidates",
-    "implementation_gaps": "Unreconciled",
+    "implementation_gaps": "Trace alarm scheduling and cancellation before exposing durations.",
     "acceptance": "Resolve listeners and backing state",
-    "status": "pending",
-    "uncertainties": "Pending direct DEX review of reachable branches and HA reconciliation"
+    "status": "partial",
+    "uncertainties": "Trace alarm scheduling and cancellation before exposing durations."
   },
   {
     "id": "fragments-2",
@@ -493,13 +493,13 @@
     "dependencies": [
       "SOURCE"
     ],
-    "verified_behaviour": null,
-    "evidence": "experimental/beta14_audit/workflow_register.json#/fragments/2",
+    "verified_behaviour": "Clock wheels use padded hours 00–23 and minutes 00–59 with listeners.",
+    "evidence": "WORKFLOWS.md 195a5c",
     "ha_equivalent": "Compare production and staged candidates",
-    "implementation_gaps": "Unreconciled",
+    "implementation_gaps": "Check next-day rollover and storage.",
     "acceptance": "Resolve listeners and backing state",
-    "status": "pending",
-    "uncertainties": "Pending direct DEX review of reachable branches and HA reconciliation"
+    "status": "partial",
+    "uncertainties": "Check next-day rollover and storage."
   },
   {
     "id": "fragments-3",
@@ -521,13 +521,13 @@
     "dependencies": [
       "SOURCE"
     ],
-    "verified_behaviour": null,
-    "evidence": "experimental/beta14_audit/workflow_register.json#/fragments/4",
+    "verified_behaviour": "Four device slots evaluate individual voltage cutoffs.",
+    "evidence": "WORKFLOWS.md 1bd660,2af9a4",
     "ha_equivalent": "Compare production and staged candidates",
-    "implementation_gaps": "Unreconciled",
+    "implementation_gaps": "Compare custom curves with staged history_view.py per ALGORITHM_REFERENCE.md.",
     "acceptance": "Resolve listeners and backing state",
-    "status": "pending",
-    "uncertainties": "Pending direct DEX review of reachable branches and HA reconciliation"
+    "status": "partial",
+    "uncertainties": "Compare custom curves with staged history_view.py per ALGORITHM_REFERENCE.md."
   },
   {
     "id": "fragments-5",
@@ -535,13 +535,13 @@
     "dependencies": [
       "SOURCE"
     ],
-    "verified_behaviour": null,
-    "evidence": "experimental/beta14_audit/workflow_register.json#/fragments/5",
+    "verified_behaviour": "Collect checked addresses for deletion confirmation or choose add. Refresh clears checks.",
+    "evidence": "WORKFLOWS.md 1f6cd4,1f6ee4",
     "ha_equivalent": "Compare production and staged candidates",
-    "implementation_gaps": "Unreconciled",
+    "implementation_gaps": "Compare HA removal with local and remote deletion scope.",
     "acceptance": "Resolve listeners and backing state",
-    "status": "pending",
-    "uncertainties": "Pending direct DEX review of reachable branches and HA reconciliation"
+    "status": "partial",
+    "uncertainties": "Compare HA removal with local and remote deletion scope."
   },
   {
     "id": "fragments-6",
@@ -549,13 +549,13 @@
     "dependencies": [
       "SOURCE"
     ],
-    "verified_behaviour": null,
-    "evidence": "experimental/beta14_audit/workflow_register.json#/fragments/6",
+    "verified_behaviour": "Active clock requires open switch and future timestamp. GPS lock tip exists.",
+    "evidence": "WORKFLOWS.md 286fd0 0101–0117,287650",
     "ha_equivalent": "Compare production and staged candidates",
-    "implementation_gaps": "Unreconciled",
+    "implementation_gaps": "Trace permission and map fallback.",
     "acceptance": "Resolve listeners and backing state",
-    "status": "pending",
-    "uncertainties": "Pending direct DEX review of reachable branches and HA reconciliation"
+    "status": "partial",
+    "uncertainties": "Trace permission and map fallback."
   },
   {
     "id": "fragments-7",
@@ -563,13 +563,13 @@
     "dependencies": [
       "SOURCE"
     ],
-    "verified_behaviour": null,
-    "evidence": "experimental/beta14_audit/workflow_register.json#/fragments/7",
+    "verified_behaviour": "Per-address daily, abnormal, power and GPS switches default on. GPS posts 44. Power defaults 0.6/0.8 within 0–1. Range widget rejects span ≤0 or gap outside [0,span).",
+    "evidence": "WORKFLOWS.md 2893a4,288dd0,289664,2895d4,42a6b8",
     "ha_equivalent": "Compare production and staged candidates",
-    "implementation_gaps": "Unreconciled",
+    "implementation_gaps": "Compare actual persisted values, frequency and alert delivery.",
     "acceptance": "Resolve listeners and backing state",
-    "status": "pending",
-    "uncertainties": "Pending direct DEX review of reachable branches and HA reconciliation"
+    "status": "partial",
+    "uncertainties": "Compare actual persisted values, frequency and alert delivery."
   },
   {
     "id": "fragments-8",
@@ -577,13 +577,13 @@
     "dependencies": [
       "SOURCE"
     ],
-    "verified_behaviour": null,
-    "evidence": "experimental/beta14_audit/workflow_register.json#/fragments/8",
+    "verified_behaviour": "Up to four power series. Day windows 1/3/5 use inclusive X slots 0–720/2160/3600 and stride 30/720/720.",
+    "evidence": "WORKFLOWS.md 28e228,28e428,407f3c,28dfc4",
     "ha_equivalent": "Compare production and staged candidates",
-    "implementation_gaps": "Unreconciled",
+    "implementation_gaps": "Check day boundaries and extrema against staged history.",
     "acceptance": "Resolve listeners and backing state",
-    "status": "pending",
-    "uncertainties": "Pending direct DEX review of reachable branches and HA reconciliation"
+    "status": "partial",
+    "uncertainties": "Check day boundaries and extrema against staged history."
   },
   {
     "id": "fragments-9",
@@ -591,13 +591,13 @@
     "dependencies": [
       "SOURCE"
     ],
-    "verified_behaviour": null,
-    "evidence": "experimental/beta14_audit/workflow_register.json#/fragments/9",
+    "verified_behaviour": "With activity, send D1550401 through Lrx.g without waiting. Timer selects page 1.",
+    "evidence": "WORKFLOWS.md 293664,1c2734,293394",
     "ha_equivalent": "Compare production and staged candidates",
-    "implementation_gaps": "Unreconciled",
+    "implementation_gaps": "Verify cancellation and late notifications.",
     "acceptance": "Resolve listeners and backing state",
-    "status": "pending",
-    "uncertainties": "Pending direct DEX review of reachable branches and HA reconciliation"
+    "status": "partial",
+    "uncertainties": "Verify cancellation and late notifications."
   },
   {
     "id": "fragments-10",
@@ -605,13 +605,13 @@
     "dependencies": [
       "SOURCE"
     ],
-    "verified_behaviour": null,
-    "evidence": "experimental/beta14_audit/workflow_register.json#/fragments/10",
+    "verified_behaviour": "Send D1550402 under same conditions. Timer selects page 2.",
+    "evidence": "WORKFLOWS.md 293968,1c2734,293394",
     "ha_equivalent": "Compare production and staged candidates",
-    "implementation_gaps": "Unreconciled",
+    "implementation_gaps": "Verify cancellation and late notifications.",
     "acceptance": "Resolve listeners and backing state",
-    "status": "pending",
-    "uncertainties": "Pending direct DEX review of reachable branches and HA reconciliation"
+    "status": "partial",
+    "uncertainties": "Verify cancellation and late notifications."
   },
   {
     "id": "fragments-11",
@@ -619,13 +619,13 @@
     "dependencies": [
       "SOURCE"
     ],
-    "verified_behaviour": null,
-    "evidence": "experimental/beta14_audit/workflow_register.json#/fragments/11",
+    "verified_behaviour": "Send D1550403 under same conditions. Timer finishes activity.",
+    "evidence": "WORKFLOWS.md 293c38,1c2734,293394",
     "ha_equivalent": "Compare production and staged candidates",
-    "implementation_gaps": "Unreconciled",
+    "implementation_gaps": "Check persisted result independently of completion.",
     "acceptance": "Resolve listeners and backing state",
-    "status": "pending",
-    "uncertainties": "Pending direct DEX review of reachable branches and HA reconciliation"
+    "status": "partial",
+    "uncertainties": "Check persisted result independently of completion."
   },
   {
     "id": "fragments-12",
@@ -647,13 +647,13 @@
     "dependencies": [
       "SOURCE"
     ],
-    "verified_behaviour": null,
-    "evidence": "experimental/beta14_audit/workflow_register.json#/fragments/13",
+    "verified_behaviour": "Help or Lnf.d prerequisite to opening StepActivity with address.",
+    "evidence": "WORKFLOWS.md 297464",
     "ha_equivalent": "Compare production and staged candidates",
-    "implementation_gaps": "Unreconciled",
+    "implementation_gaps": "Trace disconnected behavior and result.",
     "acceptance": "Resolve listeners and backing state",
-    "status": "pending",
-    "uncertainties": "Pending direct DEX review of reachable branches and HA reconciliation"
+    "status": "partial",
+    "uncertainties": "Trace disconnected behavior and result."
   },
   {
     "id": "fragments-14",
@@ -661,13 +661,13 @@
     "dependencies": [
       "SOURCE"
     ],
-    "verified_behaviour": null,
-    "evidence": "experimental/beta14_audit/workflow_register.json#/fragments/14",
+    "verified_behaviour": "Crank chart 24 V type 1 spans 19.2–32, others 16–32. Otherwise type 1 spans 9.6–16, others 8–16.",
+    "evidence": "WORKFLOWS.md 2978a4 0003–002f",
     "ha_equivalent": "Compare production and staged candidates",
-    "implementation_gaps": "Unreconciled",
+    "implementation_gaps": "Separate display bounds from classification.",
     "acceptance": "Resolve listeners and backing state",
-    "status": "pending",
-    "uncertainties": "Pending direct DEX review of reachable branches and HA reconciliation"
+    "status": "partial",
+    "uncertainties": "Separate display bounds from classification."
   },
   {
     "id": "fragments-15",
@@ -689,13 +689,13 @@
     "dependencies": [
       "SOURCE"
     ],
-    "verified_behaviour": null,
-    "evidence": "experimental/beta14_audit/workflow_register.json#/fragments/16",
+    "verified_behaviour": "Fewer than 20 trip rows exhaust page. Refresh resets pagination.",
+    "evidence": "WORKFLOWS.md 2984c8,298ba0",
     "ha_equivalent": "Compare production and staged candidates",
-    "implementation_gaps": "Unreconciled",
+    "implementation_gaps": "Check ordering and duplicate timestamps.",
     "acceptance": "Resolve listeners and backing state",
-    "status": "pending",
-    "uncertainties": "Pending direct DEX review of reachable branches and HA reconciliation"
+    "status": "partial",
+    "uncertainties": "Check ordering and duplicate timestamps."
   },
   {
     "id": "fragments-17",
@@ -703,13 +703,13 @@
     "dependencies": [
       "SOURCE"
     ],
-    "verified_behaviour": null,
-    "evidence": "experimental/beta14_audit/workflow_register.json#/fragments/17",
+    "verified_behaviour": "unit_temp zero displays Celsius, otherwise float times 9/5 plus 32 Fahrenheit.",
+    "evidence": "WORKFLOWS.md 29b5a8,29b7e4,2b0160,2b0128",
     "ha_equivalent": "Compare production and staged candidates",
-    "implementation_gaps": "Unreconciled",
+    "implementation_gaps": "Check HA native units and rounding.",
     "acceptance": "Resolve listeners and backing state",
-    "status": "pending",
-    "uncertainties": "Pending direct DEX review of reachable branches and HA reconciliation"
+    "status": "partial",
+    "uncertainties": "Check HA native units and rounding."
   },
   {
     "id": "fragments-18",
@@ -717,13 +717,13 @@
     "dependencies": [
       "SOURCE"
     ],
-    "verified_behaviour": null,
-    "evidence": "experimental/beta14_audit/workflow_register.json#/fragments/18",
+    "verified_behaviour": "Location and date popup supply trip time range and address to Lbo1.u.",
+    "evidence": "WORKFLOWS.md 2a6294,2a6c04",
     "ha_equivalent": "Compare production and staged candidates",
-    "implementation_gaps": "Unreconciled",
+    "implementation_gaps": "Trace query limits and timezone.",
     "acceptance": "Resolve listeners and backing state",
-    "status": "pending",
-    "uncertainties": "Pending direct DEX review of reachable branches and HA reconciliation"
+    "status": "partial",
+    "uncertainties": "Trace query limits and timezone."
   },
   {
     "id": "fragments-19",
@@ -731,13 +731,13 @@
     "dependencies": [
       "SOURCE"
     ],
-    "verified_behaviour": null,
-    "evidence": "experimental/beta14_audit/workflow_register.json#/fragments/19",
+    "verified_behaviour": "Voltage series reads getVolt and uses V.",
+    "evidence": "WORKFLOWS.md 2bcb90,2bcdac",
     "ha_equivalent": "Compare production and staged candidates",
-    "implementation_gaps": "Unreconciled",
+    "implementation_gaps": "Check scaling and limits.",
     "acceptance": "Resolve listeners and backing state",
-    "status": "pending",
-    "uncertainties": "Pending direct DEX review of reachable branches and HA reconciliation"
+    "status": "partial",
+    "uncertainties": "Check scaling and limits."
   },
   {
     "id": "database-0",
@@ -899,13 +899,13 @@
     "dependencies": [
       "SOURCE"
     ],
-    "verified_behaviour": null,
-    "evidence": "experimental/beta14_audit/workflow_register.json#/api/0",
+    "verified_behaviour": "Direct checkMac invocation at 41986c 0090",
+    "evidence": "experimental/beta14_audit/workflow_register.json#/api/0 and classes.dex 41986c 0090",
     "ha_equivalent": "Vendor service not reproduced; local functional adaptation where applicable",
     "implementation_gaps": "Unreconciled",
     "acceptance": "Trace callers and error fallback",
-    "status": "pending",
-    "uncertainties": "Pending direct DEX review of reachable branches and HA reconciliation"
+    "status": "partial",
+    "uncertainties": "Trace request data, completion, offline fallback and local persistence"
   },
   {
     "id": "api-1",
@@ -1067,13 +1067,13 @@
     "dependencies": [
       "SOURCE"
     ],
-    "verified_behaviour": null,
-    "evidence": "experimental/beta14_audit/workflow_register.json#/api/12",
+    "verified_behaviour": "Direct checkUpgrade invocation at 40967c 035d",
+    "evidence": "experimental/beta14_audit/workflow_register.json#/api/12 and classes.dex 40967c 035d",
     "ha_equivalent": "Vendor service not reproduced; local functional adaptation where applicable",
     "implementation_gaps": "Unreconciled",
     "acceptance": "Trace callers and error fallback",
-    "status": "pending",
-    "uncertainties": "Pending direct DEX review of reachable branches and HA reconciliation"
+    "status": "partial",
+    "uncertainties": "Trace request data, completion, offline fallback and local persistence"
   },
   {
     "id": "api-13",
@@ -1165,13 +1165,13 @@
     "dependencies": [
       "SOURCE"
     ],
-    "verified_behaviour": null,
-    "evidence": "experimental/beta14_audit/workflow_register.json#/api/19",
+    "verified_behaviour": "Direct uploadHistory invocation at 40a554",
+    "evidence": "experimental/beta14_audit/workflow_register.json#/api/19 and classes.dex 40a554",
     "ha_equivalent": "Vendor service not reproduced; local functional adaptation where applicable",
     "implementation_gaps": "Unreconciled",
     "acceptance": "Trace callers and error fallback",
-    "status": "pending",
-    "uncertainties": "Pending direct DEX review of reachable branches and HA reconciliation"
+    "status": "partial",
+    "uncertainties": "Trace request data, completion, offline fallback and local persistence"
   },
   {
     "id": "api-20",
@@ -1179,13 +1179,13 @@
     "dependencies": [
       "SOURCE"
     ],
-    "verified_behaviour": null,
-    "evidence": "experimental/beta14_audit/workflow_register.json#/api/20",
+    "verified_behaviour": "Direct uploadSync invocation at 40a800",
+    "evidence": "experimental/beta14_audit/workflow_register.json#/api/20 and classes.dex 40a800",
     "ha_equivalent": "Vendor service not reproduced; local functional adaptation where applicable",
     "implementation_gaps": "Unreconciled",
     "acceptance": "Trace callers and error fallback",
-    "status": "pending",
-    "uncertainties": "Pending direct DEX review of reachable branches and HA reconciliation"
+    "status": "partial",
+    "uncertainties": "Trace request data, completion, offline fallback and local persistence"
   },
   {
     "id": "api-21",
@@ -1235,13 +1235,13 @@
     "dependencies": [
       "SOURCE"
     ],
-    "verified_behaviour": null,
-    "evidence": "experimental/beta14_audit/workflow_register.json#/api/24",
+    "verified_behaviour": "Direct uploadCrank invocation at 40a360",
+    "evidence": "experimental/beta14_audit/workflow_register.json#/api/24 and classes.dex 40a360",
     "ha_equivalent": "Vendor service not reproduced; local functional adaptation where applicable",
     "implementation_gaps": "Unreconciled",
     "acceptance": "Trace callers and error fallback",
-    "status": "pending",
-    "uncertainties": "Pending direct DEX review of reachable branches and HA reconciliation"
+    "status": "partial",
+    "uncertainties": "Trace request data, completion, offline fallback and local persistence"
   },
   {
     "id": "api-25",
@@ -1249,13 +1249,13 @@
     "dependencies": [
       "SOURCE"
     ],
-    "verified_behaviour": null,
-    "evidence": "experimental/beta14_audit/workflow_register.json#/api/25",
+    "verified_behaviour": "Direct uploadCharge invocation at 40a1b8",
+    "evidence": "experimental/beta14_audit/workflow_register.json#/api/25 and classes.dex 40a1b8",
     "ha_equivalent": "Vendor service not reproduced; local functional adaptation where applicable",
     "implementation_gaps": "Unreconciled",
     "acceptance": "Trace callers and error fallback",
-    "status": "pending",
-    "uncertainties": "Pending direct DEX review of reachable branches and HA reconciliation"
+    "status": "partial",
+    "uncertainties": "Trace request data, completion, offline fallback and local persistence"
   },
   {
     "id": "api-26",
@@ -1305,13 +1305,13 @@
     "dependencies": [
       "SOURCE"
     ],
-    "verified_behaviour": null,
-    "evidence": "experimental/beta14_audit/workflow_register.json#/api/29",
+    "verified_behaviour": "Direct uploadTrip invocation at 40a9c0",
+    "evidence": "experimental/beta14_audit/workflow_register.json#/api/29 and classes.dex 40a9c0",
     "ha_equivalent": "Vendor service not reproduced; local functional adaptation where applicable",
     "implementation_gaps": "Unreconciled",
     "acceptance": "Trace callers and error fallback",
-    "status": "pending",
-    "uncertainties": "Pending direct DEX review of reachable branches and HA reconciliation"
+    "status": "partial",
+    "uncertainties": "Trace request data, completion, offline fallback and local persistence"
   },
   {
     "id": "api-30",
@@ -1375,13 +1375,13 @@
     "dependencies": [
       "SOURCE"
     ],
-    "verified_behaviour": null,
-    "evidence": "experimental/beta14_audit/workflow_register.json#/api/34",
+    "verified_behaviour": "Direct checkLog invocation at 40967c 0229",
+    "evidence": "experimental/beta14_audit/workflow_register.json#/api/34 and classes.dex 40967c 0229",
     "ha_equivalent": "Vendor service not reproduced; local functional adaptation where applicable",
     "implementation_gaps": "Unreconciled",
     "acceptance": "Trace callers and error fallback",
-    "status": "pending",
-    "uncertainties": "Pending direct DEX review of reachable branches and HA reconciliation"
+    "status": "partial",
+    "uncertainties": "Trace request data, completion, offline fallback and local persistence"
   },
   {
     "id": "api-35",
