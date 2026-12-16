@@ -47,3 +47,7 @@ Firmware controls for one or four slots are hardware dependent. The Android back
 See VENDOR_WORKFLOWS.md. Account feedback, photo uploads, clipboard export, device and nearby scan lists, vendor log transfer, remote session cleanup and upload acknowledgement are Android or vendor services. They are inapplicable to local HA operation. No automatic outbound diagnostic transfer. An HA diagnostic export must exclude addresses, photos, location and free text. Local configuration saves must succeed independently of these APIs. Keep removals local to the intended entry.
 
 Daily status is partial. Staged advanced_toolkit/history_view.py classify uses a low-voltage predicate and aggregate_flags treats missing data as unknown. Preserve both semantics for warnings. They cannot stand in for the Android daily export field (DAY-01). Staged advanced_toolkit/parking.py and manager.py _parking_loop implement duration, restoration and advance notice. Expiry delivery differs (PARK-01). HA per-entry state can intentionally avoid the Android vendor round trip and shared request-code-zero alarm. Keep timer delivery local and opt-in.
+
+### Device presentation
+
+WORKFLOWS.md linked controls table maps the additional Android screens. Validate slot ordering separately from entry count. HA can preserve entry identity and explicit location provenance without replicating the Android map, orientation or file chooser. Check staged test eligibility before exposing controls. Preserve unknown prices across unit changes.

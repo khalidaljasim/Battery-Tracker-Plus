@@ -25,3 +25,9 @@ uploadSync | 40a800 | 00f6, selector 1 | Address, sync timestamp, voltage, SOC, 
 uploadTrip | 40a9c0 | 000c, default | Travel data including GPS handling. Returned trip ID and map image stored before replacement. Continues l.
 
 Lbg paths differ. 1c3e68 and 1c4080 save charge and crank locally before upload. 1c3978 0092 and 00ad mark successful items uploaded and replace them. 1c6644 uses 1c3bc0 for successful history replacement, removal and continuation, with error handling at 1c3b5c. 1c5a5c trip queue uses 1c3308 selector 0. Direct trip edit 41f544 calls uploadTrip in two branches. 2a5bf0 returns result −1 and finishes on either delivered callback without its own success test. Do not translate that into confirmed remote persistence.
+
+## Direct caller verification
+
+direct_sites.py uses Androguard 4.1.3 and saved offsets to check only candidate instruction boundaries. All 35 direct ApiStores interface calls across 17 methods match the preserved register. Twenty declarations have no direct interface call. The apparent getVersion match at 35b078+0061 is inside sget-object at 0060 in a camera library. The second DEX has no matching method IDs. No direct virtual call to 40c600 was found. Do not adopt its ±5 query as a general deduplication rule. No exact literal name of the 20 uncalled methods appeared among linked methods with reflection lookup calls. Computed names, external payloads and native dispatch remain separate questions. A declaration alone creates no HA networking requirement.
+
+The ApiStores annotation directory in classes.dex at decimal offset 8536920 has GET for listDevice and listShow. All other declarations use POST. Only feedback, upload and uploadParkImg are annotated Multipart. These are declaration facts only.

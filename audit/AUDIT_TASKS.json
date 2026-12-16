@@ -255,13 +255,13 @@
     "dependencies": [
       "SOURCE"
     ],
-    "verified_behaviour": "Starts with title and URL extras, loads URL, installs client callbacks and enables JavaScript and DOM storage. New intent reruns l. Removes views and destroys WebView at teardown.",
-    "evidence": "WORKFLOWS.md, 41fc10,41fa68,41fb88,41fbf0,41fbb4",
-    "ha_equivalent": "Android WebView not applicable. No embedded browser needed.",
-    "implementation_gaps": "Android WebView not applicable. No embedded browser needed.",
+    "verified_behaviour": "Starts with title and URL extras, loads URL, installs client callbacks and enables JavaScript and DOM storage. New intent reruns l. Removes views and destroys WebView at teardown. Updates progress, back availability and title when no original title. Null URL returns false. Double-slash weixin, alipays, mailto, tel and dianping prefixes or play.app.goo.gl substring use VIEW. Otherwise loads in WebView. 41fbf0 reruns setup without explicit setIntent.",
+    "evidence": "WORKFLOWS.md, 41fc10,41fa68,41fb88,41fbf0,41fbb4, WORKFLOWS.md 41fa40 21775c 2bd088 2bd0b4 2bd23c 2bd1f4 2bd1c4 2bd0e8",
+    "ha_equivalent": "Android browser handling inapplicable.",
+    "implementation_gaps": "Android browser handling inapplicable.",
     "acceptance": "Trace lifecycle and input validation",
-    "status": "partial",
-    "uncertainties": "Verify linked resources and listener paths against the recorded scope"
+    "status": "verified",
+    "uncertainties": "No open static question within the stated scope. Remote behavior not tested."
   },
   {
     "id": "activities-13",
@@ -269,13 +269,13 @@
     "dependencies": [
       "SOURCE"
     ],
-    "verified_behaviour": "Reads four integer preferences defaulting to zero. Writes distance km/miles, temperature C/F and consumption per 100/MPG as 0/1. Currency choices 0–13, then event 23.",
-    "evidence": "WORKFLOWS.md, 41d440,41d7e8",
-    "ha_equivalent": "HA units need explicit conversions. Preserve travel preferences separately from raw battery measurements.",
-    "implementation_gaps": "HA units need explicit conversions. Preserve travel preferences separately from raw battery measurements.",
+    "verified_behaviour": "Reads four integer preferences defaulting to zero. Writes distance km/miles, temperature C/F and consumption per 100/MPG as 0/1. Currency choices 0–13, then event 23. Reads unit_distance, unit_temp, unit_oil and money with zero fallback. Writes G01–G04 in documented order and emits 23. Listener also adjusts scroll.",
+    "evidence": "WORKFLOWS.md, 41d440,41d7e8, WORKFLOWS.md 41d440 41d7e8 193964",
+    "ha_equivalent": "Staged app_records.py covers distance, fuel and currency. Use HA display units for temperature.",
+    "implementation_gaps": "Staged app_records.py covers distance, fuel and currency. Use HA display units for temperature.",
     "acceptance": "Trace lifecycle and input validation",
-    "status": "partial",
-    "uncertainties": "Verify linked resources and listener paths against the recorded scope"
+    "status": "verified",
+    "uncertainties": "No open static question within the stated scope. Remote behavior not tested."
   },
   {
     "id": "activities-14",
@@ -283,13 +283,13 @@
     "dependencies": [
       "SOURCE"
     ],
-    "verified_behaviour": "Passes serialized info and isDetail true into Lre.",
-    "evidence": "WORKFLOWS.md, 419e80",
-    "ha_equivalent": "Trace fragment separately. Device detail uses an HA entry.",
-    "implementation_gaps": "Trace fragment separately. Device detail uses an HA entry.",
+    "verified_behaviour": "Passes serialized info and isDetail true into Lre. Reads isDetail and info. Detail renders supplied battery, hides shared header and shows back image. Dismisses visible dialog and unregisters.",
+    "evidence": "WORKFLOWS.md, 419e80, WORKFLOWS.md 1b9678 1ba8a8 1b9ebc",
+    "ha_equivalent": "HA device entry supplies identity. No Android header needed.",
+    "implementation_gaps": "HA device entry supplies identity. No Android header needed.",
     "acceptance": "Trace lifecycle and input validation",
-    "status": "partial",
-    "uncertainties": "Verify linked resources and listener paths against the recorded scope"
+    "status": "verified",
+    "uncertainties": "No open static question within the stated scope. Remote behavior not tested."
   },
   {
     "id": "activities-15",
@@ -297,13 +297,13 @@
     "dependencies": [
       "SOURCE"
     ],
-    "verified_behaviour": "Passes info and lat/lng doubles defaulting to zero to Lug1.",
-    "evidence": "WORKFLOWS.md, 41b3c0",
-    "ha_equivalent": "Do not interpret missing coordinates as an actual location.",
-    "implementation_gaps": "Do not interpret missing coordinates as an actual location.",
+    "verified_behaviour": "Passes info and lat/lng doubles defaulting to zero to Lug1. Reads coordinates, disables location button, compass, rotation and my-location layer. Map load selects battery. Parking state uses local battery coordinates and GPS timestamp with optional latest trip image, ID, OS and region. Missing battery takes null path. Releases listeners, dialog and map.",
+    "evidence": "WORKFLOWS.md, 41b3c0, WORKFLOWS.md 2874a8 287c20 28665c 287f54 288330 287d7c 287ba8",
+    "ha_equivalent": "No phone GPS acquisition. Preserve missing location explicitly.",
+    "implementation_gaps": "No phone GPS acquisition. Preserve missing location explicitly.",
     "acceptance": "Trace lifecycle and input validation",
-    "status": "partial",
-    "uncertainties": "Verify linked resources and listener paths against the recorded scope"
+    "status": "verified",
+    "uncertainties": "No open static question within the stated scope. Remote behavior not tested."
   },
   {
     "id": "activities-16",
@@ -311,13 +311,13 @@
     "dependencies": [
       "SOURCE"
     ],
-    "verified_behaviour": "Parses nonempty parking and toll floats, uses zero for blanks. Stores remarks and formats total including fuel to one decimal. Requires a classification, stores type 0/1/2, handles purpose, replaces local trip and prepares upload.",
-    "evidence": "WORKFLOWS.md, 41f544",
-    "ha_equivalent": "Local edits and classification need validation. Do not upload location.",
-    "implementation_gaps": "Local edits and classification need validation. Do not upload location.",
+    "verified_behaviour": "Parses nonempty parking and toll floats, uses zero for blanks. Stores remarks and formats total including fuel to one decimal. Requires a classification, stores type 0/1/2, handles purpose, replaces local trip and prepares upload. Loads by MAC and start time. Selects one purpose by index, saves first checked purpose or leaves prior value. Both trip ID branches save locally, null GPS data during JSON serialization and restore before request. Map fits route points. Disposes live subscription.",
+    "evidence": "WORKFLOWS.md, 41f544, WORKFLOWS.md 41f314 2a5804 41f544 41f920 2a5864 1b6c94 41f8c0",
+    "ha_equivalent": "Compare app_records.py costs and metadata. No location upload.",
+    "implementation_gaps": "Compare app_records.py costs and metadata. No location upload.",
     "acceptance": "Trace lifecycle and input validation",
-    "status": "partial",
-    "uncertainties": "Verify linked resources and listener paths against the recorded scope"
+    "status": "verified",
+    "uncertainties": "No open static question within the stated scope. Remote behavior not tested."
   },
   {
     "id": "activities-17",
@@ -325,13 +325,13 @@
     "dependencies": [
       "SOURCE"
     ],
-    "verified_behaviour": "Initializes chart with extrema enabled and supplies BatteryInfo on start. Orientation policy uses 600 dp break like history help.",
-    "evidence": "WORKFLOWS.md, 41afdc,41b07c,41b0ac",
-    "ha_equivalent": "Preserve extrema and selected-device separation. Android orientation not applicable.",
-    "implementation_gaps": "Preserve extrema and selected-device separation. Android orientation not applicable.",
+    "verified_behaviour": "Initializes chart with extrema enabled and supplies BatteryInfo on start. Orientation policy uses 600 dp break like history help. Requests landscape below 600 dp, unspecified otherwise. Supplied battery checks slot zero. Otherwise positive sequences index slots one lower and mark 1–4 checked. Extrema selection delegated to child chart.",
+    "evidence": "WORKFLOWS.md, 41afdc,41b07c,41b0ac, WORKFLOWS.md 41b0ac 4252fc 425528",
+    "ha_equivalent": "Preserve per-entry isolation. Orientation inapplicable.",
+    "implementation_gaps": "Preserve per-entry isolation. Orientation inapplicable.",
     "acceptance": "Trace lifecycle and input validation",
-    "status": "partial",
-    "uncertainties": "Verify linked resources and listener paths against the recorded scope"
+    "status": "verified",
+    "uncertainties": "No open static question within the stated scope. Remote behavior not tested."
   },
   {
     "id": "activities-18",
@@ -339,13 +339,13 @@
     "dependencies": [
       "SOURCE"
     ],
-    "verified_behaviour": "Three pages, offscreen limit 3, user swiping disabled, reads mac extra.",
-    "evidence": "WORKFLOWS.md, 41b2a4",
-    "ha_equivalent": "Sequence belongs to test controls rather than a pager.",
-    "implementation_gaps": "Sequence belongs to test controls rather than a pager.",
+    "verified_behaviour": "Three pages, offscreen limit 3, user swiping disabled, reads mac extra. Creates Lql1, Lrl1 and Lsl1 in order. Adapter uses collection size and indexed access.",
+    "evidence": "WORKFLOWS.md, 41b2a4, WORKFLOWS.md 41b2a4 263d1c 263ccc",
+    "ha_equivalent": "Timer progression and acquisition are distinct, see PROTOCOL_SPECIFICATION.md.",
+    "implementation_gaps": "Timer progression and acquisition are distinct, see PROTOCOL_SPECIFICATION.md.",
     "acceptance": "Trace lifecycle and input validation",
-    "status": "partial",
-    "uncertainties": "Verify linked resources and listener paths against the recorded scope"
+    "status": "verified",
+    "uncertainties": "No open static question within the stated scope. Remote behavior not tested."
   },
   {
     "id": "activities-19",
@@ -353,13 +353,13 @@
     "dependencies": [
       "SOURCE"
     ],
-    "verified_behaviour": "Both device lists skip parsed StoredEnergy and nominal string 6. Event 6 sets selected status for matching MAC when data equals 100. Popup selection via 41a5c0/41ac4c, event unregister via 41a770/41ae00.",
-    "evidence": "WORKFLOWS.md, 41a378,41a9f4 0029–0043 and 41a798,41ae28",
-    "ha_equivalent": "Enforce test eligibility independently of telemetry support. Check direct service calls as well as UI.",
-    "implementation_gaps": "Enforce test eligibility independently of telemetry support. Check direct service calls as well as UI.",
+    "verified_behaviour": "Both device lists skip parsed StoredEnergy and nominal string 6. Event 6 sets selected status for matching MAC when data equals 100. Popup selection via 41a5c0/41ac4c, event unregister via 41a770/41ae00. Chooser dismisses and switches page on changed object. Binds name, voltage, identity, scene icon and Lnf.d. Only event 6 for matching address ignoring case updates selection, true at 100. Unregisters.",
+    "evidence": "WORKFLOWS.md, 41a378,41a9f4 0029–0043 and 41a798,41ae28, WORKFLOWS.md 41a5c0 1d10cc 1d1238 41a798 41a770",
+    "ha_equivalent": "Enforce device eligibility before exposing charge controls.",
+    "implementation_gaps": "Enforce device eligibility before exposing charge controls.",
     "acceptance": "Trace lifecycle and input validation",
-    "status": "partial",
-    "uncertainties": "Verify linked resources and listener paths against the recorded scope"
+    "status": "verified",
+    "uncertainties": "No open static question within the stated scope. Remote behavior not tested."
   },
   {
     "id": "activities-20",
@@ -367,13 +367,13 @@
     "dependencies": [
       "SOURCE"
     ],
-    "verified_behaviour": "Both device lists skip parsed StoredEnergy and nominal string 6. Event 6 sets selected status for matching MAC when data equals 100. Popup selection via 41a5c0/41ac4c, event unregister via 41a770/41ae00.",
-    "evidence": "WORKFLOWS.md, 41a378,41a9f4 0029–0043 and 41a798,41ae28",
-    "ha_equivalent": "Enforce test eligibility independently of telemetry support. Check direct service calls as well as UI.",
-    "implementation_gaps": "Enforce test eligibility independently of telemetry support. Check direct service calls as well as UI.",
+    "verified_behaviour": "Both device lists skip parsed StoredEnergy and nominal string 6. Event 6 sets selected status for matching MAC when data equals 100. Popup selection via 41a5c0/41ac4c, event unregister via 41a770/41ae00. Crank selection uses the same identity, connection and event 6 rules as charge. Unregisters.",
+    "evidence": "WORKFLOWS.md, 41a378,41a9f4 0029–0043 and 41a798,41ae28, WORKFLOWS.md 41ac4c 1d10cc 1e9794 41ae28 41ae00",
+    "ha_equivalent": "Enforce device eligibility before exposing crank controls.",
+    "implementation_gaps": "Enforce device eligibility before exposing crank controls.",
     "acceptance": "Trace lifecycle and input validation",
-    "status": "partial",
-    "uncertainties": "Verify linked resources and listener paths against the recorded scope"
+    "status": "verified",
+    "uncertainties": "No open static question within the stated scope. Remote behavior not tested."
   },
   {
     "id": "activities-21",
@@ -381,13 +381,13 @@
     "dependencies": [
       "SOURCE"
     ],
-    "verified_behaviour": "Opens privacy, terms, questions or feedback. Three uptime slots and a 1000 ms comparison on copyright expose crash/log file chooser.",
-    "evidence": "WORKFLOWS.md, 41c158,41c248",
-    "ha_equivalent": "Android-specific links and logs not applicable. Keep support output redacted.",
-    "implementation_gaps": "Android-specific links and logs not applicable. Keep support output redacted.",
+    "verified_behaviour": "Opens privacy, terms, questions or feedback. Three uptime slots and a 1000 ms comparison on copyright expose crash/log file chooser. Shows app version and code. Lists chosen directory, handles empty list and toggles selection. Requires selected files, skips missing files and uses SEND_MULTIPLE for usable URIs.",
+    "evidence": "WORKFLOWS.md, 41c158,41c248, WORKFLOWS.md 41c184 186850 41c3ec 1869f0 186a54",
+    "ha_equivalent": "No HA sharing equivalent. Redact local diagnostics.",
+    "implementation_gaps": "No HA sharing equivalent. Redact local diagnostics.",
     "acceptance": "Trace lifecycle and input validation",
-    "status": "partial",
-    "uncertainties": "Verify linked resources and listener paths against the recorded scope"
+    "status": "verified",
+    "uncertainties": "No open static question within the stated scope. Remote behavior not tested."
   },
   {
     "id": "activities-22",
@@ -409,13 +409,13 @@
     "dependencies": [
       "SOURCE"
     ],
-    "verified_behaviour": "Reads form and info. Save trims device name, resets sequence above four to zero and applies nonempty fuel fields. New-device branch reverses the curve list before serialization. Add and edit call different vendor methods.",
-    "evidence": "WORKFLOWS.md, 416648,416ae0",
-    "ha_equivalent": "Verify profile round-trip and preserve local names without vendor registration.",
-    "implementation_gaps": "Verify profile round-trip and preserve local names without vendor registration.",
+    "verified_behaviour": "Reads form and info. Save trims device name, resets sequence above four to zero and applies nonempty fuel fields. New-device branch reverses the curve list before serialization. Add and edit call different vendor methods. Local add and edit writes can survive vendor failure. See VENDOR_WORKFLOWS.md and device form in CONFIGURATION_REFERENCE.md.",
+    "evidence": "WORKFLOWS.md, 416648,416ae0, WORKFLOWS.md 416ae0 192e50 192c68",
+    "ha_equivalent": "Keep HA configuration local and retain settings on failure.",
+    "implementation_gaps": "Keep HA configuration local and retain settings on failure.",
     "acceptance": "Trace lifecycle and input validation",
-    "status": "partial",
-    "uncertainties": "Verify linked resources and listener paths against the recorded scope"
+    "status": "verified",
+    "uncertainties": "No open static question within the stated scope. Remote behavior not tested."
   },
   {
     "id": "activities-24",
@@ -423,13 +423,13 @@
     "dependencies": [
       "SOURCE"
     ],
-    "verified_behaviour": "Duplicate launcher intent outside task root finishes. Existing privacy flag opens Main. Otherwise shows noncancelable dialog. Decline dismisses and finishes. Accept sets flag, starts Main, launches background identity and analytics init, finishes.",
-    "evidence": "WORKFLOWS.md, 410ef0,2123ac,18d230 022a–0239",
-    "ha_equivalent": "Android consent screen not applicable. HA must remain local.",
-    "implementation_gaps": "Android consent screen not applicable. HA must remain local.",
+    "verified_behaviour": "Duplicate launcher intent outside task root finishes. Existing privacy flag opens Main. Otherwise shows noncancelable dialog. Decline dismisses and finishes. Accept sets flag, starts Main, launches background identity and analytics init, finishes. Key dispatch consumes inputs. Terms and privacy clicks check connectivity. Destroy dismisses the dialog.",
+    "evidence": "WORKFLOWS.md, 410ef0,2123ac,18d230 022a–0239, WORKFLOWS.md 410ec4 212460 411150",
+    "ha_equivalent": "HA entry setup and unload",
+    "implementation_gaps": "Exclude Android consent and service UI. Avoid vendor initialization.",
     "acceptance": "Trace lifecycle and input validation",
-    "status": "partial",
-    "uncertainties": "Verify linked resources and listener paths against the recorded scope"
+    "status": "verified",
+    "uncertainties": "No open static question within the stated scope. Remote behavior not tested."
   },
   {
     "id": "activities-25",
@@ -437,13 +437,13 @@
     "dependencies": [
       "SOURCE"
     ],
-    "verified_behaviour": "Sets four-page offscreen limit and disables user swiping. Calls Llv1.v directly and registers event subscriber. Resume evaluates Android permissions and manages prompt.",
-    "evidence": "WORKFLOWS.md, 4112b0,411538,41175c",
-    "ha_equivalent": "This second activation path means iBeacon is not required for all starts. Use HA entry startup.",
-    "implementation_gaps": "This second activation path means iBeacon is not required for all starts. Use HA entry startup.",
+    "verified_behaviour": "Sets four-page offscreen limit and disables user swiping. Calls Llv1.v directly and registers event subscriber. Resume evaluates Android permissions and manages prompt. Five pages, permission prompts, event-based device refresh and service stop on destroy.",
+    "evidence": "WORKFLOWS.md, 4112b0,411538,41175c, WORKFLOWS.md 4112b0 41175c 249ecc 249fb4 411538 411498 1f41c4 1bb030",
+    "ha_equivalent": "HA entry setup and unload",
+    "implementation_gaps": "Exclude Android consent and service UI. Avoid vendor initialization.",
     "acceptance": "Trace lifecycle and input validation",
-    "status": "partial",
-    "uncertainties": "Verify linked resources and listener paths against the recorded scope"
+    "status": "verified",
+    "uncertainties": "No open static question within the stated scope. Remote behavior not tested."
   },
   {
     "id": "activities-26",
@@ -451,13 +451,13 @@
     "dependencies": [
       "SOURCE"
     ],
-    "verified_behaviour": "Activity binds content and invokes base display setup.",
-    "evidence": "WORKFLOWS.md, 41b478,41b508",
-    "ha_equivalent": "Review seek fragment separately from shell.",
-    "implementation_gaps": "Review seek fragment separately from shell.",
+    "verified_behaviour": "Activity binds content and invokes base display setup. Binds the fragment container and calls base setup. Main also instantiates the seek fragment.",
+    "evidence": "WORKFLOWS.md, 41b478,41b508, WORKFLOWS.md 41b478 41b508 4112b0",
+    "ha_equivalent": "Container inapplicable. See map scope below.",
+    "implementation_gaps": "Container inapplicable. See map scope below.",
     "acceptance": "Trace lifecycle and input validation",
-    "status": "partial",
-    "uncertainties": "Verify linked resources and listener paths against the recorded scope"
+    "status": "verified",
+    "uncertainties": "No open static question within the stated scope. Remote behavior not tested."
   },
   {
     "id": "fragments-0",
@@ -549,13 +549,13 @@
     "dependencies": [
       "SOURCE"
     ],
-    "verified_behaviour": "Active clock requires open switch and future timestamp. GPS lock tip exists.",
-    "evidence": "WORKFLOWS.md 286fd0 0101–0117,287650",
-    "ha_equivalent": "Compare production and staged candidates",
-    "implementation_gaps": "Trace permission and map fallback.",
+    "verified_behaviour": "Active clock requires open switch and future timestamp. GPS lock tip exists. Local trip and battery information populate parking state.",
+    "evidence": "WORKFLOWS.md 286fd0 0101–0117,287650, WORKFLOWS.md 288330 287f54",
+    "ha_equivalent": "Per-entry HA state without Android map",
+    "implementation_gaps": "Confirm location permissions and listener teardown.",
     "acceptance": "Resolve listeners and backing state",
     "status": "partial",
-    "uncertainties": "Trace permission and map fallback."
+    "uncertainties": "Confirm location permissions and listener teardown."
   },
   {
     "id": "fragments-7",
@@ -633,13 +633,13 @@
     "dependencies": [
       "SOURCE"
     ],
-    "verified_behaviour": null,
-    "evidence": "experimental/beta14_audit/workflow_register.json#/fragments/12",
-    "ha_equivalent": "Compare production and staged candidates",
-    "implementation_gaps": "Unreconciled",
+    "verified_behaviour": "Single is derived from sequence. Multi posts 16. Both post 32. Both subscriber methods have Ldn1 annotation. No new-instance Lh91 in primary DEX.",
+    "evidence": "experimental/beta14_audit/workflow_register.json#/fragments/12, WORKFLOWS.md 2968a4 2969f8 1bd148",
+    "ha_equivalent": "Per-entry HA state without Android map",
+    "implementation_gaps": "Resolve 2969bc event subscriber reachability.",
     "acceptance": "Resolve listeners and backing state",
-    "status": "pending",
-    "uncertainties": "Pending direct DEX review of reachable branches and HA reconciliation"
+    "status": "partial",
+    "uncertainties": "Dynamic delivery of Lh91 and secondary DEX producers."
   },
   {
     "id": "fragments-13",
@@ -675,13 +675,13 @@
     "dependencies": [
       "SOURCE"
     ],
-    "verified_behaviour": null,
-    "evidence": "experimental/beta14_audit/workflow_register.json#/fragments/15",
-    "ha_equivalent": "Compare production and staged candidates",
-    "implementation_gaps": "Unreconciled",
+    "verified_behaviour": "Map refresh uses filtered stored coordinates. Map selection writes 2 and posts 34.",
+    "evidence": "experimental/beta14_audit/workflow_register.json#/fragments/15, WORKFLOWS.md 41b930 41bc74 41be60 40bc58",
+    "ha_equivalent": "Per-entry HA state without Android map",
+    "implementation_gaps": "Confirm map loading and lock effects on camera.",
     "acceptance": "Resolve listeners and backing state",
-    "status": "pending",
-    "uncertainties": "Pending direct DEX review of reachable branches and HA reconciliation"
+    "status": "partial",
+    "uncertainties": "Confirm map loading and lock effects on camera."
   },
   {
     "id": "fragments-16",
@@ -899,8 +899,8 @@
     "dependencies": [
       "SOURCE"
     ],
-    "verified_behaviour": "Direct checkMac invocation at 41986c 0090 Delivered valid string 0 blocks, other fields and error callback proceed. Callback precedes application success check. Code 401 triggers session cleanup.",
-    "evidence": "experimental/beta14_audit/workflow_register.json#/api/0 and classes.dex 41986c 0090, WORKFLOWS.md 1947ac 1948e4 1947fc 419c0c 40b3f8, WORKFLOWS.md 1b2c08 1b2c54 1b2bb4",
+    "verified_behaviour": "Direct checkMac invocation at 41986c 0090 Delivered valid string 0 blocks, other fields and error callback proceed. Callback precedes application success check. Code 401 triggers session cleanup. Declared POST.",
+    "evidence": "experimental/beta14_audit/workflow_register.json#/api/0 and classes.dex 41986c 0090, WORKFLOWS.md 1947ac 1948e4 1947fc 419c0c 40b3f8, WORKFLOWS.md 1b2c08 1b2c54 1b2bb4, direct_sites.py 193e58+0042 19a258+03d6 41986c+0090, ApiStores annotation directory 8536920 decimal",
     "ha_equivalent": "Local config_flow.py omits account traffic",
     "implementation_gaps": "Resolve request encoding and upstream error mapping.",
     "acceptance": "Trace callers and error fallback",
@@ -913,13 +913,13 @@
     "dependencies": [
       "SOURCE"
     ],
-    "verified_behaviour": null,
-    "evidence": "experimental/beta14_audit/workflow_register.json#/api/1",
+    "verified_behaviour": "Declared. No direct invoke-interface in either DEX. Declared POST.",
+    "evidence": "experimental/beta14_audit/workflow_register.json#/api/1, direct_sites.py no direct interface invocation, ApiStores annotation directory 8536920 decimal",
     "ha_equivalent": "Vendor service not reproduced; local functional adaptation where applicable",
-    "implementation_gaps": "Unreconciled",
+    "implementation_gaps": "No observed direct behavior to reproduce in HA.",
     "acceptance": "Trace callers and error fallback",
-    "status": "pending",
-    "uncertainties": "Pending direct DEX review of reachable branches and HA reconciliation"
+    "status": "partial",
+    "uncertainties": "Check indirect dispatch and dynamic code scope before final exclusion."
   },
   {
     "id": "api-2",
@@ -927,13 +927,13 @@
     "dependencies": [
       "SOURCE"
     ],
-    "verified_behaviour": null,
-    "evidence": "experimental/beta14_audit/workflow_register.json#/api/2",
+    "verified_behaviour": "Declared. No direct invoke-interface in either DEX. Declared POST.",
+    "evidence": "experimental/beta14_audit/workflow_register.json#/api/2, direct_sites.py no direct interface invocation, ApiStores annotation directory 8536920 decimal",
     "ha_equivalent": "Vendor service not reproduced; local functional adaptation where applicable",
-    "implementation_gaps": "Unreconciled",
+    "implementation_gaps": "No observed direct behavior to reproduce in HA.",
     "acceptance": "Trace callers and error fallback",
-    "status": "pending",
-    "uncertainties": "Pending direct DEX review of reachable branches and HA reconciliation"
+    "status": "partial",
+    "uncertainties": "Check indirect dispatch and dynamic code scope before final exclusion."
   },
   {
     "id": "api-3",
@@ -941,13 +941,13 @@
     "dependencies": [
       "SOURCE"
     ],
-    "verified_behaviour": null,
-    "evidence": "experimental/beta14_audit/workflow_register.json#/api/3",
+    "verified_behaviour": "Declared. No direct invoke-interface in either DEX. Declared POST.",
+    "evidence": "experimental/beta14_audit/workflow_register.json#/api/3, direct_sites.py no direct interface invocation, ApiStores annotation directory 8536920 decimal",
     "ha_equivalent": "Vendor service not reproduced; local functional adaptation where applicable",
-    "implementation_gaps": "Unreconciled",
+    "implementation_gaps": "No observed direct behavior to reproduce in HA.",
     "acceptance": "Trace callers and error fallback",
-    "status": "pending",
-    "uncertainties": "Pending direct DEX review of reachable branches and HA reconciliation"
+    "status": "partial",
+    "uncertainties": "Check indirect dispatch and dynamic code scope before final exclusion."
   },
   {
     "id": "api-4",
@@ -955,13 +955,13 @@
     "dependencies": [
       "SOURCE"
     ],
-    "verified_behaviour": null,
-    "evidence": "experimental/beta14_audit/workflow_register.json#/api/4",
+    "verified_behaviour": "Declared. No direct invoke-interface in either DEX. Declared GET.",
+    "evidence": "experimental/beta14_audit/workflow_register.json#/api/4, direct_sites.py no direct interface invocation, ApiStores annotation directory 8536920 decimal",
     "ha_equivalent": "Vendor service not reproduced; local functional adaptation where applicable",
-    "implementation_gaps": "Unreconciled",
+    "implementation_gaps": "No observed direct behavior to reproduce in HA.",
     "acceptance": "Trace callers and error fallback",
-    "status": "pending",
-    "uncertainties": "Pending direct DEX review of reachable branches and HA reconciliation"
+    "status": "partial",
+    "uncertainties": "Check indirect dispatch and dynamic code scope before final exclusion."
   },
   {
     "id": "api-5",
@@ -969,8 +969,8 @@
     "dependencies": [
       "SOURCE"
     ],
-    "verified_behaviour": "Assigns sequence 1 when local DAO empty. Both response and error paths include local writes.",
-    "evidence": "experimental/beta14_audit/workflow_register.json#/api/5, VENDOR_WORKFLOWS.md 416ae0 192e50 192c68",
+    "verified_behaviour": "Assigns sequence 1 when local DAO empty. Both response and error paths include local writes. Declared POST.",
+    "evidence": "experimental/beta14_audit/workflow_register.json#/api/5, VENDOR_WORKFLOWS.md 416ae0 192e50 192c68, direct_sites.py 416ae0+0154, ApiStores annotation directory 8536920 decimal",
     "ha_equivalent": "Vendor service inapplicable to local HA",
     "implementation_gaps": "Preserve local state independently of account services.",
     "acceptance": "Trace callers and error fallback",
@@ -983,8 +983,8 @@
     "dependencies": [
       "SOURCE"
     ],
-    "verified_behaviour": "Posts events 26 and 30 after local write. Both response and error paths include local writes.",
-    "evidence": "experimental/beta14_audit/workflow_register.json#/api/6, VENDOR_WORKFLOWS.md 416ae0 192e50 192c68",
+    "verified_behaviour": "Posts events 26 and 30 after local write. Both response and error paths include local writes. Declared POST.",
+    "evidence": "experimental/beta14_audit/workflow_register.json#/api/6, VENDOR_WORKFLOWS.md 416ae0 192e50 192c68, direct_sites.py 416ae0+0219, ApiStores annotation directory 8536920 decimal",
     "ha_equivalent": "Vendor service inapplicable to local HA",
     "implementation_gaps": "Preserve local state independently of account services.",
     "acceptance": "Trace callers and error fallback",
@@ -997,13 +997,13 @@
     "dependencies": [
       "SOURCE"
     ],
-    "verified_behaviour": null,
-    "evidence": "experimental/beta14_audit/workflow_register.json#/api/7",
+    "verified_behaviour": "Declared. No direct invoke-interface in either DEX. Declared POST.",
+    "evidence": "experimental/beta14_audit/workflow_register.json#/api/7, direct_sites.py no direct interface invocation, ApiStores annotation directory 8536920 decimal",
     "ha_equivalent": "Vendor service not reproduced; local functional adaptation where applicable",
-    "implementation_gaps": "Unreconciled",
+    "implementation_gaps": "No observed direct behavior to reproduce in HA.",
     "acceptance": "Trace callers and error fallback",
-    "status": "pending",
-    "uncertainties": "Pending direct DEX review of reachable branches and HA reconciliation"
+    "status": "partial",
+    "uncertainties": "Check indirect dispatch and dynamic code scope before final exclusion."
   },
   {
     "id": "api-8",
@@ -1011,13 +1011,13 @@
     "dependencies": [
       "SOURCE"
     ],
-    "verified_behaviour": null,
-    "evidence": "experimental/beta14_audit/workflow_register.json#/api/8",
+    "verified_behaviour": "Direct invocation established at cited sites. Declared POST.",
+    "evidence": "experimental/beta14_audit/workflow_register.json#/api/8, direct_sites.py 1b89fc+01ed 1bacec+0137, ApiStores annotation directory 8536920 decimal",
     "ha_equivalent": "Vendor service not reproduced; local functional adaptation where applicable",
     "implementation_gaps": "Unreconciled",
     "acceptance": "Trace callers and error fallback",
-    "status": "pending",
-    "uncertainties": "Pending direct DEX review of reachable branches and HA reconciliation"
+    "status": "partial",
+    "uncertainties": "Trace guards, inputs and callbacks."
   },
   {
     "id": "api-9",
@@ -1025,13 +1025,13 @@
     "dependencies": [
       "SOURCE"
     ],
-    "verified_behaviour": null,
-    "evidence": "experimental/beta14_audit/workflow_register.json#/api/9",
+    "verified_behaviour": "Declared. No direct invoke-interface in either DEX. Declared POST.",
+    "evidence": "experimental/beta14_audit/workflow_register.json#/api/9, direct_sites.py no direct interface invocation, ApiStores annotation directory 8536920 decimal",
     "ha_equivalent": "Vendor service not reproduced; local functional adaptation where applicable",
-    "implementation_gaps": "Unreconciled",
+    "implementation_gaps": "No observed direct behavior to reproduce in HA.",
     "acceptance": "Trace callers and error fallback",
-    "status": "pending",
-    "uncertainties": "Pending direct DEX review of reachable branches and HA reconciliation"
+    "status": "partial",
+    "uncertainties": "Check indirect dispatch and dynamic code scope before final exclusion."
   },
   {
     "id": "api-10",
@@ -1039,13 +1039,13 @@
     "dependencies": [
       "SOURCE"
     ],
-    "verified_behaviour": null,
-    "evidence": "experimental/beta14_audit/workflow_register.json#/api/10",
+    "verified_behaviour": "Declared. No direct invoke-interface in either DEX. Declared GET.",
+    "evidence": "experimental/beta14_audit/workflow_register.json#/api/10, direct_sites.py no direct interface invocation, ApiStores annotation directory 8536920 decimal",
     "ha_equivalent": "Vendor service not reproduced; local functional adaptation where applicable",
-    "implementation_gaps": "Unreconciled",
+    "implementation_gaps": "No observed direct behavior to reproduce in HA.",
     "acceptance": "Trace callers and error fallback",
-    "status": "pending",
-    "uncertainties": "Pending direct DEX review of reachable branches and HA reconciliation"
+    "status": "partial",
+    "uncertainties": "Check indirect dispatch and dynamic code scope before final exclusion."
   },
   {
     "id": "api-11",
@@ -1053,13 +1053,13 @@
     "dependencies": [
       "SOURCE"
     ],
-    "verified_behaviour": null,
-    "evidence": "experimental/beta14_audit/workflow_register.json#/api/11",
+    "verified_behaviour": "Direct invocation established at cited sites. Declared POST.",
+    "evidence": "experimental/beta14_audit/workflow_register.json#/api/11, direct_sites.py 21c820+00f2, ApiStores annotation directory 8536920 decimal",
     "ha_equivalent": "Vendor service not reproduced; local functional adaptation where applicable",
     "implementation_gaps": "Unreconciled",
     "acceptance": "Trace callers and error fallback",
-    "status": "pending",
-    "uncertainties": "Pending direct DEX review of reachable branches and HA reconciliation"
+    "status": "partial",
+    "uncertainties": "Trace guards, inputs and callbacks."
   },
   {
     "id": "api-12",
@@ -1067,8 +1067,8 @@
     "dependencies": [
       "SOURCE"
     ],
-    "verified_behaviour": "Direct checkUpgrade invocation at 40967c 035d Presenter 2ac124 filters by connection and cached version ≥2.2. bm7plus omits flag.",
-    "evidence": "experimental/beta14_audit/workflow_register.json#/api/12 and classes.dex 40967c 035d, PROTOCOL_SPECIFICATION.md 2ac124 2ac0b4 41eb34",
+    "verified_behaviour": "Direct checkUpgrade invocation at 40967c 035d Presenter 2ac124 filters by connection and cached version ≥2.2. bm7plus omits flag. Declared POST.",
+    "evidence": "experimental/beta14_audit/workflow_register.json#/api/12 and classes.dex 40967c 035d, PROTOCOL_SPECIFICATION.md 2ac124 2ac0b4 41eb34, direct_sites.py 19256c+0049 2ac124+0056 40967c+035d, ApiStores annotation directory 8536920 decimal",
     "ha_equivalent": "Vendor service not reproduced; local functional adaptation where applicable",
     "implementation_gaps": "Unreconciled",
     "acceptance": "Trace callers and error fallback",
@@ -1081,13 +1081,13 @@
     "dependencies": [
       "SOURCE"
     ],
-    "verified_behaviour": null,
-    "evidence": "experimental/beta14_audit/workflow_register.json#/api/13",
+    "verified_behaviour": "Declared. No direct invoke-interface in either DEX. Declared POST.",
+    "evidence": "experimental/beta14_audit/workflow_register.json#/api/13, direct_sites.py no direct interface invocation, ApiStores annotation directory 8536920 decimal",
     "ha_equivalent": "Vendor service not reproduced; local functional adaptation where applicable",
-    "implementation_gaps": "Unreconciled",
+    "implementation_gaps": "No observed direct behavior to reproduce in HA.",
     "acceptance": "Trace callers and error fallback",
-    "status": "pending",
-    "uncertainties": "Pending direct DEX review of reachable branches and HA reconciliation"
+    "status": "partial",
+    "uncertainties": "Check indirect dispatch and dynamic code scope before final exclusion."
   },
   {
     "id": "api-14",
@@ -1095,13 +1095,13 @@
     "dependencies": [
       "SOURCE"
     ],
-    "verified_behaviour": null,
-    "evidence": "experimental/beta14_audit/workflow_register.json#/api/14",
+    "verified_behaviour": "Direct invocation established at cited sites. Declared POST.",
+    "evidence": "experimental/beta14_audit/workflow_register.json#/api/14, direct_sites.py 1c3644+0097, ApiStores annotation directory 8536920 decimal",
     "ha_equivalent": "Vendor service not reproduced; local functional adaptation where applicable",
     "implementation_gaps": "Unreconciled",
     "acceptance": "Trace callers and error fallback",
-    "status": "pending",
-    "uncertainties": "Pending direct DEX review of reachable branches and HA reconciliation"
+    "status": "partial",
+    "uncertainties": "Trace guards, inputs and callbacks."
   },
   {
     "id": "api-15",
@@ -1109,13 +1109,13 @@
     "dependencies": [
       "SOURCE"
     ],
-    "verified_behaviour": null,
-    "evidence": "experimental/beta14_audit/workflow_register.json#/api/15",
+    "verified_behaviour": "Direct invocation established at cited sites. Declared POST.",
+    "evidence": "experimental/beta14_audit/workflow_register.json#/api/15, direct_sites.py 1c2924+01a4 1c2924+03a6, ApiStores annotation directory 8536920 decimal",
     "ha_equivalent": "Vendor service not reproduced; local functional adaptation where applicable",
     "implementation_gaps": "Unreconciled",
     "acceptance": "Trace callers and error fallback",
-    "status": "pending",
-    "uncertainties": "Pending direct DEX review of reachable branches and HA reconciliation"
+    "status": "partial",
+    "uncertainties": "Trace guards, inputs and callbacks."
   },
   {
     "id": "api-16",
@@ -1123,13 +1123,13 @@
     "dependencies": [
       "SOURCE"
     ],
-    "verified_behaviour": null,
-    "evidence": "experimental/beta14_audit/workflow_register.json#/api/16",
+    "verified_behaviour": "Declared. No direct invoke-interface in either DEX. Declared POST.",
+    "evidence": "experimental/beta14_audit/workflow_register.json#/api/16, direct_sites.py no direct interface invocation, ApiStores annotation directory 8536920 decimal",
     "ha_equivalent": "Vendor service not reproduced; local functional adaptation where applicable",
-    "implementation_gaps": "Unreconciled",
+    "implementation_gaps": "No observed direct behavior to reproduce in HA.",
     "acceptance": "Trace callers and error fallback",
-    "status": "pending",
-    "uncertainties": "Pending direct DEX review of reachable branches and HA reconciliation"
+    "status": "partial",
+    "uncertainties": "Check indirect dispatch and dynamic code scope before final exclusion."
   },
   {
     "id": "api-17",
@@ -1137,13 +1137,13 @@
     "dependencies": [
       "SOURCE"
     ],
-    "verified_behaviour": null,
-    "evidence": "experimental/beta14_audit/workflow_register.json#/api/17",
+    "verified_behaviour": "Declared. No direct invoke-interface in either DEX. Declared POST.",
+    "evidence": "experimental/beta14_audit/workflow_register.json#/api/17, direct_sites.py no direct interface invocation, ApiStores annotation directory 8536920 decimal",
     "ha_equivalent": "Vendor service not reproduced; local functional adaptation where applicable",
-    "implementation_gaps": "Unreconciled",
+    "implementation_gaps": "No observed direct behavior to reproduce in HA.",
     "acceptance": "Trace callers and error fallback",
-    "status": "pending",
-    "uncertainties": "Pending direct DEX review of reachable branches and HA reconciliation"
+    "status": "partial",
+    "uncertainties": "Check indirect dispatch and dynamic code scope before final exclusion."
   },
   {
     "id": "api-18",
@@ -1151,13 +1151,13 @@
     "dependencies": [
       "SOURCE"
     ],
-    "verified_behaviour": null,
-    "evidence": "experimental/beta14_audit/workflow_register.json#/api/18",
+    "verified_behaviour": "Declared. No direct invoke-interface in either DEX. Declared POST.",
+    "evidence": "experimental/beta14_audit/workflow_register.json#/api/18, direct_sites.py no direct interface invocation, ApiStores annotation directory 8536920 decimal",
     "ha_equivalent": "Vendor service not reproduced; local functional adaptation where applicable",
-    "implementation_gaps": "Unreconciled",
+    "implementation_gaps": "No observed direct behavior to reproduce in HA.",
     "acceptance": "Trace callers and error fallback",
-    "status": "pending",
-    "uncertainties": "Pending direct DEX review of reachable branches and HA reconciliation"
+    "status": "partial",
+    "uncertainties": "Check indirect dispatch and dynamic code scope before final exclusion."
   },
   {
     "id": "api-19",
@@ -1165,8 +1165,8 @@
     "dependencies": [
       "SOURCE"
     ],
-    "verified_behaviour": "Direct uploadHistory invocation at 40a554 Day flags stored before upload, success marks uploaded. Successful service callback persists and advances the queue.",
-    "evidence": "experimental/beta14_audit/workflow_register.json#/api/19 and classes.dex 40a554, VENDOR_WORKFLOWS.md 1c3308 40a554 1c6644 1c3bc0",
+    "verified_behaviour": "Direct uploadHistory invocation at 40a554 Day flags stored before upload, success marks uploaded. Successful service callback persists and advances the queue. Declared POST.",
+    "evidence": "experimental/beta14_audit/workflow_register.json#/api/19 and classes.dex 40a554, VENDOR_WORKFLOWS.md 1c3308 40a554 1c6644 1c3bc0, direct_sites.py 1c6644+011f 40a554+0121, ApiStores annotation directory 8536920 decimal",
     "ha_equivalent": "Vendor service inapplicable to local HA",
     "implementation_gaps": "Preserve local archive and separate sync status.",
     "acceptance": "Trace callers and error fallback",
@@ -1179,8 +1179,8 @@
     "dependencies": [
       "SOURCE"
     ],
-    "verified_behaviour": "Direct uploadSync invocation at 40a800 Sync includes voltage, SOC, temperature and status. Successful service callback persists and advances the queue.",
-    "evidence": "experimental/beta14_audit/workflow_register.json#/api/20 and classes.dex 40a800, VENDOR_WORKFLOWS.md 1c3308 40a800 1c2734",
+    "verified_behaviour": "Direct uploadSync invocation at 40a800 Sync includes voltage, SOC, temperature and status. Successful service callback persists and advances the queue. Declared POST.",
+    "evidence": "experimental/beta14_audit/workflow_register.json#/api/20 and classes.dex 40a800, VENDOR_WORKFLOWS.md 1c3308 40a800 1c2734, direct_sites.py 1c2734+0051 40a800+00aa, ApiStores annotation directory 8536920 decimal",
     "ha_equivalent": "Vendor service inapplicable to local HA",
     "implementation_gaps": "Preserve local archive and separate sync status.",
     "acceptance": "Trace callers and error fallback",
@@ -1193,13 +1193,13 @@
     "dependencies": [
       "SOURCE"
     ],
-    "verified_behaviour": null,
-    "evidence": "experimental/beta14_audit/workflow_register.json#/api/21",
+    "verified_behaviour": "Declared. No direct invoke-interface in either DEX. Declared POST.",
+    "evidence": "experimental/beta14_audit/workflow_register.json#/api/21, direct_sites.py no direct interface invocation, ApiStores annotation directory 8536920 decimal",
     "ha_equivalent": "Vendor service not reproduced; local functional adaptation where applicable",
-    "implementation_gaps": "Unreconciled",
+    "implementation_gaps": "No observed direct behavior to reproduce in HA.",
     "acceptance": "Trace callers and error fallback",
-    "status": "pending",
-    "uncertainties": "Pending direct DEX review of reachable branches and HA reconciliation"
+    "status": "partial",
+    "uncertainties": "Check indirect dispatch and dynamic code scope before final exclusion."
   },
   {
     "id": "api-22",
@@ -1207,13 +1207,13 @@
     "dependencies": [
       "SOURCE"
     ],
-    "verified_behaviour": null,
-    "evidence": "experimental/beta14_audit/workflow_register.json#/api/22",
+    "verified_behaviour": "Declared. No direct invoke-interface in either DEX. Declared POST.",
+    "evidence": "experimental/beta14_audit/workflow_register.json#/api/22, direct_sites.py no direct interface invocation, ApiStores annotation directory 8536920 decimal",
     "ha_equivalent": "Vendor service not reproduced; local functional adaptation where applicable",
-    "implementation_gaps": "Unreconciled",
+    "implementation_gaps": "No observed direct behavior to reproduce in HA.",
     "acceptance": "Trace callers and error fallback",
-    "status": "pending",
-    "uncertainties": "Pending direct DEX review of reachable branches and HA reconciliation"
+    "status": "partial",
+    "uncertainties": "Check indirect dispatch and dynamic code scope before final exclusion."
   },
   {
     "id": "api-23",
@@ -1221,13 +1221,13 @@
     "dependencies": [
       "SOURCE"
     ],
-    "verified_behaviour": null,
-    "evidence": "experimental/beta14_audit/workflow_register.json#/api/23",
+    "verified_behaviour": "Declared. No direct invoke-interface in either DEX. Declared POST.",
+    "evidence": "experimental/beta14_audit/workflow_register.json#/api/23, direct_sites.py no direct interface invocation, ApiStores annotation directory 8536920 decimal",
     "ha_equivalent": "Vendor service not reproduced; local functional adaptation where applicable",
-    "implementation_gaps": "Unreconciled",
+    "implementation_gaps": "No observed direct behavior to reproduce in HA.",
     "acceptance": "Trace callers and error fallback",
-    "status": "pending",
-    "uncertainties": "Pending direct DEX review of reachable branches and HA reconciliation"
+    "status": "partial",
+    "uncertainties": "Check indirect dispatch and dynamic code scope before final exclusion."
   },
   {
     "id": "api-24",
@@ -1235,8 +1235,8 @@
     "dependencies": [
       "SOURCE"
     ],
-    "verified_behaviour": "Direct uploadCrank invocation at 40a360 Crank voltage, duration, timestamp and status. Successful service callback persists and advances the queue.",
-    "evidence": "experimental/beta14_audit/workflow_register.json#/api/24 and classes.dex 40a360, VENDOR_WORKFLOWS.md 1c3308 40a360 1c4080 1c3978",
+    "verified_behaviour": "Direct uploadCrank invocation at 40a360 Crank voltage, duration, timestamp and status. Successful service callback persists and advances the queue. Declared POST.",
+    "evidence": "experimental/beta14_audit/workflow_register.json#/api/24 and classes.dex 40a360, VENDOR_WORKFLOWS.md 1c3308 40a360 1c4080 1c3978, direct_sites.py 1c4080+0167 40a360+00c5, ApiStores annotation directory 8536920 decimal",
     "ha_equivalent": "Vendor service inapplicable to local HA",
     "implementation_gaps": "Preserve local archive and separate sync status.",
     "acceptance": "Trace callers and error fallback",
@@ -1249,8 +1249,8 @@
     "dependencies": [
       "SOURCE"
     ],
-    "verified_behaviour": "Direct uploadCharge invocation at 40a1b8 Charge load, no-load, ripple, timestamp and status. Successful service callback persists and advances the queue.",
-    "evidence": "experimental/beta14_audit/workflow_register.json#/api/25 and classes.dex 40a1b8, VENDOR_WORKFLOWS.md 1c3308 40a1b8 1c3e68 1c3978",
+    "verified_behaviour": "Direct uploadCharge invocation at 40a1b8 Charge load, no-load, ripple, timestamp and status. Successful service callback persists and advances the queue. Declared POST.",
+    "evidence": "experimental/beta14_audit/workflow_register.json#/api/25 and classes.dex 40a1b8, VENDOR_WORKFLOWS.md 1c3308 40a1b8 1c3e68 1c3978, direct_sites.py 1c3e68+00f6 40a1b8+009f, ApiStores annotation directory 8536920 decimal",
     "ha_equivalent": "Vendor service inapplicable to local HA",
     "implementation_gaps": "Preserve local archive and separate sync status.",
     "acceptance": "Trace callers and error fallback",
@@ -1263,13 +1263,13 @@
     "dependencies": [
       "SOURCE"
     ],
-    "verified_behaviour": null,
-    "evidence": "experimental/beta14_audit/workflow_register.json#/api/26",
+    "verified_behaviour": "Declared. No direct invoke-interface in either DEX. Declared POST.",
+    "evidence": "experimental/beta14_audit/workflow_register.json#/api/26, direct_sites.py no direct interface invocation, ApiStores annotation directory 8536920 decimal",
     "ha_equivalent": "Vendor service not reproduced; local functional adaptation where applicable",
-    "implementation_gaps": "Unreconciled",
+    "implementation_gaps": "No observed direct behavior to reproduce in HA.",
     "acceptance": "Trace callers and error fallback",
-    "status": "pending",
-    "uncertainties": "Pending direct DEX review of reachable branches and HA reconciliation"
+    "status": "partial",
+    "uncertainties": "Check indirect dispatch and dynamic code scope before final exclusion."
   },
   {
     "id": "api-27",
@@ -1277,13 +1277,13 @@
     "dependencies": [
       "SOURCE"
     ],
-    "verified_behaviour": null,
-    "evidence": "experimental/beta14_audit/workflow_register.json#/api/27",
+    "verified_behaviour": "Declared. No direct invoke-interface in either DEX. Declared POST.",
+    "evidence": "experimental/beta14_audit/workflow_register.json#/api/27, direct_sites.py no direct interface invocation, ApiStores annotation directory 8536920 decimal",
     "ha_equivalent": "Vendor service not reproduced; local functional adaptation where applicable",
-    "implementation_gaps": "Unreconciled",
+    "implementation_gaps": "No observed direct behavior to reproduce in HA.",
     "acceptance": "Trace callers and error fallback",
-    "status": "pending",
-    "uncertainties": "Pending direct DEX review of reachable branches and HA reconciliation"
+    "status": "partial",
+    "uncertainties": "Check indirect dispatch and dynamic code scope before final exclusion."
   },
   {
     "id": "api-28",
@@ -1291,13 +1291,13 @@
     "dependencies": [
       "SOURCE"
     ],
-    "verified_behaviour": null,
-    "evidence": "experimental/beta14_audit/workflow_register.json#/api/28",
+    "verified_behaviour": "Declared. No direct invoke-interface in either DEX. Declared POST.",
+    "evidence": "experimental/beta14_audit/workflow_register.json#/api/28, direct_sites.py no direct interface invocation, ApiStores annotation directory 8536920 decimal",
     "ha_equivalent": "Vendor service not reproduced; local functional adaptation where applicable",
-    "implementation_gaps": "Unreconciled",
+    "implementation_gaps": "No observed direct behavior to reproduce in HA.",
     "acceptance": "Trace callers and error fallback",
-    "status": "pending",
-    "uncertainties": "Pending direct DEX review of reachable branches and HA reconciliation"
+    "status": "partial",
+    "uncertainties": "Check indirect dispatch and dynamic code scope before final exclusion."
   },
   {
     "id": "api-29",
@@ -1305,8 +1305,8 @@
     "dependencies": [
       "SOURCE"
     ],
-    "verified_behaviour": "Direct uploadTrip invocation at 40a9c0 Service stores remote trip ID and image on success. Direct edit does not check success in its callback. Successful service callback persists and advances the queue.",
-    "evidence": "experimental/beta14_audit/workflow_register.json#/api/29 and classes.dex 40a9c0, VENDOR_WORKFLOWS.md 1c3308 40a9c0 1c5a5c 41f544 2a5bf0",
+    "verified_behaviour": "Direct uploadTrip invocation at 40a9c0 Service stores remote trip ID and image on success. Direct edit does not check success in its callback. Successful service callback persists and advances the queue. Declared POST.",
+    "evidence": "experimental/beta14_audit/workflow_register.json#/api/29 and classes.dex 40a9c0, VENDOR_WORKFLOWS.md 1c3308 40a9c0 1c5a5c 41f544 2a5bf0, direct_sites.py 18c34c+04d1 1c5a5c+005f 40a9c0+005f 41f544+014b 41f544+0190, ApiStores annotation directory 8536920 decimal",
     "ha_equivalent": "Vendor service inapplicable to local HA",
     "implementation_gaps": "Preserve local archive and separate sync status.",
     "acceptance": "Trace callers and error fallback",
@@ -1319,13 +1319,13 @@
     "dependencies": [
       "SOURCE"
     ],
-    "verified_behaviour": null,
-    "evidence": "experimental/beta14_audit/workflow_register.json#/api/30",
+    "verified_behaviour": "Declared. No direct invoke-interface in either DEX. Declared POST.",
+    "evidence": "experimental/beta14_audit/workflow_register.json#/api/30, direct_sites.py no direct interface invocation, ApiStores annotation directory 8536920 decimal",
     "ha_equivalent": "Vendor service not reproduced; local functional adaptation where applicable",
-    "implementation_gaps": "Unreconciled",
+    "implementation_gaps": "No observed direct behavior to reproduce in HA.",
     "acceptance": "Trace callers and error fallback",
-    "status": "pending",
-    "uncertainties": "Pending direct DEX review of reachable branches and HA reconciliation"
+    "status": "partial",
+    "uncertainties": "Check indirect dispatch and dynamic code scope before final exclusion."
   },
   {
     "id": "api-31",
@@ -1333,13 +1333,13 @@
     "dependencies": [
       "SOURCE"
     ],
-    "verified_behaviour": null,
-    "evidence": "experimental/beta14_audit/workflow_register.json#/api/31",
+    "verified_behaviour": "Declared. No direct invoke-interface in either DEX. Declared POST.",
+    "evidence": "experimental/beta14_audit/workflow_register.json#/api/31, direct_sites.py no direct interface invocation, ApiStores annotation directory 8536920 decimal",
     "ha_equivalent": "Vendor service not reproduced; local functional adaptation where applicable",
-    "implementation_gaps": "Unreconciled",
+    "implementation_gaps": "No observed direct behavior to reproduce in HA.",
     "acceptance": "Trace callers and error fallback",
-    "status": "pending",
-    "uncertainties": "Pending direct DEX review of reachable branches and HA reconciliation"
+    "status": "partial",
+    "uncertainties": "Check indirect dispatch and dynamic code scope before final exclusion."
   },
   {
     "id": "api-32",
@@ -1347,8 +1347,8 @@
     "dependencies": [
       "SOURCE"
     ],
-    "verified_behaviour": "Minimum 600 seconds. Success schedules expiry at the unchanged end timestamp. Cancellation uses switch and timestamp zero.",
-    "evidence": "experimental/beta14_audit/workflow_register.json#/api/32, CONFIGURATION_REFERENCE.md 195c28 2865c4 28669c 288188 406e5c",
+    "verified_behaviour": "Minimum 600 seconds. Success schedules expiry at the unchanged end timestamp. Cancellation uses switch and timestamp zero. Declared POST.",
+    "evidence": "experimental/beta14_audit/workflow_register.json#/api/32, CONFIGURATION_REFERENCE.md 195c28 2865c4 28669c 288188 406e5c, direct_sites.py 2865c4+0030 28669c+001f, ApiStores annotation directory 8536920 decimal",
     "ha_equivalent": "Staged parking.py and manager.py _parking_loop",
     "implementation_gaps": "PARK-01 advance reminder only.",
     "acceptance": "Trace callers and error fallback",
@@ -1361,13 +1361,13 @@
     "dependencies": [
       "SOURCE"
     ],
-    "verified_behaviour": null,
-    "evidence": "experimental/beta14_audit/workflow_register.json#/api/33",
+    "verified_behaviour": "Declared. No direct invoke-interface in either DEX. Declared POST multipart.",
+    "evidence": "experimental/beta14_audit/workflow_register.json#/api/33, direct_sites.py no direct interface invocation, ApiStores annotation directory 8536920 decimal",
     "ha_equivalent": "Vendor service not reproduced; local functional adaptation where applicable",
-    "implementation_gaps": "Unreconciled",
+    "implementation_gaps": "No observed direct behavior to reproduce in HA.",
     "acceptance": "Trace callers and error fallback",
-    "status": "pending",
-    "uncertainties": "Pending direct DEX review of reachable branches and HA reconciliation"
+    "status": "partial",
+    "uncertainties": "Check indirect dispatch and dynamic code scope before final exclusion."
   },
   {
     "id": "api-34",
@@ -1375,8 +1375,8 @@
     "dependencies": [
       "SOURCE"
     ],
-    "verified_behaviour": "Direct checkLog invocation at 40967c 0229 Event 29 checks connectivity and requests log settings. Success can trigger a file transfer.",
-    "evidence": "experimental/beta14_audit/workflow_register.json#/api/34 and classes.dex 40967c 0229, VENDOR_WORKFLOWS.md 40967c 1c3978 23825c",
+    "verified_behaviour": "Direct checkLog invocation at 40967c 0229 Event 29 checks connectivity and requests log settings. Success can trigger a file transfer. Declared POST.",
+    "evidence": "experimental/beta14_audit/workflow_register.json#/api/34 and classes.dex 40967c 0229, VENDOR_WORKFLOWS.md 40967c 1c3978 23825c, direct_sites.py 192c68+0099 1947fc+0057 1bb030+04c0 40967c+0229, ApiStores annotation directory 8536920 decimal",
     "ha_equivalent": "Vendor service inapplicable to local HA",
     "implementation_gaps": "No automatic outbound transfer. Keep configuration and diagnostics local.",
     "acceptance": "Trace callers and error fallback",
@@ -1389,8 +1389,8 @@
     "dependencies": [
       "SOURCE"
     ],
-    "verified_behaviour": "Category 2 can offer a diagnostic report. Feedback accepts optional photos. Success posts 29 and finishes.",
-    "evidence": "experimental/beta14_audit/workflow_register.json#/api/35, VENDOR_WORKFLOWS.md 41c7a4 186850 1c1024 1b89fc 211400 1c3978",
+    "verified_behaviour": "Category 2 can offer a diagnostic report. Feedback accepts optional photos. Success posts 29 and finishes. Declared POST multipart.",
+    "evidence": "experimental/beta14_audit/workflow_register.json#/api/35, VENDOR_WORKFLOWS.md 41c7a4 186850 1c1024 1b89fc 211400 1c3978, direct_sites.py 211400+00eb, ApiStores annotation directory 8536920 decimal",
     "ha_equivalent": "Vendor service inapplicable to local HA",
     "implementation_gaps": "No automatic outbound transfer. Keep configuration and diagnostics local.",
     "acceptance": "Trace callers and error fallback",
@@ -1403,8 +1403,8 @@
     "dependencies": [
       "SOURCE"
     ],
-    "verified_behaviour": "Multipart per-device log submission requires a local file and connection.",
-    "evidence": "experimental/beta14_audit/workflow_register.json#/api/36, VENDOR_WORKFLOWS.md 247838 193238",
+    "verified_behaviour": "Multipart per-device log submission requires a local file and connection. Declared POST multipart.",
+    "evidence": "experimental/beta14_audit/workflow_register.json#/api/36, VENDOR_WORKFLOWS.md 247838 193238, direct_sites.py 247838+014d, ApiStores annotation directory 8536920 decimal",
     "ha_equivalent": "Vendor service inapplicable to local HA",
     "implementation_gaps": "No automatic outbound transfer. Keep configuration and diagnostics local.",
     "acceptance": "Trace callers and error fallback",
@@ -1893,13 +1893,13 @@
     "dependencies": [
       "SOURCE"
     ],
-    "verified_behaviour": null,
-    "evidence": "experimental/beta14_audit/workflow_register.json#/existing_configuration_catalog/21",
-    "ha_equivalent": "HA units partly available; trip formatting absent",
-    "implementation_gaps": "Unreconciled",
+    "verified_behaviour": "Distance zero km, one miles.",
+    "evidence": "experimental/beta14_audit/workflow_register.json#/existing_configuration_catalog/21, CONFIGURATION_REFERENCE.md and WORKFLOWS.md 41d440 41d7e8",
+    "ha_equivalent": "Staged app_records.py or HA native preferences",
+    "implementation_gaps": "Check HA saved-setting migration and display scope.",
     "acceptance": "Verify defaults, bounds, persistence and migration",
-    "status": "pending",
-    "uncertainties": "Pending direct DEX review of reachable branches and HA reconciliation"
+    "status": "verified",
+    "uncertainties": "No open static question within the stated scope. Remote behavior not tested."
   },
   {
     "id": "existing_configuration_catalog-22",
@@ -1907,13 +1907,13 @@
     "dependencies": [
       "SOURCE"
     ],
-    "verified_behaviour": null,
-    "evidence": "experimental/beta14_audit/workflow_register.json#/existing_configuration_catalog/22",
-    "ha_equivalent": "Existing HA temperature setting",
-    "implementation_gaps": "Unreconciled",
+    "verified_behaviour": "Temperature zero C, one F.",
+    "evidence": "experimental/beta14_audit/workflow_register.json#/existing_configuration_catalog/22, CONFIGURATION_REFERENCE.md and WORKFLOWS.md 41d440 41d7e8",
+    "ha_equivalent": "Staged app_records.py or HA native preferences",
+    "implementation_gaps": "Check HA saved-setting migration and display scope.",
     "acceptance": "Verify defaults, bounds, persistence and migration",
-    "status": "pending",
-    "uncertainties": "Pending direct DEX review of reachable branches and HA reconciliation"
+    "status": "verified",
+    "uncertainties": "No open static question within the stated scope. Remote behavior not tested."
   },
   {
     "id": "existing_configuration_catalog-23",
@@ -1921,13 +1921,13 @@
     "dependencies": [
       "SOURCE"
     ],
-    "verified_behaviour": null,
-    "evidence": "experimental/beta14_audit/workflow_register.json#/existing_configuration_catalog/23",
-    "ha_equivalent": "Not implemented in app-profile model",
-    "implementation_gaps": "Unreconciled",
+    "verified_behaviour": "Fuel zero per 100 km, one MPG.",
+    "evidence": "experimental/beta14_audit/workflow_register.json#/existing_configuration_catalog/23, CONFIGURATION_REFERENCE.md and WORKFLOWS.md 41d440 41d7e8",
+    "ha_equivalent": "Staged app_records.py or HA native preferences",
+    "implementation_gaps": "Check HA saved-setting migration and display scope.",
     "acceptance": "Verify defaults, bounds, persistence and migration",
-    "status": "pending",
-    "uncertainties": "Pending direct DEX review of reachable branches and HA reconciliation"
+    "status": "verified",
+    "uncertainties": "No open static question within the stated scope. Remote behavior not tested."
   },
   {
     "id": "existing_configuration_catalog-24",
@@ -1935,13 +1935,13 @@
     "dependencies": [
       "SOURCE"
     ],
-    "verified_behaviour": null,
-    "evidence": "experimental/beta14_audit/workflow_register.json#/existing_configuration_catalog/24",
-    "ha_equivalent": "Not implemented in app-profile model",
-    "implementation_gaps": "Unreconciled",
+    "verified_behaviour": "Currency indices 0–13 default zero.",
+    "evidence": "experimental/beta14_audit/workflow_register.json#/existing_configuration_catalog/24, CONFIGURATION_REFERENCE.md and WORKFLOWS.md 41d440 41d7e8",
+    "ha_equivalent": "Staged app_records.py or HA native preferences",
+    "implementation_gaps": "Check HA saved-setting migration and display scope.",
     "acceptance": "Verify defaults, bounds, persistence and migration",
-    "status": "pending",
-    "uncertainties": "Pending direct DEX review of reachable branches and HA reconciliation"
+    "status": "verified",
+    "uncertainties": "No open static question within the stated scope. Remote behavior not tested."
   },
   {
     "id": "existing_configuration_catalog-25",
@@ -1949,13 +1949,13 @@
     "dependencies": [
       "SOURCE"
     ],
-    "verified_behaviour": null,
-    "evidence": "experimental/beta14_audit/workflow_register.json#/existing_configuration_catalog/25",
-    "ha_equivalent": "Use HA frontend language",
-    "implementation_gaps": "Unreconciled",
+    "verified_behaviour": "19 locale codes aligned with descriptions.",
+    "evidence": "experimental/beta14_audit/workflow_register.json#/existing_configuration_catalog/25, CONFIGURATION_REFERENCE.md and WORKFLOWS.md 41cbfc 190f08 223b6c",
+    "ha_equivalent": "Staged app_records.py or HA native preferences",
+    "implementation_gaps": "Check HA saved-setting migration and display scope.",
     "acceptance": "Verify defaults, bounds, persistence and migration",
-    "status": "pending",
-    "uncertainties": "Pending direct DEX review of reachable branches and HA reconciliation"
+    "status": "verified",
+    "uncertainties": "No open static question within the stated scope. Remote behavior not tested."
   },
   {
     "id": "existing_configuration_catalog-26",
@@ -1963,13 +1963,13 @@
     "dependencies": [
       "SOURCE"
     ],
-    "verified_behaviour": null,
-    "evidence": "experimental/beta14_audit/workflow_register.json#/existing_configuration_catalog/26",
-    "ha_equivalent": "HA map integration separate",
-    "implementation_gaps": "Unreconciled",
+    "verified_behaviour": "Map selection stores 2 and posts 34.",
+    "evidence": "experimental/beta14_audit/workflow_register.json#/existing_configuration_catalog/26, CONFIGURATION_REFERENCE.md and WORKFLOWS.md 41b930 41bc74 1b89fc",
+    "ha_equivalent": "Staged app_records.py or HA native preferences",
+    "implementation_gaps": "Check HA saved-setting migration and display scope.",
     "acceptance": "Verify defaults, bounds, persistence and migration",
-    "status": "pending",
-    "uncertainties": "Pending direct DEX review of reachable branches and HA reconciliation"
+    "status": "partial",
+    "uncertainties": "Check HA saved-setting migration and display scope."
   },
   {
     "id": "existing_configuration_catalog-27",
@@ -1977,13 +1977,13 @@
     "dependencies": [
       "SOURCE"
     ],
-    "verified_behaviour": null,
-    "evidence": "experimental/beta14_audit/workflow_register.json#/existing_configuration_catalog/27",
-    "ha_equivalent": "Frontend only",
-    "implementation_gaps": "Unreconciled",
+    "verified_behaviour": "Lock toggles selection, prompt choice persisted.",
+    "evidence": "experimental/beta14_audit/workflow_register.json#/existing_configuration_catalog/27, CONFIGURATION_REFERENCE.md and WORKFLOWS.md 41b930 41bc74 1b89fc",
+    "ha_equivalent": "Staged app_records.py or HA native preferences",
+    "implementation_gaps": "Check HA saved-setting migration and display scope.",
     "acceptance": "Verify defaults, bounds, persistence and migration",
-    "status": "pending",
-    "uncertainties": "Pending direct DEX review of reachable branches and HA reconciliation"
+    "status": "partial",
+    "uncertainties": "Check HA saved-setting migration and display scope."
   },
   {
     "id": "existing_configuration_catalog-28",
@@ -1991,13 +1991,13 @@
     "dependencies": [
       "SOURCE"
     ],
-    "verified_behaviour": null,
-    "evidence": "experimental/beta14_audit/workflow_register.json#/existing_configuration_catalog/28",
-    "ha_equivalent": "HA dashboard layouts",
-    "implementation_gaps": "Unreconciled",
+    "verified_behaviour": "Single unless some sequence exceeds one.",
+    "evidence": "experimental/beta14_audit/workflow_register.json#/existing_configuration_catalog/28, CONFIGURATION_REFERENCE.md and WORKFLOWS.md 1f7a44 2968a4 2969f8",
+    "ha_equivalent": "Staged app_records.py or HA native preferences",
+    "implementation_gaps": "Check HA saved-setting migration and display scope.",
     "acceptance": "Verify defaults, bounds, persistence and migration",
-    "status": "pending",
-    "uncertainties": "Pending direct DEX review of reachable branches and HA reconciliation"
+    "status": "verified",
+    "uncertainties": "No open static question within the stated scope. Remote behavior not tested."
   },
   {
     "id": "existing_configuration_catalog-29",
