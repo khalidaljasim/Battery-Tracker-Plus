@@ -45,3 +45,7 @@ G14-03 additional finding — history.py preserves raw samples and the one-remov
 G14-11 — separate 20-point editor constraint from persistence. Preserve existing narrower pairs on load, expose incompatibility when editing and test before changing. Include valid zero SOC while rejecting missing samples. Reconcile cooldown and shared address suppression with the staged per-threshold latches before altering the event contract. G14-05 must target the actual store namespace, avoiding the Android preference suffix discrepancy.
 
 G14-10 and G14-15 — preserve local-day pagination validated by chart_probe.py and deterministic revision paging in trip_page_probe.py. Distinguish all-type counts from filtered subtotals. Add an explicit test for a trip ending at the next trip start before changing pagination. No automatic ten-point BLE request on a chart refresh.
+
+LIFE-01 — staged __init__.py async_unload_entry and advanced_toolkit/manager.py close/reopen stop the history task even on failed unload. Preserve the active schedule including non-persisted settings across rollback. Restore only previously active tasks once and propagate the original exception or cancellation. Successful unload must leave no background tasks. See lifecycle_probe.py.
+
+G14-07 — staged journey_archive.py requires continuity. APK uses persisted marker and ±120000 ms proximity queries. Document collisions and original provenance before combining candidates. Do not infer clock continuity across a barrier.

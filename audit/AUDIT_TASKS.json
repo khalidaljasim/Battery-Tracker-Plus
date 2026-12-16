@@ -745,13 +745,13 @@
     "dependencies": [
       "SOURCE"
     ],
-    "verified_behaviour": "Serialized crank databean replaced per MAC and test_time. Separate existence query includes both ends of ±5 stored units.",
-    "evidence": "STORAGE.md 40ac14 40ca88,40cbc4,40c600,40c744,40c82c,40c924,40c514,40c590",
-    "ha_equivalent": "Compare production and staged candidates",
-    "implementation_gaps": "G14-01/02/03: persistent positive cranking history and test context",
-    "acceptance": "Verify inserts, retention, conflicts and deletion",
-    "status": "partial",
-    "uncertainties": "Prove units and callers before applying a tolerance to HA."
+    "verified_behaviour": "Serialized crank databean replaced per MAC and test_time. Separate existence query includes both ends of ±5 stored units. Crank seconds become milliseconds. No direct ±5 ms query caller.",
+    "evidence": "STORAGE.md 40ac14 40ca88,40cbc4,40c600,40c744,40c82c,40c924,40c514,40c590, STORAGE.md 1c4080 40ca88 direct_sites.py",
+    "ha_equivalent": "result_archive.py",
+    "implementation_gaps": "Keep conflicting evidence and distinguish plotted zeros.",
+    "acceptance": "Verify same-event payload conflict and duplicate handling.",
+    "status": "verified",
+    "uncertainties": "Verified local table scope. HA acceptance and hardware semantics tracked separately."
   },
   {
     "id": "database-1",
@@ -759,13 +759,13 @@
     "dependencies": [
       "SOURCE"
     ],
-    "verified_behaviour": "Serialized charge data replaced per MAC and test_time.",
-    "evidence": "STORAGE.md 40ac14 40c2c0,40c3fc,40bf9c,40c084,40c17c,40be94,40bf10",
-    "ha_equivalent": "Compare production and staged candidates",
-    "implementation_gaps": "G14-01/02/03: persistent positive charging history and test context",
-    "acceptance": "Verify inserts, retention, conflicts and deletion",
-    "status": "partial",
-    "uncertainties": "Confirm timestamp origin and charge completion trigger."
+    "verified_behaviour": "Serialized charge data replaced per MAC and test_time. Final stage uses phone time truncated to whole seconds.",
+    "evidence": "STORAGE.md 40ac14 40c2c0,40c3fc,40bf9c,40c084,40c17c,40be94,40bf10, STORAGE.md 19a258 1c3e68 40c2c0",
+    "ha_equivalent": "result_archive.py",
+    "implementation_gaps": "Keep same-second receipts and reject incomplete responses.",
+    "acceptance": "Test repeated receipt and same-second overwrite.",
+    "status": "verified",
+    "uncertainties": "Verified local table scope. HA acceptance and hardware semantics tracked separately."
   },
   {
     "id": "database-2",
@@ -773,13 +773,13 @@
     "dependencies": [
       "SOURCE"
     ],
-    "verified_behaviour": "Null or unknown battery skips write. One serialized live row per MAC. Pending query uses isupload 0.",
-    "evidence": "STORAGE.md 40ac14 40e074,40dda8,40df10,40dca0,40dd1c",
-    "ha_equivalent": "Compare production and staged candidates",
-    "implementation_gaps": "Live monitoring; HA state/recorder rather than cloud queue",
-    "acceptance": "Verify inserts, retention, conflicts and deletion",
-    "status": "partial",
-    "uncertainties": "Check HA restore behavior after removal and restart."
+    "verified_behaviour": "Null or unknown battery skips write. One serialized live row per MAC. Pending query uses isupload 0. Live timestamp truncated to seconds. Snapshot can restore displayed fields.",
+    "evidence": "STORAGE.md 40ac14 40e074,40dda8,40df10,40dca0,40dd1c, STORAGE.md 1c5754 412600 40e074",
+    "ha_equivalent": "coordinator.py and manager.py",
+    "implementation_gaps": "LIFE-01. Require fresh availability separately.",
+    "acceptance": "Do not restore online state from cached readings.",
+    "status": "verified",
+    "uncertainties": "Verified local table scope. HA acceptance and hardware semantics tracked separately."
   },
   {
     "id": "database-3",
@@ -787,13 +787,13 @@
     "dependencies": [
       "SOURCE"
     ],
-    "verified_behaviour": "Unique MAC, existence-based update or insert, list by id descending, delete by MAC.",
-    "evidence": "STORAGE.md 40ac14 40b3f8,40b4c4,40bd7c,40bb74,40b298",
-    "ha_equivalent": "Compare production and staged candidates",
-    "implementation_gaps": "D01–D13/G14-05/16: local settings, identity, ordering, visibility",
-    "acceptance": "Verify inserts, retention, conflicts and deletion",
-    "status": "partial",
-    "uncertainties": "Compare migration and cleanup of associated data with config entries."
+    "verified_behaviour": "Unique MAC, existence-based update or insert, list by id descending, delete by MAC. MAC deletion differs from account purge. Preference suffix discrepancy.",
+    "evidence": "STORAGE.md 40ac14 40b3f8,40b4c4,40bd7c,40bb74,40b298, STORAGE.md 1e7e68 1b2c54 412018",
+    "ha_equivalent": "config_flow.py and __init__.py",
+    "implementation_gaps": "G14-05 removal independent of reload.",
+    "acceptance": "Preserve other entries and recorder history.",
+    "status": "verified",
+    "uncertainties": "Verified local table scope. HA acceptance and hardware semantics tracked separately."
   },
   {
     "id": "database-4",
@@ -801,13 +801,13 @@
     "dependencies": [
       "SOURCE"
     ],
-    "verified_behaviour": "Replace by MAC and time. Status 1 reads as uploaded, 0 selected for upload. Upload computes independent daily voltage ≥ cutoff and temperature >100 flags.",
-    "evidence": "STORAGE.md 40ac14 40d848,40d9ac,40da24,40daf4,40db68,40d8a4, ALGORITHM_REFERENCE.md 40a554 1c6644 413594 4135bc 2af9a4",
-    "ha_equivalent": "Staged history_view.py",
-    "implementation_gaps": "DAY-01 warning polarity differs.",
-    "acceptance": "Verify inserts, retention, conflicts and deletion",
-    "status": "partial",
-    "uncertainties": "Trace deletion scope and calendar display consumers."
+    "verified_behaviour": "Replace by MAC and time. Status 1 reads as uploaded, 0 selected for upload. Upload computes independent daily voltage ≥ cutoff and temperature >100 flags. Pending acknowledgement independent of daily calendar.",
+    "evidence": "STORAGE.md 40ac14 40d848,40d9ac,40da24,40daf4,40db68,40d8a4, ALGORITHM_REFERENCE.md 40a554 1c6644 413594 4135bc 2af9a4, STORAGE.md 18e5fc 1c3bc0 1c3308 40d8a4",
+    "ha_equivalent": "Vendor upload inapplicable",
+    "implementation_gaps": "Preserve local ledger separately.",
+    "acceptance": "No implicit vendor calls or remote success from local sync.",
+    "status": "verified",
+    "uncertainties": "Verified local table scope. HA acceptance and hardware semantics tracked separately."
   },
   {
     "id": "database-5",
@@ -815,13 +815,13 @@
     "dependencies": [
       "SOURCE"
     ],
-    "verified_behaviour": "Replace by MAC and timeline. Day and inclusive range ascending on text timeline. Latest casts to LONG. Month walks calendar days. Upload computes independent daily voltage ≥ cutoff and temperature >100 flags. Verified query bounds, allocation and deletion.",
-    "evidence": "STORAGE.md 40ac14 40d104,40d388,40d43c,40d4b0,40d5a8,40d68c,40d710,40d1c0, ALGORITHM_REFERENCE.md 40a554 1c6644 413594 4135bc 2af9a4, STORAGE.md 424954 22d2b4 40d1c0 chart_probe.py",
-    "ha_equivalent": "Staged history_view.py",
-    "implementation_gaps": "DAY-01 warning polarity differs.",
-    "acceptance": "Verify inserts, retention, conflicts and deletion",
-    "status": "partial",
-    "uncertainties": "Resolve retention outside explicit device deletion and restore policy."
+    "verified_behaviour": "Replace by MAC and timeline. Day and inclusive range ascending on text timeline. Latest casts to LONG. Month walks calendar days. Upload computes independent daily voltage ≥ cutoff and temperature >100 flags. Verified query bounds, allocation and deletion. Explicit device removal and account purge paths established.",
+    "evidence": "STORAGE.md 40ac14 40d104,40d388,40d43c,40d4b0,40d5a8,40d68c,40d710,40d1c0, ALGORITHM_REFERENCE.md 40a554 1c6644 413594 4135bc 2af9a4, STORAGE.md 424954 22d2b4 40d1c0 chart_probe.py, STORAGE.md 424954 1b2c54 40d1c0",
+    "ha_equivalent": "history_view.py",
+    "implementation_gaps": "HIST and DAY-01 remain open.",
+    "acceptance": "Check eligibility at exactly 3 V and verify DST window edges.",
+    "status": "verified",
+    "uncertainties": "Verified local table scope. HA acceptance and hardware semantics tracked separately."
   },
   {
     "id": "database-6",
@@ -829,13 +829,13 @@
     "dependencies": [
       "SOURCE"
     ],
-    "verified_behaviour": "Unique MAC and startTime. Page by MAC/type, start ≥ lower and stall strictly below cursor or end, descending start, limit 20. Proximity queries use inclusive ±120000 around start or stall. Non-GPS update omits GPS JSON. Verified cursor, aggregate and deletion paths. Staged reconstruction needs contiguous two-minute pairs and rejects conflicting points.",
-    "evidence": "STORAGE.md 40ac14 40f53c,40f78c,40f8d4,40fca4,40e698,40eb00,40f6a4,40e8f4, STORAGE.md 298cc4 40f410 40e8f4 trip_page_probe.py",
-    "ha_equivalent": "Staged journey_archive.py and journey_view.py",
-    "implementation_gaps": "G14-04/07/08/12/15: journey metadata, map and summary",
-    "acceptance": "Verify inserts, retention, conflicts and deletion",
-    "status": "partial",
-    "uncertainties": "Resolve retention outside explicit device deletion and restore policy."
+    "verified_behaviour": "Unique MAC and startTime. Page by MAC/type, start ≥ lower and stall strictly below cursor or end, descending start, limit 20. Proximity queries use inclusive ±120000 around start or stall. Non-GPS update omits GPS JSON. Verified cursor, aggregate and deletion paths. Staged reconstruction needs contiguous two-minute pairs and rejects conflicting points. All-type counts and strict pagination use separate predicates.",
+    "evidence": "STORAGE.md 40ac14 40f53c,40f78c,40f8d4,40fca4,40e698,40eb00,40f6a4,40e8f4, STORAGE.md 298cc4 40f410 40e8f4 trip_page_probe.py, STORAGE.md 298cc4 40f410 1b2c54 40e8f4",
+    "ha_equivalent": "journey_view.py",
+    "implementation_gaps": "G14-07/15 retain ties and incomplete evidence.",
+    "acceptance": "Check stale revision and overlapping stalls.",
+    "status": "verified",
+    "uncertainties": "Verified local table scope. HA acceptance and hardware semantics tracked separately."
   },
   {
     "id": "database-7",
@@ -843,13 +843,13 @@
     "dependencies": [
       "SOURCE"
     ],
-    "verified_behaviour": "GPS rows have no unique time key. Inclusive time search skips empty address lists and requires substring containment. Stores position and speed.",
-    "evidence": "STORAGE.md 40ac14 40cd4c,40ce6c,40ccdc",
-    "ha_equivalent": "Compare production and staged candidates",
-    "implementation_gaps": "G14-12: opt-in external location source, no automatic phone attribution",
-    "acceptance": "Verify inserts, retention, conflicts and deletion",
-    "status": "partial",
-    "uncertainties": "Check consent and retention. Avoid importing personal location data."
+    "verified_behaviour": "GPS rows have no unique time key. Inclusive time search skips empty address lists and requires substring containment. Stores position and speed. Shared address list, seconds and truncated speed. Either zero coordinate skipped.",
+    "evidence": "STORAGE.md 40ac14 40cd4c,40ce6c,40ccdc, STORAGE.md 4095cc 40ce6c 1b2c54",
+    "ha_equivalent": "No automatic phone tracking",
+    "implementation_gaps": "G14-12 explicit opt-in attribution.",
+    "acceptance": "Do not leak shared coordinates across entries.",
+    "status": "verified",
+    "uncertainties": "Verified local table scope. HA acceptance and hardware semantics tracked separately."
   },
   {
     "id": "database-8",
@@ -857,13 +857,13 @@
     "dependencies": [
       "SOURCE"
     ],
-    "verified_behaviour": "Replace flag, product type and version by unique MAC.",
-    "evidence": "STORAGE.md 40ac14 4105b4,4106cc,4104c8,410544",
-    "ha_equivalent": "Compare production and staged candidates",
-    "implementation_gaps": "U06: firmware candidate/status; no unsafe maintenance",
-    "acceptance": "Verify inserts, retention, conflicts and deletion",
-    "status": "partial",
-    "uncertainties": "Trace firmware cache invalidation without device writes."
+    "verified_behaviour": "Replace flag, product type and version by unique MAC. Version can be populated from offer or response. Removed with device.",
+    "evidence": "STORAGE.md 40ac14 4105b4,4106cc,4104c8,410544, STORAGE.md 19a258 18d230 2abe8c 1e7e68",
+    "ha_equivalent": "protocol.py version_response",
+    "implementation_gaps": "Separate observed bytes from upgrade metadata.",
+    "acceptance": "No false firmware claim after removal or device swap.",
+    "status": "verified",
+    "uncertainties": "Verified local table scope. HA acceptance and hardware semantics tracked separately."
   },
   {
     "id": "database-9",
@@ -871,13 +871,13 @@
     "dependencies": [
       "SOURCE"
     ],
-    "verified_behaviour": "Replace per MAC and day with temperature and voltage status. Calendar query selects by date then filters devices. Upload computes independent daily voltage ≥ cutoff and temperature >100 flags.",
-    "evidence": "STORAGE.md 40ac14 40e290,40e454,40e570,40e1a4, ALGORITHM_REFERENCE.md 40a554 1c6644 413594 4135bc 2af9a4",
-    "ha_equivalent": "Staged history_view.py",
-    "implementation_gaps": "DAY-01 warning polarity differs.",
-    "acceptance": "Verify inserts, retention, conflicts and deletion",
-    "status": "partial",
-    "uncertainties": "Trace deletion scope and calendar display consumers."
+    "verified_behaviour": "Replace per MAC and day with temperature and voltage status. Calendar query selects by date then filters devices. Upload computes independent daily voltage ≥ cutoff and temperature >100 flags. Calendar indicator ORs two status flags across selected devices. Missing returns -1.",
+    "evidence": "STORAGE.md 40ac14 40e290,40e454,40e570,40e1a4, ALGORITHM_REFERENCE.md 40a554 1c6644 413594 4135bc 2af9a4, STORAGE.md 22d418 22d378 40e454 1bb030 1ebf70 194cec",
+    "ha_equivalent": "history_view.py",
+    "implementation_gaps": "DAY-01 preserve missing days and polarity.",
+    "acceptance": "Check absent, zero, mixed and flagged days.",
+    "status": "verified",
+    "uncertainties": "Verified local table scope. HA acceptance and hardware semantics tracked separately."
   },
   {
     "id": "database-10",
@@ -885,13 +885,13 @@
     "dependencies": [
       "SOURCE"
     ],
-    "verified_behaviour": "Replace per MAC and time with mark and rapid acceleration/deceleration. Latest orders time descending.",
-    "evidence": "STORAGE.md 40ac14 410028,4101e8,4102e0,4103a0,40ff3c",
-    "ha_equivalent": "Compare production and staged candidates",
-    "implementation_gaps": "G14-04/08: start/stop and raw motion evidence",
-    "acceptance": "Verify inserts, retention, conflicts and deletion",
-    "status": "partial",
-    "uncertainties": "Reconcile journey event identity and thresholds."
+    "verified_behaviour": "Replace per MAC and time with mark and rapid acceleration/deceleration. Latest orders time descending. Mark 2/3 stops latest-start lookup. Flag 5 discriminator is first word <500.",
+    "evidence": "STORAGE.md 40ac14 410028,4101e8,4102e0,4103a0,40ff3c, STORAGE.md 1c4378 1c5f70 4102e0 40f78c 40f8d4",
+    "ha_equivalent": "journey_archive.py",
+    "implementation_gaps": "G14-07 keep barriers and explicit conflict policy.",
+    "acceptance": "Test 499/500, gap reset and overlapping starts.",
+    "status": "verified",
+    "uncertainties": "Verified local table scope. HA acceptance and hardware semantics tracked separately."
   },
   {
     "id": "api-0",

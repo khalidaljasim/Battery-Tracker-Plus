@@ -66,3 +66,11 @@ WORKFLOWS.md linked controls table maps the additional Android screens. Validate
 
 - G14-10 partial. Staged history_view.py computes whole-day extrema before paging, using local dates, finite values and row eligibility. Keep true local-day boundaries, preserving absolute times across DST. Add aligned multi-day inspection and gap-aware plotting. Do not copy inverted reset bounds, BLE refresh or missing-sample sentinels into HA measurements. Native Celsius is appropriate for HA.
 - G14-07/15 partial. Staged journey_view.py groups by local start, sorts by start then ID and validates revision before offset paging. Preserve this to avoid cursor losses. Its counts follow the filter, unlike Android all-type tab counts. Keep separate currencies and unknown fees. journey_archive.py uses start/end keys and refuses conflicting ordinary points, with no automatic remote reconciliation. Preserve incomplete evidence separately.
+
+### Database reconciliation
+
+- Tables 0–1 are partial in staged result_archive.py. Keep distinct receipts and conflict evidence. Do not emulate silent MAC/second replacement. Preserve raw source and the G14-03 chart distinction.
+- Tables 2–3 are partial. HA entries and coordinator retain identity and polling statistics independently of candidates. Keep restored samples unavailable until refreshed. Failed unload must restore active schedules. No deletion on account errors.
+- Table 4 vendor acknowledgement is inapplicable. Tables 5 and 9 are partial in history_view.py. Pending local acquisition, upload success and a selected calendar icon have three separate meanings. Preserve empty days and address filters.
+- Tables 6 and 10 are partial in journey_archive.py. Staged rebuild requires two-minute continuity and resets at discontinuities. It deliberately does not synthesize an earlier start or merge nearby journeys using Android SQL. Expose conflicting candidate matches before any merge.
+- Table 7 phone tracking is inapplicable by default. Use explicit G14-12 attribution. Table 8 staged protocol.py version_response preserves raw bytes and candidate version. Keep offer metadata outside observed state and invalidate per entry.

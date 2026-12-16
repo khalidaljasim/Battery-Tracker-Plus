@@ -1,4 +1,4 @@
-# Resume fragment and event review
+# Resume vendor API reconciliation
 
 Private source is in /workspace/recovery/files, disposable calendar candidate in /workspace/recovery/stage. If absent, restore the verified archive outside Git using MASTER_AUDIT.md. Do not regenerate structural inventories. Targeted disassembly files in /workspace/recovery use code-item hex names. If needed, decode only selected owners from methods.tsv. Retain switch cases and use raw DEX to check ambiguous operands.
 
