@@ -14,4 +14,6 @@ Development remains gated. No live HA, hardware or firmware tests. Preserve the 
 
 05-settings verified.
 
-06-parking verified. Next reproduce legacy journey summary with missing start/end in the cross-version test subset.
+06-parking verified.
+
+07-journeys verified. Next investigate duplicate cross-version configuration and scheduled crank failures with mock storage and no physical connections.

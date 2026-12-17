@@ -61,3 +61,5 @@ Cranking display and abnormal voltage boundaries corrected in stage. Use a copy 
 CURVE-01 and staged alarm boundary fixes verified. Standard selection no longer inherits custom values. Previously stored narrow pairs survive unrelated changes, new edits require 20 points. Zero SOC is eligible. This leaves the broader alarm delivery policy unchanged.
 
 PARK-01 closed in stage. New timers dispatch at expiry. Persisted 600-second advance reminders keep their original due time. Restore after expiry is missed. A latch is saved before the best-effort local event.
+
+Journey summary now tolerates partial legacy anchors while preserving duration totals and complete journey metadata.

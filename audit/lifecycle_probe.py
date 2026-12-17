@@ -63,7 +63,7 @@ async def check_interruption():
         original = manager.history_schedule_status()
         entered = asyncio.Event()
 
-        async def platforms(*args):
+        async def platforms(*args, entered=entered):
             entered.set()
             await asyncio.Future()
 

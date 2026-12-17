@@ -1,0 +1,24 @@
+--- a/custom_components/bm7/advanced_toolkit/manager.py
++++ b/custom_components/bm7/advanced_toolkit/manager.py
+@@ -1323,12 +1323,18 @@
+             if not trips and not self.journey_points:
+                 trips = decoded.get('trips', [])
+                 source = 'single_candidate_capture'
++            journeys = []
++            for trip in trips[-100:]:
++                # Legacy summaries may have only a duration. Never invent an ID.
++                start, end = trip.get('start'), trip.get('end')
++                key = (start + '/' + end if isinstance(start, str) and start
++                       and isinstance(end, str) and end else None)
++                journeys.append({**trip, 'journey_id': key,
++                                 'metadata': self.app_trip_metadata.get(key) if key else None})
+             return {'available': True, 'capture_received_at': record.get('received_at'),
+                     'journey_count_candidate': len(trips),
+                     'total_duration_seconds_candidate': sum(t['duration_seconds'] for t in trips),
+-                    'journeys': [{**t,'journey_id':t['start']+'/'+t['end'],
+-                                  'metadata':self.app_trip_metadata.get(t['start']+'/'+t['end'])}
+-                                 for t in trips[-100:]], 'truncated': len(trips) > 100,
++                    'journeys': journeys, 'truncated': len(trips) > 100,
+                     'source': source, 'unresolved_discontinuities':list(self.journey_barriers.values())[-100:],
+                     'unresolved_discontinuity_count':len(self.journey_barriers),
+                     'timestamps_hardware_validated': False}

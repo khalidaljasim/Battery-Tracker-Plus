@@ -21,15 +21,15 @@ async def run():
     store.async_save.assert_not_called()
     await m.configure_alarms(enabled=False)
     assert m.alarm_settings["thresholds"] == old["thresholds"]
-    extra = dict(
-        daily_enabled=False,
-        daily_hours=9,
-        abnormal_enabled=True,
-        abnormal_hours=9,
-        scheduled_crank_enabled=False,
-        alarm_enabled=True,
-        lower_threshold=60,
-    )
+    extra = {
+        "daily_enabled": False,
+        "daily_hours": 9,
+        "abnormal_enabled": True,
+        "abnormal_hours": 9,
+        "scheduled_crank_enabled": False,
+        "alarm_enabled": True,
+        "lower_threshold": 60,
+    }
     await m.save_app_alerts(**extra, upper_threshold=79)
     assert m.alarm_settings == old
     for edit in (
@@ -45,7 +45,7 @@ async def run():
         assert m.alarm_settings == old
     await m.configure_alarms(upper_threshold=80)
     assert m.alarm_settings["thresholds"] == [60, 80]
-    profile = dict(nominal_voltage=12, battery_type=1, soc_type=1, scene=1)
+    profile = {"nominal_voltage": 12, "battery_type": 1, "soc_type": 1, "scene": 1}
     saved = await m.save_app_profile(**profile, lead_type=3)
     curve = list(saved["settings"]["effective_curve_v"])
     curve[0] = 13.25

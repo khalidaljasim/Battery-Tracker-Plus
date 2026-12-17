@@ -45,21 +45,14 @@ def probe(values):
 
 
 if __name__ == "__main__":
-    sys.exit(
-        int(
-            not all(
-                [
-                    probe(x)
-                    for x in [
-                        [0],
-                        [299],
-                        [300],
-                        [301],
-                        [301, 299, 302],
-                        [299, 300, 301],
-                        [299, 299, 300],
-                    ]
-                ]
-            )
-        )  # noqa: C419
-    )
+    cases = [
+        [0],
+        [299],
+        [300],
+        [301],
+        [301, 299, 302],
+        [299, 300, 301],
+        [299, 299, 300],
+    ]
+    results = [probe(values) for values in cases]
+    sys.exit(int(not all(results)))
