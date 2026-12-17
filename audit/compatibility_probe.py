@@ -37,6 +37,13 @@ async def run():
     assert result["outcome"] == "precondition_not_met"
     persisted = deepcopy(store.async_save.await_args.args[0])
     assert persisted["configuration_attempt"]["outcome"] == "precondition_not_met"
+    # Unrecognised saved settings must remain available for review after later saves.
+    legacy = {
+        key: options[key]
+        for key in ("nominal_voltage", "battery_type", "lead_type", "scene")
+    }
+    legacy.update(soc_type=0, stored_curve_v=[13.25, 12.1])
+    persisted["app_profile_settings"] = deepcopy(legacy)
     persisted["configuration_attempt"]["outcome"] = "in_progress"
     store.async_load.return_value = persisted
     await manager.load()
@@ -48,6 +55,13 @@ async def run():
         await manager.configure_notifications(scheduled_crank_enabled=True)
         await manager.configure_notifications(abnormal_enabled=True)
         assert manager.scheduled_crank_allowed()
+        store.async_load.return_value = deepcopy(store.async_save.await_args.args[0])
+        restored = AdvancedManager(asyncio.Lock(), connect, store)
+        await restored.load()
+        assert restored.app_profile_legacy_review == legacy
+        assert restored.app_profile_settings is None
+        assert restored.notification_settings["scheduled_crank_enabled"] is True
+        assert not restored.scheduled_crank_allowed()  # No active history timer.
         await manager.configure_notifications(scheduled_crank_enabled=False)
         assert not manager.scheduled_crank_allowed()
         await manager.configure_notifications(scheduled_crank_enabled=True)

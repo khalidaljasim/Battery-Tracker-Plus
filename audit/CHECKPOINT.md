@@ -15,14 +15,15 @@ Use the verified private files at /workspace/recovery/files, targeted code-item 
 - [x] Ordinary history selection and timestamp spacing (afeb7db), separate daily flags (7b9ea3c).
 - [x] Crank chart and alert endpoints (4db3b0b), alarm edits and profile changes (d48900f).
 - [x] Parking expiry with legacy timer preservation (34b5860), legacy journey summaries (e8d4161).
-- [x] Fresh replay matched stage. Staged validation 84 passed and all 20 offline probe scripts passed. See ACCEPTANCE_TESTS.md for the separate cross-version failures.
+- [x] Fresh replay matched stage. Staged validation 84 passed and all 20 offline probe scripts passed. See ACCEPTANCE_TESTS.md for the original cross-version failures and their resolution.
+- [x] After ae085ca, resolved both compatibility fixture conflicts. Recovery checks target 0x21 and scheduled cranking uses explicit opt-out. Legacy review data and omitted preferences survive reload in the offline probe. Targeted 2/2, cross-version 83/83, original 83/83 and staged validation 84/84 passed. No runtime changes or patch replay. Resume at api-1 next run.
 
 ## Outstanding ledger work
 
 - [ ] 34 vendor API rows including api-1. Check callers, encoding, fallback, local applicability and exclusion evidence.
 - [ ] 13 protocol rows beginning at protocol-0 (D15501). Verify direction, framing, payload, sequence and rejection against source and fixtures.
 - [ ] 25 configuration rows beginning at existing_configuration_catalog-0 (D01). Confirm defaults, ranges, persistence and migration.
-- [ ] 18 G14 work packages. Reconcile each requirement with APK_HA_MATRIX.md, production and staged patches. Resolve the older profile and scheduled crank test contracts without weakening validation or losing preferences.
+- [ ] 18 G14 work packages. Reconcile each requirement with APK_HA_MATRIX.md, production and staged patches.
 - [ ] FINAL. Reconcile remaining methods, indirect and native targets, resources, exclusions, gaps, acceptance tests and hardware limitations against original evidence. Keep the gate closed until supported.
 
 After the gate, implement the reconciled changes, run offline QA, prepare release and upgrade material, and track device checks separately in HARDWARE_VALIDATION.md. No deployment, physical writes or HA restart in this run.

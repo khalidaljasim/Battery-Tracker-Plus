@@ -74,9 +74,16 @@ Regression patch 01-lifecycle closed the three failures above. All four unload o
 
 All seven incremental patches replayed onto a fresh private copy of beta14-gap-work. Compared files matched the tested candidate excluding caches. Staged validation passed 84/84 and all 20 offline audit probes exited successfully. Lifecycle additionally simulated two 1800-second waits around a single mocked tick following refusal. No immediate read. Ruff check and format passed for audit.
 
-The older advanced_candidate subset passed 83/83 on its own modules. With staged toolkit modules overlaid, 79 passed and four failed, down from six failures. test_skipped_history imports the ManagerTests fixture, so each failing case runs twice. The original tests remain intact.
+At ae085ca the older advanced_candidate subset passed 83/83 on its own modules. With staged toolkit modules overlaid, 79 passed and four failed, down from six failures. test_skipped_history imports the ManagerTests fixture, so each failing case runs twice. The original tests remain intact.
 
 - test_configuration_attempt_persisted_and_interrupted_recovery passes soc_type=0 for a regular lead profile. Staged app_catalog rejects this before observation. compatibility_probe.py verifies rejection and the same interrupted recovery with the catalogued value 1 and a synthetic failed precondition.
 - test_scheduled_crank_read_no_advertisement expects a partial update omitting scheduled_crank_enabled to disable it (four calls expected, six observed on the fake client). Staged configure_notifications preserves explicit prior opt-in. compatibility_probe.py checks initial off, retained opt-in, explicit opt-out and disabling the parent alert.
 
-Retain these two conflicts for reconciliation. The additional probe does not supersede the older failures. No hardware, vendor or live HA validation.
+### Compatibility follow-up after ae085ca
+
+Both failures were reproduced in test_manager.py and resolved in the shared fixtures. All existing assertions remain. Runtime behavior and the seven staged patches are unchanged.
+
+- Recovery now uses the catalogued regular lead tuple (1, 1, 1) and asserts the persisted target remains 0x21. BleService.c 408f8c in CONFIGURATION_REFERENCE.md confirms the same encoding for this lead type. The staged manager still rejects a new unsupported SOC selector before observation. compatibility_probe.py additionally reloads a saved legacy tuple and curve after a preferences update and checks that both survive intact for review without activating the profile.
+- The cranking test now explicitly disables scheduled reads while leaving abnormal alerts enabled and checks both saved values before asserting no extra connection. The staged service forwards only supplied options. The probe verifies that omission retains a prior opt-in across reload and that it cannot run without an active history schedule.
+
+Targeted 2/2 passed. The four-file compatibility suite passed 83/83 against the staged toolkit and 83/83 against the original toolkit. Staged validation passed 84/84. The offline compatibility probe passed. No hardware, vendor or live HA validation.

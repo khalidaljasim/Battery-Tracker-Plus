@@ -336,11 +336,13 @@ class ManagerTests(unittest.IsolatedAsyncioTestCase):
 
     async def test_configuration_attempt_persisted_and_interrupted_recovery(self):
         async def observe(): return {'profile':0x23}
-        options=dict(nominal_voltage=12,battery_type=1,lead_type=1,soc_type=0,
+        # Use the catalogued regular lead profile so both managers reach the precondition.
+        options=dict(nominal_voltage=12,battery_type=1,lead_type=1,soc_type=1,
             scene=1,curve=None,expected_current_profile=0x22,confirm_profile=0x21,enable=True)
         r=await self.manager.configure_tracker(observe,**options)
         self.assertEqual(r['outcome'],'precondition_not_met')
         self.assertEqual(self.storage.value['configuration_attempt']['outcome'],'precondition_not_met')
+        self.assertEqual(self.storage.value['configuration_attempt']['target_profile'],0x21)
         self.assertEqual(self.calls,[])
         self.storage.value['configuration_attempt']['outcome']='in_progress'
         await self.manager.load()
@@ -398,7 +400,10 @@ class ManagerTests(unittest.IsolatedAsyncioTestCase):
             await self.manager._scheduled_crank_after_history(history)
             self.assertEqual(len(self.calls),4)
             await self.manager.reset_guided_charging()
-            await self.manager.configure_notifications(abnormal_enabled=True)
+            # Opt out explicitly. Partial updates preserve existing staged preferences.
+            await self.manager.configure_notifications(abnormal_enabled=True,scheduled_crank_enabled=False)
+            self.assertTrue(self.storage.value['notification_settings']['abnormal_enabled'])
+            self.assertFalse(self.storage.value['notification_settings']['scheduled_crank_enabled'])
             await self.manager._scheduled_crank_after_history(history)
             self.assertEqual(len(self.calls),4)
         finally:
