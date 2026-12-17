@@ -76,3 +76,4 @@ WORKFLOWS.md linked controls table maps the additional Android screens. Validate
 - Table 7 phone tracking is inapplicable by default. Use explicit G14-12 attribution. Table 8 staged protocol.py version_response preserves raw bytes and candidate version. Keep offer metadata outside observed state and invalidate per entry.
 
 - api-0 is Android vendor policy, excluded from local HA. config_flow.py keeps discovery and identity checks local. Do not translate account results, connectivity failures or elapsed time into authorization, device commands or data deletion.
+- api-1 remains partial. The shared Retrofit proxy and observer paths establish no emailLogin-specific fallback or need for HA credentials. Keep local setup independent of the vendor account.

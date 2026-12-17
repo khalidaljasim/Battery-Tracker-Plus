@@ -87,3 +87,7 @@ Both failures were reproduced in test_manager.py and resolved in the shared fixt
 - The cranking test now explicitly disables scheduled reads while leaving abnormal alerts enabled and checks both saved values before asserting no extra connection. The staged service forwards only supplied options. The probe verifies that omission retains a prior opt-in across reload and that it cannot run without an active history schedule.
 
 Targeted 2/2 passed. The four-file compatibility suite passed 83/83 against the staged toolkit and 83/83 against the original toolkit. Staged validation passed 84/84. The offline compatibility probe passed. No hardware, vendor or live HA validation.
+
+### api-1 offline dispatch check
+
+Passed a focused check on saved traces 1b2fac, 1b2bb4, 1b2c08 and 1b2c54 and the four classes2.dex code items in VENDOR_WORKFLOWS.md. Checked both proxy assignments, incoming Method register v4 at 1766d0:0025, service invocation at 0029, metadata-only eager validation and the parse catch-all at 177050:002a. These are shared dispatch checks. Endpoint-specific acceptance remains open until the receiver, selected Method and result/error callbacks can be linked.

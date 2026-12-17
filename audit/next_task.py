@@ -1,4 +1,4 @@
-"""Select the first unfinished task whose dependencies have been verified."""
+"""Select the first unblocked unfinished task whose dependencies have been verified."""
 
 import json
 from graphlib import TopologicalSorter
@@ -16,8 +16,10 @@ print(
         (
             t
             for t in tasks
-            if t["id"] not in done and done.issuperset(t["dependencies"])
+            if t["id"] not in done
+            and not t.get("blocked_on_evidence")
+            and done.issuperset(t["dependencies"])
         ),
-        "Queue exhausted. Review audit gate.",
+        "No ready tasks. Review evidence blockers and audit gate.",
     )
 )

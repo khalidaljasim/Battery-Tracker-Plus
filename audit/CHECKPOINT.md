@@ -4,7 +4,9 @@
 
 ## Resume here
 
-Run `python audit/next_task.py`. **api-1 — emailLogin** is next. Inspect indirect dispatch, dynamic targets and error handling offline. The POST declaration and absence of direct interface calls were already established. Record evidence or the specific missing link before advancing. No vendor calls, APK extraction or structural scan.
+Run `python audit/next_task.py`. **api-2 — sendLoginAuthCodeMail** is next. Trace the application trigger and subscriber for mail-code delivery from saved evidence. Skip the previously documented declaration, direct-call checks and shared Retrofit trace. No vendor calls, credentials, APK extraction or structural scan.
+
+**api-1 — emailLogin remains partial.** The saved presenter and observer traces and one targeted alternative through Retrofit dispatch did not identify a caller. See VENDOR_WORKFLOWS.md. Resume only with evidence binding the selected Method and receiver to an application caller and result/error subscriber. Clear its `blocked_on_evidence` field when that link becomes available. It still counts against FINAL. No other endpoint was identified by this trace.
 
 Use the verified private files at /workspace/recovery/files, targeted code-item traces in /workspace/recovery and patched candidate at /workspace/recovery/stage. If the candidate alone is missing, apply experimental/beta14_regressions/01 through 07 in order to a fresh private copy of beta14-gap-work. Never reapply to an already patched tree.
 

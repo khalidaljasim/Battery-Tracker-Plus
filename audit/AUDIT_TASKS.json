@@ -913,13 +913,14 @@
     "dependencies": [
       "SOURCE"
     ],
-    "verified_behaviour": "Declared. No direct invoke-interface in either DEX. Declared POST.",
-    "evidence": "experimental/beta14_audit/workflow_register.json#/api/1, direct_sites.py no direct interface invocation, ApiStores annotation directory 8536920 decimal",
+    "verified_behaviour": "Declared. No direct invoke-interface in either DEX. Declared POST. Lfd builds two ApiStores proxies. Retrofit dispatch receives an already selected Method. Annotation parse errors remove the cache entry and propagate. No emailLogin-specific subscription established.",
+    "evidence": "experimental/beta14_audit/workflow_register.json#/api/1, direct_sites.py no direct interface invocation, ApiStores annotation directory 8536920 decimal, VENDOR_WORKFLOWS.md api-1 (1b2fac, classes2.dex 176b0c/177160/1766d0/177050, shared observer 1b2bb4/1b2c08/1b2c54)",
     "ha_equivalent": "Vendor service not reproduced; local functional adaptation where applicable",
     "implementation_gaps": "No observed direct behavior to reproduce in HA.",
-    "acceptance": "Trace callers and error fallback",
+    "acceptance": "Link an application caller to the selected emailLogin Method, receiver and concrete response/error callbacks.",
     "status": "partial",
-    "uncertainties": "Check indirect dispatch and dynamic code scope before final exclusion."
+    "uncertainties": "The shared dispatch trace cannot identify a login caller, its subscription, fallback or retry behavior.",
+    "blocked_on_evidence": "Application call site or captured indirect invocation selecting emailLogin on an ApiStores receiver and identifying its subscriber."
   },
   {
     "id": "api-2",
