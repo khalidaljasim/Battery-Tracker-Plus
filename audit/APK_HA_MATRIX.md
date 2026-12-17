@@ -1,6 +1,6 @@
 # Reconciliation at ae832c8 plus private calendar patch
 
-Paths are relative to custom_components/bm7. Staged paths refer to the private beta14-gap-work tree only. Status applies to the named scope.
+Paths are relative to custom_components/bm7. Staged paths refer to the private beta14-gap-work tree with experimental/beta14_regressions patches 01–07. Status applies to the named scope.
 
 Workflow | Production | Staged evidence and required action
 ---|---|---
@@ -11,7 +11,7 @@ Single-block crypto | Implemented for valid 16-byte blocks | bm7_connect.py AES 
 Live motion | Incorrect labels when A smaller than B | BM7RealTimeData assigns A/B directly. Staged telemetry preserves raw words and derives max/min. Expose both without changing historical entity identity. Keep guard against malformed sign and SOC.
 Live reset | Partial | Root ignores exact zero-padded sentinel. APK resets lists on prefix. Test nonzero suffixes and isolate device state intentionally.
 Profile and SOC defaults | Missing in root | Staged apk_parity.py matches supported numerical profile grid and curve constants. Verify persistence, validation, ACK handling and migrations before considering applied state.
-Ordinary history | Missing in root, incorrect in stage | advanced_toolkit/reconcile.py inserts subthreshold rows, sync.py assigns their slots, history_view.py excludes equality. Separate raw evidence from accepted records before timestamp assignment and aggregation. Correct validation/test_history_view.py as part of gated work.
+Ordinary history | Missing in root | Staged sync.py and history_view.py include 3.00 V. Smaller ordinary rows consume no timestamp slot. Raw indices remain intact. Device anchoring is unverified.
 Test archives | Partial in stage | Confirm charge ripple units and crank duration, context at test time, first-zero handling, deletion and deduplication against positive captures.
 Firmware upgrade | Hardware dependent | FEE1 is separate from FFF3. Determine applicability and model constraints. No firmware writes during validation.
 Vendor calls | Unresolved applicability | Trace dependencies of vendor validation and local storage before assigning exclusions. Do not imply online vendor approval from local discovery.
@@ -20,7 +20,7 @@ Full register remains in AUDIT_TASKS.json. Unreviewed rows retain historical lea
 
 ### Notifications and passive data
 
-Staged advanced_toolkit/notifications.py abnormal incorrectly excludes both 6 and 18 V relative to Lyh0.k. Its timestamp ordering, opt-in and scheduled-read guards are HA adaptations. Keep notifications opt-in. alarms.py rejects zero SOC, independently latches thresholds and coalesces crossings unlike Android priority and shared suppression. Test zero, both threshold equalities, 300000 vs 300001 ms, suppression reset and separate devices. Verify historical profile context separately from current advertising. Production lacks this passive alarm dispatch.
+Staged advanced_toolkit/notifications.py abnormal now includes both 6 and 18 V relative to Lyh0.k. Its timestamp ordering, opt-in and scheduled-read guards are HA adaptations. Keep notifications opt-in. alarms.py accepts zero SOC, independently latches thresholds and coalesces crossings unlike Android priority and shared suppression. Test zero, both threshold equalities, 300000 vs 300001 ms, suppression reset and separate devices. Verify historical profile context separately from current advertising. Production lacks this passive alarm dispatch.
 
 ### Identity and storage
 
@@ -30,11 +30,11 @@ Test storage is partial in the private candidate. advanced_toolkit/result_archiv
 
 ### Profile editing and vendor session loss
 
-Staged advanced_toolkit/app_catalog.py validate_profile and validate_curve match the offered numeric combinations and tested input boundaries. app_profile.py profile_settings retains stored_curve_v on the same voltage when no reset or explicit curve is supplied. AddNo3 Next clears the curve on regular or AGM selection. Compare the actual HA caller on custom → regular → custom before deciding whether to retain a separately labeled draft. A saved preview cannot demonstrate the tracker applied it. Firmware gating still requires reconciliation.
+Staged advanced_toolkit/app_catalog.py validate_profile and validate_curve match the offered numeric combinations and tested input boundaries. app_profile.py clears the inherited curve on standard selection. A preview leaves saved data unchanged. A saved preview cannot demonstrate that a tracker applied it.
 
 The account cleanup in WORKFLOWS.md is inapplicable to HA local discovery. Preserve user settings and history across service errors, including code 401. No Android account replication.
 
-The staged curve retention difference above is reproduced in all three standard transitions (CURVE-01). This is incorrect for an active Android-style profile. Do not silently overwrite existing user data during migration.
+CURVE-01 passed all three standard transitions with patch 05. Keep prior settings intact during migration.
 
 ShareActivity is partial (EXPORT-01). Per-entry JSON/CSV and an exclusive upper midnight in a chosen timezone are reasonable HA adaptations. The chooser is Android-specific. The staged report omits both battery test families and does not lock a pagination snapshot. Preserve explicit opt-in for sensitive trip fields.
 
@@ -46,7 +46,7 @@ Firmware controls for one or four slots are hardware dependent. The Android back
 
 See VENDOR_WORKFLOWS.md. Account feedback, photo uploads, clipboard export, device and nearby scan lists, vendor log transfer, remote session cleanup and upload acknowledgement are Android or vendor services. They are inapplicable to local HA operation. No automatic outbound diagnostic transfer. An HA diagnostic export must exclude addresses, photos, location and free text. Local configuration saves must succeed independently of these APIs. Keep removals local to the intended entry.
 
-Daily status is partial. Staged advanced_toolkit/history_view.py classify uses a low-voltage predicate and aggregate_flags treats missing data as unknown. Preserve both semantics for warnings. They cannot stand in for the Android daily export field (DAY-01). Staged advanced_toolkit/parking.py and manager.py _parking_loop implement duration, restoration and advance notice. Expiry delivery differs (PARK-01). HA per-entry state can intentionally avoid the Android vendor round trip and shared request-code-zero alarm. Keep timer delivery local and opt-in.
+DAY-01 and PARK-01 passed offline. history_view.py aggregates batteryVolStatus separately from low warnings and leaves missing data unknown. parking.py and manager.py dispatch new timers at expiry, preserving earlier advance timers. HA event delivery remains unverified.
 
 ### Device presentation
 
@@ -62,7 +62,7 @@ WORKFLOWS.md linked controls table maps the additional Android screens. Validate
 - Staged advanced_toolkit/presentation.py and apk_parity.py match the tested 12/24 V gauge calculations. Deliberate deviation for 6 V is to withhold assessment pending appropriate evidence. result_archive.py agrees on status labels. Crank display differs for repeated zeros. See G14-03.
 
 - Android GPS subscriptions, compass, map selection and camera padding are inapplicable to HA. G14-12 keeps local opt-in pins distinct from phone and tracker coordinates. No map SDK or vendor analytics needed.
-- Staged notifications.py has matching hour choices and opt-in defaults instead of Android auto-enable. Preserve opt-in. Staged alarms.py is partial. It accepts narrower pairs, skips SOC zero and coalesces thresholds with per-threshold recovery. Android uses first eligible branch and address suppression. Make migration non-destructive and keep acquisition and delivery separate.
+- Staged notifications.py has matching hour choices and opt-in defaults instead of Android auto-enable. Preserve opt-in. Staged alarms.py is partial. It preserves legacy pairs, requires 20 points on new edits, includes SOC zero and coalesces thresholds with per-threshold recovery. Android uses first eligible branch and address suppression. Make migration non-destructive and keep acquisition and delivery separate.
 
 - G14-10 partial. Staged history_view.py computes whole-day extrema before paging, using local dates, finite values and row eligibility. Keep true local-day boundaries, preserving absolute times across DST. Add aligned multi-day inspection and gap-aware plotting. Do not copy inverted reset bounds, BLE refresh or missing-sample sentinels into HA measurements. Native Celsius is appropriate for HA.
 - G14-07/15 partial. Staged journey_view.py groups by local start, sorts by start then ID and validates revision before offset paging. Preserve this to avoid cursor losses. Its counts follow the filter, unlike Android all-type tab counts. Keep separate currencies and unknown fees. journey_archive.py uses start/end keys and refuses conflicting ordinary points, with no automatic remote reconciliation. Preserve incomplete evidence separately.

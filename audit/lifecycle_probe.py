@@ -6,7 +6,7 @@ import sys
 from copy import deepcopy
 from pathlib import Path
 from types import SimpleNamespace
-from unittest.mock import AsyncMock
+from unittest.mock import AsyncMock, patch
 
 root = Path(sys.argv[1]) / "custom_components/bm7"
 sys.path.insert(0, str(root))
@@ -100,6 +100,57 @@ async def check_interruption():
             await manager.close()
 
 
+async def check_next_tick():
+    connect = AsyncMock(side_effect=AssertionError("No Bluetooth expected"))
+    manager = AdvancedManager(asyncio.Lock(), connect, Memory())
+    await manager.start_history_schedule(enable=True, interval_seconds=1800)
+    await asyncio.sleep(0)
+    ticked = asyncio.Event()
+    release = asyncio.Event()
+    waiting = asyncio.Event()
+    waits = []
+
+    async def sleep(delay):
+        waits.append(delay)
+        waiting.set()
+        await release.wait()
+        release.clear()
+
+    manager._history_tick = AsyncMock(side_effect=lambda *_: ticked.set())
+    hass = SimpleNamespace(
+        config_entries=SimpleNamespace(
+            async_unload_platforms=AsyncMock(return_value=False)
+        ),
+        data={"bm7": {"a": {}}},
+    )
+    entry = SimpleNamespace(
+        entry_id="a",
+        runtime_data=SimpleNamespace(
+            coordinator=SimpleNamespace(advanced_manager=manager)
+        ),
+    )
+    try:
+        with patch(
+            "advanced_toolkit.manager.asyncio",
+            SimpleNamespace(
+                sleep=sleep,
+                create_task=asyncio.create_task,
+                gather=asyncio.gather,
+                current_task=asyncio.current_task,
+            ),
+        ):
+            assert await unload_hook()(hass, entry) is False
+            await asyncio.wait_for(waiting.wait(), timeout=2)
+            manager._history_tick.assert_not_awaited()
+            release.set()
+            await asyncio.wait_for(ticked.wait(), timeout=2)
+            manager._history_tick.assert_awaited_once()
+            assert waits == [1800, 1800]
+            connect.assert_not_called()
+    finally:
+        await manager.close()
+
+
 async def run():
     errors = []
     for case in ("ok", "refused", "raised", "cancelled"):
@@ -151,6 +202,7 @@ async def run():
         errors,
     )
     await check_interruption()
+    await check_next_tick()
     return bool(errors)
 
 

@@ -1,19 +1,28 @@
-# Resume vendor API reconciliation
+# Battery Tracker Plus task list
 
-Private source is in /workspace/recovery/files, disposable calendar candidate in /workspace/recovery/stage. If absent, restore the verified archive outside Git using MASTER_AUDIT.md. Do not regenerate structural inventories. Targeted disassembly files in /workspace/recovery use code-item hex names. If needed, decode only selected owners from methods.tsv. Retain switch cases and use raw DEX to check ambiguous operands.
+85 of 176 tasks verified, 59 partial, 32 pending. These are ledger counts. Semantic coverage remains unquantified. AUDIT_TASKS.json is the authoritative queue.
 
-Run python audit/next_task.py for static review (api-1 after api-0). Current priority is staged regressions only. LIFE-01 closed in experimental/beta14_regressions/01-lifecycle.patch (7 unload scenarios, 84 staged tests passed).
+## Resume here
 
-Development remains gated. No live HA, hardware or firmware tests. Preserve the private candidate separately from production.
+Run `python audit/next_task.py`. **api-1 — emailLogin** is next. Inspect indirect dispatch, dynamic targets and error handling offline. The POST declaration and absence of direct interface calls were already established. Record evidence or the specific missing link before advancing. No vendor calls, APK extraction or structural scan.
 
-02-history verified.
+Use the verified private files at /workspace/recovery/files, targeted code-item traces in /workspace/recovery and patched candidate at /workspace/recovery/stage. If the candidate alone is missing, apply experimental/beta14_regressions/01 through 07 in order to a fresh private copy of beta14-gap-work. Never reapply to an already patched tree.
 
-03-daily verified.
+## Completed since 9b21b2c
 
-04-crank verified.
+- [x] api-0 request encoding and callback branches in VENDOR_WORKFLOWS.md (18aa0e2).
+- [x] LIFE-01 unload rollback including transient schedules, cancellation and next scheduled tick (de36b43 and follow-up probe).
+- [x] Ordinary history selection and timestamp spacing (afeb7db), separate daily flags (7b9ea3c).
+- [x] Crank chart and alert endpoints (4db3b0b), alarm edits and profile changes (d48900f).
+- [x] Parking expiry with legacy timer preservation (34b5860), legacy journey summaries (e8d4161).
+- [x] Fresh replay matched stage. Staged validation 84 passed and all 20 offline probe scripts passed. See ACCEPTANCE_TESTS.md for the separate cross-version failures.
 
-05-settings verified.
+## Outstanding ledger work
 
-06-parking verified.
+- [ ] 34 vendor API rows including api-1. Check callers, encoding, fallback, local applicability and exclusion evidence.
+- [ ] 13 protocol rows beginning at protocol-0 (D15501). Verify direction, framing, payload, sequence and rejection against source and fixtures.
+- [ ] 25 configuration rows beginning at existing_configuration_catalog-0 (D01). Confirm defaults, ranges, persistence and migration.
+- [ ] 18 G14 work packages. Reconcile each requirement with APK_HA_MATRIX.md, production and staged patches. Resolve the older profile and scheduled crank test contracts without weakening validation or losing preferences.
+- [ ] FINAL. Reconcile remaining methods, indirect and native targets, resources, exclusions, gaps, acceptance tests and hardware limitations against original evidence. Keep the gate closed until supported.
 
-07-journeys verified. Next investigate duplicate cross-version configuration and scheduled crank failures with mock storage and no physical connections.
+After the gate, implement the reconciled changes, run offline QA, prepare release and upgrade material, and track device checks separately in HARDWARE_VALIDATION.md. No deployment, physical writes or HA restart in this run.

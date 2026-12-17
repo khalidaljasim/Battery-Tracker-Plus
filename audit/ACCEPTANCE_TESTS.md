@@ -69,3 +69,14 @@ Regression patch 01-lifecycle closed the three failures above. All four unload o
 06-parking passed all ten previously early reminders and both rejection cases. Six manager simulations checked on-time delivery, late restore, unavailable sink and legacy 1440-minute timers with 600-second lead. Lifecycle passed, staged 84 passed and cross-version 77 passed with six baseline failures.
 
 07-journeys reproduced KeyError start with a duration-only prior capture. Mixed legacy and complete rows now pass journey_summary_probe.py with no invented keys or metadata. Both inherited journey failures passed. Staged 84 passed and cross-version 79 passed, four failures remain.
+
+### Regression replay and compatibility
+
+All seven incremental patches replayed onto a fresh private copy of beta14-gap-work. Compared files matched the tested candidate excluding caches. Staged validation passed 84/84 and all 20 offline audit probes exited successfully. Lifecycle additionally simulated two 1800-second waits around a single mocked tick following refusal. No immediate read. Ruff check and format passed for audit.
+
+The older advanced_candidate subset passed 83/83 on its own modules. With staged toolkit modules overlaid, 79 passed and four failed, down from six failures. test_skipped_history imports the ManagerTests fixture, so each failing case runs twice. The original tests remain intact.
+
+- test_configuration_attempt_persisted_and_interrupted_recovery passes soc_type=0 for a regular lead profile. Staged app_catalog rejects this before observation. compatibility_probe.py verifies rejection and the same interrupted recovery with the catalogued value 1 and a synthetic failed precondition.
+- test_scheduled_crank_read_no_advertisement expects a partial update omitting scheduled_crank_enabled to disable it (four calls expected, six observed on the fake client). Staged configure_notifications preserves explicit prior opt-in. compatibility_probe.py checks initial off, retained opt-in, explicit opt-out and disabling the parent alert.
+
+Retain these two conflicts for reconciliation. The additional probe does not supersede the older failures. No hardware, vendor or live HA validation.
