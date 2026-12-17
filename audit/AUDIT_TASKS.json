@@ -899,13 +899,13 @@
     "dependencies": [
       "SOURCE"
     ],
-    "verified_behaviour": "Direct checkMac invocation at 41986c 0090 Delivered valid string 0 blocks, other fields and error callback proceed. Callback precedes application success check. Code 401 triggers session cleanup. Declared POST.",
-    "evidence": "experimental/beta14_audit/workflow_register.json#/api/0 and classes.dex 41986c 0090, WORKFLOWS.md 1947ac 1948e4 1947fc 419c0c 40b3f8, WORKFLOWS.md 1b2c08 1b2c54 1b2bb4, direct_sites.py 193e58+0042 19a258+03d6 41986c+0090, ApiStores annotation directory 8536920 decimal",
-    "ha_equivalent": "Local config_flow.py omits account traffic",
-    "implementation_gaps": "Resolve request encoding and upstream error mapping.",
+    "verified_behaviour": "Direct checkMac invocation at 41986c 0090 Delivered valid string 0 blocks, other fields and error callback proceed. Callback precedes application success check. Code 401 triggers session cleanup. Declared POST. POST uses three ordinary URL query parameters. HTTP errors reach onError. Application success compares code 200 after subclass delivery. Service callback branches separately on code zero.",
+    "evidence": "experimental/beta14_audit/workflow_register.json#/api/0 and classes.dex 41986c 0090, WORKFLOWS.md 1947ac 1948e4 1947fc 419c0c 40b3f8, WORKFLOWS.md 1b2c08 1b2c54 1b2bb4, direct_sites.py 193e58+0042 19a258+03d6 41986c+0090, ApiStores annotation directory 8536920 decimal, VENDOR_WORKFLOWS.md api-0, method 25124, 1c7a48 4137ac 1c3804 1c37c4, classes2.dex 8dbc0 17414c 1749a0",
+    "ha_equivalent": "Local config_flow.py identity checks only",
+    "implementation_gaps": "Intentionally omit account and lock side effects.",
     "acceptance": "Trace callers and error fallback",
-    "status": "partial",
-    "uncertainties": "Resolve request encoding and upstream error mapping."
+    "status": "verified",
+    "uncertainties": "Server behavior and hardware effects untested. Static routing resolved."
   },
   {
     "id": "api-1",

@@ -74,3 +74,5 @@ WORKFLOWS.md linked controls table maps the additional Android screens. Validate
 - Table 4 vendor acknowledgement is inapplicable. Tables 5 and 9 are partial in history_view.py. Pending local acquisition, upload success and a selected calendar icon have three separate meanings. Preserve empty days and address filters.
 - Tables 6 and 10 are partial in journey_archive.py. Staged rebuild requires two-minute continuity and resets at discontinuities. It deliberately does not synthesize an earlier start or merge nearby journeys using Android SQL. Expose conflicting candidate matches before any merge.
 - Table 7 phone tracking is inapplicable by default. Use explicit G14-12 attribution. Table 8 staged protocol.py version_response preserves raw bytes and candidate version. Keep offer metadata outside observed state and invalidate per entry.
+
+- api-0 is Android vendor policy, excluded from local HA. config_flow.py keeps discovery and identity checks local. Do not translate account results, connectivity failures or elapsed time into authorization, device commands or data deletion.

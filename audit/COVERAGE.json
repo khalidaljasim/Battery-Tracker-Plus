@@ -89,6 +89,7 @@
     "database-8",
     "database-9",
     "database-10",
+    "api-0",
     "api-32",
     "api-35",
     "existing_configuration_catalog-4",
@@ -111,7 +112,6 @@
     "existing_configuration_catalog-28"
   ],
   "partial_tasks": [
-    "api-0",
     "api-1",
     "api-2",
     "api-3",
