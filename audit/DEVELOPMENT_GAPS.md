@@ -49,3 +49,5 @@ G14-10 and G14-15 — preserve local-day pagination validated by chart_probe.py 
 LIFE-01 — staged __init__.py async_unload_entry and advanced_toolkit/manager.py close/reopen stop the history task even on failed unload. Preserve the active schedule including non-persisted settings across rollback. Restore only previously active tasks once and propagate the original exception or cancellation. Successful unload must leave no background tasks. See lifecycle_probe.py.
 
 G14-07 — staged journey_archive.py requires continuity. APK uses persisted marker and ±120000 ms proximity queries. Document collisions and original provenance before combining candidates. Do not infer clock continuity across a barrier.
+
+LIFE-01 resolved in stage by 01-lifecycle.patch. Rollback restores only a previously running timer after a full interval. Normal reopen still leaves persistence restoration to setup.

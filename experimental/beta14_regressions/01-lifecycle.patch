@@ -1,0 +1,63 @@
+--- a/custom_components/bm7/__init__.py
++++ b/custom_components/bm7/__init__.py
+@@ -96,10 +96,10 @@
+         await manager.close()
+         unload_ok: bool = await hass.config_entries.async_unload_platforms(entry, PLATFORMS)
+     except BaseException:
+-        manager.reopen()
++        manager.reopen(rollback=True)
+         raise
+     if not unload_ok:
+-        manager.reopen()
++        manager.reopen(rollback=True)
+     if unload_ok:
+         del hass.data[DOMAIN][entry.entry_id]
+         if len(hass.data[DOMAIN]) == 0:
+--- a/custom_components/bm7/advanced_toolkit/manager.py
++++ b/custom_components/bm7/advanced_toolkit/manager.py
+@@ -35,6 +35,7 @@
+         self._listeners = set()
+         self._closed = False
+         self._history_task = None
++        self._history_before_close = None
+         self._history_interval = None
+         self._history_result = None
+         self.scheduled_attempts = []
+@@ -164,6 +165,12 @@
+                 _LOGGER.exception('Experimental diagnostic listener failed')
+
+     async def close(self):
++        # The loop may exit while we await parking teardown.
++        if not self._closed:
++            self._history_before_close = None
++            if self._history_task is not None and not self._history_task.done():
++                self._history_before_close = (
++                    self._history_interval, self._history_auto_import, self._history_zone)
+         self._closed = True
+         self._guided_next = 1
+         self._guided_deadline = 0.0
+@@ -174,8 +181,13 @@
+         async with self.lock:
+             pass
+
+-    def reopen(self):
++    def reopen(self, *, rollback=False):
++        previous, self._history_before_close = self._history_before_close, None
+         self._closed = False
++        if rollback and previous and (self._history_task is None or self._history_task.done()):
++            self._history_interval, self._history_auto_import, self._history_zone = previous
++            # Resume the existing opt-in after a full interval, without touching storage.
++            self._history_task = asyncio.create_task(self._history_loop())
+         self.restore_parking_timer()
+
+     async def run(self, kind, *, enable=False, allow_active_test=False, timeout=45, history_records=None, guided=False, history_start_offset=0, scheduled_crank=False, raw_offset_probe=False):
+@@ -1069,6 +1081,9 @@
+         async with self._schedule_lock:
+             task = self._history_task
+             if task is not None:
++                if preserve and self._closed and not task.done():
++                    self._history_before_close = (
++                        self._history_interval, self._history_auto_import, self._history_zone)
+                 task.cancel()
+                 await asyncio.gather(task, return_exceptions=True)
+                 if self._history_task is task:

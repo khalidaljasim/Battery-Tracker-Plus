@@ -44,6 +44,62 @@ def unload_hook():
     return ns["async_unload_entry"]
 
 
+async def check_interruption():
+    for mode in ("inactive", "temporary", "auto"):
+        store = Memory()
+        connect = AsyncMock(side_effect=AssertionError("No Bluetooth expected"))
+        manager = AdvancedManager(asyncio.Lock(), connect, store)
+        automatic = mode == "auto"
+        await manager.start_history_schedule(
+            enable=True,
+            persist=mode != "temporary",
+            interval_seconds=900 if automatic else 1800,
+            auto_import=automatic,
+            reference_timezone="UTC" if automatic else None,
+        )
+        if mode == "inactive":
+            await manager.stop_history_schedule(preserve=True)
+        saved = deepcopy(store.data)
+        original = manager.history_schedule_status()
+        entered = asyncio.Event()
+
+        async def platforms(*args):
+            entered.set()
+            await asyncio.Future()
+
+        hass = SimpleNamespace(
+            config_entries=SimpleNamespace(async_unload_platforms=platforms),
+            data={"bm7": {"a": {}}},
+        )
+        entry = SimpleNamespace(
+            entry_id="a",
+            runtime_data=SimpleNamespace(
+                coordinator=SimpleNamespace(advanced_manager=manager)
+            ),
+        )
+        pending = asyncio.create_task(unload_hook()(hass, entry))
+        try:
+            await asyncio.wait_for(entered.wait(), timeout=2)
+            pending.cancel()
+            try:
+                await pending
+            except asyncio.CancelledError:
+                pass
+            else:
+                raise AssertionError("cancellation swallowed")
+            task = manager._history_task
+            manager.reopen(rollback=True)
+            await asyncio.sleep(0)
+            assert manager._history_task is task
+            assert manager.history_schedule_status() == original
+            assert store.data == saved
+            if automatic:
+                assert manager._history_zone.key == "UTC"
+            connect.assert_not_called()
+        finally:
+            await manager.close()
+
+
 async def run():
     errors = []
     for case in ("ok", "refused", "raised", "cancelled"):
@@ -94,6 +150,7 @@ async def run():
         "Entry isolation and four fresh restores passed. Schedule state mismatches after unload:",
         errors,
     )
+    await check_interruption()
     return bool(errors)
 
 
