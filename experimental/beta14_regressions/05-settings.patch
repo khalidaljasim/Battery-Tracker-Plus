@@ -1,0 +1,77 @@
+--- a/custom_components/bm7/advanced_toolkit/alarms.py
++++ b/custom_components/bm7/advanced_toolkit/alarms.py
+@@ -3,21 +3,22 @@
+ a persisted five-minute minimum interval across re-entries. Simultaneous
+ eligible thresholds are coalesced into one event, lowest threshold first;
+ this is an explicit HA delivery policy, not a verified APK branch.
+-APK excludes zero SOC from this notification path and requires elapsed >300 s.
+-A zero reading does not rearm or clear previously latched alarms.
++Zero is a valid SOC. The negative sentinel is unavailable.
+ """
+ import math
+
+-def validate_settings(enabled, thresholds):
++def validate_settings(enabled, thresholds, *, existing=None):
+     if type(enabled) is not bool or not isinstance(thresholds,(list,tuple)) or len(thresholds)!=2:
+         raise ValueError('Expected enabled and two thresholds')
+     if any(type(x) is not int or not 0<=x<=100 for x in thresholds) or thresholds[0]>=thresholds[1]:
+         raise ValueError('Thresholds must be ascending integer percentages')
++    if thresholds[1] - thresholds[0] < 20 and list(thresholds) != existing:
++        raise ValueError('New thresholds must be at least 20 points apart')
+     return {'enabled':enabled,'thresholds':list(thresholds)}
+
+ def evaluate(settings, sent, soc, now):
+     if (not settings['enabled'] or type(soc) not in (int,float) or not math.isfinite(soc)
+-            or not 0<soc<=100 or type(now) not in (int,float) or not math.isfinite(now) or now<0):
++            or not 0<=soc<=100 or type(now) not in (int,float) or not math.isfinite(now) or now<0):
+         return [],dict(sent)
+     updated=dict(sent)
+     events=[]
+--- a/custom_components/bm7/advanced_toolkit/app_profile.py
++++ b/custom_components/bm7/advanced_toolkit/app_profile.py
+@@ -22,7 +22,8 @@
+     stored=None
+     if curve is not None:
+         stored=curve
+-    elif not reset_curve and not voltage_changed and isinstance(previous,dict):
++    elif (choice['custom'] and not reset_curve and not voltage_changed
++          and isinstance(previous,dict) and previous.get('custom_curve_payload_branch', True)):
+         stored=previous.get('stored_curve_v')
+     if stored in ([],()):
+         stored=None
+--- a/custom_components/bm7/advanced_toolkit/manager.py
++++ b/custom_components/bm7/advanced_toolkit/manager.py
+@@ -64,7 +64,7 @@
+             from .alarms import validate_settings
+             try:
+                 settings = data.get('alarm_settings', self.alarm_settings)
+-                self.alarm_settings = validate_settings(settings['enabled'], settings['thresholds'])
++                self.alarm_settings = validate_settings(settings['enabled'], settings['thresholds'], existing=settings['thresholds'])
+                 sent = data.get('alarm_sent', {})
+                 if isinstance(sent,dict):
+                     self.alarm_sent = {k:v for k,v in sent.items() if k in ('0','1') and type(v) in (int,float) and -1e12 < v < 1e12}
+@@ -351,7 +351,7 @@
+             if thresholds is None:
+                 thresholds=[previous['thresholds'][0] if lower_threshold is None else lower_threshold,
+                             previous['thresholds'][1] if upper_threshold is None else upper_threshold]
+-            settings=validate_settings(previous['enabled'] if enabled is None else enabled,thresholds)
++            settings=validate_settings(previous['enabled'] if enabled is None else enabled,thresholds, existing=previous['thresholds'])
+             if settings != previous:
+                 self.alarm_settings,self.alarm_sent = settings,{}
+                 try:
+@@ -420,13 +420,14 @@
+         """Atomically save the native options form; never start a schedule."""
+         from .alarms import validate_settings
+         from .notifications import settings
+-        new_alarms=validate_settings(alarm_enabled,[lower_threshold,upper_threshold])
+         new_notifications=settings(daily_enabled=daily_enabled,daily_hours=daily_hours,
+             abnormal_enabled=abnormal_enabled,abnormal_hours=abnormal_hours,
+             scheduled_crank_enabled=scheduled_crank_enabled)
+         async with self.lock:
+             if self._closed:
+                 raise RuntimeError('Capture manager is closed')
++            new_alarms=validate_settings(alarm_enabled,[lower_threshold,upper_threshold],
++                                         existing=self.alarm_settings['thresholds'])
+             old_alarms,old_sent,old_notifications=self.alarm_settings,self.alarm_sent,self.notification_settings
+             self.alarm_settings=new_alarms
+             self.alarm_sent={} if new_alarms!=old_alarms else old_sent
