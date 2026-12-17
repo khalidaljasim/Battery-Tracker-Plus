@@ -4,7 +4,7 @@ Private source is in /workspace/recovery/files, disposable calendar candidate in
 
 Run python audit/next_task.py for static review (api-1 after api-0). Current priority is staged regressions only. LIFE-01 closed in experimental/beta14_regressions/01-lifecycle.patch (7 unload scenarios, 84 staged tests passed).
 
-Development remains gated. Parking reminder (10) mismatches remain open. No live HA, hardware or firmware tests. Preserve the private candidate separately from production.
+Development remains gated. No live HA, hardware or firmware tests. Preserve the private candidate separately from production.
 
 02-history verified.
 
@@ -12,4 +12,6 @@ Development remains gated. Parking reminder (10) mismatches remain open. No live
 
 04-crank verified.
 
-05-settings verified. Next parking_probe.py and expiry dispatch with legacy timers.
+05-settings verified.
+
+06-parking verified. Next reproduce legacy journey summary with missing start/end in the cross-version test subset.

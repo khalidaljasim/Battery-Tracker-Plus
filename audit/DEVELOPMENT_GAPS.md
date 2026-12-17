@@ -59,3 +59,5 @@ DAY-01 closed in stage. Independently aggregate the APK at-or-above flag and HA 
 Cranking display and abnormal voltage boundaries corrected in stage. Use a copy of the stored curve for plotting and retain the legacy fallback. Strict elapsed-time condition unchanged.
 
 CURVE-01 and staged alarm boundary fixes verified. Standard selection no longer inherits custom values. Previously stored narrow pairs survive unrelated changes, new edits require 20 points. Zero SOC is eligible. This leaves the broader alarm delivery policy unchanged.
+
+PARK-01 closed in stage. New timers dispatch at expiry. Persisted 600-second advance reminders keep their original due time. Restore after expiry is missed. A latch is saved before the best-effort local event.

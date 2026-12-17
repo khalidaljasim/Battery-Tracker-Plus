@@ -65,3 +65,5 @@ Regression patch 01-lifecycle closed the three failures above. All four unload o
 04-crank closed both alert endpoint failures (36/36) and the three-zero chart case. Repeated projections of five packed curves preserve raw and stored lists. All 105,148 voltage/ripple comparisons and 84 staged tests passed. Cross-version 77 passed, six baseline failures.
 
 05-settings closed three alarm mismatches and three curve transitions. All 52 interval, nine threshold and ten initial SOC cases pass. settings_restore_probe.py reproduced a narrow edit before the fix and now preserves old pairs across reload and toggles, rejects edits in both entry points and checks preview isolation. Profile and reset probes passed. Staged 84 passed, cross-version 77 passed with six baseline failures.
+
+06-parking passed all ten previously early reminders and both rejection cases. Six manager simulations checked on-time delivery, late restore, unavailable sink and legacy 1440-minute timers with 600-second lead. Lifecycle passed, staged 84 passed and cross-version 77 passed with six baseline failures.

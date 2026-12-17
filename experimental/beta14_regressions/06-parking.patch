@@ -1,0 +1,88 @@
+--- a/custom_components/bm7/advanced_toolkit/manager.py
++++ b/custom_components/bm7/advanced_toolkit/manager.py
+@@ -801,7 +801,8 @@
+         if self._closed or not self.parking_timer or self.parking_timer['state']!='active':
+             return
+         if self._parking_task is None or self._parking_task.done():
+-            self._parking_task=asyncio.create_task(self._parking_loop(self.parking_timer['id']))
++            armed=datetime.now(timezone.utc).timestamp() <= self.parking_timer['ends_epoch']
++            self._parking_task=asyncio.create_task(self._parking_loop(self.parking_timer['id'], armed))
+
+     async def _stop_parking_task(self):
+         task=self._parking_task
+@@ -845,7 +846,7 @@
+             self.notify()
+             return {**status(candidate,now),'persisted_locally':True}
+
+-    async def _parking_loop(self,timer_id):
++    async def _parking_loop(self,timer_id,armed):
+         """Wait outside the BLE lock; persist a dispatch latch before firing an event.
+
+         If HA was offline until after expiry, mark the missed reminder rather
+@@ -860,16 +861,16 @@
+                         return
+                     now=datetime.now(timezone.utc).timestamp()
+                     expired=now>=current['ends_epoch']
+-                    due=not expired and current['reminder_state']=='pending' and now>=current['reminder_epoch']
++                    lead=round(current['ends_epoch']-current['reminder_epoch'])
++                    due=(current['reminder_state']=='pending' and now>=current['reminder_epoch']
++                         and (not expired or (lead==0 and armed)))
+                     if expired or due:
+                         updated={**current}
+                         if expired:
+                             updated['state']='expired'
+-                            if updated['reminder_state']=='pending': updated['reminder_state']='missed'
+-                        elif self.notification_sink is not None:
+-                            updated['reminder_state']='dispatched'
+-                        else:
+-                            updated['reminder_state']='missed'
++                        if updated['reminder_state']=='pending':
++                            updated['reminder_state']=('dispatched' if due and self.notification_sink is not None
++                                                       else 'missed')
+                         self.parking_timer=updated
+                         try:
+                             await self._save()
+@@ -886,7 +887,7 @@
+                                 try:
+                                     self.notification_sink({'kind':'parking_reminder','timer_id':timer_id,
+                                         'ends_epoch':updated['ends_epoch'],'remaining_seconds':max(0,int(updated['ends_epoch']-now)),
+-                                        'reminder_lead_seconds':600,'source':'explicit_local_parking_timer'})
++                                        'reminder_lead_seconds':lead,'source':'explicit_local_parking_timer'})
+                                 except Exception:
+                                     _LOGGER.exception('Could not dispatch parking reminder')
+                             if expired: return
+--- a/custom_components/bm7/advanced_toolkit/parking.py
++++ b/custom_components/bm7/advanced_toolkit/parking.py
+@@ -1,4 +1,4 @@
+-"""APK-style ten-minute parking reminder, local HA adaptation.
++"""Parking expiry reminder, local HA adaptation.
+
+ APK picker bounds/presets recovered. New timers use 10–1439 minutes;
+ legacy 1440-minute timers remain restorable. No tracker commands, location acquisition or implicit
+@@ -12,7 +12,8 @@
+ MINUTES_MAX=1439
+ LEGACY_MAX=1440
+ PRESETS=(30,45,60,120,180,240,360,480)
+-REMINDER_SECONDS=600
++REMINDER_SECONDS=0
++LEGACY_LEAD=600
+
+
+ def create_timer(minutes,now):
+@@ -38,7 +39,7 @@
+         for key in ('started_epoch','reminder_epoch','ends_epoch'):
+             if type(raw[key]) not in (int,float) or not math.isfinite(raw[key]) or not 0<=raw[key]<253402300000:
+                 return None
+-        if abs(raw['ends_epoch']-raw['started_epoch']-60*raw['minutes'])>.001 or abs(raw['ends_epoch']-raw['reminder_epoch']-REMINDER_SECONDS)>.001:
++        if abs(raw['ends_epoch']-raw['started_epoch']-60*raw['minutes'])>.001 or min(abs(raw['ends_epoch']-raw['reminder_epoch']-lead) for lead in (REMINDER_SECONDS,LEGACY_LEAD))>.001:
+             return None
+         return {key:raw[key] for key in ('id','state','minutes','started_epoch','reminder_epoch','ends_epoch','reminder_state')}
+     except (KeyError,TypeError,ValueError):
+@@ -52,6 +53,7 @@
+     if timer is None: return result
+     def utc(value): return datetime.fromtimestamp(value,timezone.utc).isoformat()
+     actual='expired' if timer['state']=='active' and timer['ends_epoch']<=now else timer['state']
++    result['reminder_lead_seconds']=round(timer['ends_epoch']-timer['reminder_epoch'])
+     return {**result,'timer_id':timer['id'],'state':actual,'minutes':timer['minutes'],
+             'started_at_utc':utc(timer['started_epoch']),'reminder_at_utc':utc(timer['reminder_epoch']),
+             'ends_at_utc':utc(timer['ends_epoch']),'reminder_state':timer['reminder_state'],
