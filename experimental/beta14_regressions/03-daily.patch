@@ -1,0 +1,36 @@
+--- a/custom_components/bm7/advanced_toolkit/history_view.py
++++ b/custom_components/bm7/advanced_toolkit/history_view.py
+@@ -33,7 +33,7 @@
+     voltage = row.get('voltage_v')
+     ordinary = row.get('kind') == 'measurement' and row.get('flags') in (0, 8)
+     eligible = bool(ordinary and finite(voltage) and voltage >= 3.0)
+-    low = hot = None
++    low = hot = status = None
+     if eligible:
+         temp = row.get('temperature_c')
+         hot = temp > 100 if finite(temp) else None
+@@ -42,11 +42,13 @@
+             try:
+                 c = historical_context(context.get('nominal_voltage'), context.get('battery_type'), context.get('source'))
+                 if c:
+-                    low = voltage < THRESHOLDS[c['battery_type']][c['nominal_voltage']]
++                    cutoff = THRESHOLDS[c['battery_type']][c['nominal_voltage']]
++                    low = voltage < cutoff
++                    status = voltage >= cutoff
+             except ValueError:
+                 pass
+     return {'apk_ordinary_history_eligible': eligible, 'low_voltage_candidate': low,
+-            'high_temperature_candidate': hot}
++            'apk_battery_vol_status': status, 'high_temperature_candidate': hot}
+
+
+ def aggregate_flags(values):
+@@ -80,6 +82,8 @@
+         accepted = [(s,r,c) for s,r,c in entries if c['apk_ordinary_history_eligible']]
+         summaries.append({'date': key, 'candidate_count': len(entries), 'eligible_count': len(accepted),
+             'excluded_count': len(entries)-len(accepted),
++            # OR independently. A mixed day can satisfy both predicates.
++            'apk_battery_vol_status': aggregate_flags([c['apk_battery_vol_status'] for _,_,c in accepted]),
+             'low_voltage_candidate': aggregate_flags([c['low_voltage_candidate'] for _,_,c in accepted]),
+             'high_temperature_candidate': aggregate_flags([c['high_temperature_candidate'] for _,_,c in accepted]),
+             'coverage_guaranteed': False})

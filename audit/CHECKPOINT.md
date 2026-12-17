@@ -6,4 +6,6 @@ Run python audit/next_task.py for static review (api-1 after api-0). Current pri
 
 Development remains gated. Alert (2) and curve transition (3) and parking reminder (10) mismatches remain open. No live HA, hardware or firmware tests. Preserve the private candidate separately from production.
 
-02-history verified. Next compare daily_probe.py against the staged calendar and preserve the distinct low warning.
+02-history verified.
+
+03-daily verified. Next isolate the repeated-zero crank chart regression with gauge_probe.py.

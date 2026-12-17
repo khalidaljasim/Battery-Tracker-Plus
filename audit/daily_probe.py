@@ -57,8 +57,34 @@ for kind, pcs in [(1, (0x4D, 0x3C, 0x28)), (2, (0x56, 0x18, 0x31))]:
                 view["aggregate_flags"]([r["low_voltage_candidate"] for r in rows]),
             )
             assert actual == expected, (kind, volts, actual)
+            samples = {
+                f"2025-01-01T00:0{i}:00+00:00": {
+                    "kind": "measurement",
+                    "flags": 0,
+                    "temperature_c": 100,
+                    "voltage_v": cutoff + delta,
+                    "historical_profile_context": {
+                        "nominal_voltage": volts,
+                        "battery_type": kind,
+                        "source": "explicit",
+                    },
+                }
+                for i, delta in enumerate(offsets)
+            }
+            days = view["view"](samples, month="2025-01", timezone_name="UTC")["days"]
+            assert (
+                days[0]["apk_battery_vol_status"],
+                days[0]["low_voltage_candidate"],
+            ) == expected
+            assert days[1]["apk_battery_vol_status"] is None
             assert all(r["high_temperature_candidate"] is False for r in rows)
         assert classify(0, 101)["high_temperature_candidate"] is True
+assert (
+    view["classify"]({"kind": "measurement", "flags": 0, "voltage_v": 12})[
+        "apk_battery_vol_status"
+    ]
+    is None
+)
 print(
     "24 daily comparisons passed. 18 differ by definition. All six temperature boundary pairs passed."
 )

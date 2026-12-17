@@ -53,3 +53,5 @@ G14-07 — staged journey_archive.py requires continuity. APK uses persisted mar
 LIFE-01 resolved in stage by 01-lifecycle.patch. Rollback restores only a previously running timer after a full interval. Normal reopen still leaves persistence restoration to setup.
 
 HIST ordinary selection resolved in stage. Preserve raw indices while counting only eligible samples for timestamps. The inherited strict boundary test was incorrect per DEX 1c4794. Event and gap records remain outside this import.
+
+DAY-01 closed in stage. Independently aggregate the APK at-or-above flag and HA below-cutoff warning. Empty or unattributable samples retain unknown status.
