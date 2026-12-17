@@ -17,7 +17,7 @@ ID | Requirement | Dependency or constraint
 | G14-11 | Opt-in HA notification destinations/status, preserve existing event contract and threshold policies | 18 |
 | G14-12 | Explicit per-device attributed location/parking pin and local map; no automatic GPS or cloud | authorized location source or manual pin |
 | G14-13 | Historical daily warning flags, exact recovered chemistry predicates and temperature >100, context/provenance, excluded history samples distinct | 06/14 |
-| G14-14 | Bounded pending evidence inbox, purpose isolation, progress/processing, eligibility >3.0 V as separate APK presentation classification, reconciliation and explicit retention | migration; independently anchored import only |
+| G14-14 | Bounded pending evidence inbox, purpose isolation, progress/processing, eligibility >=3.0 V as separate APK presentation classification, reconciliation and explicit retention | migration; independently anchored import only |
 | G14-15 | Classification filters, complete dataset aggregates, currencies separate, missing values explicit | 07/08 |
 | G14-16 | Hide/show/reorder without deletion or data loss | 05 separate lifecycle |
 | G14-17 | Redacted local support download and documentation, no cloud submission | authorization and redaction tests |
@@ -51,3 +51,5 @@ LIFE-01 — staged __init__.py async_unload_entry and advanced_toolkit/manager.p
 G14-07 — staged journey_archive.py requires continuity. APK uses persisted marker and ±120000 ms proximity queries. Document collisions and original provenance before combining candidates. Do not infer clock continuity across a barrier.
 
 LIFE-01 resolved in stage by 01-lifecycle.patch. Rollback restores only a previously running timer after a full interval. Normal reopen still leaves persistence restoration to setup.
+
+HIST ordinary selection resolved in stage. Preserve raw indices while counting only eligible samples for timestamps. The inherited strict boundary test was incorrect per DEX 1c4794. Event and gap records remain outside this import.

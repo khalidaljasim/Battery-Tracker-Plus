@@ -1,0 +1,69 @@
+--- a/custom_components/bm7/advanced_toolkit/history_view.py
++++ b/custom_components/bm7/advanced_toolkit/history_view.py
+@@ -32,7 +32,7 @@
+ def classify(row):
+     voltage = row.get('voltage_v')
+     ordinary = row.get('kind') == 'measurement' and row.get('flags') in (0, 8)
+-    eligible = bool(ordinary and finite(voltage) and voltage > 3.0)
++    eligible = bool(ordinary and finite(voltage) and voltage >= 3.0)
+     low = hot = None
+     if eligible:
+         temp = row.get('temperature_c')
+--- a/custom_components/bm7/advanced_toolkit/sync.py
++++ b/custom_components/bm7/advanced_toolkit/sync.py
+@@ -86,7 +86,16 @@
+     if raw is None:
+         raise ValueError('Ordinary history framing not established')
+     anchor = request_reference.astimezone(timezone.utc)
+-    return decode_records(raw, newest_first=True, first_timestamp=anchor)
++    from dataclasses import replace
++    # Lbg.d 0206 skips sub-3 V rows before the counter increment at 021b.
++    # Preserve physical indices and the unfiltered raw capture.
++    accepted = []
++    for row in decode_records(raw, newest_first=True):
++        if row.kind != 'measurement' or row.voltage_v is None:
++            raise ValueError('Unexpected non-measurement in ordinary history')
++        if row.voltage_v >= 3.0:
++            accepted.append(replace(row, timestamp=anchor - timedelta(minutes=2 * len(accepted))))
++    return tuple(accepted)
+
+
+ def preview_backfill(now, timestamps, *, cap=10):
+--- a/validation/test_history_view.py
++++ b/validation/test_history_view.py
+@@ -12,7 +12,7 @@
+     return {'kind':'measurement','flags':flags,'voltage_v':v,'temperature_c':t,'soc_percent':50,
+             'reference_source':'synthetic reference','historical_profile_context':ctx}
+
+-@pytest.mark.parametrize('v,eligible',[(0,False),(2.99,False),(3,False),(3.01,True)])
++@pytest.mark.parametrize('v,eligible',[(0,False),(2.99,False),(3,True),(3.01,True)])
+ def test_eligibility(v,eligible):
+     assert h.classify(row(v))['apk_ordinary_history_eligible'] is eligible
+
+@@ -26,14 +26,15 @@
+
+ def test_unknown_and_filtered():
+     assert h.classify(row(12,20))['low_voltage_candidate'] is None
+-    assert h.classify(row(3,101,h.historical_context(12,1,'proof')))['high_temperature_candidate'] is None
++    assert h.classify(row(2.99,101,h.historical_context(12,1,'proof')))['high_temperature_candidate'] is None
++    assert h.classify(row(3,101,h.historical_context(12,1,'proof')))['high_temperature_candidate'] is True
+     assert not h.classify({**row(12),'kind':'engine_stop'})['apk_ordinary_history_eligible']
+     assert h.classify(row(12,-20,flags=8))['apk_ordinary_history_eligible']
+     for args in [(12,None,None),(12,3,'proof'),(12,1,' '),(True,1,'proof')]:
+         with pytest.raises(ValueError):h.historical_context(*args)
+
+ def test_calendar_timezone_unknown_and_paging():
+-    rows={'2026-11-30T21:00:00+00:00':row(12.1), '2026-11-30T21:02:00+00:00':row(3,101),
++    rows={'2026-11-30T21:00:00+00:00':row(12.1), '2026-11-30T21:02:00+00:00':row(2.99,101),
+           '2026-11-30T21:04:00+00:00':row(12.8,101,h.historical_context(12,1,'proof')),
+           '2026-11-30T20:58:00+00:00':row(13)}
+     original=deepcopy(rows);r=h.view(rows,month='2026-12',day='2026-12-01',timezone_name='Asia/Bahrain',limit=2)
+@@ -41,7 +42,7 @@
+     assert d['low_voltage_candidate'] is None and d['high_temperature_candidate'] is True
+     assert r['days'][1]['low_voltage_candidate'] is None and not r['coverage_guaranteed']
+     assert r['extrema']=={'min':12.1,'max':12.8,'sample_count':2}
+-    assert r['points'][1]['value'] is None and r['points'][1]['raw_value']==3
++    assert r['points'][1]['value'] is None and r['points'][1]['raw_value']==2.99
+     page=h.view(rows,month='2026-12',day='2026-12-01',timezone_name='Asia/Bahrain',before=r['next_before'])
+     assert len(page['points'])==1 and page['points'][0]['value']==12.1 and page['next_before'] is None
+     assert rows==original

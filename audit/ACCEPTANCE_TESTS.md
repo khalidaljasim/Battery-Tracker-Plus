@@ -57,3 +57,5 @@ python -B audit/lifecycle_probe.py ../recovery/stage loads the staged unload fun
 api-0 offline review passed for all three saved sites, parameter annotations, adapter error routing and the two callback families. Regression requirement for HA discovery and retries is zero vendor requests, zero device lock operations and no configuration loss on transport errors.
 
 Regression patch 01-lifecycle closed the three failures above. All four unload outcomes, four fresh loads and three additional real task cancellations passed, including transient 1800 s, persisted auto-import UTC and inactive saved schedules. No duplicate task on repeated rollback, immediate connection or changed storage. Staged validation 84 passed. Cross-version subset unchanged at 77 passed and six failures (see experimental/beta14_regressions).
+
+02-history passed all seven history_probe.py cases. The three original failures and two new leading-skip cases failed before the fix. Staged tests 84 passed including corrected 3.00 V inclusion, adjacent 2.99 V rejection, temperature and paging. Cross-version subset unchanged (77 passed, six baseline failures).

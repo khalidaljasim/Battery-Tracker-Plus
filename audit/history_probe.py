@@ -35,10 +35,31 @@ def probe(values):
     deltas = [(times[0] - t).total_seconds() for t in times]
     print("offsets", deltas)
     print(values, "stored", actual, "DEX", expected)
-    return actual == expected and deltas == [120 * i for i in range(len(expected))]
+    indices = [r["index"] for r in result["records"].values()]
+    return (
+        actual == expected
+        and deltas == [120 * i for i in range(len(expected))]
+        and (not times or times[0] == datetime(2025, 1, 1, tzinfo=UTC))
+        and indices == [i for i, v in enumerate(values) if v >= 300]
+    )
 
 
 if __name__ == "__main__":
     sys.exit(
-        int(not all([probe(x) for x in [[0], [299], [300], [301], [301, 299, 302]]]))  # noqa: C419
+        int(
+            not all(
+                [
+                    probe(x)
+                    for x in [
+                        [0],
+                        [299],
+                        [300],
+                        [301],
+                        [301, 299, 302],
+                        [299, 300, 301],
+                        [299, 299, 300],
+                    ]
+                ]
+            )
+        )  # noqa: C419
     )
