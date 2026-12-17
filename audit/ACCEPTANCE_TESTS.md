@@ -61,3 +61,5 @@ Regression patch 01-lifecycle closed the three failures above. All four unload o
 02-history passed all seven history_probe.py cases. The three original failures and two new leading-skip cases failed before the fix. Staged tests 84 passed including corrected 3.00 V inclusion, adjacent 2.99 V rejection, temperature and paging. Cross-version subset unchanged (77 passed, six baseline failures).
 
 03-daily passed 24 calendar comparisons including mixed days, six temperature pairs and empty and unknown-context checks after reproducing a missing status field. Chart pages and extrema passed. Staged suite 84 passed. Cross-version 77 passed, six pre-existing failures.
+
+04-crank closed both alert endpoint failures (36/36) and the three-zero chart case. Repeated projections of five packed curves preserve raw and stored lists. All 105,148 voltage/ripple comparisons and 84 staged tests passed. Cross-version 77 passed, six baseline failures.

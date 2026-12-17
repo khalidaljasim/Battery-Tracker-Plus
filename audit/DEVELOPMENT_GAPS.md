@@ -55,3 +55,5 @@ LIFE-01 resolved in stage by 01-lifecycle.patch. Rollback restores only a previo
 HIST ordinary selection resolved in stage. Preserve raw indices while counting only eligible samples for timestamps. The inherited strict boundary test was incorrect per DEX 1c4794. Event and gap records remain outside this import.
 
 DAY-01 closed in stage. Independently aggregate the APK at-or-above flag and HA below-cutoff warning. Empty or unattributable samples retain unknown status.
+
+Cranking display and abnormal voltage boundaries corrected in stage. Use a copy of the stored curve for plotting and retain the legacy fallback. Strict elapsed-time condition unchanged.

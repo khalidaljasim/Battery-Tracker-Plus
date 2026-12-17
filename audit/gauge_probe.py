@@ -121,4 +121,26 @@ chart = presentation.assessment(12, 1, crank=decoded)["cranking"]["curve_voltage
 print(
     "Three-zero sample, expected persisted [10,0,0], chart [10,0], staged chart", chart
 )
+for values in (
+    [1000, 1100],
+    [0, 1000],
+    [0, 1000, 0, 1100],
+    [0, 1000, 0, 0],
+    [0, 0, 0, 0],
+):
+    packed = bytes.fromhex("".join(f"{v:03x}" for v in values))
+    sample = history.decode_crank_transfer(raw[:15] + packed + raw[-3:])
+    stored = [v / 100 for v in values]
+    if 0 in stored:
+        stored.remove(0)
+    expected = list(stored)
+    if 0 in expected:
+        expected.remove(0)
+    for _ in range(2):
+        assert (
+            presentation.assessment(12, 1, crank=sample)["cranking"]["curve_voltage_v"]
+            == expected
+        )
+        assert sample["apk_curve_voltage_candidate_v"] == stored
+        assert sample["curve_samples_raw"] == values
 sys.exit(chart != [10, 0])
