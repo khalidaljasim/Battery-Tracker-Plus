@@ -1420,13 +1420,13 @@
     "dependencies": [
       "SOURCE"
     ],
-    "verified_behaviour": "Version triggers clock and MTU request",
-    "evidence": "experimental/beta14_audit/workflow_register.json#/protocol/0 and PROTOCOL_SPECIFICATION.md 19a258 +02c8",
-    "ha_equivalent": "Compare production and staged candidates",
-    "implementation_gaps": "Version response; local candidate decoder",
+    "verified_behaviour": "On characteristic setup Android sends D15501, padded to one encrypted block on FFF3. The ordinary FFF4 dispatch checks the prefix after accumulator branches. It requests a clock update, derives major + minor/10, requests MTU when connected to GATT and caches the version before the vendor path. An arbitrary notification can release the wait.",
+    "evidence": "experimental/beta14_audit/workflow_register.json#/protocol/0 and PROTOCOL_SPECIFICATION.md 19a258 +02c8, PROTOCOL_SPECIFICATION.md D15501 (4129dc:0058, 1c1024:0378–03ad, 1c1fe8:0003–002e, 19a258:011e–03fc), audit/version_probe.py, ACCEPTANCE_TESTS.md VERSION-01",
+    "ha_equivalent": "Production bm7_connect.py stores transient raw hex. Staged capture.py and protocol.py use explicit version reads and a strict one-block decoder.",
+    "implementation_gaps": "VERSION-01: the staged manager promotes a joined response after a decode error, losing the previous candidate on reload. Keep version traffic out of routine polls.",
     "acceptance": "Verify direction, payload, sequencing and rejection",
-    "status": "partial",
-    "uncertainties": "Check all callers, state dependencies, malformed data and applicable HA tests"
+    "status": "verified",
+    "uncertainties": "Static request and response behavior verified. Physical framing across firmware variants and access in previously unprovisioned states remain untested. Version is not authorization."
   },
   {
     "id": "protocol-1",
@@ -2162,13 +2162,13 @@
     "dependencies": [
       "SOURCE"
     ],
-    "verified_behaviour": null,
-    "evidence": "experimental/beta14_audit/workflow_register.json#/existing_configuration_catalog/40",
-    "ha_equivalent": "Out of scope until separately authorized",
-    "implementation_gaps": "Unreconciled",
+    "verified_behaviour": "Firmware update is a maintenance action with no HA default or migration value. A version event can feed Android offer selection. Version cache also receives upgrade metadata.",
+    "evidence": "experimental/beta14_audit/workflow_register.json#/existing_configuration_catalog/40, CONFIGURATION_REFERENCE.md U06, STORAGE.md Version, PROTOCOL_SPECIFICATION.md Firmware offer versus transfer (19a258:035e–038c, 41e82c, 2ac124, 41eb34)",
+    "ha_equivalent": "Exclude offers and flashing from the local release. Separate device observations from local options and vendor offers.",
+    "implementation_gaps": "No automatic maintenance. Preserve saved entry data independently of cached firmware and verify upgrades separately.",
     "acceptance": "Verify defaults, bounds, persistence and migration",
-    "status": "pending",
-    "uncertainties": "Pending direct DEX review of reachable branches and HA reconciliation"
+    "status": "partial",
+    "uncertainties": "Full Android file normalization and transfer verification remain open. No physical firmware validation."
   },
   {
     "id": "existing_configuration_catalog-41",

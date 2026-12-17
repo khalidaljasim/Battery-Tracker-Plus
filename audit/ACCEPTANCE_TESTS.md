@@ -91,3 +91,11 @@ Targeted 2/2 passed. The four-file compatibility suite passed 83/83 against the 
 ### api-1 offline dispatch check
 
 Passed a focused check on saved traces 1b2fac, 1b2bb4, 1b2c08 and 1b2c54 and the four classes2.dex code items in VENDOR_WORKFLOWS.md. Checked both proxy assignments, incoming Method register v4 at 1766d0:0025, service invocation at 0029, metadata-only eager validation and the parse catch-all at 177050:002a. These are shared dispatch checks. Endpoint-specific acceptance remains open until the receiver, selected Method and result/error callbacks can be linked.
+
+### VERSION-01 — one local version read
+
+Run `python -B audit/version_probe.py ../recovery/files ../recovery/stage` from the repository with the existing offline dependencies. This uses the single saved command payload at 4129dc:0058, the production test connector, the staged toolkit and existing in-memory transport and store fixtures. No external connections. Expected local behavior is one version request, no automatic follow-up, and preservation of the last decoded version across a failed read and reload.
+
+- Passed the constant, padding/encryption, production raw-only callback, truncated and joined rejection by the standalone decoder, unrelated notification, clean 2.1 capture and reload checks. With submission mocked, 1.6 and a nondecimal minor failed the staged guard. 1.7 reached the mock.
+- **Failing assertion retained.** Two joined copies of the valid encrypted frame yielded ValueError on replay. A prior 2.1 candidate became unavailable both in memory and after reload. Require the failed raw attempt to remain inspectable without replacing the last decoded candidate. Do not mark stale data as fresh. Confirm device isolation and unchanged settings when fixing this in stage.
+- Seven existing tests passed against the staged toolkit using the overlay described in experimental/beta14_regressions/README.md. These were test_version_capture, test_version_not_guessed, test_firmware_version_candidate, test_firmware_retains_success_after_failure, test_capture_persistence, test_timeout_retains_previous_candidate and test_late_frames_preserved. Full suites were not run.

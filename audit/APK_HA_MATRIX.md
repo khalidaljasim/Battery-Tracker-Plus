@@ -2,6 +2,31 @@
 
 Paths are relative to custom_components/bm7. Staged paths refer to the private beta14-gap-work tree with experimental/beta14_regressions patches 01–07. Status applies to the named scope.
 
+## Local release readiness
+
+**Not ready.** No unresolved vendor operation is called as a prerequisite on the inspected HA paths. This is a code dependency finding. Whether both physical devices will respond without prior Android provisioning or in a restricted device state is unknown. Do not infer permission or device capability from a successful poll or a version frame.
+
+| Local path | Evidence | Release decision |
+|---|---|---|
+| Discovery and setup | manifest.json Bluetooth matchers, config_flow.py:278–305,345–393 use local HA discovery and address uniqueness. __init__.py:60–78 loads entry data and statistics, creates the coordinator and forwards platforms. | No account, remote device list or cloud enrollment step. Verify discovery, duplicate handling and reload on both trackers. |
+| Polling | coordinator.py:89–115 and bm7_connect.py:193–244 use scanner connections, FFF4 notifications, a D15507 request and local corrections. | A version notification cannot finish a live poll. Resolve the known motion ordering and reset prefix differences and verify stale data, cleanup and recovery before release. |
+| History | Production history_stream.py and advanced_protocol.py are helpers. No tracker archive import is wired into production setup or polling. In stage, advanced.py:48–55 loads an entry-specific HA Store. manager.py:1038,1222–1252 handles opt-in scheduling and local reconciliation. | Local retrieval needs no vendor sync timestamp or upload ACK in this code. Do not advertise production tracker history until framing, anchors, conflict handling, per-entry persistence and integration are validated. |
+| Settings and upgrade | config_flow.py:484–555 starts from saved entry data and applies local updates. Staged manager.py:671 saves a local profile. configuration.py:234–257 separately checks fresh advertising and a version read for an explicit tracker operation. | Preserve existing settings and entry identity on upgrade. Do not equate an HA save with device configuration. Keep automatic commands and firmware transfer out of scope. Staged VERSION-01 blocks promotion of version-dependent functionality. |
+
+### Outstanding vendor rows by local impact
+
+These dispositions do not close any Android workflow. The evidence comes from VENDOR_WORKFLOWS.md, PROTOCOL_SPECIFICATION.md and the paths above.
+
+- **Exclude remote functions.** api-12 firmware offer lookup, api-19/20 history and sync uploads, api-24/25 test uploads, api-29 remote trip submission, api-34/36 log checks and file transfer. Continue local data handling independently. Exclude only the remote portion of these flows. A successful upload is not a measurement or tracker acknowledgement.
+- **Mixed behavior.** api-5/6 add and edit have local persistence even on error. Exclude the network requests and preserve local entry changes without importing Android account state.
+- **Unresolved relevance.** api-1–4, 7–11, 13–18, 21–23, 26–28, 30–31 and 33 have no demonstrated dependency on the inspected paths. Their names and declarations alone cannot establish all side effects. Leave these open without caller searches. Revisit for local release only if a supported local operation needs specific evidence from them.
+
+### D15501 and U06
+
+The production version field is transient raw hex. The optional staged version display reads the last candidate, while tracker configuration demands a fresh capture. The decoder rejects joined responses but manager.py can still overwrite the good candidate after decode failure. See VERSION-01. Exclude Android firmware offers and flashing from this local release. U06 supplies no HA setting to migrate. No cached value or upgrade offer proves the installed version.
+
+## Full APK reconciliation
+
 Workflow | Production | Staged evidence and required action
 ---|---|---
 Android process, UI, permissions and analytics | Not applicable | Use __init__.py entry setup, coordinator and platform unload. Do not collect app identifiers, upload diagnostics or require Android consent preferences.
@@ -14,7 +39,7 @@ Profile and SOC defaults | Missing in root | Staged apk_parity.py matches suppor
 Ordinary history | Missing in root | Staged sync.py and history_view.py include 3.00 V. Smaller ordinary rows consume no timestamp slot. Raw indices remain intact. Device anchoring is unverified.
 Test archives | Partial in stage | Confirm charge ripple units and crank duration, context at test time, first-zero handling, deletion and deduplication against positive captures.
 Firmware upgrade | Hardware dependent | FEE1 is separate from FFF3. Determine applicability and model constraints. No firmware writes during validation.
-Vendor calls | Unresolved applicability | Trace dependencies of vendor validation and local storage before assigning exclusions. Do not imply online vendor approval from local discovery.
+Vendor calls | No required call identified on inspected HA paths | Local exclusions and outstanding full-audit questions are separated above.
 
 Full register remains in AUDIT_TASKS.json. Unreviewed rows retain historical leads only.
 

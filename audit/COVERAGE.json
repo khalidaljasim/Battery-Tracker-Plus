@@ -92,6 +92,7 @@
     "api-0",
     "api-32",
     "api-35",
+    "protocol-0",
     "existing_configuration_catalog-4",
     "existing_configuration_catalog-5",
     "existing_configuration_catalog-6",
@@ -146,7 +147,6 @@
     "api-33",
     "api-34",
     "api-36",
-    "protocol-0",
     "protocol-1",
     "protocol-2",
     "protocol-3",
@@ -170,6 +170,14 @@
     "existing_configuration_catalog-11",
     "existing_configuration_catalog-12",
     "existing_configuration_catalog-26",
-    "existing_configuration_catalog-39"
-  ]
+    "existing_configuration_catalog-39",
+    "existing_configuration_catalog-40"
+  ],
+  "local_release": {
+    "ready": false,
+    "scope": "APK_HA_MATRIX.md#local-release-readiness",
+    "next_task": "protocol-8",
+    "protocol-0": "Static trace verified. VERSION-01 failing in stage.",
+    "existing_configuration_catalog-40": "U06 excluded from local release. Full APK review partial."
+  }
 }

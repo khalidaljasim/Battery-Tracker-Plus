@@ -63,3 +63,5 @@ CURVE-01 and staged alarm boundary fixes verified. Standard selection no longer 
 PARK-01 closed in stage. New timers dispatch at expiry. Persisted 600-second advance reminders keep their original due time. Restore after expiry is missed. A latch is saved before the best-effort local event.
 
 Journey summary now tolerates partial legacy anchors while preserving duration totals and complete journey metadata.
+
+**VERSION-01 (staged, open).** In advanced_toolkit/manager.py the last version candidate can be replaced after replay fails. Require a successfully decoded, clean version response before promotion, retaining latest raw evidence separately. See the failing joined-frame case in audit/version_probe.py. Gate staged version display and any configuration path relying on that evidence. Production polling does not depend on this cache.

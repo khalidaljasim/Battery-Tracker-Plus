@@ -1,10 +1,18 @@
 # Battery Tracker Plus task list
 
-85 of 176 tasks verified, 59 partial, 32 pending. These are ledger counts. Semantic coverage remains unquantified. AUDIT_TASKS.json is the authoritative queue.
+Full APK audit open. 86 of 176 tasks verified, 59 partial, 31 pending. These are ledger counts. Semantic coverage remains unquantified. AUDIT_TASKS.json is the authoritative queue.
 
 ## Resume here
 
-Run `python audit/next_task.py`. **api-4 — listDevice** is next. Trace the device-list request trigger, caller and result consumer offline, distinguishing local list reads from vendor responses. Reuse existing declaration and dispatch evidence. No live calls or APK rescan.
+**Local release is not ready. Next local task is protocol-8 (D15507).** Follow COVERAGE.json → local_release and APK_HA_MATRIX.md. Check the production notification path from bm7_connect.py to coordinator.py against the saved 19a258 / 1c5754 traces and existing local fixtures. Prioritize swapped motion labels, invalid data and stale success. Then check protocol-9 reset frames. Do not treat the full Android queue as the local release order.
+
+No inspected local HA path requires a vendor endpoint. Remote services are excluded where supported by evidence. Device behavior without prior provisioning is unverified. Tracker history is staged only. Before release, verify local settings upgrades, isolation and recovery on each device. Keep optional version-dependent features out until VERSION-01 passes. Firmware offers and flashing are outside local scope.
+
+**This batch.** protocol-0 (D15501) static request, response, sequencing and rejection verified. U06 is excluded locally and partial for the full APK. Seven focused tests passed. New audit/version_probe.py reproduces the loss of a prior 2.1 candidate after a joined notification, including after reload. See ACCEPTANCE_TESTS.md. No changes to integration behavior.
+
+## Separate full APK queue
+
+`python audit/next_task.py` still selects **api-4 — listDevice** for the full audit. Leave this and other uncertain vendor workflows open unless required by local evidence or a later full audit request. No live calls or APK rescan.
 
 **api-2 and api-3 remain partial.** Each targeted lookup in the saved evidence returned unrelated or insufficient matches. See VENDOR_WORKFLOWS.md for the exact offsets. Resume api-2 with a mail-code event handler and response subscriber, api-3 with a provider result handler and sign-in consumer. No new link to api-1. Three blocked rows remain in the 34 outstanding vendor tasks and still count against FINAL.
 
@@ -25,9 +33,9 @@ Use the verified private files at /workspace/recovery/files, targeted code-item 
 ## Outstanding ledger work
 
 - [ ] 34 vendor API rows including api-1. Check callers, encoding, fallback, local applicability and exclusion evidence.
-- [ ] 13 protocol rows beginning at protocol-0 (D15501). Verify direction, framing, payload, sequence and rejection against source and fixtures.
+- [ ] 12 protocol rows beginning at protocol-1 (D15502). Verify direction, framing, payload, sequence and rejection against source and fixtures.
 - [ ] 25 configuration rows beginning at existing_configuration_catalog-0 (D01). Confirm defaults, ranges, persistence and migration.
 - [ ] 18 G14 work packages. Reconcile each requirement with APK_HA_MATRIX.md, production and staged patches.
 - [ ] FINAL. Reconcile remaining methods, indirect and native targets, resources, exclusions, gaps, acceptance tests and hardware limitations against original evidence. Keep the gate closed until supported.
 
-After the gate, implement the reconciled changes, run offline QA, prepare release and upgrade material, and track device checks separately in HARDWARE_VALIDATION.md. No deployment, physical writes or HA restart in this run.
+Keep local release decisions independent of the full APK count. Track physical checks separately in HARDWARE_VALIDATION.md. No deployment, physical writes or HA restart in this run.
