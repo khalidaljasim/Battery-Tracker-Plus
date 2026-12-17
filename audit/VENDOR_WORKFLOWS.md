@@ -53,3 +53,15 @@ The single alternative was to follow the proxy itself in classes2.dex, using fou
 - The saved classes.dex Lbd observer trace separates onError (1b2bb4:0019–001d calls the attached view if present) from response delivery (1b2c08:0009–001a dispatches the subclass before checking success). Application code 401 enters cleanup in 1b2c54. No subscription connects this observer to emailLogin in the supplied traces.
 
 Missing evidence is an application call site or captured indirect invocation binding the emailLogin Method to an ApiStores receiver, followed by the result subscription and concrete failure handler. No login fallback, exclusion or reachability conclusion follows. The shared proxy cannot establish a caller for other account methods either.
+
+## sendLoginAuthCodeMail (api-2, partial)
+
+One targeted lookup in the saved AG_Master_Audit/method_evidence.jsonl matched mail and code-request terms against owners, methods, calls and strings. The saved parameter labels email and imei help distinguish candidates but identify no trigger. In the matched traces, 41c7a4:0047 checks a feedback address (see Feedback and diagnostics). 1b89fc:00d8 checks an address before addShow at 01ed. The log-mail string at 247838:0091 occurs on the file upload path at 014d. None binds a code request to an application event. The email field pair at 415694/41573c only reads and writes GrantsBean.email.
+
+Missing evidence is a handler selecting sendLoginAuthCodeMail and the subscriber or continuation receiving its reply. Neither a send/resend action nor any result, cooldown or error UI is established. The shared api-1 observer cannot identify that recipient.
+
+## signInThird (api-3, partial)
+
+The next ready row was checked once in the same saved index using sign-in, provider and grant terms. Matched classes.dex bodies 4156ac/415754, 4156f4/4157b4 and 41588c/4158bc are field reads and writes for grantType, userKey and grants respectively. 57ef54:0002 delegates to the analytics overload at 57ef70, whose branches call the analytics component at 0029 or 003f. This does not establish a provider callback invoking signInThird.
+
+Missing evidence is the provider result handler selecting this operation and its response consumer. Account persistence, failure handling and any link to emailLogin remain unresolved. These findings are limited to the preserved evidence and do not establish that either endpoint is unreachable.

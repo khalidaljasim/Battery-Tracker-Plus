@@ -928,13 +928,14 @@
     "dependencies": [
       "SOURCE"
     ],
-    "verified_behaviour": "Declared. No direct invoke-interface in either DEX. Declared POST.",
-    "evidence": "experimental/beta14_audit/workflow_register.json#/api/2, direct_sites.py no direct interface invocation, ApiStores annotation directory 8536920 decimal",
+    "verified_behaviour": "Declared. No direct invoke-interface in either DEX. Declared POST. The matched email inputs lead to feedback and addShow. The log-mail match leads to upload. No mail-code recipient was identified.",
+    "evidence": "experimental/beta14_audit/workflow_register.json#/api/2, direct_sites.py no direct interface invocation, ApiStores annotation directory 8536920 decimal, VENDOR_WORKFLOWS.md api-2 (41c7a4:0047, 1b89fc:00d8/01ed, 247838:0091/014d, 415694/41573c), shared dispatch under api-1",
     "ha_equivalent": "Vendor service not reproduced; local functional adaptation where applicable",
     "implementation_gaps": "No observed direct behavior to reproduce in HA.",
     "acceptance": "Trace callers and error fallback",
     "status": "partial",
-    "uncertainties": "Check indirect dispatch and dynamic code scope before final exclusion."
+    "uncertainties": "Request trigger, result destination, retry timing and failure UI remain unbound.",
+    "blocked_on_evidence": "Event handler selecting sendLoginAuthCodeMail and its response subscriber or continuation."
   },
   {
     "id": "api-3",
@@ -942,13 +943,14 @@
     "dependencies": [
       "SOURCE"
     ],
-    "verified_behaviour": "Declared. No direct invoke-interface in either DEX. Declared POST.",
-    "evidence": "experimental/beta14_audit/workflow_register.json#/api/3, direct_sites.py no direct interface invocation, ApiStores annotation directory 8536920 decimal",
+    "verified_behaviour": "Declared. No direct invoke-interface in either DEX. Declared POST. The matched grant methods access fields. The matched sign-in overloads dispatch analytics. No third-party login subscription was established.",
+    "evidence": "experimental/beta14_audit/workflow_register.json#/api/3, direct_sites.py no direct interface invocation, ApiStores annotation directory 8536920 decimal, VENDOR_WORKFLOWS.md api-3 (4156ac/415754, 4156f4/4157b4, 41588c/4158bc, 57ef54/57ef70), shared dispatch under api-1",
     "ha_equivalent": "Vendor service not reproduced; local functional adaptation where applicable",
     "implementation_gaps": "No observed direct behavior to reproduce in HA.",
     "acceptance": "Trace callers and error fallback",
     "status": "partial",
-    "uncertainties": "Check indirect dispatch and dynamic code scope before final exclusion."
+    "uncertainties": "Provider trigger, account state changes and failure handling remain unbound.",
+    "blocked_on_evidence": "Provider result handler selecting signInThird and its concrete response consumer."
   },
   {
     "id": "api-4",

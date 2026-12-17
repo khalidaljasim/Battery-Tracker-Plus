@@ -4,7 +4,9 @@
 
 ## Resume here
 
-Run `python audit/next_task.py`. **api-2 — sendLoginAuthCodeMail** is next. Trace the application trigger and subscriber for mail-code delivery from saved evidence. Skip the previously documented declaration, direct-call checks and shared Retrofit trace. No vendor calls, credentials, APK extraction or structural scan.
+Run `python audit/next_task.py`. **api-4 — listDevice** is next. Trace the device-list request trigger, caller and result consumer offline, distinguishing local list reads from vendor responses. Reuse existing declaration and dispatch evidence. No live calls or APK rescan.
+
+**api-2 and api-3 remain partial.** Each targeted lookup in the saved evidence returned unrelated or insufficient matches. See VENDOR_WORKFLOWS.md for the exact offsets. Resume api-2 with a mail-code event handler and response subscriber, api-3 with a provider result handler and sign-in consumer. No new link to api-1. Three blocked rows remain in the 34 outstanding vendor tasks and still count against FINAL.
 
 **api-1 — emailLogin remains partial.** The saved presenter and observer traces and one targeted alternative through Retrofit dispatch did not identify a caller. See VENDOR_WORKFLOWS.md. Resume only with evidence binding the selected Method and receiver to an application caller and result/error subscriber. Clear its `blocked_on_evidence` field when that link becomes available. It still counts against FINAL. No other endpoint was identified by this trace.
 
@@ -18,7 +20,7 @@ Use the verified private files at /workspace/recovery/files, targeted code-item 
 - [x] Crank chart and alert endpoints (4db3b0b), alarm edits and profile changes (d48900f).
 - [x] Parking expiry with legacy timer preservation (34b5860), legacy journey summaries (e8d4161).
 - [x] Fresh replay matched stage. Staged validation 84 passed and all 20 offline probe scripts passed. See ACCEPTANCE_TESTS.md for the original cross-version failures and their resolution.
-- [x] After ae085ca, resolved both compatibility fixture conflicts. Recovery checks target 0x21 and scheduled cranking uses explicit opt-out. Legacy review data and omitted preferences survive reload in the offline probe. Targeted 2/2, cross-version 83/83, original 83/83 and staged validation 84/84 passed. No runtime changes or patch replay. Resume at api-1 next run.
+- [x] After ae085ca, resolved both compatibility fixture conflicts. Recovery checks target 0x21 and scheduled cranking uses explicit opt-out. Legacy review data and omitted preferences survive reload in the offline probe. Targeted 2/2, cross-version 83/83, original 83/83 and staged validation 84/84 passed. No runtime changes or patch replay.
 
 ## Outstanding ledger work
 
