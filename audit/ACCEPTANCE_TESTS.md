@@ -186,3 +186,7 @@ Both GitHub jobs passed on 10105d5 (50289116906). Configuration operands passed.
 ### Firmware client verification boundary
 
 GitHub run 50338118291 passed both jobs on 7e0fedd. Expanded offline dispatch checks passed against the verified private DEX for file limits, addressing, both transfer checks and polling interval. No firmware operation or device read.
+
+### Phase 1 configuration closure
+
+phase1_probe.py passed six key reference sets and targeted DEX checks. configuration_operands.py passed. HA subset 7/7 with simulated Bluetooth. Discovery, case handling, options and restricted actions passed before a sandbox timeout. Firmware isolation, setup failure and diagnostics passed in an isolated rerun. These tests overlap the component suite. No physical validation.

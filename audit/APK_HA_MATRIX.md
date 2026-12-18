@@ -192,3 +192,7 @@ U01–05 reconciled. The first checked address ends export iteration. Android wo
 ### Firmware client verification boundary
 
 U06 static client workflow reconciled. File format checks, byte counts and terminal status do not establish installed firmware. Version observation and restoration remain independent. Maintenance remains disabled.
+
+### Phase 1 configuration closure
+
+U07, U08 and G06 reconciled. Use host Bluetooth discovery and entry lifecycle. Preserve existing curve review, tracker identity and version evidence. Defer phone hints, map UI and firmware promotions. Initial Google MapView is independent of the observed map=2 write. No HA settings or code changed.

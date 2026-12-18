@@ -2373,14 +2373,19 @@
     "dependencies": [
       "SOURCE"
     ],
-    "verified_behaviour": "Selection stores map=2 and posts 34. Handler selects the icon and brings the map forward, then refreshes listeners and markers only on page one.",
-    "evidence": "experimental/beta14_audit/workflow_register.json#/existing_configuration_catalog/26, CONFIGURATION_REFERENCE.md and WORKFLOWS.md 41b930 41bc74 1b89fc, CONFIGURATION_REFERENCE.md G06, configuration_operands.py, 41be60, 21cc6c, 21c4e8",
-    "ha_equivalent": "Staged app_records.py or HA native preferences",
-    "implementation_gaps": "No HA map setting to migrate. No final disposition until startup evidence is available.",
-    "acceptance": "Verify defaults, bounds, persistence and migration",
-    "status": "partial",
-    "uncertainties": "Missing cold-start map preference reader, default and supported alternatives. Event 34 reads the active page, not a saved map choice.",
-    "blocked_on_evidence": "Missing cold-start map preference reader, default and supported alternatives. Event 34 reads the active page, not a saved map choice."
+    "verified_behaviour": "SuperSeekFragment creates and foregrounds Google MapView on initialization. The selector writes 2 and posts 34. The active-page handler refreshes listeners and markers.",
+    "evidence": "experimental/beta14_audit/workflow_register.json#/existing_configuration_catalog/26, CONFIGURATION_REFERENCE.md and WORKFLOWS.md 41b930 41bc74 1b89fc, CONFIGURATION_REFERENCE.md G06, configuration_operands.py, 41be60, 21cc6c, 21c4e8, CONFIGURATION_REFERENCE.md G06, phase1_probe.py, classes.dex 41be10, 1b1c34, 41b8d0, 41b850, 41b930, 41bc74, 41be60",
+    "ha_equivalent": "Defer phone map selection. No HA tracker or measurement depends on the observed UI choice. No preference migration.",
+    "implementation_gaps": "No open static gap in this row. See hardware and release registers.",
+    "acceptance": "Trace view creation before the tap, distinguish initial state from the stored integer and verify the event consumer.",
+    "status": "verified",
+    "uncertainties": "No numeric preference fallback or second provider observed. Dynamic consumers beyond the saved literal evidence remain unproven.",
+    "relevance": {
+      "reviewed": true,
+      "decision": "defer",
+      "io": "SuperSeekFragment creates and foregrounds Google MapView on initialization. The selector writes 2 and posts 34. The active-page handler refreshes listeners and markers.",
+      "value": "Defer phone map selection. No HA tracker or measurement depends on the observed UI choice. No preference migration."
+    }
   },
   {
     "id": "existing_configuration_catalog-27",
@@ -2656,13 +2661,19 @@
     "dependencies": [
       "SOURCE"
     ],
-    "verified_behaviour": null,
-    "evidence": "experimental/beta14_audit/workflow_register.json#/existing_configuration_catalog/41",
-    "ha_equivalent": "HA permissions differ",
-    "implementation_gaps": "Unreconciled",
-    "acceptance": "Verify defaults, bounds, persistence and migration",
-    "status": "pending",
-    "uncertainties": "Pending direct DEX review of reachable branches and HA reconciliation"
+    "verified_behaviour": "Privacy acknowledgement gates launch and initialization. Separate permission results control prompts, follow-up permissions and service scan eligibility. Denials direct the user to app settings.",
+    "evidence": "experimental/beta14_audit/workflow_register.json#/existing_configuration_catalog/41, CONFIGURATION_REFERENCE.md U07, phase1_probe.py, classes.dex 410ef0, 2123ac, 263734, 41175c, 249ecc, 249fb4, 2b02ec, 408ec4, 40a000",
+    "ha_equivalent": "Adapt through host Bluetooth discovery, HA entry permissions and unload cleanup. Do not import phone grants or vendor initialization.",
+    "implementation_gaps": "No open static gap in this row. See hardware and release registers.",
+    "acceptance": "Confirm denial and grant branches and SDK boundaries. Verify discovery, stable identity, setup failure and restricted HA actions.",
+    "status": "verified",
+    "uncertainties": "Android permission changes and actual adapter recovery were not exercised on hardware.",
+    "relevance": {
+      "reviewed": true,
+      "decision": "adapt",
+      "io": "Privacy acknowledgement gates launch and initialization. Separate permission results control prompts, follow-up permissions and service scan eligibility. Denials direct the user to app settings.",
+      "value": "Adapt through host Bluetooth discovery, HA entry permissions and unload cleanup. Do not import phone grants or vendor initialization."
+    }
   },
   {
     "id": "existing_configuration_catalog-42",
@@ -2670,13 +2681,19 @@
     "dependencies": [
       "SOURCE"
     ],
-    "verified_behaviour": null,
-    "evidence": "experimental/beta14_audit/workflow_register.json#/existing_configuration_catalog/42",
-    "ha_equivalent": "Not user-facing config",
-    "implementation_gaps": "Unreconciled",
-    "acceptance": "Verify defaults, bounds, persistence and migration",
-    "status": "pending",
-    "uncertainties": "Pending direct DEX review of reachable branches and HA reconciliation"
+    "verified_behaviour": "Add tips are consumed before display. Curve edits wait for acknowledgement. The lock checkbox controls hint suppression. Firmware offers use a strict per-address five-day interval.",
+    "evidence": "experimental/beta14_audit/workflow_register.json#/existing_configuration_catalog/42, CONFIGURATION_REFERENCE.md U08, phase1_probe.py, classes.dex 419414, 419628, 1c730c, 2acec0, 1938e4, 1b89fc, 287650, 1948e4, 2ab474, 19256c",
+    "ha_equivalent": "Defer Android hints and offers. Keep HA options review and device firmware observations independent.",
+    "implementation_gaps": "No open static gap in this row. See hardware and release registers.",
+    "acceptance": "Check initial flags, dismissal and persistence paths, strict elapsed comparison and address scoping. Verify HA options and firmware isolation.",
+    "status": "verified",
+    "uncertainties": "No Android notification or vendor offer was delivered.",
+    "relevance": {
+      "reviewed": true,
+      "decision": "defer",
+      "io": "Add tips are consumed before display. Curve edits wait for acknowledgement. The lock checkbox controls hint suppression. Firmware offers use a strict per-address five-day interval.",
+      "value": "Defer Android hints and offers. Keep HA options review and device firmware observations independent."
+    }
   },
   {
     "id": "G14-01",

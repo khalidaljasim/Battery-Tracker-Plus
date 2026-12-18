@@ -145,6 +145,7 @@
     "existing_configuration_catalog-23",
     "existing_configuration_catalog-24",
     "existing_configuration_catalog-25",
+    "existing_configuration_catalog-26",
     "existing_configuration_catalog-27",
     "existing_configuration_catalog-28",
     "existing_configuration_catalog-29",
@@ -159,6 +160,8 @@
     "existing_configuration_catalog-38",
     "existing_configuration_catalog-39",
     "existing_configuration_catalog-40",
+    "existing_configuration_catalog-41",
+    "existing_configuration_catalog-42",
     "G14-01",
     "G14-02",
     "G14-03",
@@ -189,13 +192,12 @@
     "api-28",
     "api-30",
     "api-31",
-    "api-33",
-    "existing_configuration_catalog-26"
+    "api-33"
   ],
   "local_release": {
     "ready": false,
     "scope": "APK_HA_MATRIX.md#approved-comprehensive-local-release",
-    "next_task": "U07 — join consent at 410ef0 and 2123ac to OS permission results and lifecycle consumers. Keep U08 first-use flags separate from granted permissions.",
+    "next_task": "Phase 2 starts at G14-04. Compare journey stop-motion raw fields and labels against the existing 1c4378 evidence and G14-08 dependencies. Preserve the existing live motion correction.",
     "protocol-0": "Read action, per-entry retention and diagnostic sensor linked.",
     "existing_configuration_catalog-40": "U06 excluded from local release. Full APK review partial.",
     "protocol-8": "LIVE-01/02 passed offline. Physical timing and motion units pending.",
@@ -313,7 +315,7 @@
     ],
     "open_defects": [],
     "hardware": "0/10 candidate checks, two trackers",
-    "acceptance": "GitHub run 50338118291 passed both jobs on 7e0fedd. Expanded offline dispatch checks passed against the verified private DEX for file limits, addressing, both transfer checks and polling interval. No firmware operation or device read.",
+    "acceptance": "phase1_probe.py passed six key reference sets and targeted DEX checks. configuration_operands.py passed. HA subset 7/7 with simulated Bluetooth. Discovery, case handling, options and restricted actions passed before a sandbox timeout. Firmware isolation, setup failure and diagnostics passed in an isolated rerun. These tests overlap the component suite. No physical validation.",
     "automated_suites": {
       "repository": [
         17,
@@ -342,6 +344,10 @@
       "storage_rehearsal": [
         1,
         1
+      ],
+      "phase1_ha_subset": [
+        7,
+        7
       ]
     },
     "release_blockers": [
