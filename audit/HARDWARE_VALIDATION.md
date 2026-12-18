@@ -11,3 +11,7 @@ No hardware runs performed. Keep device identifiers and traces private.
 ### Local release evidence still needed
 
 For each tracker, document its existing provisioning state and whether local discovery, setup, fresh live polling and reconnect succeed with vendor network access unavailable. Keep device state intact. Where an unprovisioned state is unavailable, record that coverage gap. Separate fresh local readings from any prior app cache. Check that unsolicited version traffic cannot satisfy the live poll or cause clock, authorization, maintenance or configuration traffic. If version readout is included later, compare observed block boundaries and major/minor bytes with the displayed candidate independently for each tracker.
+
+### D15507 and D15507FF
+
+For each tracker separately, record anonymized timing of subscription, request and first notification. Check whether unsolicited readings, echoes or marker variants occur before or during a poll. Compare signed temperature, voltage, SOC, state and motion word ordering against contemporaneous observations. During scanner fallback and out-of-range recovery, verify that only a current response advances last success, and a marker or disconnect on one tracker cannot refresh or clear the other. The synthetic tests do not establish physical motion units, firmware-specific suffixes or radio timing.

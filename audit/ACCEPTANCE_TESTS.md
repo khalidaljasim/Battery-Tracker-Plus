@@ -99,3 +99,14 @@ Run `python -B audit/version_probe.py ../recovery/files ../recovery/stage` from 
 - Passed the constant, padding/encryption, production raw-only callback, truncated and joined rejection by the standalone decoder, unrelated notification, clean 2.1 capture and reload checks. With submission mocked, 1.6 and a nondecimal minor failed the staged guard. 1.7 reached the mock.
 - **Failing assertion retained.** Two joined copies of the valid encrypted frame yielded ValueError on replay. A prior 2.1 candidate became unavailable both in memory and after reload. Require the failed raw attempt to remain inspectable without replacing the last decoded candidate. Do not mark stale data as fresh. Confirm device isolation and unchanged settings when fixing this in stage.
 - Seven existing tests passed against the staged toolkit using the overlay described in experimental/beta14_regressions/README.md. These were test_version_capture, test_version_not_guessed, test_firmware_version_candidate, test_firmware_retains_success_after_failure, test_capture_persistence, test_timeout_retains_previous_candidate and test_late_frames_preserved. Full suites were not run.
+
+### D15507 / D15507FF offline results at ce50fe1
+
+Run `python -B audit/live_probe.py` and `python -B -m pytest -q tests/test_antigravity_protocol.py`. The probe reuses the connector fixture, production coordinator poll method, battery and statistics. HA services, scanner connections and storage are doubles. No BLE adapter or installed HA instance is used.
+
+The existing connector suite passed six tests and four subtests including two recorded packets. Five of eight new test methods passed completely. Three methods produced four failing assertions.
+
+- Valid sign, states 0/1/2, 0% and 100% passed. All 22 isolated invalid notifications failed the poll without advancing last success or changing battery values. Cases covered lengths 0–15, 17 and 32, wrong prefix, sign 2 and percentages 101 and 255. The next valid response recovered.
+- Both reset suffixes passed alone, before valid data and after valid data. Independent and concurrent tracker simulations passed. Neither marker fabricated telemetry. Failed polls preserved the other entry and scanner cleanup completed.
+- **LIVE-01, two failures.** A 13.30 V subscription-time frame followed only by reset counted as success. After a truncated first attempt a late 12.50 V callback from the first scanner completed the second attempt despite its reset-only response. Keep both tests red until the poll rejects stale callbacks.
+- **LIVE-02, two failing subtests.** For (2,7) and (0,65535) the coordinator reported A/B instead of max/min. (7,2) and (8,8) passed. The staged standalone telemetry helper passed all four ordered pairs with raw values preserved and both reset rejections. It is separate from the production connector.

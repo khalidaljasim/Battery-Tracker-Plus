@@ -1532,13 +1532,13 @@
     "dependencies": [
       "SOURCE"
     ],
-    "verified_behaviour": "Temperature sign, voltage scale and sorted motion",
-    "evidence": "experimental/beta14_audit/workflow_register.json#/protocol/8 and PROTOCOL_SPECIFICATION.md 19a258 +060d",
-    "ha_equivalent": "Compare production and staged candidates",
-    "implementation_gaps": "Real-time data",
+    "verified_behaviour": "CMD_REAL_DATA is a three-byte request at 4129dc:009a. FFF4 dispatch 19a258:060d–062d reaches 1c5754:000b–0099. Sign 1 negates temperature. Status, percent, centivolts and max/min motion words follow.",
+    "evidence": "experimental/beta14_audit/workflow_register.json#/protocol/8 and PROTOCOL_SPECIFICATION.md 19a258 +060d, PROTOCOL_SPECIFICATION.md Live polling and reset dispatch, audit/live_probe.py, ACCEPTANCE_TESTS.md D15507 / D15507FF",
+    "ha_equivalent": "bm7_connect.py and coordinator.py enforce one block, sign and percent guards. The production motion keys still receive unsorted words.",
+    "implementation_gaps": "LIVE-01 stale subscription and fallback callbacks can count as fresh. LIVE-02 motion labels reversed when A < B.",
     "acceptance": "Verify direction, payload, sequencing and rejection",
-    "status": "partial",
-    "uncertainties": "Check all callers, state dependencies, malformed data and applicable HA tests"
+    "status": "verified",
+    "uncertainties": "Static behavior verified. Actual device timing, echo behavior, suffix meaning and physical motion units require evidence."
   },
   {
     "id": "protocol-9",
@@ -1546,13 +1546,13 @@
     "dependencies": [
       "SOURCE"
     ],
-    "verified_behaviour": "Prefix clears mapped point lists",
-    "evidence": "experimental/beta14_audit/workflow_register.json#/protocol/9 and PROTOCOL_SPECIFICATION.md 19a258 +05cf",
-    "ha_equivalent": "Compare production and staged candidates",
-    "implementation_gaps": "Special real-time result/status branch; do not create telemetry from sentinel",
+    "verified_behaviour": "19a258:05cf–060c recognizes D15507FF before telemetry, clears point lists across mapped non-null connections, and skips Lbg.e regardless of suffix.",
+    "evidence": "experimental/beta14_audit/workflow_register.json#/protocol/9 and PROTOCOL_SPECIFICATION.md 19a258 +05cf, PROTOCOL_SPECIFICATION.md Live polling and reset dispatch, audit/live_probe.py, ACCEPTANCE_TESTS.md D15507 / D15507FF",
+    "ha_equivalent": "Exact marker ignored explicitly. Other suffixes rejected by sign validation. HA deliberately isolates tracker state.",
+    "implementation_gaps": "Both marker forms rejected in isolation. LIVE-01 can still let a stale reading satisfy a reset-only attempt.",
     "acceptance": "Verify direction, payload, sequencing and rejection",
-    "status": "partial",
-    "uncertainties": "Check all callers, state dependencies, malformed data and applicable HA tests"
+    "status": "verified",
+    "uncertainties": "Actual marker timing and suffix variants by firmware unverified. No evidence of a physical reset command."
   },
   {
     "id": "protocol-10",
