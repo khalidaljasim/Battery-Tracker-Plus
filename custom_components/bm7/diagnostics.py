@@ -1,6 +1,7 @@
 """Whitelisted local diagnostics, without identifiers, raw captures or free text."""
 
 from __future__ import annotations
+
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
@@ -16,6 +17,7 @@ async def async_get_config_entry_diagnostics(hass, entry: BM7ConfigEntry) -> dic
         "last_exception": type(c.last_exception).__name__ if c.last_exception else None,
         "update_interval_seconds": c.update_interval.total_seconds(),
         "firmware_candidate_present": bool(m.read("version", candidate=True)),
+        "firmware_requires_review": m.version_legacy_review is not None,
         "profile_requires_review": m.app_profile_legacy_review is not None,
         "history_records": len(m.history_candidate),
         "pending_captures": len(m.pending_history),

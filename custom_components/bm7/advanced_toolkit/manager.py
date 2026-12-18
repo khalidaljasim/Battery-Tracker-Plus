@@ -22,6 +22,35 @@ MAX_PENDING = 8
 _LOGGER = logging.getLogger(__name__)
 
 
+def _restore_version(record):
+    """Use retained notification bytes as the version source on every reload."""
+    if (
+        not isinstance(record, dict)
+        or record.get("session_error")
+        or record.get("decode_error")
+    ):
+        return None
+    cap = record.get("capture")
+    if (
+        not isinstance(cap, dict)
+        or cap.get("kind") != "version"
+        or cap.get("outcome") != "response_candidate"
+    ):
+        return None
+    try:
+        stamp(record["received_at"])
+        result = replay(cap)
+        if (
+            result["reconstructed_outcome"] != "response_candidate"
+            or result["capture"]["invalid_frames"]
+            or not (result.get("decoded") or {}).get("version_candidate")
+        ):
+            return None
+    except (KeyError, TypeError, ValueError, OverflowError):
+        return None
+    return {**record, "report": result}
+
+
 class AdvancedManager:
     def __init__(
         self, lock, connect, storage, *, settle_seconds=0, notification_sink=None
@@ -44,6 +73,7 @@ class AdvancedManager:
         self.parking_timer = None
         self._parking_task = None
         self.last_candidate = {}
+        self.version_legacy_review = None
         self.test_archive = {}
         self.test_archive_error = None
         self._test_archive_unparsed = None
@@ -194,6 +224,16 @@ class AdvancedManager:
                 for k, v in candidates.items()
                 if k in REQUESTS and isinstance(v, dict)
             }
+            self.version_legacy_review = data.get("version_legacy_review")
+            saved = self.last_candidate.pop("version", None)
+            restored = _restore_version(saved)
+            if saved is not None and restored is None:
+                self.version_legacy_review = saved
+            if restored is None:
+                restored = _restore_version(self.latest.get("version"))
+            if restored is not None:
+                self.last_candidate["version"] = restored
+
             from . import result_archive as tests
 
             if "test_archive" in data:
@@ -520,6 +560,7 @@ class AdvancedManager:
                 else self.test_archive,
                 "latest": self.latest,
                 "last_candidate": self.last_candidate,
+                "version_legacy_review": self.version_legacy_review,
                 "offset_observation": self.offset_observation,
                 "profile_observation": self.profile_observation,
                 "app_profile_settings": self.app_profile_settings,

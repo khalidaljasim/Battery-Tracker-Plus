@@ -160,3 +160,7 @@ D15505 transfer progress, D15506 receive handling and G14-14 are reconciled at s
 ### Event controls, display units and upload recovery
 
 G14-03 Android workflow traced. Native duration and ripple sensors retain identifiers. Explicit historical context enables a read-only comparison when no snapshot exists. EVENT-01 fixed. api-24 and api-25 have separate local saves and retry semantics. HA keeps event types independent. api-4 and api-7 lack proven remote subscribers. All 13 groups have local reconciliation decisions. Charging and controls remain partial for acquisition.
+
+### Firmware evidence migration and device slot reconciliation
+
+VERSION-02 fixed. Rebuild the firmware diagnostic from encrypted notification evidence in current and legacy layouts. Keep unreadable versions for review. Traced api-8 and api-11. Display removal leaves the device intact. api-9 and api-10 require subscriber evidence.

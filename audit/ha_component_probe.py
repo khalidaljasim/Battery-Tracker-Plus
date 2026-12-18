@@ -773,6 +773,38 @@ class Component(unittest.IsolatedAsyncioTestCase):
             metrics.metric(b.advanced_manager, "firmware_version_candidate")
         )
 
+    async def test_firmware_restore_replays_original_frame(self):
+        m = self.a.runtime_data.coordinator.advanced_manager
+        self.client.frames = [protocol.encrypt_command(bytes.fromhex("d1550102010025"))]
+        record = await m.run("version", enable=True, timeout=0.05)
+        corrupt = deepcopy(record)
+        corrupt["report"]["decoded"]["version_candidate"] = "99.9"
+        for entry_id, store in (
+            ("b", {"last_candidate": {"version": corrupt}}),
+            ("c", {"latest": {"version": record}}),
+            ("d", {"version": record}),
+        ):
+            self.hass.stores[f"bm7.advanced.{entry_id}"] = store
+            other = (
+                await self.setup_entry(entry_id)
+            ).runtime_data.coordinator.advanced_manager
+            self.assertEqual(metrics.metric(other, "firmware_version_candidate"), "2.1")
+            await other._save()
+            self.assertEqual(
+                other.last_candidate["version"]["capture"], record["capture"]
+            )
+        broken = deepcopy(corrupt)
+        broken["capture"]["frames_hex"] = ["ff"]
+        self.hass.stores["bm7.advanced.e"] = {"last_candidate": {"version": broken}}
+        entry = await self.setup_entry("e")
+        other = entry.runtime_data.coordinator.advanced_manager
+        self.assertIsNone(metrics.metric(other, "firmware_version_candidate"))
+        await other._save()
+        self.assertEqual(
+            broken, self.hass.stores["bm7.advanced.e"]["version_legacy_review"]
+        )
+        self.assertEqual(len(self.client.sent), 1)
+
     async def test_active_guard(self):
         m = self.a.runtime_data.coordinator.advanced_manager
         for stage in range(1, 4):

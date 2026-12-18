@@ -1,20 +1,20 @@
 # Battery Tracker Plus checkpoint
 
-## Event controls, display units and upload recovery
+## Firmware evidence migration and device slot reconciliation
 
-**Next local task** — Verify firmware archive restoration on upgrade and consolidate release verification. Continue the independent semantic queue at api-8.
+**Next local task** — Verify the clean hosted component job, review upgrade instructions and resume api-12 firmware offer handling using existing traces.
 
-G14-03 Android workflow traced. Native duration and ripple sensors retain identifiers. Explicit historical context enables a read-only comparison when no snapshot exists. EVENT-01 fixed. api-24 and api-25 have separate local saves and retry semantics. HA keeps event types independent. api-4 and api-7 lack proven remote subscribers. All 13 groups have local reconciliation decisions. Charging and controls remain partial for acquisition.
+VERSION-02 fixed. Rebuild the firmware diagnostic from encrypted notification evidence in current and legacy layouts. Keep unreadable versions for review. Traced api-8 and api-11. Display removal leaves the device intact. api-9 and api-10 require subscriber evidence.
 
-HA 26/26 with no live HA instance. Event type mismatch and missing duration unit reproduced before correction. All registered action selectors, both entry isolates, chart, event clock, protocol, 39,612 voltage and 65,536 ripple comparisons passed. GitHub run 50284692950 passed on aebe537.
+Python 3.13 clean suite 17/17 and live probe 12/12. Offline HA 2025.1.4 component 27/27 including the reproduced cached 99.9 versus decoded 2.1 mismatch. All 13 component probes passed (lifecycle, settings_restore, curve_transition, alert, settings, history, protocol, profile, daily, chart, gauge, result_clock, trip_marker). Dependency check passed for 98 packages. Ruff passed for changed Python modules in these batches. GitHub run 50285392044 passed on ffd194a. Added a separate offline component job.
 
 Run `python -B audit/local_status.py` for counts and `python -B audit/next_task.py` for the separate Android queue. Local reconciliation and component acceptance count the fixed groups in COVERAGE.json independently. Hardware, live HA and RC validation remain open. No physical writes or deployment. Use PYTHONPATH=/tmp/agdeps if needed.
 
 ## Separate full APK queue
 
-`python audit/next_task.py` still selects **api-8 — addShow** for the full audit. Trace unresolved paths progressively in parallel with local work. No final exclusion without evidence. No live calls or APK rescan.
+`python audit/next_task.py` still selects **api-12 — checkUpgrade** for the full audit. Trace unresolved paths progressively in parallel with local work. No final exclusion without evidence. No live calls or APK rescan.
 
-**api-2 and api-3 remain partial.** Each targeted lookup in the saved evidence returned unrelated or insufficient matches. See VENDOR_WORKFLOWS.md for the exact offsets. Resume api-2 with a mail-code event handler and response subscriber, api-3 with a provider result handler and sign-in consumer. No new link to api-1. api-4 and api-7 also need concrete caller evidence. All five still count against FINAL.
+**api-2 and api-3 remain partial.** Each targeted lookup in the saved evidence returned unrelated or insufficient matches. See VENDOR_WORKFLOWS.md for the exact offsets. Resume api-2 with a mail-code event handler and response subscriber, api-3 with a provider result handler and sign-in consumer. No new link to api-1. api-4 and api-7 also need concrete caller evidence. api-9 and api-10 have similar evidence blockers. All seven still count against FINAL.
 
 **api-1 — emailLogin remains partial.** The saved presenter and observer traces and one targeted alternative through Retrofit dispatch did not identify a caller. See VENDOR_WORKFLOWS.md. Resume only with evidence binding the selected Method and receiver to an application caller and result/error subscriber. Clear its `blocked_on_evidence` field when that link becomes available. It still counts against FINAL. No other endpoint was identified by this trace.
 

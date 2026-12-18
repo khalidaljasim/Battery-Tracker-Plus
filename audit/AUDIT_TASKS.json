@@ -1046,13 +1046,19 @@
     "dependencies": [
       "SOURCE"
     ],
-    "verified_behaviour": "Direct invocation established at cited sites. Declared POST.",
-    "evidence": "experimental/beta14_audit/workflow_register.json#/api/8, direct_sites.py 1b89fc+01ed 1bacec+0137, ApiStores annotation directory 8536920 decimal",
-    "ha_equivalent": "Vendor service not reproduced; local functional adaptation where applicable",
-    "implementation_gaps": "Unreconciled",
+    "verified_behaviour": "First checked unslotted device gets sequence 2 or selected slot. DAO update and UI precede compact address and sequence submission. Posts 47 independently of outcome. Lk4 logs response, base handler handles application and transport failures without slot rollback.",
+    "evidence": "experimental/beta14_audit/workflow_register.json#/api/8, direct_sites.py 1b89fc+01ed 1bacec+0137, ApiStores annotation directory 8536920 decimal, VENDOR_WORKFLOWS.md Display slot changes, 1b89fc, 1bacec, 21c820, 29f6bc and 193238",
+    "ha_equivalent": "Use HA independent config entries and entity registry visibility, preserve IDs. Defer remote ordering.",
+    "implementation_gaps": "No open static gap in this row. See hardware and release registers.",
     "acceptance": "Trace callers and error fallback",
-    "status": "partial",
-    "uncertainties": "Trace guards, inputs and callbacks."
+    "status": "verified",
+    "uncertainties": "Server state cannot be inferred from a local slot change.",
+    "relevance": {
+      "reviewed": true,
+      "decision": "adapt",
+      "io": "First checked unslotted device gets sequence 2 or selected slot. DAO update and UI precede compact address and sequence submission. Posts 47 independently of outcome.",
+      "value": "Adapt local visibility through native HA controls. Android sequence is a presentation and connection choice, not a stable tracker identifier."
+    }
   },
   {
     "id": "api-9",
@@ -1061,12 +1067,13 @@
       "SOURCE"
     ],
     "verified_behaviour": "Declared. No direct invoke-interface in either DEX. Declared POST.",
-    "evidence": "experimental/beta14_audit/workflow_register.json#/api/9, direct_sites.py no direct interface invocation, ApiStores annotation directory 8536920 decimal",
+    "evidence": "experimental/beta14_audit/workflow_register.json#/api/9, direct_sites.py no direct interface invocation, ApiStores annotation directory 8536920 decimal, VENDOR_WORKFLOWS.md Display slot changes",
     "ha_equivalent": "Vendor service not reproduced; local functional adaptation where applicable",
     "implementation_gaps": "No observed direct behavior to reproduce in HA.",
     "acceptance": "Trace callers and error fallback",
     "status": "partial",
-    "uncertainties": "Check indirect dispatch and dynamic code scope before final exclusion."
+    "uncertainties": "Need application receiver, indirect getShow method selection, subscriber and error branch. 1b989c and 1bf808 read the local battery DAO. 1b89fc, 1bacec and 21c820 dispatch other methods.",
+    "blocked_on_evidence": "Need application receiver, indirect getShow method selection, subscriber and error branch. 1b989c and 1bf808 read the local battery DAO. 1b89fc, 1bacec and 21c820 dispatch other methods."
   },
   {
     "id": "api-10",
@@ -1075,12 +1082,13 @@
       "SOURCE"
     ],
     "verified_behaviour": "Declared. No direct invoke-interface in either DEX. Declared GET.",
-    "evidence": "experimental/beta14_audit/workflow_register.json#/api/10, direct_sites.py no direct interface invocation, ApiStores annotation directory 8536920 decimal",
+    "evidence": "experimental/beta14_audit/workflow_register.json#/api/10, direct_sites.py no direct interface invocation, ApiStores annotation directory 8536920 decimal, VENDOR_WORKFLOWS.md Display slot changes",
     "ha_equivalent": "Vendor service not reproduced; local functional adaptation where applicable",
     "implementation_gaps": "No observed direct behavior to reproduce in HA.",
     "acceptance": "Trace callers and error fallback",
     "status": "partial",
-    "uncertainties": "Check indirect dispatch and dynamic code scope before final exclusion."
+    "uncertainties": "Need application receiver, indirect listShow method selection, subscriber and error branch. 1b989c and 1bf808 read the local battery DAO. 1b89fc, 1bacec and 21c820 dispatch other methods.",
+    "blocked_on_evidence": "Need application receiver, indirect listShow method selection, subscriber and error branch. 1b989c and 1bf808 read the local battery DAO. 1b89fc, 1bacec and 21c820 dispatch other methods."
   },
   {
     "id": "api-11",
@@ -1088,13 +1096,19 @@
     "dependencies": [
       "SOURCE"
     ],
-    "verified_behaviour": "Direct invocation established at cited sites. Declared POST.",
-    "evidence": "experimental/beta14_audit/workflow_register.json#/api/11, direct_sites.py 21c820+00f2, ApiStores annotation directory 8536920 decimal",
-    "ha_equivalent": "Vendor service not reproduced; local functional adaptation where applicable",
-    "implementation_gaps": "Unreconciled",
+    "verified_behaviour": "Confirmation resets sequence, promotes a sole remaining positive selection and clears the view. Sends compact address without deleting the device. Lk4 logs response, base handler handles application and transport failures without slot rollback.",
+    "evidence": "experimental/beta14_audit/workflow_register.json#/api/11, direct_sites.py 21c820+00f2, ApiStores annotation directory 8536920 decimal, VENDOR_WORKFLOWS.md Display slot changes, 1b89fc, 1bacec, 21c820, 29f6bc and 193238",
+    "ha_equivalent": "Use HA independent config entries and entity registry visibility, preserve IDs. Defer remote ordering.",
+    "implementation_gaps": "No open static gap in this row. See hardware and release registers.",
     "acceptance": "Trace callers and error fallback",
-    "status": "partial",
-    "uncertainties": "Trace guards, inputs and callbacks."
+    "status": "verified",
+    "uncertainties": "Server state cannot be inferred from a local slot change.",
+    "relevance": {
+      "reviewed": true,
+      "decision": "adapt",
+      "io": "Confirmation resets sequence, promotes a sole remaining positive selection and clears the view. Sends compact address without deleting the device.",
+      "value": "Adapt local visibility through native HA controls. Android sequence is a presentation and connection choice, not a stable tracker identifier."
+    }
   },
   {
     "id": "api-12",

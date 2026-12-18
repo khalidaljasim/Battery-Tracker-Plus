@@ -154,3 +154,7 @@ GitHub Actions run 50284012506 passed on eca1672 after adding the missing crypto
 ### Event controls, display units and upload recovery
 
 HA 26/26 with no live HA instance. Event type mismatch and missing duration unit reproduced before correction. All registered action selectors, both entry isolates, chart, event clock, protocol, 39,612 voltage and 65,536 ripple comparisons passed. GitHub run 50284692950 passed on aebe537.
+
+### Firmware evidence migration and device slot reconciliation
+
+Python 3.13 clean suite 17/17 and live probe 12/12. Offline HA 2025.1.4 component 27/27 including the reproduced cached 99.9 versus decoded 2.1 mismatch. All 13 component probes passed (lifecycle, settings_restore, curve_transition, alert, settings, history, protocol, profile, daily, chart, gauge, result_clock, trip_marker). Dependency check passed for 98 packages. Ruff passed for changed Python modules in these batches. GitHub run 50285392044 passed on ffd194a. Added a separate offline component job.

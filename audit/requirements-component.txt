@@ -1,0 +1,6 @@
+# Offline component probe only. Keep the HA baseline independent of the runner.
+homeassistant==2025.1.4
+aiofiles==24.1.0
+pycryptodome==3.21.0
+pyserial==3.5
+pyudev==0.24.1
