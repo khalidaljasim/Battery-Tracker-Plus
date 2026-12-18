@@ -1,20 +1,20 @@
 # Battery Tracker Plus checkpoint
 
-## Firmware evidence migration and device slot reconciliation
+## Firmware offers and local release verification
 
-**Next local task** — Verify the clean hosted component job, review upgrade instructions and resume api-12 firmware offer handling using existing traces.
+**Next local task** — Continue api-16 through api-20 using the saved history and synchronization queues. Keep independent installation rehearsal and physical checks open.
 
-VERSION-02 fixed. Rebuild the firmware diagnostic from encrypted notification evidence in current and legacy layouts. Keep unreadable versions for review. Traced api-8 and api-11. Display removal leaves the device intact. api-9 and api-10 require subscriber evidence.
+api-12, api-14 and api-15 traced through actual payload sources and observers. Keep firmware and profile state local. api-13 remains unresolved. LOCAL_RELEASE.md covers rehearsal, rollback, seven admin actions and evidence limits. No active charging acquisition, hardware verification or release approval inferred.
 
-Python 3.13 clean suite 17/17 and live probe 12/12. Offline HA 2025.1.4 component 27/27 including the reproduced cached 99.9 versus decoded 2.1 mismatch. All 13 component probes passed (lifecycle, settings_restore, curve_transition, alert, settings, history, protocol, profile, daily, chart, gauge, result_clock, trip_marker). Dependency check passed for 98 packages. Ruff passed for changed Python modules in these batches. GitHub run 50285392044 passed on ffd194a. Added a separate offline component job.
+GitHub run 50285867073 passed both protocol and component jobs on 61f21e0. Clean Python 3.13 HA 2025.1.4 ran 27 component tests. Repo 17 and live 12 also passed. The new targeted DEX dispatch probe passed. Unchanged staged and cross-version suites retain their separately labelled results.
 
 Run `python -B audit/local_status.py` for counts and `python -B audit/next_task.py` for the separate Android queue. Local reconciliation and component acceptance count the fixed groups in COVERAGE.json independently. Hardware, live HA and RC validation remain open. No physical writes or deployment. Use PYTHONPATH=/tmp/agdeps if needed.
 
 ## Separate full APK queue
 
-`python audit/next_task.py` still selects **api-12 — checkUpgrade** for the full audit. Trace unresolved paths progressively in parallel with local work. No final exclusion without evidence. No live calls or APK rescan.
+`python audit/next_task.py` still selects **api-16 — getAllData** for the full audit. Trace unresolved paths progressively in parallel with local work. No final exclusion without evidence. No live calls or APK rescan.
 
-**api-2 and api-3 remain partial.** Each targeted lookup in the saved evidence returned unrelated or insufficient matches. See VENDOR_WORKFLOWS.md for the exact offsets. Resume api-2 with a mail-code event handler and response subscriber, api-3 with a provider result handler and sign-in consumer. No new link to api-1. api-4 and api-7 also need concrete caller evidence. api-9 and api-10 have similar evidence blockers. All seven still count against FINAL.
+**api-2 and api-3 remain partial.** Each targeted lookup in the saved evidence returned unrelated or insufficient matches. See VENDOR_WORKFLOWS.md for the exact offsets. Resume api-2 with a mail-code event handler and response subscriber, api-3 with a provider result handler and sign-in consumer. No new link to api-1. api-4 and api-7 also need concrete caller evidence. api-9 and api-10 have similar evidence blockers. api-13 needs a serialNo-bound caller. All eight still count against FINAL.
 
 **api-1 — emailLogin remains partial.** The saved presenter and observer traces and one targeted alternative through Retrofit dispatch did not identify a caller. See VENDOR_WORKFLOWS.md. Resume only with evidence binding the selected Method and receiver to an application caller and result/error subscriber. Clear its `blocked_on_evidence` field when that link becomes available. It still counts against FINAL. No other endpoint was identified by this trace.
 

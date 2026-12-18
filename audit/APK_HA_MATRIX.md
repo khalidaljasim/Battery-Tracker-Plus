@@ -164,3 +164,7 @@ G14-03 Android workflow traced. Native duration and ripple sensors retain identi
 ### Firmware evidence migration and device slot reconciliation
 
 VERSION-02 fixed. Rebuild the firmware diagnostic from encrypted notification evidence in current and legacy layouts. Keep unreadable versions for review. Traced api-8 and api-11. Display removal leaves the device intact. api-9 and api-10 require subscriber evidence.
+
+### Firmware offers and local release verification
+
+api-12, api-14 and api-15 traced through actual payload sources and observers. Keep firmware and profile state local. api-13 remains unresolved. LOCAL_RELEASE.md covers rehearsal, rollback, seven admin actions and evidence limits. No active charging acquisition, hardware verification or release approval inferred.

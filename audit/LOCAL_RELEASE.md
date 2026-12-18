@@ -1,0 +1,38 @@
+# Local integration development notes
+
+This branch is undergoing validation. There is no new tagged release. Hardware checks and an independent installation rehearsal are still required. Earlier runtime reports describe different builds.
+
+## Changes to review on upgrade
+
+- The existing bm7 domain, entry identities and legacy sensor unique IDs are retained. Each entry has its own connection lock, poll counters, local history and test archive. After a failed poll rely on availability and the last successful poll timestamp. Firmware, archive and diagnostic sensors describe stored evidence.
+- Inspect the saved monitoring algorithm, units, calibration offsets, thresholds, chemistry and curve before changing them. The local profile is evidence of a user choice. The tracker configuration remains unconfirmed. Legacy invalid profiles are retained for review. A change to a standard profile can clear a custom curve.
+- The firmware sensor replays retained version notifications on reload. An unreadable candidate goes to review. Missing evidence leaves the diagnostic unknown. Remote offers never establish installed firmware.
+- Alerts use fresh readings or eligible new events. Inspect alarm switches and the separate persistent notification preference. Repeated polls can be suppressed during an active alarm. Historical status requires attributed data. A gauge is a display calculation and cannot certify battery health.
+
+## Local actions
+
+An administrator can select **Developer tools → Actions** and choose a single loaded entry. Results are returned in the action response.
+
+| Action | Behavior |
+| --- | --- |
+| bm7.read_tracker | Initiates Bluetooth communication for a version response, stored crank result or ordinary history. The default history limit is ten records. Never use this to initiate an active test. |
+| bm7.pending_history | Lists retained captures, eligibility and schedule status. Eight pending captures pause further acquisition until reviewed. |
+| bm7.review_history | Preview first. Supply the exact pending ID, the independently known time of the newest eligible sample with UTC offset and the evidence source. Import explicitly or discard the selected pending capture. Discard cannot be undone. |
+| bm7.history_calendar | Supply a month such as 2025-03 and optionally an ISO day and voltage, temperature or SOC series. Local timezone days can span 23 or 25 hours. Check held counts and missing context before interpreting daily flags. |
+| bm7.history_schedule | Opt-in Bluetooth history requests at intervals from 900 to 86400 seconds. A restored schedule may resume automatically. Scheduled crank requests also need the abnormal alert and scheduled crank options. Review all three before enabling a schedule. |
+| bm7.test_history | Browse by receipt time. Supply the revision when paging. Open an event by ID for detail. For a record without a profile snapshot, an independently supported 12 or 24 V profile, numeric type and source enable a one-time comparison. |
+| bm7.import_charge | Offline replay of one already recorded encrypted final result and its original offset-aware receipt time. The operator must establish the tracker and source. This cannot acquire a charge test or prove the test happened. |
+
+A scheduled request time cannot substitute for a sample timestamp. Without independent timing evidence, leave the capture pending. Event receipt, crank device time and historical sample anchors have different meanings. The component keeps candidate records outside HA recorder backfill. No profile submission, clock change, active charging stages, firmware installation or vendor sign-in is required by these controls.
+
+## Installation rehearsal and rollback
+
+Use an isolated HA instance with simulated Bluetooth and no production secrets. Before an authorized upgrade, back up the complete instance including configuration, entry and entity registries, storage and the previous component. Keep the old and new commit IDs. Replace the entire bm7 component directory with one pinned revision. Do not combine it with experimental overlays. Validate configuration before loading it. Keep existing entries. Deleting an entry removes its local archive.
+
+Compare entity IDs, saved options, firmware evidence, archive counts, notification preferences and schedule state before and after reload. Exercise failed unload and cancellation, independent entry removal using disposable fixtures, and recovery without duplicate schedules. If any comparison fails, retain redacted evidence and restore the matching previous component and backup as a pair. Never roll storage back independently of the rest of the instance.
+
+## Future validation handoff
+
+> Validate the pinned bm7 build only in the approved test instance. Preserve the backup and entry identities. Compare saved settings, entity IDs, fresh and failed poll behavior, firmware persistence, archives and schedule recovery against the baseline. Return redacted pass, fail and pending results by entry. Keep physical operations, production deployment and restarts outside this validation unless separately authorized.
+
+See [acceptance results](ACCEPTANCE_TESTS.md), [device checks](HARDWARE_VALIDATION.md) and [current blockers](CHECKPOINT.md).

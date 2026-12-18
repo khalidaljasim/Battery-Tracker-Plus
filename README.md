@@ -8,7 +8,11 @@ A Bluetooth Low Energy battery monitoring integration for Home Assistant, forked
 
 > **Development preview:** The Antigravity implementation is available on the `feature/antigravity-support` branch. This fork is not yet a published stable HACS release. Advanced features are experimental and are not battery-health certifications.
 
-## Features and validation
+## Development branch
+
+The current component includes local archives, profile controls, battery alerts and per-entry diagnostics. [Read the upgrade and validation guide](audit/LOCAL_RELEASE.md) before using the branch. The manifest remains at 1.0.3. Pin a commit to identify the exact build.
+
+## Historical validation of the earlier candidate
 
 | Feature | Status |
 | --- | --- |
@@ -52,11 +56,9 @@ The upstream integration also provides local percentage/state algorithms and bat
 
 Communication counters include startup and reload operations, not individual Bluetooth retries. They persist in Home Assistant storage. A failed poll must not advance the last-success timestamp. Reported state is an inherited mapping, not a confirmed diagnosis of battery health.
 
-## Experimental advanced candidate
+## Local actions
 
-The separate [advanced candidate](experimental/advanced_candidate/README.md) contains the protocol toolkit, guarded overlay, build script and tests. Copying the normal integration alone does not enable these services.
-
-Advanced captures require explicit administrator opt-in. Experimental sensors are disabled by default. Active charging stages require separate approval and appropriate physical operating conditions. History timestamps and non-empty records still require hardware verification; automatic synchronization and recorder backfill are not implemented. No clock synchronization, chemistry changes, resets, erase or firmware-update operations are included in the candidate.
+The component in `custom_components/bm7` exposes seven administrator actions. Use **Developer tools → Actions** and select the intended entry. See the [local guide](audit/LOCAL_RELEASE.md) for history review, battery tests and restrictions. The [experimental overlay](experimental/advanced_candidate/README.md) is a separate historical test fixture. Keep it out of the component directory.
 
 ## Troubleshooting
 
@@ -68,14 +70,24 @@ Advanced captures require explicit administrator opt-in. Experimental sensors ar
 
 ## Development and testing
 
-Run the core tests from the repository root:
+Run the core tests from the repository root in an isolated Python 3.13 environment.
 
 ```sh
-python -m pip install pycryptodome
+python -m pip install pycryptodome cryptography
 python -m unittest discover -s tests -v
+python audit/live_probe.py
+python audit/local_status.py
 ```
 
-For the experimental suite:
+Run the offline HA component probe from the repository root in a second clean Python 3.13 environment.
+
+```sh
+python -m pip install -r audit/requirements-component.txt
+python -m pip check
+python -m audit.ha_component_probe
+```
+
+For the separate experimental suite, use its own environment.
 
 ```sh
 cd experimental/advanced_candidate

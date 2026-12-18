@@ -120,3 +120,7 @@ The ordinary request at 1c5d78:00a0, date range at 1c5b84:00ed and preflight at 
 history_stop_probe.py checks only the CMD_HISTORY_END field. The initializer at 4129dc:004d writes field 11940. No direct sget-object operand for this field occurs in classes.dex, and classes2.dex has no such field reference. This narrows the earlier sender question. The verified static operation is the incoming logging branch above. No evidence establishes a constructed or reflective sender or authorizes sending a stop. HA conservatively quarantines control-shaped D155 notifications inside a measurement body, even if the next three bytes appear to terminate it. This can reject ambiguous samples. It preserves the frames for review. No stop, clock or offset command is added.
 
 A complete positive ordinary capture still requires independent timestamp evidence. The calendar holds legacy scheduled estimates aside. Identical raw bytes at the same independently attributed instant can replace an estimate on explicit import, retaining the earlier reference source. Conflicting data leaves the pending item and calendar intact.
+
+### Firmware observation boundary
+
+VENDOR_WORKFLOWS.md documents three query paths. The screen click uses a fixed vm even when the version gate passes. The event and connected presenter use the observed or cached value. None is evidence of a later installed version. On reload the integration replays the retained D15501 frames instead of trusting a cached display string. Missing or damaged evidence cannot establish a version.

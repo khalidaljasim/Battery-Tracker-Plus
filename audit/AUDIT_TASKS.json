@@ -1116,13 +1116,19 @@
     "dependencies": [
       "SOURCE"
     ],
-    "verified_behaviour": "Direct checkUpgrade invocation at 40967c 035d Presenter 2ac124 filters by connection and cached version ≥2.2. bm7plus omits flag. Declared POST.",
-    "evidence": "experimental/beta14_audit/workflow_register.json#/api/12 and classes.dex 40967c 035d, PROTOCOL_SPECIFICATION.md 2ac124 2ac0b4 41eb34, direct_sites.py 19256c+0049 2ac124+0056 40967c+035d, ApiStores annotation directory 8536920 decimal",
-    "ha_equivalent": "Vendor service not reproduced; local functional adaptation where applicable",
-    "implementation_gaps": "Unreconciled",
+    "verified_behaviour": "Address, flag, vm and product queries gated by version. One UI path hardcodes vm=1. Results drive offers or a throttled notification. Failure does not install or confirm firmware.",
+    "evidence": "experimental/beta14_audit/workflow_register.json#/api/12 and classes.dex 40967c 035d, PROTOCOL_SPECIFICATION.md 2ac124 2ac0b4 41eb34, direct_sites.py 19256c+0049 2ac124+0056 40967c+035d, ApiStores annotation directory 8536920 decimal, VENDOR_WORKFLOWS.md Firmware offer and device information, dispatch_probe.py, 19256c, 2ac124, 40967c, 19a258, 1c2924, 1c3644, 193238",
+    "ha_equivalent": "Retain observed D15501 diagnostic. Defer network offers and maintenance.",
+    "implementation_gaps": "No open static gap in this row. See hardware and release registers.",
     "acceptance": "Trace callers and error fallback",
-    "status": "partial",
-    "uncertainties": "Trace request data, completion, offline fallback and local persistence"
+    "status": "verified",
+    "uncertainties": "Server acceptance, storage and actual provider availability are unknown. No live calls.",
+    "relevance": {
+      "reviewed": true,
+      "decision": "adapt",
+      "io": "Address, flag, vm and product queries gated by version. One UI path hardcodes vm=1. Results drive offers or a throttled notification. Failure does not install or confirm firmware.",
+      "value": "Retain observed D15501 diagnostic. Defer network offers and maintenance."
+    }
   },
   {
     "id": "api-13",
@@ -1131,12 +1137,13 @@
       "SOURCE"
     ],
     "verified_behaviour": "Declared. No direct invoke-interface in either DEX. Declared POST.",
-    "evidence": "experimental/beta14_audit/workflow_register.json#/api/13, direct_sites.py no direct interface invocation, ApiStores annotation directory 8536920 decimal",
+    "evidence": "experimental/beta14_audit/workflow_register.json#/api/13, direct_sites.py no direct interface invocation, ApiStores annotation directory 8536920 decimal, VENDOR_WORKFLOWS.md Firmware offer and device information",
     "ha_equivalent": "Vendor service not reproduced; local functional adaptation where applicable",
     "implementation_gaps": "No observed direct behavior to reproduce in HA.",
     "acceptance": "Trace callers and error fallback",
     "status": "partial",
-    "uncertainties": "Check indirect dispatch and dynamic code scope before final exclusion."
+    "uncertainties": "Need a serialNo-bound getVersion caller, indirect dispatch and response/error consumer. All three traced offer requests dispatch checkUpgrade.",
+    "blocked_on_evidence": "Need a serialNo-bound getVersion caller, indirect dispatch and response/error consumer. All three traced offer requests dispatch checkUpgrade."
   },
   {
     "id": "api-14",
@@ -1144,13 +1151,19 @@
     "dependencies": [
       "SOURCE"
     ],
-    "verified_behaviour": "Direct invocation established at cited sites. Declared POST.",
-    "evidence": "experimental/beta14_audit/workflow_register.json#/api/14, direct_sites.py 1c3644+0097, ApiStores annotation directory 8536920 decimal",
-    "ha_equivalent": "Vendor service not reproduced; local functional adaptation where applicable",
-    "implementation_gaps": "Unreconciled",
+    "verified_behaviour": "A version-side task with connectivity registers a location callback and sends device, phone, firmware and coordinate query fields. One stream retry and code-zero log.",
+    "evidence": "experimental/beta14_audit/workflow_register.json#/api/14, direct_sites.py 1c3644+0097, ApiStores annotation directory 8536920 decimal, VENDOR_WORKFLOWS.md Firmware offer and device information, dispatch_probe.py, 19256c, 2ac124, 40967c, 19a258, 1c2924, 1c3644, 193238",
+    "ha_equivalent": "Retain local diagnostics. Omit identifier and location submission from local operation.",
+    "implementation_gaps": "No open static gap in this row. See hardware and release registers.",
     "acceptance": "Trace callers and error fallback",
-    "status": "partial",
-    "uncertainties": "Trace guards, inputs and callbacks."
+    "status": "verified",
+    "uncertainties": "Server acceptance, storage and actual provider availability are unknown. No live calls.",
+    "relevance": {
+      "reviewed": true,
+      "decision": "defer",
+      "io": "A version-side task with connectivity registers a location callback and sends device, phone, firmware and coordinate query fields. One stream retry and code-zero log.",
+      "value": "Retain local diagnostics. Omit identifier and location submission from local operation."
+    }
   },
   {
     "id": "api-15",
@@ -1158,13 +1171,19 @@
     "dependencies": [
       "SOURCE"
     ],
-    "verified_behaviour": "Direct invocation established at cited sites. Declared POST.",
-    "evidence": "experimental/beta14_audit/workflow_register.json#/api/15, direct_sites.py 1c2924+01a4 1c2924+03a6, ApiStores annotation directory 8536920 decimal",
-    "ha_equivalent": "Vendor service not reproduced; local functional adaptation where applicable",
-    "implementation_gaps": "Unreconciled",
+    "verified_behaviour": "Edit or version triggers profile and metadata submission through a location callback. Distinct sources and retry counts. Successful response logs only.",
+    "evidence": "experimental/beta14_audit/workflow_register.json#/api/15, direct_sites.py 1c2924+01a4 1c2924+03a6, ApiStores annotation directory 8536920 decimal, VENDOR_WORKFLOWS.md Firmware offer and device information, dispatch_probe.py, 19256c, 2ac124, 40967c, 19a258, 1c2924, 1c3644, 193238",
+    "ha_equivalent": "Local per-entry settings and observations are useful. Defer account replication and avoid location collection.",
+    "implementation_gaps": "No open static gap in this row. See hardware and release registers.",
     "acceptance": "Trace callers and error fallback",
-    "status": "partial",
-    "uncertainties": "Trace guards, inputs and callbacks."
+    "status": "verified",
+    "uncertainties": "Server acceptance, storage and actual provider availability are unknown. No live calls.",
+    "relevance": {
+      "reviewed": true,
+      "decision": "adapt",
+      "io": "Edit or version triggers profile and metadata submission through a location callback. Distinct sources and retry counts. Successful response logs only.",
+      "value": "Local per-entry settings and observations are useful. Defer account replication and avoid location collection."
+    }
   },
   {
     "id": "api-16",

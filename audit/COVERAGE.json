@@ -94,6 +94,9 @@
     "api-6",
     "api-8",
     "api-11",
+    "api-12",
+    "api-14",
+    "api-15",
     "api-24",
     "api-25",
     "api-32",
@@ -153,10 +156,7 @@
     "api-7",
     "api-9",
     "api-10",
-    "api-12",
     "api-13",
-    "api-14",
-    "api-15",
     "api-16",
     "api-17",
     "api-18",
@@ -185,7 +185,7 @@
   "local_release": {
     "ready": false,
     "scope": "APK_HA_MATRIX.md#approved-comprehensive-local-release",
-    "next_task": "Verify the clean hosted component job, review upgrade instructions and resume api-12 firmware offer handling using existing traces.",
+    "next_task": "Continue api-16 through api-20 using the saved history and synchronization queues. Keep independent installation rehearsal and physical checks open.",
     "protocol-0": "Read action, per-entry retention and diagnostic sensor linked.",
     "existing_configuration_catalog-40": "U06 excluded from local release. Full APK review partial.",
     "protocol-8": "LIVE-01/02 passed offline. Physical timing and motion units pending.",
@@ -303,7 +303,7 @@
     ],
     "open_defects": [],
     "hardware": "0/10 candidate checks, two trackers",
-    "acceptance": "Python 3.13 clean suite 17/17 and live probe 12/12. Offline HA 2025.1.4 component 27/27 including the reproduced cached 99.9 versus decoded 2.1 mismatch. All 13 component probes passed (lifecycle, settings_restore, curve_transition, alert, settings, history, protocol, profile, daily, chart, gauge, result_clock, trip_marker). Dependency check passed for 98 packages. Ruff passed for changed Python modules in these batches. GitHub run 50285392044 passed on ffd194a. Added a separate offline component job.",
+    "acceptance": "GitHub run 50285867073 passed both protocol and component jobs on 61f21e0. Clean Python 3.13 HA 2025.1.4 ran 27 component tests. Repo 17 and live 12 also passed. The new targeted DEX dispatch probe passed. Unchanged staged and cross-version suites retain their separately labelled results.",
     "automated_suites": {
       "repository": [
         17,
