@@ -158,6 +158,7 @@
     "existing_configuration_catalog-37",
     "existing_configuration_catalog-38",
     "existing_configuration_catalog-39",
+    "existing_configuration_catalog-40",
     "G14-01",
     "G14-02",
     "G14-03",
@@ -189,13 +190,12 @@
     "api-30",
     "api-31",
     "api-33",
-    "existing_configuration_catalog-26",
-    "existing_configuration_catalog-40"
+    "existing_configuration_catalog-26"
   ],
   "local_release": {
     "ready": false,
     "scope": "APK_HA_MATRIX.md#approved-comprehensive-local-release",
-    "next_task": "U06 — resolve static file normalization and transfer verification from 22c3b4 and 18c34c only. Keep flashing disabled and physical confirmation separate.",
+    "next_task": "U07 — join consent at 410ef0 and 2123ac to OS permission results and lifecycle consumers. Keep U08 first-use flags separate from granted permissions.",
     "protocol-0": "Read action, per-entry retention and diagnostic sensor linked.",
     "existing_configuration_catalog-40": "U06 excluded from local release. Full APK review partial.",
     "protocol-8": "LIVE-01/02 passed offline. Physical timing and motion units pending.",
@@ -313,7 +313,7 @@
     ],
     "open_defects": [],
     "hardware": "0/10 candidate checks, two trackers",
-    "acceptance": "Both GitHub jobs passed on 10105d5 (50289116906). Configuration operands passed. Current chart probe passed three SQLite ranges, both reversed resets and all series, pages and extrema on 690, 720 and 750 sample days. Staged parking tests passed 10 durations, two invalid bounds and expiry and restore simulations. No production timer claimed.",
+    "acceptance": "GitHub run 50338118291 passed both jobs on 7e0fedd. Expanded offline dispatch checks passed against the verified private DEX for file limits, addressing, both transfer checks and polling interval. No firmware operation or device read.",
     "automated_suites": {
       "repository": [
         17,

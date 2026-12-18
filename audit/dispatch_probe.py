@@ -39,7 +39,17 @@ with (Path(sys.argv[1]) / "apk-audit/classes.dex").open("rb") as dex:
     )
     switch(0x19A258, 8, {6: 0x103, 7: 0xDD, 8: 0xD5, 11: 0x90})
     switch(0x1C2924, 0x40, {0: 0x23A, 1: 0x1B3})
-    switch(0x18C34C, 10, {6: 0x498})
+    switch(0x18C34C, 10, {6: 0x498, 13: 0xB6})
+    # File validation and both completion branches. No external file or BLE access.
+    assert read(0x22C3B4 + 16 + 2 * 0x66, "Hi") == (0x1317, 2147483647)
+    assert read(0x22C3B4 + 16 + 2 * 0x100, "HH") == (0x1E0, 0x041B)
+    assert read(0x22C3B4 + 16 + 2 * 0x108, "HH") == (0x1E0, 0x101B)
+    assert read(0x22C3B4 + 16 + 2 * 0x549, "H") == (0x2F12,)
+    for pc, expected in [(0x102, 0x6412), (0x109, 0x5012)]:
+        assert read(0x1C205C + 16 + 2 * pc, "H") == (expected,)
+    assert read(0x18C34C + 16 + 2 * 0x152, "HH") == (0x9A32, 7)
+    assert read(0x18C34C + 16 + 2 * 0x1CC, "HH") == (0x8932, 6)
+    assert read(0x18C34C + 16 + 2 * 0x1EF, "HH") == (0x16, 300)
     switch(0x192FC4, 6, {0: 0x3A})
     switch(0x24A11C, 4, {0: 0x32, 1: 0x28})
     switch(0x192C68, 7, {0: 0x42})

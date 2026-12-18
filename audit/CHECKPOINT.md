@@ -1,18 +1,18 @@
 # Battery Tracker Plus checkpoint
 
-## Export isolation, calendar and timer semantics
+## Firmware client verification boundary
 
-**Next local task** — U06 — resolve static file normalization and transfer verification from 22c3b4 and 18c34c only. Keep flashing disabled and physical confirmation separate.
+**Next local task** — U07 — join consent at 410ef0 and 2123ac to OS permission results and lifecycle consumers. Keep U08 first-use flags separate from granted permissions.
 
-U01–05 reconciled. The first checked address ends export iteration. Android workbooks can include locations and remarks. Adapt explicit date, entry and series selection through local calendar and event actions. Defer workbook sharing and parking sessions. No change to HA options or entities.
+U06 static client workflow reconciled. File format checks, byte counts and terminal status do not establish installed firmware. Version observation and restoration remain independent. Maintenance remains disabled.
 
-Both GitHub jobs passed on 10105d5 (50289116906). Configuration operands passed. Current chart probe passed three SQLite ranges, both reversed resets and all series, pages and extrema on 690, 720 and 750 sample days. Staged parking tests passed 10 durations, two invalid bounds and expiry and restore simulations. No production timer claimed.
+GitHub run 50338118291 passed both jobs on 7e0fedd. Expanded offline dispatch checks passed against the verified private DEX for file limits, addressing, both transfer checks and polling interval. No firmware operation or device read.
 
 Run `python -B audit/local_status.py` for counts and `python -B audit/next_task.py` for the separate Android queue. Local reconciliation and component acceptance count the fixed groups in COVERAGE.json independently. Hardware, live HA and RC validation remain open. No physical writes or deployment. Use PYTHONPATH=/tmp/agdeps if needed.
 
 ## Separate full APK queue
 
-`python audit/next_task.py` still selects **existing_configuration_catalog-40 — U06** for the full audit. Trace unresolved paths progressively in parallel with local work. No final exclusion without evidence. No live calls or APK rescan.
+`python audit/next_task.py` still selects **existing_configuration_catalog-41 — U07** for the full audit. Trace unresolved paths progressively in parallel with local work. No final exclusion without evidence. No live calls or APK rescan.
 
 **api-2 and api-3 remain partial.** Each targeted lookup in the saved evidence returned unrelated or insufficient matches. See VENDOR_WORKFLOWS.md for the exact offsets. Resume api-2 with a mail-code event handler and response subscriber, api-3 with a provider result handler and sign-in consumer. No new link to api-1. api-4 and api-7 also need concrete caller evidence. api-9 and api-10 have similar evidence blockers. api-13 needs a serialNo-bound caller. api-16–18 and api-21–23 lack a request binding. api-26–28, api-30–31 and api-33 lack bound subscribers. These 20 vendor rows still count against FINAL.
 

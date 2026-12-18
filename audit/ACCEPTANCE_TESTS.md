@@ -182,3 +182,7 @@ Private DEX configuration operand checks passed. Current component passed five S
 ### Export isolation, calendar and timer semantics
 
 Both GitHub jobs passed on 10105d5 (50289116906). Configuration operands passed. Current chart probe passed three SQLite ranges, both reversed resets and all series, pages and extrema on 690, 720 and 750 sample days. Staged parking tests passed 10 durations, two invalid bounds and expiry and restore simulations. No production timer claimed.
+
+### Firmware client verification boundary
+
+GitHub run 50338118291 passed both jobs on 7e0fedd. Expanded offline dispatch checks passed against the verified private DEX for file limits, addressing, both transfer checks and polling interval. No firmware operation or device read.

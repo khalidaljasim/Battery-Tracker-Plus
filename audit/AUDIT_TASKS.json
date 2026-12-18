@@ -2636,13 +2636,19 @@
     "dependencies": [
       "SOURCE"
     ],
-    "verified_behaviour": "Firmware update is a maintenance action with no HA default or migration value. A version event can feed Android offer selection. Version cache also receives upgrade metadata.",
-    "evidence": "experimental/beta14_audit/workflow_register.json#/existing_configuration_catalog/40, CONFIGURATION_REFERENCE.md U06, STORAGE.md Version, PROTOCOL_SPECIFICATION.md Firmware offer versus transfer (19a258:035e–038c, 41e82c, 2ac124, 41eb34)",
-    "ha_equivalent": "Exclude offers and flashing from the local release. Separate device observations from local options and vendor offers.",
-    "implementation_gaps": "No automatic maintenance. Preserve saved entry data independently of cached firmware and verify upgrades separately.",
-    "acceptance": "Verify defaults, bounds, persistence and migration",
-    "status": "partial",
-    "uncertainties": "Full Android file normalization and transfer verification remain open. No physical firmware validation."
+    "verified_behaviour": "Firmware update is a maintenance action with no HA default or migration value. A version event can feed Android offer selection. Version cache also receives upgrade metadata. Two-pass file parsing builds an addressed buffer. Two transfer loops compare returned lengths before final status polling. Android UI success is insufficient installation evidence.",
+    "evidence": "experimental/beta14_audit/workflow_register.json#/existing_configuration_catalog/40, CONFIGURATION_REFERENCE.md U06, STORAGE.md Version, PROTOCOL_SPECIFICATION.md Firmware offer versus transfer (19a258:035e–038c, 41e82c, 2ac124, 41eb34), PROTOCOL_SPECIFICATION.md U06, 22c3b4, 1c205c, 18c34c, 1c0fa0, dispatch_probe.py",
+    "ha_equivalent": "Retain observed firmware per tracker through upgrades. Do not install firmware, interpret an offer as installed or migrate an Android maintenance selection.",
+    "implementation_gaps": "No open static gap in this row. See hardware and release registers.",
+    "acceptance": "Verify client-side selection, file processing and result boundaries offline. Keep offers and transfer success out of persisted device observations.",
+    "status": "verified",
+    "uncertainties": "Hardware acceptance, installation result and recovery unverified. No transfer authorized.",
+    "relevance": {
+      "reviewed": true,
+      "decision": "defer",
+      "io": "Offer and user-selected file through client preparation, status, progress and cache updates.",
+      "value": "Defer installation. Preserve observed D15501 data in HA separately from any version offer."
+    }
   },
   {
     "id": "existing_configuration_catalog-41",

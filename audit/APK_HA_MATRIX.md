@@ -188,3 +188,7 @@ D10–12 and T01–06 verified. Android sequence affects connection eligibility.
 ### Export isolation, calendar and timer semantics
 
 U01–05 reconciled. The first checked address ends export iteration. Android workbooks can include locations and remarks. Adapt explicit date, entry and series selection through local calendar and event actions. Defer workbook sharing and parking sessions. No change to HA options or entities.
+
+### Firmware client verification boundary
+
+U06 static client workflow reconciled. File format checks, byte counts and terminal status do not establish installed firmware. Version observation and restoration remain independent. Maintenance remains disabled.
