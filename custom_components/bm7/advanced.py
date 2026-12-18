@@ -4,6 +4,7 @@ import asyncio
 from contextlib import asynccontextmanager
 import logging
 from bleak_retry_connector import BleakClientWithServiceCache, establish_connection
+from homeassistant.components import persistent_notification
 from homeassistant.components.bluetooth import async_scanner_devices_by_address
 from homeassistant.exceptions import HomeAssistantError, ConfigEntryNotReady
 from homeassistant.helpers.storage import Store
@@ -53,10 +54,7 @@ async def setup_manager(coordinator):
             f"{DOMAIN}.advanced.{coordinator.config_entry.entry_id}",
         ),
         settle_seconds=1.0,
-        notification_sink=lambda event: coordinator.hass.bus.async_fire(
-            "bm7_battery_notification",
-            {**event, "entry_id": coordinator.config_entry.entry_id},
-        ),
+        notification_sink=lambda event: deliver(coordinator, event),
     )
     try:
         await manager.load()
@@ -64,3 +62,37 @@ async def setup_manager(coordinator):
         # Never overwrite a previously saved archive when loading fails.
         raise ConfigEntryNotReady("Unable to load local tracker storage") from exc
     coordinator.advanced_manager = manager
+
+
+def deliver(coordinator, event):
+    """Emit existing HA events after durable state, with optional local display."""
+    manager = coordinator.advanced_manager
+    if manager._closed:
+        return
+    entry = coordinator.config_entry
+    alarm = "threshold_percent" in event
+    kind = "soc" if alarm else event["kind"]
+    try:
+        coordinator.hass.bus.async_fire(
+            "bm7_soc_alarm" if alarm else "bm7_battery_notification",
+            {**event, "entry_id": entry.entry_id},
+        )
+        manager.last_alert_delivery = "event"
+        if not manager.persistent_alerts:
+            return
+        if alarm:
+            message = f"Battery charge is {event['soc_percent']}% (threshold {event['threshold_percent']}%)."
+        elif kind == "periodic_battery_update":
+            message = f"Battery charge is {event['soc_percent']}%. Status is {event['status_candidate']}."
+        else:
+            message = f"Recorded low cranking voltage of {event['voltage_v']:.2f} V."
+        persistent_notification.async_create(
+            coordinator.hass,
+            message,
+            title=entry.title,
+            notification_id=f"bm7_{entry.entry_id}_{kind}",
+        )
+        manager.last_alert_delivery = "event_and_notification"
+    except Exception:
+        manager.last_alert_delivery = "delivery_error"
+        _LOGGER.warning("Battery notification delivery failed", exc_info=True)

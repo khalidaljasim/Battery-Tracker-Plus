@@ -32,6 +32,16 @@ class Record:
     gap_timestamp_candidate: datetime | None = None
     apk_journey_marker_candidate: int | None = None
 
+    @property
+    def rapid_acce(self):
+        """TripPointBean stores historical extension A directly (1c4378:030f)."""
+        return self.motion_a_raw
+
+    @property
+    def rapid_dece(self):
+        """Historical extension B retains wire order unlike live telemetry."""
+        return self.motion_b_raw
+
 
 @dataclass(frozen=True)
 class Trip:

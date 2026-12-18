@@ -138,3 +138,7 @@ HA component probe 11/11 including DST, full inbox, future and naive anchors, du
 ### Native actions and test archives
 
 13/13 HA component checks, including admin rejection, schedule, preview/import, event deduplication, no-data preservation, context snapshot and offline final charge replay. protocol_probe.py extended for six DEX arrays. result_clock_probe.py passed two charge times and conflicting crank evidence. gauge_probe.py passed 39,612 voltage and 65,536 ripple cases plus zero chart. No hardware.
+
+### Notification and diagnostic integration
+
+17/17 HA component checks. Includes threshold rearm and failed save rollback, alarm delivery, duplicate suppression, two-entry isolation, historical ordering and redaction. Live 12/12, 36 abnormal comparisons, 52 interval values, nine threshold pairs, ten first alerts, settings restoration, 16 flag-5 fixtures and five SQLite cases passed. Ruff F/E9 clean.

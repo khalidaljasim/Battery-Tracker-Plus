@@ -1,58 +1,35 @@
-"""Diagnostics for the BM7 integration."""
+"""Whitelisted local diagnostics, without identifiers, raw captures or free text."""
 
 from __future__ import annotations
-
-import logging
-from typing import TYPE_CHECKING, Any
-
-from homeassistant.core import HomeAssistant
-from homeassistant.helpers.device_registry import DeviceEntry
-from homeassistant.components.diagnostics import async_redact_data
-from homeassistant.const import CONF_API_KEY
-
-from .const import CONF_DEVICE_ADDRESS
+from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
     from . import BM7ConfigEntry
-    from .coordinator import BM7DataUpdateCoordinator
-
-_LOGGER = logging.getLogger(__name__)
-
-TO_REDACT = [CONF_API_KEY, CONF_DEVICE_ADDRESS]
 
 
-async def async_get_config_entry_diagnostics(
-    hass: HomeAssistant, entry: BM7ConfigEntry
-) -> dict[str, Any]:
-    """Return diagnostics for a config entry."""
-    try:
-        _LOGGER.debug("Getting config entry diagnostics for entry %s", entry.entry_id)
-        coordinator: BM7DataUpdateCoordinator = entry.runtime_data.coordinator
-        return {
-            "config_entry": async_redact_data(entry.data, TO_REDACT),
-            "coordinator": async_redact_data(
-                coordinator.get_diagnostic_data(), TO_REDACT
-            ),
-        }
-    except Exception as e:
-        _LOGGER.error("Error getting config entry diagnostics: %s", e)
-        return {"error": str(e)}
+async def async_get_config_entry_diagnostics(hass, entry: BM7ConfigEntry) -> dict:
+    c = entry.runtime_data.coordinator
+    m = c.advanced_manager
+    return {
+        "polling": c.poll_stats.diagnostics(),
+        "last_update_success": c.last_update_success,
+        "last_exception": type(c.last_exception).__name__ if c.last_exception else None,
+        "update_interval_seconds": c.update_interval.total_seconds(),
+        "firmware_candidate_present": bool(m.read("version", candidate=True)),
+        "profile_requires_review": m.app_profile_legacy_review is not None,
+        "history_records": len(m.history_candidate),
+        "pending_captures": len(m.pending_history),
+        "history_schedule": m.history_schedule_status(),
+        "test_records": len(m.test_archive),
+        "archive_requires_review": bool(m.test_archive_error),
+        "soc_alarms": m.alarm_settings["enabled"],
+        "daily_updates": m.notification_settings["daily_enabled"],
+        "abnormal_cranking": m.notification_settings["abnormal_enabled"],
+        "persistent_alerts": m.persistent_alerts,
+        "last_delivery": m.last_alert_delivery,
+        "hardware_validated": False,
+    }
 
 
-async def async_get_device_diagnostics(
-    hass: HomeAssistant, entry: BM7ConfigEntry, device: DeviceEntry
-) -> dict[str, Any]:
-    """Return diagnostics for a device."""
-    try:
-        _LOGGER.debug("Getting device diagnostics for device %s", device.id)
-        coordinator: BM7DataUpdateCoordinator = entry.runtime_data.coordinator
-        return {
-            "device": async_redact_data(device.dict_repr, TO_REDACT),
-            "config_entry": async_redact_data(entry.data, TO_REDACT),
-            "coordinator": async_redact_data(
-                coordinator.get_diagnostic_data(), TO_REDACT
-            ),
-        }
-    except Exception as e:
-        _LOGGER.error("Error getting device diagnostics: %s", e)
-        return {"error": str(e)}
+async def async_get_device_diagnostics(hass, entry: BM7ConfigEntry, device) -> dict:
+    return await async_get_config_entry_diagnostics(hass, entry)

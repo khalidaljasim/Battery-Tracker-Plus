@@ -1945,14 +1945,20 @@
     ],
     "verified_behaviour": "daily switch defaults on and uses a formatted address suffix.",
     "evidence": "experimental/beta14_audit/workflow_register.json#/existing_configuration_catalog/13, WORKFLOWS.md and CONFIGURATION_REFERENCE.md 2893a4 288dd0 231b5c",
-    "ha_equivalent": "Local opt-in controls",
+    "ha_equivalent": "app_options.py and entry-scoped manager.save_app_alerts. HA alerts default off and retain saved switches and intervals.",
     "implementation_gaps": "Preserve opt-in and device isolation.",
     "acceptance": "Toggle independently and reload without unintended delivery or collection.",
     "status": "verified",
     "uncertainties": "Static control scope only. HA acceptance tracked separately.",
     "local_groups": [
       "alarms"
-    ]
+    ],
+    "relevance": {
+      "reviewed": true,
+      "decision": "adapt",
+      "io": "daily switch defaults on and uses a formatted address suffix.",
+      "value": "Retain per-device thresholds and available hour choices. Require an explicit HA opt-in and durable local state before delivery."
+    }
   },
   {
     "id": "existing_configuration_catalog-14",
@@ -1962,14 +1968,20 @@
     ],
     "verified_behaviour": "daily selector stores index 0–5 for 1/3/6/9/12/24 hours, default 3.",
     "evidence": "experimental/beta14_audit/workflow_register.json#/existing_configuration_catalog/14, WORKFLOWS.md and CONFIGURATION_REFERENCE.md 288f3c 191100 29d558 289664 2895d4 231b5c",
-    "ha_equivalent": "Staged notifications.py",
+    "ha_equivalent": "app_options.py and entry-scoped manager.save_app_alerts. HA alerts default off and retain saved switches and intervals.",
     "implementation_gaps": "Keep index distinct from hours.",
     "acceptance": "Check both defaults and invalid hour choices.",
     "status": "verified",
     "uncertainties": "Static control scope only. HA acceptance tracked separately.",
     "local_groups": [
       "alarms"
-    ]
+    ],
+    "relevance": {
+      "reviewed": true,
+      "decision": "adapt",
+      "io": "daily selector stores index 0–5 for 1/3/6/9/12/24 hours, default 3.",
+      "value": "Retain per-device thresholds and available hour choices. Require an explicit HA opt-in and durable local state before delivery."
+    }
   },
   {
     "id": "existing_configuration_catalog-15",
@@ -1979,14 +1991,20 @@
     ],
     "verified_behaviour": "abnormal switch defaults on and uses a formatted address suffix.",
     "evidence": "experimental/beta14_audit/workflow_register.json#/existing_configuration_catalog/15, WORKFLOWS.md and CONFIGURATION_REFERENCE.md 2893a4 288dd0 231b5c",
-    "ha_equivalent": "Local opt-in controls",
+    "ha_equivalent": "app_options.py and entry-scoped manager.save_app_alerts. HA alerts default off and retain saved switches and intervals.",
     "implementation_gaps": "Preserve opt-in and device isolation.",
     "acceptance": "Toggle independently and reload without unintended delivery or collection.",
     "status": "verified",
     "uncertainties": "Static control scope only. HA acceptance tracked separately.",
     "local_groups": [
       "alarms"
-    ]
+    ],
+    "relevance": {
+      "reviewed": true,
+      "decision": "adapt",
+      "io": "abnormal switch defaults on and uses a formatted address suffix.",
+      "value": "Retain per-device thresholds and available hour choices. Require an explicit HA opt-in and durable local state before delivery."
+    }
   },
   {
     "id": "existing_configuration_catalog-16",
@@ -1996,14 +2014,20 @@
     ],
     "verified_behaviour": "abnormal selector stores index 0–5 for 1/3/6/9/12/24 hours, default 3.",
     "evidence": "experimental/beta14_audit/workflow_register.json#/existing_configuration_catalog/16, WORKFLOWS.md and CONFIGURATION_REFERENCE.md 288f3c 191100 29d558 289664 2895d4 231b5c",
-    "ha_equivalent": "Staged notifications.py",
+    "ha_equivalent": "app_options.py and entry-scoped manager.save_app_alerts. HA alerts default off and retain saved switches and intervals.",
     "implementation_gaps": "Keep index distinct from hours.",
     "acceptance": "Check both defaults and invalid hour choices.",
     "status": "verified",
     "uncertainties": "Static control scope only. HA acceptance tracked separately.",
     "local_groups": [
       "alarms"
-    ]
+    ],
+    "relevance": {
+      "reviewed": true,
+      "decision": "adapt",
+      "io": "abnormal selector stores index 0–5 for 1/3/6/9/12/24 hours, default 3.",
+      "value": "Retain per-device thresholds and available hour choices. Require an explicit HA opt-in and durable local state before delivery."
+    }
   },
   {
     "id": "existing_configuration_catalog-17",
@@ -2013,14 +2037,20 @@
     ],
     "verified_behaviour": "power switch defaults on and uses a formatted address suffix.",
     "evidence": "experimental/beta14_audit/workflow_register.json#/existing_configuration_catalog/17, WORKFLOWS.md and CONFIGURATION_REFERENCE.md 2893a4 288dd0 231b5c",
-    "ha_equivalent": "Local opt-in controls",
+    "ha_equivalent": "app_options.py and entry-scoped manager.save_app_alerts. HA alerts default off and retain saved switches and intervals.",
     "implementation_gaps": "Preserve opt-in and device isolation.",
     "acceptance": "Toggle independently and reload without unintended delivery or collection.",
     "status": "verified",
     "uncertainties": "Static control scope only. HA acceptance tracked separately.",
     "local_groups": [
       "alarms"
-    ]
+    ],
+    "relevance": {
+      "reviewed": true,
+      "decision": "adapt",
+      "io": "power switch defaults on and uses a formatted address suffix.",
+      "value": "Retain per-device thresholds and available hour choices. Require an explicit HA opt-in and durable local state before delivery."
+    }
   },
   {
     "id": "existing_configuration_catalog-18",
@@ -2030,11 +2060,20 @@
     ],
     "verified_behaviour": "Float default 0.6 in [0,1] with 0.2 control gap.",
     "evidence": "experimental/beta14_audit/workflow_register.json#/existing_configuration_catalog/18, WORKFLOWS.md and CONFIGURATION_REFERENCE.md fragment_setting 27217c 42958c 42a490 428c04 26445c",
-    "ha_equivalent": "Staged alarms.py",
+    "ha_equivalent": "app_options.py and entry-scoped manager.save_app_alerts. HA alerts default off and retain saved switches and intervals.",
     "implementation_gaps": "G14-11 narrower pairs currently accepted.",
     "acceptance": "Test 19/20 point gaps and migration without clamping.",
     "status": "verified",
-    "uncertainties": "Static control scope only. HA acceptance tracked separately."
+    "uncertainties": "Static control scope only. HA acceptance tracked separately.",
+    "local_groups": [
+      "alarms"
+    ],
+    "relevance": {
+      "reviewed": true,
+      "decision": "adapt",
+      "io": "Float default 0.6 in [0,1] with 0.2 control gap.",
+      "value": "Retain per-device thresholds and available hour choices. Require an explicit HA opt-in and durable local state before delivery."
+    }
   },
   {
     "id": "existing_configuration_catalog-19",
@@ -2044,11 +2083,20 @@
     ],
     "verified_behaviour": "Float default 0.8 in [0,1] with 0.2 control gap.",
     "evidence": "experimental/beta14_audit/workflow_register.json#/existing_configuration_catalog/19, WORKFLOWS.md and CONFIGURATION_REFERENCE.md fragment_setting 27217c 42958c 42a490 428c04 26445c",
-    "ha_equivalent": "Staged alarms.py",
+    "ha_equivalent": "app_options.py and entry-scoped manager.save_app_alerts. HA alerts default off and retain saved switches and intervals.",
     "implementation_gaps": "G14-11 narrower pairs currently accepted.",
     "acceptance": "Test 19/20 point gaps and migration without clamping.",
     "status": "verified",
-    "uncertainties": "Static control scope only. HA acceptance tracked separately."
+    "uncertainties": "Static control scope only. HA acceptance tracked separately.",
+    "local_groups": [
+      "alarms"
+    ],
+    "relevance": {
+      "reviewed": true,
+      "decision": "adapt",
+      "io": "Float default 0.8 in [0,1] with 0.2 control gap.",
+      "value": "Retain per-device thresholds and available hour choices. Require an explicit HA opt-in and durable local state before delivery."
+    }
   },
   {
     "id": "existing_configuration_catalog-20",
@@ -2561,17 +2609,23 @@
     "dependencies": [
       "SOURCE"
     ],
-    "verified_behaviour": null,
-    "evidence": "experimental/beta14_audit/APK_FUNCTIONAL_GAP_CLOSURE.md",
-    "ha_equivalent": "Beta13 + both staged patches",
-    "implementation_gaps": "Opt-in HA notification destinations/status, preserve existing event contract and threshold policies",
+    "verified_behaviour": "231b5c selects inclusive SOC thresholds, abnormal status 2 with 6–18 V and timed periodic messages. 40967c resets suppression on disconnection.",
+    "evidence": "experimental/beta14_audit/APK_FUNCTIONAL_GAP_CLOSURE.md, ALGORITHM_REFERENCE.md 1c4378, 1c5754, 231b5c and 40967c, ha_component_probe.py, alert_probe.py and settings_restore_probe.py",
+    "ha_equivalent": "advanced_toolkit.history, notifications, alarms, app_options, coordinator and advanced.deliver. Diagnostics expose local delivery status.",
+    "implementation_gaps": "No open static gap in this row. See hardware and release registers.",
     "acceptance": "Opt-in HA notification destinations/status, preserve existing event contract and threshold policies / 18",
-    "status": "pending",
-    "uncertainties": "Pending direct DEX review of reachable branches and HA reconciliation",
+    "status": "verified",
+    "uncertainties": "Synthetic events only. Radio and real notification delivery pending.",
     "local_groups": [
       "alarms",
       "controls"
-    ]
+    ],
+    "relevance": {
+      "reviewed": true,
+      "decision": "adapt",
+      "io": "231b5c selects inclusive SOC thresholds, abnormal status 2 with 6–18 V and timed periodic messages. 40967c resets suppression on disconnection.",
+      "value": "Use persisted per-entry recovery latches across short HA connections. Opt-in local events and optional persistent notifications. No remote push."
+    }
   },
   {
     "id": "G14-12",
@@ -2675,17 +2729,23 @@
     "dependencies": [
       "SOURCE"
     ],
-    "verified_behaviour": null,
-    "evidence": "experimental/beta14_audit/APK_FUNCTIONAL_GAP_CLOSURE.md",
-    "ha_equivalent": "Beta13 + both staged patches",
-    "implementation_gaps": "Correct inverted daily status mapping 0 normal/1 low/2 charging; reconcile live/offline motion labels while retaining wire-order fields",
+    "verified_behaviour": "1c5754 orders live words. 1c4378 assigns trip words directly. 231b5c and 1ba2a8 interpret 0 normal, 1 low and 2 charging.",
+    "evidence": "experimental/beta14_audit/APK_FUNCTIONAL_GAP_CLOSURE.md, ALGORITHM_REFERENCE.md 1c4378, 1c5754, 231b5c and 40967c, ha_component_probe.py, alert_probe.py and settings_restore_probe.py",
+    "ha_equivalent": "advanced_toolkit.history, notifications, alarms, app_options, coordinator and advanced.deliver. Diagnostics expose local delivery status.",
+    "implementation_gaps": "No open static gap in this row. See hardware and release registers.",
     "acceptance": "Correct inverted daily status mapping 0 normal/1 low/2 charging; reconcile live/offline motion labels while retaining wire-order fields / compatibility tests; no Bluetooth transport changes",
-    "status": "pending",
-    "uncertainties": "Pending direct DEX review of reachable branches and HA reconciliation",
+    "status": "verified",
+    "uncertainties": "Synthetic events only. Radio and real notification delivery pending.",
     "local_groups": [
       "motion",
       "daily"
-    ]
+    ],
+    "relevance": {
+      "reviewed": true,
+      "decision": "adapt",
+      "io": "1c5754 orders live words. 1c4378 assigns trip words directly. 231b5c and 1ba2a8 interpret 0 normal, 1 low and 2 charging.",
+      "value": "Keep wire fields, differentiate historical and live semantics and use known status only for periodic events."
+    }
   },
   {
     "id": "FINAL",

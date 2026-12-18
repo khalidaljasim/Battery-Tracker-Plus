@@ -19,7 +19,7 @@ from .device_metadata import identify_tracker
 from .poll_stats import PollStats
 from .advanced_toolkit.protocol import motion_fields
 from .battery import Battery
-from .bm7_connect import BM7Connector, BM7Data, BM7DeviceError
+from .bm7_connect import BM7Connector, BM7Data
 from .const import (
     CONF_TEMPERATURE_UNIT,
     DOMAIN,
@@ -95,7 +95,26 @@ class BM7DataUpdateCoordinator(DataUpdateCoordinator):
             manager = getattr(self, "advanced_manager", None)
             if manager is not None and manager._closed:
                 raise UpdateFailed("Tracker entry is unloading")
-            return await self._async_poll_locked()
+            result = await self._async_poll_locked()
+            if manager is not None and not manager._closed:
+                try:
+                    soc = result[KEY_DEVICE_PERCENTAGE]
+                    alarms = await manager.observe_soc_locked(soc)
+                    for event in alarms:
+                        manager.notification_sink(event)
+                    suppressed = manager.alarm_settings["enabled"] and any(
+                        stamp >= 0 for stamp in manager.alarm_sent.values()
+                    )
+                    updates = await manager.observe_periodic_locked(
+                        soc, result[KEY_DEVICE_STATE], result[KEY_VOLTAGE_DEVICE],
+                        soc_alarm=suppressed,
+                    )
+                    for event in updates:
+                        manager.notification_sink(event)
+                except Exception:
+                    manager.last_alert_delivery = "processing_error"
+                    _LOGGER.warning("Local battery alarm processing failed", exc_info=True)
+            return result
 
     async def _async_poll_locked(self) -> dict:
         """Fetch fresh data; never report cached data as a successful poll."""

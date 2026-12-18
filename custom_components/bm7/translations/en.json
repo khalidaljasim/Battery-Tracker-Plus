@@ -135,6 +135,7 @@
                 "title": "Notifications and SOC alarms",
                 "description": "Local events use fresh device SOC and status. Leave 20 points between new thresholds. Optional cranking reads require abnormal alerts and a running history schedule.",
                 "data": {
+                    "persistent_alerts": "Also show persistent Home Assistant notifications",
                     "daily_enabled": "Periodic battery notification",
                     "daily_hours": "Periodic notification interval",
                     "abnormal_enabled": "Abnormal cranking notification",

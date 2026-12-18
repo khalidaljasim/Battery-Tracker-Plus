@@ -1,18 +1,18 @@
 # Battery Tracker Plus checkpoint
 
-## Native actions and test archives
+## Notification and diagnostic integration
 
-**Next local task** — Fresh-only alarms, diagnostic redaction, HA GUI checks, then consolidated acceptance.
+**Next local task** — Consolidated validation and independent review of local capture, recovery and GUI contracts. Check pending protocol evidence.
 
-Admin actions scope each operation to one loaded entry. Read version, ordinary history or stored crank. Explicitly review captures and browse calendars, event snapshots and imported final charging results. Active charging blocked. Version and event sensors use retained evidence. Stages 1 and 2 deferred based on traced logging and timer behavior. Independent charge acquisition remains unproven.
+Fresh polls alone drive device SOC and periodic status. Preserve per-entry latches across short connections and emit abnormal alerts only for new positive crank archives. Optional persistent notifications complement local events. Diagnostics allowlist excludes scanner, identifiers, raw payloads, user text and keys. Historical motion keeps wire order, unlike live readings.
 
-13/13 HA component checks, including admin rejection, schedule, preview/import, event deduplication, no-data preservation, context snapshot and offline final charge replay. protocol_probe.py extended for six DEX arrays. result_clock_probe.py passed two charge times and conflicting crank evidence. gauge_probe.py passed 39,612 voltage and 65,536 ripple cases plus zero chart. No hardware.
+17/17 HA component checks. Includes threshold rearm and failed save rollback, alarm delivery, duplicate suppression, two-entry isolation, historical ordering and redaction. Live 12/12, 36 abnormal comparisons, 52 interval values, nine threshold pairs, ten first alerts, settings restoration, 16 flag-5 fixtures and five SQLite cases passed. Ruff F/E9 clean.
 
 Run `python -B audit/local_status.py` for counts and `python -B audit/next_task.py` for the separate Android queue. Local reconciliation and component acceptance count the fixed groups in COVERAGE.json independently. Hardware, live HA and RC validation remain open. No physical writes or deployment. Use PYTHONPATH=/tmp/agdeps if needed.
 
 ## Separate full APK queue
 
-`python audit/next_task.py` still selects **api-4 — listDevice** for the full audit. Leave this and other uncertain vendor workflows open unless required by local evidence or a later full audit request. No live calls or APK rescan.
+`python audit/next_task.py` still selects **api-4 — listDevice** for the full audit. Trace unresolved paths progressively in parallel with local work. No final exclusion without evidence. No live calls or APK rescan.
 
 **api-2 and api-3 remain partial.** Each targeted lookup in the saved evidence returned unrelated or insufficient matches. See VENDOR_WORKFLOWS.md for the exact offsets. Resume api-2 with a mail-code event handler and response subscriber, api-3 with a provider result handler and sign-in consumer. No new link to api-1. Three blocked rows remain in the 34 outstanding vendor tasks and still count against FINAL.
 
@@ -30,12 +30,6 @@ Use the verified private files at /workspace/recovery/files, targeted code-item 
 - [x] Fresh replay matched stage. Staged validation 84 passed and all 20 offline probe scripts passed. See ACCEPTANCE_TESTS.md for the original cross-version failures and their resolution.
 - [x] After ae085ca, resolved both compatibility fixture conflicts. Recovery checks target 0x21 and scheduled cranking uses explicit opt-out. Legacy review data and omitted preferences survive reload in the offline probe. Targeted 2/2, cross-version 83/83, original 83/83 and staged validation 84/84 passed. No runtime changes or patch replay.
 
-## Outstanding ledger work
+## Queue maintenance
 
-- [ ] 34 vendor API rows including api-1. Check callers, encoding, fallback, local applicability and exclusion evidence.
-- [ ] 10 protocol rows beginning at protocol-1 (D15502). Verify direction, framing, payload, sequence and rejection against source and fixtures.
-- [ ] 25 configuration rows beginning at existing_configuration_catalog-0 (D01). Confirm defaults, ranges, persistence and migration.
-- [ ] 18 G14 work packages. Reconcile each requirement with APK_HA_MATRIX.md, production and staged patches.
-- [ ] FINAL. Reconcile remaining methods, indirect and native targets, resources, exclusions, gaps, acceptance tests and hardware limitations against original evidence. Keep the gate closed until supported.
-
-Keep local release decisions independent of the full APK count. Track physical checks separately in HARDWARE_VALIDATION.md. No deployment, physical writes or HA restart in this run.
+Use local_status.py for current counts and next_task.py for dependency checks. The 01–07 private stage is intact. ../stage08 is a separate copy with 08-version.patch. The HA probe uses PYTHONPATH=. ../ha-test/bin/python audit/ha_component_probe.py. No live access.

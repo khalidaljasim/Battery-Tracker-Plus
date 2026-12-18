@@ -124,7 +124,9 @@
     "G14-02",
     "G14-05",
     "G14-06",
-    "G14-13"
+    "G14-11",
+    "G14-13",
+    "G14-18"
   ],
   "partial_tasks": [
     "api-1",
@@ -183,7 +185,7 @@
   "local_release": {
     "ready": false,
     "scope": "APK_HA_MATRIX.md#approved-comprehensive-local-release",
-    "next_task": "Fresh-only alarms, diagnostic redaction, HA GUI checks, then consolidated acceptance.",
+    "next_task": "Consolidated validation and independent review of local capture, recovery and GUI contracts. Check pending protocol evidence.",
     "protocol-0": "Read action, per-entry retention and diagnostic sensor linked.",
     "existing_configuration_catalog-40": "U06 excluded from local release. Full APK review partial.",
     "protocol-8": "LIVE-01/02 passed offline. Physical timing and motion units pending.",
@@ -256,7 +258,9 @@
         "existing_configuration_catalog-14",
         "existing_configuration_catalog-15",
         "existing_configuration_catalog-16",
-        "existing_configuration_catalog-17"
+        "existing_configuration_catalog-17",
+        "existing_configuration_catalog-18",
+        "existing_configuration_catalog-19"
       ],
       "controls": [
         "existing_configuration_catalog-1",
@@ -277,7 +281,9 @@
       "profiles",
       "daily",
       "cranking",
-      "charging"
+      "charging",
+      "alarms",
+      "diagnostics"
     ],
     "implemented": [
       "live",
@@ -286,10 +292,12 @@
       "profiles",
       "daily",
       "firmware",
-      "cranking"
+      "cranking",
+      "alarms",
+      "diagnostics"
     ],
     "open_defects": [],
     "hardware": "0/10 candidate checks, two trackers",
-    "acceptance": "13/13 HA component checks, including admin rejection, schedule, preview/import, event deduplication, no-data preservation, context snapshot and offline final charge replay. protocol_probe.py extended for six DEX arrays. result_clock_probe.py passed two charge times and conflicting crank evidence. gauge_probe.py passed 39,612 voltage and 65,536 ripple cases plus zero chart. No hardware."
+    "acceptance": "17/17 HA component checks. Includes threshold rearm and failed save rollback, alarm delivery, duplicate suppression, two-entry isolation, historical ordering and redaction. Live 12/12, 36 abnormal comparisons, 52 interval values, nine threshold pairs, ten first alerts, settings restoration, 16 flag-5 fixtures and five SQLite cases passed. Ruff F/E9 clean."
   }
 }

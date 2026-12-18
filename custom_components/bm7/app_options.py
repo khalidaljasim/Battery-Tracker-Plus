@@ -202,6 +202,7 @@ class AppOptionsMixin:
                 errors["base"] = "app_invalid_settings"
         values = {
             **notify,
+            "persistent_alerts": manager.persistent_alerts,
             "alarm_enabled": alarms["enabled"],
             "lower_threshold": alarms["thresholds"][0],
             "upper_threshold": alarms["thresholds"][1],
@@ -210,6 +211,7 @@ class AppOptionsMixin:
         schema = {
             vol.Required(k, default=values[k]): bool
             for k in (
+                "persistent_alerts",
                 "daily_enabled",
                 "abnormal_enabled",
                 "scheduled_crank_enabled",

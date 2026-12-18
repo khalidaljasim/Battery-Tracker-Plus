@@ -16,22 +16,17 @@ import json
 import logging
 import math
 from .app_options import AppOptionsMixin
-from bluetooth_adapters import AdapterDetails
-from habluetooth import BaseHaScanner
 import voluptuous as vol
 
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.config_entries import ConfigFlow, OptionsFlow
 from homeassistant.data_entry_flow import FlowResult
-from homeassistant.components.bluetooth.api import _get_manager
-from homeassistant.components.bluetooth.manager import HomeAssistantBluetoothManager
 from homeassistant.components.bluetooth import async_discovered_service_info
 from homeassistant.const import UnitOfTemperature
 from homeassistant.helpers import selector
 from home_assistant_bluetooth import BluetoothServiceInfoBleak
 
 from .const import (
-    CONF_BLUETOOTH_SCANNER,
     CONF_TEMPERATURE_OFFSET,
     CONF_TEMPERATURE_UNIT,
     CONF_VOLTAGE_OFFSET,
@@ -60,7 +55,6 @@ from .const import (
     TRANSLATION_KEY_BATTERY_STATE_ALGORITHM,
     TRANSLATION_KEY_BATTERY_TYPE,
     TRANSLATION_KEY_BATTERY_VOLTAGE,
-    TRANSLATION_KEY_BLUETOOTH_SCANNER,
 )
 from .battery import (
     battery_voltage_ranges,

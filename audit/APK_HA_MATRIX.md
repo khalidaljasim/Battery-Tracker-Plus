@@ -142,3 +142,7 @@ Entry-scoped pending capture inbox preserves independent raw frames, progress an
 ### Native actions and test archives
 
 Admin actions scope each operation to one loaded entry. Read version, ordinary history or stored crank. Explicitly review captures and browse calendars, event snapshots and imported final charging results. Active charging blocked. Version and event sensors use retained evidence. Stages 1 and 2 deferred based on traced logging and timer behavior. Independent charge acquisition remains unproven.
+
+### Notification and diagnostic integration
+
+Fresh polls alone drive device SOC and periodic status. Preserve per-entry latches across short connections and emit abnormal alerts only for new positive crank archives. Optional persistent notifications complement local events. Diagnostics allowlist excludes scanner, identifiers, raw payloads, user text and keys. Historical motion keeps wire order, unlike live readings.

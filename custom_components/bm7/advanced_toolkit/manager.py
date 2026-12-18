@@ -30,6 +30,8 @@ class AdvancedManager:
         self.storage = storage
         self.settle_seconds = settle_seconds
         self.notification_sink = notification_sink
+        self.persistent_alerts = False
+        self.last_alert_delivery = None
         self._scheduled_crank_result = None
         self.latest = {}
         self.offset_observation = None
@@ -77,6 +79,7 @@ class AdvancedManager:
     async def load(self):
         data = await self.storage.async_load()
         if isinstance(data, dict):
+            self.persistent_alerts = data.get("persistent_alerts") is True
             from .alarms import validate_settings
 
             try:
@@ -522,6 +525,7 @@ class AdvancedManager:
                 "history_schedule": self._history_schedule_saved,
                 "alarm_settings": self.alarm_settings,
                 "alarm_sent": self.alarm_sent,
+                "persistent_alerts": self.persistent_alerts,
                 "configuration_attempt": self.configuration_attempt,
                 "notification_settings": self.notification_settings,
                 "notification_state": self.notification_state,
@@ -727,6 +731,7 @@ class AdvancedManager:
         alarm_enabled,
         lower_threshold,
         upper_threshold,
+        persistent_alerts=None,
     ):
         """Atomically save the native options form; never start a schedule."""
         from .alarms import validate_settings
@@ -752,12 +757,18 @@ class AdvancedManager:
                 self.alarm_sent,
                 self.notification_settings,
             )
+            previous_destination = self.persistent_alerts
+            if persistent_alerts is not None:
+                if type(persistent_alerts) is not bool:
+                    raise ValueError("Expected a boolean notification preference")
+                self.persistent_alerts = persistent_alerts
             self.alarm_settings = new_alarms
             self.alarm_sent = {} if new_alarms != old_alarms else old_sent
             self.notification_settings = new_notifications
             try:
                 await self._save()
             except BaseException:
+                self.persistent_alerts = previous_destination
                 self.alarm_settings, self.alarm_sent, self.notification_settings = (
                     old_alarms,
                     old_sent,

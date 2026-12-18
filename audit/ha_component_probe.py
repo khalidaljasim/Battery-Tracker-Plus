@@ -376,6 +376,112 @@ class Component(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(len(restored.test_archive), 2)
         self.assertIsNone(restored.test_archive[response["id"]]["profile_context"])
 
+    async def test_alarm_delivery(self):
+        c = self.a.runtime_data.coordinator
+        self.a.title = "Tracker A"
+        m = c.advanced_manager
+        flow = config_flow.BM7OptionsFlow(self.a)
+        flow.hass = self.hass
+        page = await flow.async_step_app_alerts()
+        data = page["data_schema"](
+            {
+                "persistent_alerts": True,
+                "alarm_enabled": True,
+                "daily_enabled": True,
+                "abnormal_enabled": True,
+            }
+        )
+        result = await flow.async_step_app_alerts(data)
+        self.assertEqual(result["reason"], "app_local_saved")
+        bus = self.hass.bus.async_fire
+        reading = {"device_percentage": 0, "device_state": 1, "voltage_device": 12.1}
+        with (
+            patch.object(
+                c, "_async_poll_locked", AsyncMock(return_value=reading)
+            ) as poll,
+            patch.object(advanced.persistent_notification, "async_create") as notice,
+        ):
+            await c._async_update_data()
+            await c._async_update_data()
+            self.assertEqual(bus.call_count, 1)
+            self.assertEqual(bus.call_args.args[0], "bm7_soc_alarm")
+            self.assertEqual(bus.call_args.args[1]["soc_percent"], 0)
+            self.assertEqual(notice.call_count, 1)
+            poll.side_effect = coordinator.UpdateFailed("no readings")
+            with self.assertRaises(coordinator.UpdateFailed):
+                await c._async_update_data()
+            self.assertEqual(bus.call_count, 1)
+            poll.side_effect = None
+            reading.update(device_percentage=95, device_state=2)
+            await c._async_update_data()
+            self.assertEqual(bus.call_count, 2)
+            self.assertEqual(bus.call_args.args[1]["status_candidate"], "charging")
+            reading.update(device_percentage=0)
+            await c._async_update_data()
+            self.assertEqual(bus.call_count, 2)
+            crank = bytes.fromhex("d15503020384012c6553f100fffffe38438efffefe")
+            self.client.frames = [
+                protocol.encrypt_command(crank[i : i + 16])
+                for i in range(0, len(crank), 16)
+            ]
+            await self.action("read_tracker", kind="cranking")
+            await self.action("read_tracker", kind="cranking")
+            self.assertEqual(bus.call_count, 3)
+            self.assertEqual(
+                bus.call_args.args[1]["kind"], "abnormal_cranking_candidate"
+            )
+            self.assertEqual(notice.call_count, 3)
+        other = (await self.setup_entry("b")).runtime_data.coordinator.advanced_manager
+        self.assertFalse(other.alarm_settings["enabled"])
+        self.assertFalse(other.alarm_sent)
+        await bm7.async_unload_entry(self.hass, self.a)
+        loaded = (await self.setup_entry("a")).runtime_data.coordinator.advanced_manager
+        self.assertTrue(loaded.persistent_alerts)
+        self.assertEqual(m.alarm_sent, loaded.alarm_sent)
+        self.assertEqual(m.notification_state, loaded.notification_state)
+
+    async def test_diagnostics(self):
+        import json
+        from custom_components.bm7 import diagnostics
+
+        c = self.a.runtime_data.coordinator
+        private = "private-fixture"
+        self.a.data["api_key"] = private
+        c.data = {"bluetooth_scanner": private}
+        c.advanced_manager.latest = {"version": {"capture": {"frames_hex": [private]}}}
+        device = SimpleNamespace(dict_repr={"name": private})
+        result = await diagnostics.async_get_device_diagnostics(
+            self.hass, self.a, device
+        )
+        self.assertNotIn(private, json.dumps(result))
+        self.assertIn("polling", result)
+        self.assertFalse(result["hardware_validated"])
+
+    async def test_rearm_and_rollback(self):
+        m = self.a.runtime_data.coordinator.advanced_manager
+        await m.configure_alarms(enabled=True)
+        self.assertTrue(await m.observe_soc_locked(60, now_epoch=1000))
+        self.assertFalse(await m.observe_soc_locked(90, now_epoch=1010))
+        self.assertFalse(await m.observe_soc_locked(60, now_epoch=1300))
+        with patch.object(m.storage, "async_save", side_effect=OSError):
+            with self.assertRaises(OSError):
+                await m.observe_soc_locked(60, now_epoch=1301)
+        self.assertTrue(await m.observe_soc_locked(60, now_epoch=1301))
+
+    def test_offline_motion_order(self):
+        from custom_components.bm7.advanced_toolkit.history import decode_records
+
+        for a, b in [(2, 7), (7, 2), (0, 65535), (4, 4)]:
+            raw = (
+                bytes.fromhex("4b032144") + a.to_bytes(2, "big") + b.to_bytes(2, "big")
+            )
+            (row,) = decode_records(raw, newest_first=True)
+            self.assertEqual((row.rapid_acce, row.rapid_dece), (a, b))
+            live = protocol.motion_fields(a, b)
+            self.assertEqual(
+                (live["rapid_acce"], live["rapid_dece"]), (max(a, b), min(a, b))
+            )
+
     async def test_store_removal(self):
         b = await self.setup_entry("b")
         for entry in (self.a, b):
