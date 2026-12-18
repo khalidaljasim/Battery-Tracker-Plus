@@ -2045,13 +2045,19 @@
     "dependencies": [
       "SOURCE"
     ],
-    "verified_behaviour": "Price decimal length 8, blank skips update, null getter 0.0.",
-    "evidence": "CONFIGURATION_REFERENCE.md activity_add_battery 416ae0 411f78 411ff8 40b01c 40b5c8",
-    "ha_equivalent": "staged app_records.py device_settings",
-    "implementation_gaps": "Check persistence through save callback and user reset",
-    "acceptance": "Verify defaults, bounds, persistence and migration",
-    "status": "partial",
-    "uncertainties": "Trace post-save reconciliation and existing entry migration"
+    "verified_behaviour": "Optional eight-character decimal fuel price is trimmed. Blank preserves previous text, null getter supplies 0.0. Copied on matching update and used for trip fee.",
+    "evidence": "CONFIGURATION_REFERENCE.md activity_add_battery 416ae0 411f78 411ff8 40b01c 40b5c8, CONFIGURATION_REFERENCE.md Provisioning, map selection and trip metadata, configuration_operands.py, 416648, 416ae0, 411ff8, 411f78, 40b01c, 40b5c8, 1b9f0c, 1c5f70",
+    "ha_equivalent": "Defer expense inputs. Battery measurements and profiles have no dependency on this cost.",
+    "implementation_gaps": "No open static gap in this row. See hardware and release registers.",
+    "acceptance": "Confirm the documented input, stored value and consumer. Preserve existing entry options, tracker identity and history without requiring this field.",
+    "status": "verified",
+    "uncertainties": "Android local model and UI only. No vendor result or physical behavior inferred.",
+    "relevance": {
+      "reviewed": true,
+      "decision": "defer",
+      "io": "Optional eight-character decimal fuel price is trimmed. Blank preserves previous text, null getter supplies 0.0. Copied on matching update and used for trip fee.",
+      "value": "Defer expense inputs. Battery measurements and profiles have no dependency on this cost."
+    }
   },
   {
     "id": "existing_configuration_catalog-10",
@@ -2059,13 +2065,19 @@
     "dependencies": [
       "SOURCE"
     ],
-    "verified_behaviour": "Consumption decimal length 8, blank skips update, null getter 0.0.",
-    "evidence": "CONFIGURATION_REFERENCE.md activity_add_battery 416ae0 411f78 411ff8 40b01c 40b5c8",
-    "ha_equivalent": "staged app_records.py device_settings",
-    "implementation_gaps": "Check persistence through save callback and user reset",
-    "acceptance": "Verify defaults, bounds, persistence and migration",
-    "status": "partial",
-    "uncertainties": "Trace post-save reconciliation and existing entry migration"
+    "verified_behaviour": "Optional eight-character decimal average consumption is trimmed. Blank preserves previous text, null getter supplies 0.0. Copied on matching update and used for trip fee.",
+    "evidence": "CONFIGURATION_REFERENCE.md activity_add_battery 416ae0 411f78 411ff8 40b01c 40b5c8, CONFIGURATION_REFERENCE.md Provisioning, map selection and trip metadata, configuration_operands.py, 416648, 416ae0, 411ff8, 411f78, 40b01c, 40b5c8, 1b9f0c, 1c5f70",
+    "ha_equivalent": "Defer expense inputs. Battery measurements and profiles have no dependency on this cost.",
+    "implementation_gaps": "No open static gap in this row. See hardware and release registers.",
+    "acceptance": "Confirm the documented input, stored value and consumer. Preserve existing entry options, tracker identity and history without requiring this field.",
+    "status": "verified",
+    "uncertainties": "Android local model and UI only. No vendor result or physical behavior inferred.",
+    "relevance": {
+      "reviewed": true,
+      "decision": "defer",
+      "io": "Optional eight-character decimal average consumption is trimmed. Blank preserves previous text, null getter supplies 0.0. Copied on matching update and used for trip fee.",
+      "value": "Defer expense inputs. Battery measurements and profiles have no dependency on this cost."
+    }
   },
   {
     "id": "existing_configuration_catalog-11",
@@ -2073,13 +2085,19 @@
     "dependencies": [
       "SOURCE"
     ],
-    "verified_behaviour": "Sequence >4 becomes zero, transmitted as string.",
-    "evidence": "CONFIGURATION_REFERENCE.md activity_add_battery 416ae0 411f78 411ff8 40b01c 40b5c8",
-    "ha_equivalent": "HA device registry",
-    "implementation_gaps": "Check persistence through save callback and user reset",
-    "acceptance": "Verify defaults, bounds, persistence and migration",
-    "status": "partial",
-    "uncertainties": "Trace post-save reconciliation and existing entry migration"
+    "verified_behaviour": "Save resets sequence above four to zero. seq overrides index_of on load. Slots 1–4 admit addresses. A separate test derives single mode. Connections reconcile by address.",
+    "evidence": "CONFIGURATION_REFERENCE.md activity_add_battery 416ae0 411f78 411ff8 40b01c 40b5c8, CONFIGURATION_REFERENCE.md Provisioning, map selection and trip metadata, configuration_operands.py, 416ae0, 40b01c, 40b5c8, 1f7a44, ha_component_probe.py test_discovery_identity_case, ha_storage_probe.py",
+    "ha_equivalent": "Use independent entries keyed by stable tracker identity. Do not disconnect a tracker based on Android display order.",
+    "implementation_gaps": "No open static gap in this row. See hardware and release registers.",
+    "acceptance": "Confirm the documented input, stored value and consumer. Preserve existing entry options, tracker identity and history without requiring this field.",
+    "status": "verified",
+    "uncertainties": "Android local model and UI only. No vendor result or physical behavior inferred.",
+    "relevance": {
+      "reviewed": true,
+      "decision": "adapt",
+      "io": "Save resets sequence above four to zero. seq overrides index_of on load. Slots 1–4 admit addresses. A separate test derives single mode. Connections reconcile by address.",
+      "value": "Use independent entries keyed by stable tracker identity. Do not disconnect a tracker based on Android display order."
+    }
   },
   {
     "id": "existing_configuration_catalog-12",
@@ -2355,13 +2373,14 @@
     "dependencies": [
       "SOURCE"
     ],
-    "verified_behaviour": "Map selection stores 2 and posts 34.",
-    "evidence": "experimental/beta14_audit/workflow_register.json#/existing_configuration_catalog/26, CONFIGURATION_REFERENCE.md and WORKFLOWS.md 41b930 41bc74 1b89fc",
+    "verified_behaviour": "Selection stores map=2 and posts 34. Handler selects the icon and brings the map forward, then refreshes listeners and markers only on page one.",
+    "evidence": "experimental/beta14_audit/workflow_register.json#/existing_configuration_catalog/26, CONFIGURATION_REFERENCE.md and WORKFLOWS.md 41b930 41bc74 1b89fc, CONFIGURATION_REFERENCE.md G06, configuration_operands.py, 41be60, 21cc6c, 21c4e8",
     "ha_equivalent": "Staged app_records.py or HA native preferences",
-    "implementation_gaps": "Check HA saved-setting migration and display scope.",
+    "implementation_gaps": "No HA map setting to migrate. No final disposition until startup evidence is available.",
     "acceptance": "Verify defaults, bounds, persistence and migration",
     "status": "partial",
-    "uncertainties": "Check HA saved-setting migration and display scope."
+    "uncertainties": "Missing cold-start map preference reader, default and supported alternatives. Event 34 reads the active page, not a saved map choice.",
+    "blocked_on_evidence": "Missing cold-start map preference reader, default and supported alternatives. Event 34 reads the active page, not a saved map choice."
   },
   {
     "id": "existing_configuration_catalog-27",
@@ -2397,13 +2416,19 @@
     "dependencies": [
       "SOURCE"
     ],
-    "verified_behaviour": null,
-    "evidence": "experimental/beta14_audit/workflow_register.json#/existing_configuration_catalog/29",
-    "ha_equivalent": "Not implemented as editable metadata",
-    "implementation_gaps": "Unreconciled",
-    "acceptance": "Verify defaults, bounds, persistence and migration",
-    "status": "pending",
-    "uncertainties": "Pending direct DEX review of reachable branches and HA reconciliation"
+    "verified_behaviour": "Type restores 1 and 2 explicitly and otherwise selects 0. No radio choice stops saving.",
+    "evidence": "experimental/beta14_audit/workflow_register.json#/existing_configuration_catalog/29, CONFIGURATION_REFERENCE.md Provisioning, map selection and trip metadata, configuration_operands.py, 414edc, 414e20, 1bb030, 2a5804, 41f544, 40e698, 40ec90, ALGORITHM_REFERENCE.md Trip distance and fees",
+    "ha_equivalent": "Defer editable trip metadata and costs. Preserve local history without location collection or trip uploads.",
+    "implementation_gaps": "No open static gap in this row. See hardware and release registers.",
+    "acceptance": "Confirm the documented input, stored value and consumer. Preserve existing entry options, tracker identity and history without requiring this field.",
+    "status": "verified",
+    "uncertainties": "Android local model and UI only. No vendor result or physical behavior inferred.",
+    "relevance": {
+      "reviewed": true,
+      "decision": "defer",
+      "io": "Type restores 1 and 2 explicitly and otherwise selects 0. No radio choice stops saving.",
+      "value": "Defer editable trip metadata and costs. Preserve local history without location collection or trip uploads."
+    }
   },
   {
     "id": "existing_configuration_catalog-30",
@@ -2411,13 +2436,19 @@
     "dependencies": [
       "SOURCE"
     ],
-    "verified_behaviour": null,
-    "evidence": "experimental/beta14_audit/workflow_register.json#/existing_configuration_catalog/30",
-    "ha_equivalent": "Not implemented",
-    "implementation_gaps": "Unreconciled",
-    "acceptance": "Verify defaults, bounds, persistence and migration",
-    "status": "pending",
-    "uncertainties": "Pending direct DEX review of reachable branches and HA reconciliation"
+    "verified_behaviour": "Purpose defaults to integer zero in a new model. Restored tag index is exclusive. First checked index wins on save, no check preserves the field.",
+    "evidence": "experimental/beta14_audit/workflow_register.json#/existing_configuration_catalog/30, CONFIGURATION_REFERENCE.md Provisioning, map selection and trip metadata, configuration_operands.py, 414edc, 414e20, 1bb030, 2a5804, 41f544, 40e698, 40ec90, ALGORITHM_REFERENCE.md Trip distance and fees",
+    "ha_equivalent": "Defer editable trip metadata and costs. Preserve local history without location collection or trip uploads.",
+    "implementation_gaps": "No open static gap in this row. See hardware and release registers.",
+    "acceptance": "Confirm the documented input, stored value and consumer. Preserve existing entry options, tracker identity and history without requiring this field.",
+    "status": "verified",
+    "uncertainties": "Android local model and UI only. No vendor result or physical behavior inferred.",
+    "relevance": {
+      "reviewed": true,
+      "decision": "defer",
+      "io": "Purpose defaults to integer zero in a new model. Restored tag index is exclusive. First checked index wins on save, no check preserves the field.",
+      "value": "Defer editable trip metadata and costs. Preserve local history without location collection or trip uploads."
+    }
   },
   {
     "id": "existing_configuration_catalog-31",
@@ -2425,13 +2456,19 @@
     "dependencies": [
       "SOURCE"
     ],
-    "verified_behaviour": null,
-    "evidence": "experimental/beta14_audit/workflow_register.json#/existing_configuration_catalog/31",
-    "ha_equivalent": "Not implemented",
-    "implementation_gaps": "Unreconciled",
-    "acceptance": "Verify defaults, bounds, persistence and migration",
-    "status": "pending",
-    "uncertainties": "Pending direct DEX review of reachable branches and HA reconciliation"
+    "verified_behaviour": "Parking rate is trimmed and parsed as float or zero if blank. Nonzero edit value displays to one decimal.",
+    "evidence": "experimental/beta14_audit/workflow_register.json#/existing_configuration_catalog/31, CONFIGURATION_REFERENCE.md Provisioning, map selection and trip metadata, configuration_operands.py, 414edc, 414e20, 1bb030, 2a5804, 41f544, 40e698, 40ec90, ALGORITHM_REFERENCE.md Trip distance and fees",
+    "ha_equivalent": "Defer editable trip metadata and costs. Preserve local history without location collection or trip uploads.",
+    "implementation_gaps": "No open static gap in this row. See hardware and release registers.",
+    "acceptance": "Confirm the documented input, stored value and consumer. Preserve existing entry options, tracker identity and history without requiring this field.",
+    "status": "verified",
+    "uncertainties": "Android local model and UI only. No vendor result or physical behavior inferred.",
+    "relevance": {
+      "reviewed": true,
+      "decision": "defer",
+      "io": "Parking rate is trimmed and parsed as float or zero if blank. Nonzero edit value displays to one decimal.",
+      "value": "Defer editable trip metadata and costs. Preserve local history without location collection or trip uploads."
+    }
   },
   {
     "id": "existing_configuration_catalog-32",
@@ -2439,13 +2476,19 @@
     "dependencies": [
       "SOURCE"
     ],
-    "verified_behaviour": null,
-    "evidence": "experimental/beta14_audit/workflow_register.json#/existing_configuration_catalog/32",
-    "ha_equivalent": "Not implemented",
-    "implementation_gaps": "Unreconciled",
-    "acceptance": "Verify defaults, bounds, persistence and migration",
-    "status": "pending",
-    "uncertainties": "Pending direct DEX review of reachable branches and HA reconciliation"
+    "verified_behaviour": "Toll is trimmed and parsed as float or zero if blank. Nonzero edit value displays to one decimal.",
+    "evidence": "experimental/beta14_audit/workflow_register.json#/existing_configuration_catalog/32, CONFIGURATION_REFERENCE.md Provisioning, map selection and trip metadata, configuration_operands.py, 414edc, 414e20, 1bb030, 2a5804, 41f544, 40e698, 40ec90, ALGORITHM_REFERENCE.md Trip distance and fees",
+    "ha_equivalent": "Defer editable trip metadata and costs. Preserve local history without location collection or trip uploads.",
+    "implementation_gaps": "No open static gap in this row. See hardware and release registers.",
+    "acceptance": "Confirm the documented input, stored value and consumer. Preserve existing entry options, tracker identity and history without requiring this field.",
+    "status": "verified",
+    "uncertainties": "Android local model and UI only. No vendor result or physical behavior inferred.",
+    "relevance": {
+      "reviewed": true,
+      "decision": "defer",
+      "io": "Toll is trimmed and parsed as float or zero if blank. Nonzero edit value displays to one decimal.",
+      "value": "Defer editable trip metadata and costs. Preserve local history without location collection or trip uploads."
+    }
   },
   {
     "id": "existing_configuration_catalog-33",
@@ -2453,13 +2496,19 @@
     "dependencies": [
       "SOURCE"
     ],
-    "verified_behaviour": null,
-    "evidence": "experimental/beta14_audit/workflow_register.json#/existing_configuration_catalog/33",
-    "ha_equivalent": "Not implemented",
-    "implementation_gaps": "Unreconciled",
-    "acceptance": "Verify defaults, bounds, persistence and migration",
-    "status": "pending",
-    "uncertainties": "Pending direct DEX review of reachable branches and HA reconciliation"
+    "verified_behaviour": "Trimmed remarks replace prior text, including blank. New model starts with empty remarks.",
+    "evidence": "experimental/beta14_audit/workflow_register.json#/existing_configuration_catalog/33, CONFIGURATION_REFERENCE.md Provisioning, map selection and trip metadata, configuration_operands.py, 414edc, 414e20, 1bb030, 2a5804, 41f544, 40e698, 40ec90, ALGORITHM_REFERENCE.md Trip distance and fees",
+    "ha_equivalent": "Defer editable trip metadata and costs. Preserve local history without location collection or trip uploads.",
+    "implementation_gaps": "No open static gap in this row. See hardware and release registers.",
+    "acceptance": "Confirm the documented input, stored value and consumer. Preserve existing entry options, tracker identity and history without requiring this field.",
+    "status": "verified",
+    "uncertainties": "Android local model and UI only. No vendor result or physical behavior inferred.",
+    "relevance": {
+      "reviewed": true,
+      "decision": "defer",
+      "io": "Trimmed remarks replace prior text, including blank. New model starts with empty remarks.",
+      "value": "Defer editable trip metadata and costs. Preserve local history without location collection or trip uploads."
+    }
   },
   {
     "id": "existing_configuration_catalog-34",
@@ -2467,13 +2516,19 @@
     "dependencies": [
       "SOURCE"
     ],
-    "verified_behaviour": null,
-    "evidence": "experimental/beta14_audit/workflow_register.json#/existing_configuration_catalog/34",
-    "ha_equivalent": "Derived, not a tracker setting",
-    "implementation_gaps": "Unreconciled",
-    "acceptance": "Verify defaults, bounds, persistence and migration",
-    "status": "pending",
-    "uncertainties": "Pending direct DEX review of reachable branches and HA reconciliation"
+    "verified_behaviour": "GPS distance and fuel preferences determine initial fuel and total. Edit adds float parking rate and toll to stored fuel and formats to one decimal.",
+    "evidence": "experimental/beta14_audit/workflow_register.json#/existing_configuration_catalog/34, CONFIGURATION_REFERENCE.md Provisioning, map selection and trip metadata, configuration_operands.py, 414edc, 414e20, 1bb030, 2a5804, 41f544, 40e698, 40ec90, ALGORITHM_REFERENCE.md Trip distance and fees",
+    "ha_equivalent": "Defer editable trip metadata and costs. Preserve local history without location collection or trip uploads.",
+    "implementation_gaps": "No open static gap in this row. See hardware and release registers.",
+    "acceptance": "Confirm the documented input, stored value and consumer. Preserve existing entry options, tracker identity and history without requiring this field.",
+    "status": "verified",
+    "uncertainties": "Android local model and UI only. No vendor result or physical behavior inferred.",
+    "relevance": {
+      "reviewed": true,
+      "decision": "defer",
+      "io": "GPS distance and fuel preferences determine initial fuel and total. Edit adds float parking rate and toll to stored fuel and formats to one decimal.",
+      "value": "Defer editable trip metadata and costs. Preserve local history without location collection or trip uploads."
+    }
   },
   {
     "id": "existing_configuration_catalog-35",

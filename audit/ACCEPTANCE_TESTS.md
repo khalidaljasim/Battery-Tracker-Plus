@@ -174,3 +174,7 @@ GitHub run 50287104797 passed on caa04d7. Expanded dispatch operands passed. Iso
 ### Post-upgrade command dispatch
 
 GitHub run 50288215692 passed both jobs including the new storage rehearsal. Offline dispatch and protocol probes passed against the private DEX and current component including six-byte text padding and wait/retry bypass. No device effects tested.
+
+### Device identity and trip field persistence
+
+Private DEX configuration operand checks passed. Current component passed five SQLite cases and 16 marker fixtures. The journey summary probe requires the staged manager, which passed legacy and complete rows. The production manager lacks that staged method, so no production journey-summary pass is claimed. Stable identity and file-backed entry isolation passed in GitHub run 50288215692.
