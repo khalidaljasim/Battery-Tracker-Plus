@@ -970,13 +970,14 @@
     "dependencies": [
       "SOURCE"
     ],
-    "verified_behaviour": "Declared. No direct invoke-interface in either DEX. Declared GET.",
-    "evidence": "experimental/beta14_audit/workflow_register.json#/api/4, direct_sites.py no direct interface invocation, ApiStores annotation directory 8536920 decimal",
-    "ha_equivalent": "Vendor service not reproduced; local functional adaptation where applicable",
+    "verified_behaviour": "Declared. No direct invoke-interface in either DEX. Declared GET. The associated local UI uses the DAO, not a demonstrated vendor call. 1f7430, 1f41c4 selector 1, 1bb030 selector 5 and 1c2680.",
+    "evidence": "experimental/beta14_audit/workflow_register.json#/api/4, direct_sites.py no direct interface invocation, ApiStores annotation directory 8536920 decimal, VENDOR_WORKFLOWS.md Local device list and removal alternatives",
+    "ha_equivalent": "Local configuration entries and explicit per-entry removal. Remote relevance unresolved.",
     "implementation_gaps": "No observed direct behavior to reproduce in HA.",
     "acceptance": "Trace callers and error fallback",
     "status": "partial",
-    "uncertainties": "Check indirect dispatch and dynamic code scope before final exclusion."
+    "uncertainties": "Need a caller selecting listDevice on an ApiStores receiver plus subscriber and error path. Local list and deletion traces do not bind this method.",
+    "blocked_on_evidence": "Need a caller selecting listDevice on an ApiStores receiver plus subscriber and error path. Local list and deletion traces do not bind this method."
   },
   {
     "id": "api-5",
@@ -1030,13 +1031,14 @@
     "dependencies": [
       "SOURCE"
     ],
-    "verified_behaviour": "Declared. No direct invoke-interface in either DEX. Declared POST.",
-    "evidence": "experimental/beta14_audit/workflow_register.json#/api/7, direct_sites.py no direct interface invocation, ApiStores annotation directory 8536920 decimal",
-    "ha_equivalent": "Vendor service not reproduced; local functional adaptation where applicable",
+    "verified_behaviour": "Declared. No direct invoke-interface in either DEX. Declared POST. The associated local UI uses the DAO, not a demonstrated vendor call. 1f7430, 1f41c4 selector 1, 1bb030 selector 5 and 1c2680.",
+    "evidence": "experimental/beta14_audit/workflow_register.json#/api/7, direct_sites.py no direct interface invocation, ApiStores annotation directory 8536920 decimal, VENDOR_WORKFLOWS.md Local device list and removal alternatives",
+    "ha_equivalent": "Local configuration entries and explicit per-entry removal. Remote relevance unresolved.",
     "implementation_gaps": "No observed direct behavior to reproduce in HA.",
     "acceptance": "Trace callers and error fallback",
     "status": "partial",
-    "uncertainties": "Check indirect dispatch and dynamic code scope before final exclusion."
+    "uncertainties": "Need a caller selecting remove on an ApiStores receiver plus subscriber and error path. Local list and deletion traces do not bind this method.",
+    "blocked_on_evidence": "Need a caller selecting remove on an ApiStores receiver plus subscriber and error path. Local list and deletion traces do not bind this method."
   },
   {
     "id": "api-8",
@@ -1268,13 +1270,19 @@
     "dependencies": [
       "SOURCE"
     ],
-    "verified_behaviour": "Direct uploadCrank invocation at 40a360 Crank voltage, duration, timestamp and status. Successful service callback persists and advances the queue. Declared POST.",
-    "evidence": "experimental/beta14_audit/workflow_register.json#/api/24 and classes.dex 40a360, VENDOR_WORKFLOWS.md 1c3308 40a360 1c4080 1c3978, direct_sites.py 1c4080+0167 40a360+00c5, ApiStores annotation directory 8536920 decimal",
-    "ha_equivalent": "Vendor service inapplicable to local HA",
-    "implementation_gaps": "Preserve local archive and separate sync status.",
+    "verified_behaviour": "Crank is saved before post. Immediate IO retries once, connectivity recovery retries three times. Only successful delivery marks uploaded and advances queued work. Crank retry is gated by charge-list size at 18e5fc:01c2.",
+    "evidence": "experimental/beta14_audit/workflow_register.json#/api/24 and classes.dex 40a360, VENDOR_WORKFLOWS.md 1c3308 40a360 1c4080 1c3978, direct_sites.py 1c4080+0167 40a360+00c5, ApiStores annotation directory 8536920 decimal, VENDOR_WORKFLOWS.md Crank and charge synchronization, 19bd6c, 18e5fc, 409154, 1c3e18, 1c30dc, 1c3940",
+    "ha_equivalent": "Retain independent local events via result_archive and test_history. Defer network upload.",
+    "implementation_gaps": "No open static gap in this row. See hardware and release registers.",
     "acceptance": "Trace callers and error fallback",
-    "status": "partial",
-    "uncertainties": "Trace retry scheduling and remaining direct callers."
+    "status": "verified",
+    "uncertainties": "Server response and eventual delivery cannot be verified offline.",
+    "relevance": {
+      "reviewed": true,
+      "decision": "adapt",
+      "io": "Crank is saved before post. Immediate IO retries once, connectivity recovery retries three times. Only successful delivery marks uploaded and advances queued work. Crank retry is gated by charge-list size at 18e5fc:01c2.",
+      "value": "Local event retention and retrieval are valuable. Remote account replication has no role in the observed local save path."
+    }
   },
   {
     "id": "api-25",
@@ -1282,13 +1290,19 @@
     "dependencies": [
       "SOURCE"
     ],
-    "verified_behaviour": "Direct uploadCharge invocation at 40a1b8 Charge load, no-load, ripple, timestamp and status. Successful service callback persists and advances the queue. Declared POST.",
-    "evidence": "experimental/beta14_audit/workflow_register.json#/api/25 and classes.dex 40a1b8, VENDOR_WORKFLOWS.md 1c3308 40a1b8 1c3e68 1c3978, direct_sites.py 1c3e68+00f6 40a1b8+009f, ApiStores annotation directory 8536920 decimal",
-    "ha_equivalent": "Vendor service inapplicable to local HA",
-    "implementation_gaps": "Preserve local archive and separate sync status.",
+    "verified_behaviour": "Charge is saved before post. Immediate IO retries once, connectivity recovery retries three times. Only successful delivery marks uploaded and advances queued work. Crank retry is gated by charge-list size at 18e5fc:01c2.",
+    "evidence": "experimental/beta14_audit/workflow_register.json#/api/25 and classes.dex 40a1b8, VENDOR_WORKFLOWS.md 1c3308 40a1b8 1c3e68 1c3978, direct_sites.py 1c3e68+00f6 40a1b8+009f, ApiStores annotation directory 8536920 decimal, VENDOR_WORKFLOWS.md Crank and charge synchronization, 19bd6c, 18e5fc, 409154, 1c3e18, 1c30dc, 1c3940",
+    "ha_equivalent": "Retain independent local events via result_archive and test_history. Defer network upload.",
+    "implementation_gaps": "No open static gap in this row. See hardware and release registers.",
     "acceptance": "Trace callers and error fallback",
-    "status": "partial",
-    "uncertainties": "Trace retry scheduling and remaining direct callers."
+    "status": "verified",
+    "uncertainties": "Server response and eventual delivery cannot be verified offline.",
+    "relevance": {
+      "reviewed": true,
+      "decision": "adapt",
+      "io": "Charge is saved before post. Immediate IO retries once, connectivity recovery retries three times. Only successful delivery marks uploaded and advances queued work. Crank retry is gated by charge-list size at 18e5fc:01c2.",
+      "value": "Local event retention and retrieval are valuable. Remote account replication has no role in the observed local save path."
+    }
   },
   {
     "id": "api-26",
@@ -2546,17 +2560,23 @@
     "dependencies": [
       "SOURCE"
     ],
-    "verified_behaviour": "296c1c and 2978a4 render status and gauges, 293394 advances on timer independent of receipt.",
-    "evidence": "experimental/beta14_audit/APK_FUNCTIONAL_GAP_CLOSURE.md, PROTOCOL_SPECIFICATION.md, ha_component_probe.py, gauge_probe.py",
-    "ha_equivalent": "actions.py, advanced_sensor.py and advanced_toolkit.manager with entry-specific read and review actions",
-    "implementation_gaps": "No guided active test. Retain positive hardware validation and response timing as unresolved.",
+    "verified_behaviour": "Guided timers advance on zero without observing device acknowledgement. Only stage 3 parses a result. Status, duration, ripple, chart treatment and gauges traced from fields to presentation.",
+    "evidence": "experimental/beta14_audit/APK_FUNCTIONAL_GAP_CLOSURE.md, PROTOCOL_SPECIFICATION.md, ha_component_probe.py, gauge_probe.py, ALGORITHM_REFERENCE.md Charge guidance and event units, result_clock_probe.py, chart_probe.py",
+    "ha_equivalent": "HA event sensors, archived comparisons and offline final charge import. No active initiation.",
+    "implementation_gaps": "Active guided acquisition remains blocked. Offline review supports independently sourced final frames and historical profile context.",
     "acceptance": "Status labels, first-zero curve treatment, raw preservation, exact gauge operation order, guided three-stage workflow / 01/02; positive hardware validation separate",
-    "status": "partial",
-    "uncertainties": "No guided active test. Retain positive hardware validation and response timing as unresolved.",
+    "status": "verified",
+    "uncertainties": "Hardware timing, positive response and metrology unverified. Active transmission remains prohibited.",
     "local_groups": [
       "charging",
       "controls"
-    ]
+    ],
+    "relevance": {
+      "reviewed": true,
+      "decision": "adapt",
+      "io": "Attached screen sends selected stage, countdown advances UI, D1550403 supplies event measurements.",
+      "value": "Adapt measurements and event history as native sensors and review action. Never equate countdown expiry to a successful measurement."
+    }
   },
   {
     "id": "G14-04",

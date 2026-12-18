@@ -386,6 +386,53 @@ class Component(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(len(self.client.sent), 1)
         self.assertFalse(self.a.runtime_data.coordinator.poll_stats.last_success)
 
+    async def test_charge_assessment_context_and_isolation(self):
+        import voluptuous as vol
+        from homeassistant.exceptions import HomeAssistantError
+
+        c = self.a.runtime_data.coordinator
+        m = c.advanced_manager
+        when = "2025-02-03T15:30:00+00:00"
+        raw = protocol.encrypt_command(bytes.fromhex("d1550403030528053c00c9"))
+        options = {"encrypted_frame": raw.hex(), "received_at": when}
+        result = await self.action("import_charge", **options)
+        key = result["id"]
+        before = deepcopy(m.test_archive)
+        base = await self.action("test_history", record_id=key)
+        self.assertIsNone(base["record"]["assessment"])
+        with self.assertRaises(HomeAssistantError):
+            await self.action("test_history", kind="cranking", record_id=key)
+        profile = {
+            "nominal_voltage": "12",
+            "battery_type": "1",
+            "profile_source": "Historic test sheet",
+        }
+        with self.assertRaises(HomeAssistantError):
+            await self.action("test_history", **profile)
+        with self.assertRaises(HomeAssistantError):
+            await self.action("test_history", record_id=key, nominal_voltage=12)
+        for invalid in (6, 12.5, True):
+            with self.assertRaises(vol.Invalid):
+                await self.action(
+                    "test_history",
+                    record_id=key,
+                    **{**profile, "nominal_voltage": invalid},
+                )
+        out = await self.action("test_history", record_id=key, **profile)
+        row = out["record"]
+        self.assertIsNone(row["profile_context"])
+        self.assertEqual(row["review_context"]["source"], profile["profile_source"])
+        self.assertFalse(row["assessment"]["battery_health_certified"])
+        self.assertEqual(row["status_label_candidate"], "voltage_low")
+        self.assertEqual(row["assessment"]["charging"]["ripple_mv"], 201)
+        self.assertEqual(row["assessment"]["charge_thresholds_v"], [13.5, 14.7, 16])
+        self.assertEqual(m.test_archive, before)
+        self.assertEqual((await self.action("test_history", record_id=key)), base)
+        other = (await self.setup_entry("b")).runtime_data.coordinator.advanced_manager
+        with self.assertRaises(ValueError):
+            await other.read_test_archive(record_id=key)
+        self.assertFalse(self.client.sent)
+
     async def test_archives(self):
         from homeassistant.exceptions import HomeAssistantError
 
@@ -405,6 +452,13 @@ class Component(unittest.IsolatedAsyncioTestCase):
             self.assertEqual(result["archive"], outcome)
         self.client.frames = [protocol.encrypt_command(bytes.fromhex("d15503ff"))]
         await self.action("read_tracker", kind="cranking")
+        self.assertEqual(sensors["cranking_duration_raw"].native_value, 300)
+        self.assertEqual(
+            sensors["cranking_duration_raw"].native_unit_of_measurement, "ms"
+        )
+        self.assertEqual(
+            sensors["charging_ripple_raw"].native_unit_of_measurement, "mV"
+        )
         self.assertEqual(sensors["cranking_voltage"].native_value, 9)
         self.assertEqual(sensors["cranking_status"].native_value, "voltage_low")
         await m.save_named_profile(

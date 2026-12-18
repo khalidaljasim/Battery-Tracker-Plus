@@ -75,3 +75,7 @@ Journey summary now tolerates partial legacy anchors while preserving duration t
 - HIST-02 resolved offline. A same-time, same-raw duplicate consumed an explicitly attributed capture while leaving its old scheduled estimate unusable. Preserve old provenance and metadata when accepting the independently matched time. Keep preview and failed saves isolated.
 - HIST-03 resolved offline. A D15506 response followed by a syntactically valid delimiter passed ordinary measurement checks. Quarantine ambiguous D155-prefixed bodies and nonzero offsets. Retain raw evidence.
 - The local control surface is restricted to reviewed operations. Independent clock and range evidence, positive device samples and guided charge parity remain open. No approved active charge procedure or tracker writes.
+
+### Event detail and charge review
+
+EVENT-01 resolved offline. Selecting an archive ID bypassed the requested event type. Require both selectors to agree and retain per-entry lookup. The display units are now backed by the Android field-to-view trace. A historic profile supplied for a comparison does not replace archived context. Active charge acquisition and independent device validation remain outside this verification.

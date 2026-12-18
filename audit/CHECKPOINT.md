@@ -1,20 +1,20 @@
 # Battery Tracker Plus checkpoint
 
-## History attribution, native controls and Actions recovery
+## Event controls, display units and upload recovery
 
-**Next local task** — Trace guided charging control decisions in G14-03, verify event output units and archive isolation. Review api-4 with the saved device traces.
+**Next local task** — Verify firmware archive restoration on upgrade and consolidate release verification. Continue the independent semantic queue at api-8.
 
-D15505 transfer progress, D15506 receive handling and G14-14 are reconciled at static scope. Hardware timing remains unverified. HIST-02 and HIST-03 corrected in the component. The HA platform probe validates both trackers’ IDs and availability, all seven registered actions and their selectors. The guided charge workflow remains partial.
+G14-03 Android workflow traced. Native duration and ripple sensors retain identifiers. Explicit historical context enables a read-only comparison when no snapshot exists. EVENT-01 fixed. api-24 and api-25 have separate local saves and retry semantics. HA keeps event types independent. api-4 and api-7 lack proven remote subscribers. All 13 groups have local reconciliation decisions. Charging and controls remain partial for acquisition.
 
-GitHub Actions run 50284012506 passed on eca1672 after adding the missing cryptography dependency. Clean Python 3.13 repository 17/17 and live 12/12. HA 2025.1.4 component 25/25 using simulated transports and stores. Lifecycle, history, daily, protocol and targeted stop-field probes passed. No device activity.
+HA 26/26 with no live HA instance. Event type mismatch and missing duration unit reproduced before correction. All registered action selectors, both entry isolates, chart, event clock, protocol, 39,612 voltage and 65,536 ripple comparisons passed. GitHub run 50284692950 passed on aebe537.
 
 Run `python -B audit/local_status.py` for counts and `python -B audit/next_task.py` for the separate Android queue. Local reconciliation and component acceptance count the fixed groups in COVERAGE.json independently. Hardware, live HA and RC validation remain open. No physical writes or deployment. Use PYTHONPATH=/tmp/agdeps if needed.
 
 ## Separate full APK queue
 
-`python audit/next_task.py` still selects **api-4 — listDevice** for the full audit. Trace unresolved paths progressively in parallel with local work. No final exclusion without evidence. No live calls or APK rescan.
+`python audit/next_task.py` still selects **api-8 — addShow** for the full audit. Trace unresolved paths progressively in parallel with local work. No final exclusion without evidence. No live calls or APK rescan.
 
-**api-2 and api-3 remain partial.** Each targeted lookup in the saved evidence returned unrelated or insufficient matches. See VENDOR_WORKFLOWS.md for the exact offsets. Resume api-2 with a mail-code event handler and response subscriber, api-3 with a provider result handler and sign-in consumer. No new link to api-1. Three blocked rows remain in the outstanding vendor tasks and still count against FINAL.
+**api-2 and api-3 remain partial.** Each targeted lookup in the saved evidence returned unrelated or insufficient matches. See VENDOR_WORKFLOWS.md for the exact offsets. Resume api-2 with a mail-code event handler and response subscriber, api-3 with a provider result handler and sign-in consumer. No new link to api-1. api-4 and api-7 also need concrete caller evidence. All five still count against FINAL.
 
 **api-1 — emailLogin remains partial.** The saved presenter and observer traces and one targeted alternative through Retrofit dispatch did not identify a caller. See VENDOR_WORKFLOWS.md. Resume only with evidence binding the selected Method and receiver to an application caller and result/error subscriber. Clear its `blocked_on_evidence` field when that link becomes available. It still counts against FINAL. No other endpoint was identified by this trace.
 

@@ -1,7 +1,7 @@
 """Entry-local diagnostic projections of stored observations."""
 
-from homeassistant.components.sensor import SensorEntity, SensorDeviceClass
-from homeassistant.const import UnitOfElectricPotential
+from homeassistant.components.sensor import SensorDeviceClass, SensorEntity
+from homeassistant.const import UnitOfElectricPotential, UnitOfTime
 from homeassistant.helpers.entity import DeviceInfo, EntityCategory
 
 from .advanced_toolkit.metrics import metric
@@ -34,7 +34,16 @@ class ArchiveSensor(SensorEntity):
         self._attr_device_info = DeviceInfo(
             identifiers={(DOMAIN, coordinator.device_address)}
         )
-        if key.endswith("_voltage"):
+        # Retain prior unique IDs. The APK renders these words without scaling.
+        if key == "cranking_duration_raw":
+            self._attr_name = "Cranking duration"
+            self._attr_device_class = SensorDeviceClass.DURATION
+            self._attr_native_unit_of_measurement = UnitOfTime.MILLISECONDS
+        elif key == "charging_ripple_raw":
+            self._attr_name = "Charging ripple"
+            self._attr_device_class = SensorDeviceClass.VOLTAGE
+            self._attr_native_unit_of_measurement = UnitOfElectricPotential.MILLIVOLT
+        elif key.endswith("_voltage"):
             self._attr_device_class = SensorDeviceClass.VOLTAGE
             self._attr_native_unit_of_measurement = UnitOfElectricPotential.VOLT
 

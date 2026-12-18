@@ -156,3 +156,7 @@ Verified add/edit body transformation, local fallbacks and case-insensitive even
 ### History attribution, native controls and Actions recovery
 
 D15505 transfer progress, D15506 receive handling and G14-14 are reconciled at static scope. Hardware timing remains unverified. HIST-02 and HIST-03 corrected in the component. The HA platform probe validates both trackers’ IDs and availability, all seven registered actions and their selectors. The guided charge workflow remains partial.
+
+### Event controls, display units and upload recovery
+
+G14-03 Android workflow traced. Native duration and ripple sensors retain identifiers. Explicit historical context enables a read-only comparison when no snapshot exists. EVENT-01 fixed. api-24 and api-25 have separate local saves and retry semantics. HA keeps event types independent. api-4 and api-7 lack proven remote subscribers. All 13 groups have local reconciliation decisions. Charging and controls remain partial for acquisition.

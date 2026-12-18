@@ -4,7 +4,6 @@ from datetime import datetime
 from zoneinfo import ZoneInfoNotFoundError
 
 import voluptuous as vol
-
 from homeassistant.config_entries import ConfigEntryState
 from homeassistant.core import SupportsResponse
 from homeassistant.exceptions import HomeAssistantError
@@ -92,7 +91,30 @@ async def _calendar(manager, options, zone):
 
 
 async def _events(manager, options, zone):
+    from .advanced_toolkit.history_view import historical_context
+    from .advanced_toolkit.presentation import assessment
+
+    context = historical_context(
+        options.pop("nominal_voltage", None),
+        options.pop("battery_type", None),
+        options.pop("profile_source", None),
+    )
+    if context and not options.get("record_id"):
+        raise ValueError("Select one event for profile review")
     result = await manager.read_test_archive(**options)
+    if context:
+        row = result["record"]
+        if row.get("profile_context") is not None:
+            raise ValueError("This event already has a profile snapshot")
+        # This comparison belongs to the response only. Preserve the original
+        # event and never attribute the current tracker profile retroactively.
+        row["review_context"] = context
+        field = "crank" if row["kind"] == "cranking" else "charging"
+        row["assessment"] = assessment(
+            context["nominal_voltage"],
+            context["battery_type"],
+            **{field: row["decoded"]},
+        )
     if "record" in result:
         result["record"].pop("capture", None)
     return result
@@ -110,6 +132,19 @@ async def _charge(manager, options, zone):
     return await manager.import_charge(
         options["encrypted_frame"], options["received_at"]
     )
+
+
+def _choice(*values):
+    """Allow HA selector strings and exact integer values without truncation."""
+
+    def validate(value):
+        if type(value) is str and value in {str(v) for v in values}:
+            return int(value)
+        if type(value) is int and value in values:
+            return value
+        raise vol.Invalid("Choose a listed value")
+
+    return validate
 
 
 ACTIONS = {
@@ -130,10 +165,8 @@ ACTIONS = {
             vol.Required("action"): vol.In(("preview", "import", "discard")),
             vol.Optional("anchor"): str,
             vol.Optional("reference_source"): str,
-            vol.Optional("nominal_voltage"): vol.All(
-                vol.Coerce(int), vol.In((6, 12, 24))
-            ),
-            vol.Optional("battery_type"): vol.All(vol.Coerce(int), vol.In((1, 2))),
+            vol.Optional("nominal_voltage"): _choice(6, 12, 24),
+            vol.Optional("battery_type"): _choice(1, 2),
             vol.Optional("profile_source"): str,
         },
     ),
@@ -151,6 +184,9 @@ ACTIONS = {
         {
             vol.Optional("kind"): vol.In(("cranking", "charging_stage_3")),
             vol.Optional("record_id"): str,
+            vol.Optional("nominal_voltage"): _choice(12, 24),
+            vol.Optional("battery_type"): _choice(1, 2),
+            vol.Optional("profile_source"): str,
             vol.Optional("offset"): vol.All(vol.Coerce(int), vol.Range(min=0, max=256)),
             vol.Optional("revision"): str,
         },

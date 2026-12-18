@@ -92,6 +92,8 @@
     "api-0",
     "api-5",
     "api-6",
+    "api-24",
+    "api-25",
     "api-32",
     "api-35",
     "protocol-0",
@@ -133,6 +135,7 @@
     "existing_configuration_catalog-28",
     "G14-01",
     "G14-02",
+    "G14-03",
     "G14-05",
     "G14-06",
     "G14-11",
@@ -162,8 +165,6 @@
     "api-21",
     "api-22",
     "api-23",
-    "api-24",
-    "api-25",
     "api-26",
     "api-27",
     "api-28",
@@ -179,13 +180,12 @@
     "existing_configuration_catalog-11",
     "existing_configuration_catalog-26",
     "existing_configuration_catalog-39",
-    "existing_configuration_catalog-40",
-    "G14-03"
+    "existing_configuration_catalog-40"
   ],
   "local_release": {
     "ready": false,
     "scope": "APK_HA_MATRIX.md#approved-comprehensive-local-release",
-    "next_task": "Trace guided charging control decisions in G14-03, verify event output units and archive isolation. Review api-4 with the saved device traces.",
+    "next_task": "Verify firmware archive restoration on upgrade and consolidate release verification. Continue the independent semantic queue at api-8.",
     "protocol-0": "Read action, per-entry retention and diagnostic sensor linked.",
     "existing_configuration_catalog-40": "U06 excluded from local release. Full APK review partial.",
     "protocol-8": "LIVE-01/02 passed offline. Physical timing and motion units pending.",
@@ -285,7 +285,8 @@
       "alarms",
       "diagnostics",
       "recovery",
-      "history"
+      "history",
+      "controls"
     ],
     "implemented": [
       "live",
@@ -302,7 +303,7 @@
     ],
     "open_defects": [],
     "hardware": "0/10 candidate checks, two trackers",
-    "acceptance": "GitHub Actions run 50284012506 passed on eca1672 after adding the missing cryptography dependency. Clean Python 3.13 repository 17/17 and live 12/12. HA 2025.1.4 component 25/25 using simulated transports and stores. Lifecycle, history, daily, protocol and targeted stop-field probes passed. No device activity.",
+    "acceptance": "HA 26/26 with no live HA instance. Event type mismatch and missing duration unit reproduced before correction. All registered action selectors, both entry isolates, chart, event clock, protocol, 39,612 voltage and 65,536 ripple comparisons passed. GitHub run 50284692950 passed on aebe537.",
     "automated_suites": {
       "repository": [
         17,
@@ -313,8 +314,8 @@
         12
       ],
       "component": [
-        25,
-        25
+        26,
+        26
       ],
       "staged_08": [
         84,
@@ -328,6 +329,11 @@
         83,
         83
       ]
-    }
+    },
+    "release_blockers": [
+      "Active guided charging acquisition is disabled. Only previously recorded final frames can be imported.",
+      "Hardware validation for both trackers including timestamp anchors, profiles, firmware and event results.",
+      "Independent candidate verification, supported upgrade rehearsal and release packaging."
+    ]
   }
 }

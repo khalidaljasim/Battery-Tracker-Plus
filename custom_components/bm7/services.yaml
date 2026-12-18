@@ -154,7 +154,9 @@ history_schedule:
 test_history:
   name: Browse battery test events
   description: Review stored results by receipt time. Use a record ID for detail,
-    or offset with revision to continue a page.
+    or offset with revision to continue a page. For an event without a profile,
+    supply all three historical profile fields for a one-time comparison.
+    This leaves the archive unchanged.
   fields:
     entry_id:
       name: Battery tracker
@@ -172,6 +174,26 @@ test_history:
           - charging_stage_3
     record_id:
       name: Record ID
+      required: false
+      selector: *id001
+    nominal_voltage:
+      name: Historical nominal voltage
+      required: false
+      selector:
+        select:
+          options:
+          - '12'
+          - '24'
+    battery_type:
+      name: Historical chemistry (1 lead-acid, 2 LiFePO4)
+      required: false
+      selector:
+        select:
+          options:
+          - '1'
+          - '2'
+    profile_source:
+      name: Historical profile source
       required: false
       selector: *id001
     offset:

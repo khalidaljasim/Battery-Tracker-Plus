@@ -1,9 +1,9 @@
 """Bounded local candidate test history, not verified physical test results."""
 
-from copy import deepcopy
-from datetime import datetime, timezone
 import hashlib
 import json
+from copy import deepcopy
+from datetime import UTC, datetime
 
 MAX_RECORDS = 256
 MAX_BYTES = 16 * 1024 * 1024
@@ -28,11 +28,11 @@ def digest(value):
 
 def stamp(value):
     if not isinstance(value, str):
-        raise ValueError("Timestamp must be an ISO datetime")
+        raise ValueError("Timestamp must be an ISO datetime")  # noqa: TRY004 - public validation contract
     dt = datetime.fromisoformat(value)
     if dt.utcoffset() is None:
         raise ValueError("Timestamp requires timezone")
-    return dt.astimezone(timezone.utc)
+    return dt.astimezone(UTC)
 
 
 def context_snapshot(profile):
@@ -165,7 +165,7 @@ def restore(raw):
         if not isinstance(row.get("decoded"), dict) or not isinstance(
             row.get("capture"), dict
         ):
-            raise ValueError("Missing test evidence")
+            raise ValueError("Missing test evidence")  # noqa: TRY004 - archive format error
         rebuilt = candidate(
             {"capture": row["capture"], "received_at": row["received_at"]}, legacy=True
         )
@@ -243,8 +243,8 @@ def page(
 
     if record_id is not None:
         row = rows.get(record_id)
-        if row is None:
-            raise ValueError("Unknown archived test")
+        if row is None or (kind is not None and row["kind"] != kind):
+            raise ValueError("Unknown archived test for this event type")
         result = {**deepcopy(row), **summary(row), "assessment": None}
         ctx = row.get("profile_context")
         p = (ctx or {}).get("settings") or {}
