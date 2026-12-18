@@ -51,7 +51,12 @@
     "implementation_gaps": "Lifecycle and cancellation tests needed",
     "acceptance": "Map start, bind, reconnect, timeout and teardown",
     "status": "verified",
-    "uncertainties": "Physical timings pending. Secondary consumers tracked separately."
+    "uncertainties": "Physical timings pending. Secondary consumers tracked separately.",
+    "local_groups": [
+      "live",
+      "recovery",
+      "diagnostics"
+    ]
   },
   {
     "id": "TX",
@@ -65,7 +70,11 @@
     "implementation_gaps": "Correlate expected replies and isolate sessions",
     "acceptance": "Map writes, acknowledgments, retries and terminal states",
     "status": "verified",
-    "uncertainties": "Ordinary command transitions verified. Upgrade-specific branches remain in activities-6 and activities-7."
+    "uncertainties": "Ordinary command transitions verified. Upgrade-specific branches remain in activities-6 and activities-7.",
+    "local_groups": [
+      "live",
+      "recovery"
+    ]
   },
   {
     "id": "HIST",
@@ -79,7 +88,10 @@
     "implementation_gaps": "Fix stage merge and view after gate",
     "acceptance": "Establish boundary and index with raw opcode and reproduce mismatches. Fix and pass cases in development phase.",
     "status": "verified",
-    "uncertainties": "Event extensions, gap and sentinel cases separate"
+    "uncertainties": "Event extensions, gap and sentinel cases separate",
+    "local_groups": [
+      "history"
+    ]
   },
   {
     "id": "activities-0",
@@ -978,7 +990,10 @@
     "implementation_gaps": "Preserve local state independently of account services.",
     "acceptance": "Trace callers and error fallback",
     "status": "partial",
-    "uncertainties": "Verify field serialization and cross-screen reconciliation."
+    "uncertainties": "Verify field serialization and cross-screen reconciliation.",
+    "local_groups": [
+      "lifecycle"
+    ]
   },
   {
     "id": "api-6",
@@ -992,7 +1007,10 @@
     "implementation_gaps": "Preserve local state independently of account services.",
     "acceptance": "Trace callers and error fallback",
     "status": "partial",
-    "uncertainties": "Verify field serialization and cross-screen reconciliation."
+    "uncertainties": "Verify field serialization and cross-screen reconciliation.",
+    "local_groups": [
+      "lifecycle"
+    ]
   },
   {
     "id": "api-7",
@@ -1426,7 +1444,10 @@
     "implementation_gaps": "VERSION-01: the staged manager promotes a joined response after a decode error, losing the previous candidate on reload. Keep version traffic out of routine polls.",
     "acceptance": "Verify direction, payload, sequencing and rejection",
     "status": "verified",
-    "uncertainties": "Static request and response behavior verified. Physical framing across firmware variants and access in previously unprovisioned states remain untested. Version is not authorization."
+    "uncertainties": "Static request and response behavior verified. Physical framing across firmware variants and access in previously unprovisioned states remain untested. Version is not authorization.",
+    "local_groups": [
+      "firmware"
+    ]
   },
   {
     "id": "protocol-1",
@@ -1440,7 +1461,10 @@
     "implementation_gaps": "Vendor authenticity/authorization-write response; no automatic writes",
     "acceptance": "Verify direction, payload, sequencing and rejection",
     "status": "partial",
-    "uncertainties": "Check all callers, state dependencies, malformed data and applicable HA tests"
+    "uncertainties": "Check all callers, state dependencies, malformed data and applicable HA tests",
+    "local_groups": [
+      "recovery"
+    ]
   },
   {
     "id": "protocol-2",
@@ -1454,7 +1478,10 @@
     "implementation_gaps": "Stored cranking; FF no-data candidate; positive data pending",
     "acceptance": "Verify direction, payload, sequencing and rejection",
     "status": "partial",
-    "uncertainties": "Check all callers, state dependencies, malformed data and applicable HA tests"
+    "uncertainties": "Check all callers, state dependencies, malformed data and applicable HA tests",
+    "local_groups": [
+      "cranking"
+    ]
   },
   {
     "id": "protocol-3",
@@ -1468,7 +1495,10 @@
     "implementation_gaps": "Charging stage 1 response; explicit supervised action",
     "acceptance": "Verify direction, payload, sequencing and rejection",
     "status": "partial",
-    "uncertainties": "Check all callers, state dependencies, malformed data and applicable HA tests"
+    "uncertainties": "Check all callers, state dependencies, malformed data and applicable HA tests",
+    "local_groups": [
+      "charging"
+    ]
   },
   {
     "id": "protocol-4",
@@ -1482,7 +1512,10 @@
     "implementation_gaps": "Charging stage 2 response; explicit supervised action",
     "acceptance": "Verify direction, payload, sequencing and rejection",
     "status": "partial",
-    "uncertainties": "Check all callers, state dependencies, malformed data and applicable HA tests"
+    "uncertainties": "Check all callers, state dependencies, malformed data and applicable HA tests",
+    "local_groups": [
+      "charging"
+    ]
   },
   {
     "id": "protocol-5",
@@ -1496,7 +1529,10 @@
     "implementation_gaps": "Charging stage 3/result; positive evidence pending",
     "acceptance": "Verify direction, payload, sequencing and rejection",
     "status": "partial",
-    "uncertainties": "Check all callers, state dependencies, malformed data and applicable HA tests"
+    "uncertainties": "Check all callers, state dependencies, malformed data and applicable HA tests",
+    "local_groups": [
+      "charging"
+    ]
   },
   {
     "id": "protocol-6",
@@ -1510,7 +1546,10 @@
     "implementation_gaps": "History data/range; header used for progress; complete offset body missing",
     "acceptance": "Verify direction, payload, sequencing and rejection",
     "status": "partial",
-    "uncertainties": "Check all callers, state dependencies, malformed data and applicable HA tests"
+    "uncertainties": "Check all callers, state dependencies, malformed data and applicable HA tests",
+    "local_groups": [
+      "history"
+    ]
   },
   {
     "id": "protocol-7",
@@ -1524,7 +1563,10 @@
     "implementation_gaps": "Stop-reading-history response; not an authorized new transmission",
     "acceptance": "Verify direction, payload, sequencing and rejection",
     "status": "partial",
-    "uncertainties": "Check all callers, state dependencies, malformed data and applicable HA tests"
+    "uncertainties": "Check all callers, state dependencies, malformed data and applicable HA tests",
+    "local_groups": [
+      "history"
+    ]
   },
   {
     "id": "protocol-8",
@@ -1538,7 +1580,11 @@
     "implementation_gaps": "LIVE-01 stale subscription and fallback callbacks can count as fresh. LIVE-02 motion labels reversed when A < B.",
     "acceptance": "Verify direction, payload, sequencing and rejection",
     "status": "verified",
-    "uncertainties": "Static behavior verified. Actual device timing, echo behavior, suffix meaning and physical motion units require evidence."
+    "uncertainties": "Static behavior verified. Actual device timing, echo behavior, suffix meaning and physical motion units require evidence.",
+    "local_groups": [
+      "live",
+      "motion"
+    ]
   },
   {
     "id": "protocol-9",
@@ -1552,7 +1598,10 @@
     "implementation_gaps": "Both marker forms rejected in isolation. LIVE-01 can still let a stale reading satisfy a reset-only attempt.",
     "acceptance": "Verify direction, payload, sequencing and rejection",
     "status": "verified",
-    "uncertainties": "Actual marker timing and suffix variants by firmware unverified. No evidence of a physical reset command."
+    "uncertainties": "Actual marker timing and suffix variants by firmware unverified. No evidence of a physical reset command.",
+    "local_groups": [
+      "live"
+    ]
   },
   {
     "id": "protocol-10",
@@ -1566,7 +1615,10 @@
     "implementation_gaps": "Battery type/configuration write response; not full curve readback",
     "acceptance": "Verify direction, payload, sequencing and rejection",
     "status": "partial",
-    "uncertainties": "Check all callers, state dependencies, malformed data and applicable HA tests"
+    "uncertainties": "Check all callers, state dependencies, malformed data and applicable HA tests",
+    "local_groups": [
+      "profiles"
+    ]
   },
   {
     "id": "protocol-11",
@@ -1580,7 +1632,10 @@
     "implementation_gaps": "Clock-related follow-up in version branch, uses currentTimeMillis; no automatic clock changes",
     "acceptance": "Verify direction, payload, sequencing and rejection",
     "status": "partial",
-    "uncertainties": "Check all callers, state dependencies, malformed data and applicable HA tests"
+    "uncertainties": "Check all callers, state dependencies, malformed data and applicable HA tests",
+    "local_groups": [
+      "history"
+    ]
   },
   {
     "id": "protocol-12",
@@ -1608,7 +1663,10 @@
     "implementation_gaps": "Review manual HA adaptation",
     "acceptance": "Verify defaults, bounds, persistence and migration",
     "status": "partial",
-    "uncertainties": "Review manual HA adaptation"
+    "uncertainties": "Review manual HA adaptation",
+    "local_groups": [
+      "lifecycle"
+    ]
   },
   {
     "id": "existing_configuration_catalog-1",
@@ -1622,7 +1680,11 @@
     "implementation_gaps": "Check persistence through save callback and user reset",
     "acceptance": "Verify defaults, bounds, persistence and migration",
     "status": "partial",
-    "uncertainties": "Trace post-save reconciliation and existing entry migration"
+    "uncertainties": "Trace post-save reconciliation and existing entry migration",
+    "local_groups": [
+      "lifecycle",
+      "controls"
+    ]
   },
   {
     "id": "existing_configuration_catalog-2",
@@ -1636,7 +1698,11 @@
     "implementation_gaps": "Check restoration on missing or unsupported combinations",
     "acceptance": "Verify defaults, bounds, persistence and migration",
     "status": "partial",
-    "uncertainties": "Check restoration on missing or unsupported combinations"
+    "uncertainties": "Check restoration on missing or unsupported combinations",
+    "local_groups": [
+      "profiles",
+      "controls"
+    ]
   },
   {
     "id": "existing_configuration_catalog-3",
@@ -1650,7 +1716,10 @@
     "implementation_gaps": "Check restoration on missing or unsupported combinations",
     "acceptance": "Verify defaults, bounds, persistence and migration",
     "status": "partial",
-    "uncertainties": "Check restoration on missing or unsupported combinations"
+    "uncertainties": "Check restoration on missing or unsupported combinations",
+    "local_groups": [
+      "profiles"
+    ]
   },
   {
     "id": "existing_configuration_catalog-4",
@@ -1664,7 +1733,10 @@
     "implementation_gaps": "Firmware eligibility and saved curve migration remain separate from selector parity",
     "acceptance": "Verify defaults, bounds, persistence and migration",
     "status": "verified",
-    "uncertainties": "No unresolved static behavior within selector scope"
+    "uncertainties": "No unresolved static behavior within selector scope",
+    "local_groups": [
+      "profiles"
+    ]
   },
   {
     "id": "existing_configuration_catalog-5",
@@ -1678,7 +1750,10 @@
     "implementation_gaps": "Firmware eligibility and saved curve migration remain separate from selector parity",
     "acceptance": "Verify defaults, bounds, persistence and migration",
     "status": "verified",
-    "uncertainties": "No unresolved static behavior within selector scope"
+    "uncertainties": "No unresolved static behavior within selector scope",
+    "local_groups": [
+      "profiles"
+    ]
   },
   {
     "id": "existing_configuration_catalog-6",
@@ -1692,7 +1767,10 @@
     "implementation_gaps": "Firmware eligibility and saved curve migration remain separate from selector parity",
     "acceptance": "Verify defaults, bounds, persistence and migration",
     "status": "verified",
-    "uncertainties": "No unresolved static behavior within selector scope"
+    "uncertainties": "No unresolved static behavior within selector scope",
+    "local_groups": [
+      "profiles"
+    ]
   },
   {
     "id": "existing_configuration_catalog-7",
@@ -1706,7 +1784,10 @@
     "implementation_gaps": "Firmware eligibility and saved curve migration remain separate from selector parity",
     "acceptance": "Verify defaults, bounds, persistence and migration",
     "status": "partial",
-    "uncertainties": "Firmware eligibility and saved curve migration remain separate from selector parity"
+    "uncertainties": "Firmware eligibility and saved curve migration remain separate from selector parity",
+    "local_groups": [
+      "profiles"
+    ]
   },
   {
     "id": "existing_configuration_catalog-8",
@@ -1720,7 +1801,10 @@
     "implementation_gaps": "Firmware eligibility and saved curve migration remain separate from selector parity",
     "acceptance": "Verify defaults, bounds, persistence and migration",
     "status": "partial",
-    "uncertainties": "Firmware eligibility and saved curve migration remain separate from selector parity"
+    "uncertainties": "Firmware eligibility and saved curve migration remain separate from selector parity",
+    "local_groups": [
+      "profiles"
+    ]
   },
   {
     "id": "existing_configuration_catalog-9",
@@ -1776,7 +1860,10 @@
     "implementation_gaps": "G14-05 check retention and migration across re-add.",
     "acceptance": "Separate config deletion from unload and hiding.",
     "status": "partial",
-    "uncertainties": "G14-05 check retention and migration across re-add."
+    "uncertainties": "G14-05 check retention and migration across re-add.",
+    "local_groups": [
+      "lifecycle"
+    ]
   },
   {
     "id": "existing_configuration_catalog-13",
@@ -1790,7 +1877,10 @@
     "implementation_gaps": "Preserve opt-in and device isolation.",
     "acceptance": "Toggle independently and reload without unintended delivery or collection.",
     "status": "verified",
-    "uncertainties": "Static control scope only. HA acceptance tracked separately."
+    "uncertainties": "Static control scope only. HA acceptance tracked separately.",
+    "local_groups": [
+      "alarms"
+    ]
   },
   {
     "id": "existing_configuration_catalog-14",
@@ -1804,7 +1894,10 @@
     "implementation_gaps": "Keep index distinct from hours.",
     "acceptance": "Check both defaults and invalid hour choices.",
     "status": "verified",
-    "uncertainties": "Static control scope only. HA acceptance tracked separately."
+    "uncertainties": "Static control scope only. HA acceptance tracked separately.",
+    "local_groups": [
+      "alarms"
+    ]
   },
   {
     "id": "existing_configuration_catalog-15",
@@ -1818,7 +1911,10 @@
     "implementation_gaps": "Preserve opt-in and device isolation.",
     "acceptance": "Toggle independently and reload without unintended delivery or collection.",
     "status": "verified",
-    "uncertainties": "Static control scope only. HA acceptance tracked separately."
+    "uncertainties": "Static control scope only. HA acceptance tracked separately.",
+    "local_groups": [
+      "alarms"
+    ]
   },
   {
     "id": "existing_configuration_catalog-16",
@@ -1832,7 +1928,10 @@
     "implementation_gaps": "Keep index distinct from hours.",
     "acceptance": "Check both defaults and invalid hour choices.",
     "status": "verified",
-    "uncertainties": "Static control scope only. HA acceptance tracked separately."
+    "uncertainties": "Static control scope only. HA acceptance tracked separately.",
+    "local_groups": [
+      "alarms"
+    ]
   },
   {
     "id": "existing_configuration_catalog-17",
@@ -1846,7 +1945,10 @@
     "implementation_gaps": "Preserve opt-in and device isolation.",
     "acceptance": "Toggle independently and reload without unintended delivery or collection.",
     "status": "verified",
-    "uncertainties": "Static control scope only. HA acceptance tracked separately."
+    "uncertainties": "Static control scope only. HA acceptance tracked separately.",
+    "local_groups": [
+      "alarms"
+    ]
   },
   {
     "id": "existing_configuration_catalog-18",
@@ -2210,7 +2312,11 @@
     "implementation_gaps": "Persistent positive crank/charge archives; no-data/failure must not replace positive evidence; bounded paging and dedupe",
     "acceptance": "Persistent positive crank/charge archives; no-data/failure must not replace positive evidence; bounded paging and dedupe / storage schema and migration",
     "status": "pending",
-    "uncertainties": "Pending direct DEX review of reachable branches and HA reconciliation"
+    "uncertainties": "Pending direct DEX review of reachable branches and HA reconciliation",
+    "local_groups": [
+      "cranking",
+      "charging"
+    ]
   },
   {
     "id": "G14-02",
@@ -2224,7 +2330,11 @@
     "implementation_gaps": "Immutable local test-time context; device time candidate distinct from HA receipt",
     "acceptance": "Immutable local test-time context; device time candidate distinct from HA receipt / 01",
     "status": "pending",
-    "uncertainties": "Pending direct DEX review of reachable branches and HA reconciliation"
+    "uncertainties": "Pending direct DEX review of reachable branches and HA reconciliation",
+    "local_groups": [
+      "cranking",
+      "charging"
+    ]
   },
   {
     "id": "G14-03",
@@ -2238,7 +2348,11 @@
     "implementation_gaps": "Status labels, first-zero curve treatment, raw preservation, exact gauge operation order, guided three-stage workflow",
     "acceptance": "Status labels, first-zero curve treatment, raw preservation, exact gauge operation order, guided three-stage workflow / 01/02; positive hardware validation separate",
     "status": "pending",
-    "uncertainties": "Pending direct DEX review of reachable branches and HA reconciliation"
+    "uncertainties": "Pending direct DEX review of reachable branches and HA reconciliation",
+    "local_groups": [
+      "charging",
+      "controls"
+    ]
   },
   {
     "id": "G14-04",
@@ -2266,7 +2380,11 @@
     "implementation_gaps": "Explicit entry removal cleanup; unload/reload non-destructive",
     "acceptance": "Explicit entry removal cleanup; unload/reload non-destructive / storage lifecycle",
     "status": "pending",
-    "uncertainties": "Pending direct DEX review of reachable branches and HA reconciliation"
+    "uncertainties": "Pending direct DEX review of reachable branches and HA reconciliation",
+    "local_groups": [
+      "lifecycle",
+      "diagnostics"
+    ]
   },
   {
     "id": "G14-06",
@@ -2280,7 +2398,10 @@
     "implementation_gaps": "Timezone-aware history month/day availability; no fabricated activity",
     "acceptance": "Timezone-aware history month/day availability; no fabricated activity / 14",
     "status": "pending",
-    "uncertainties": "Pending direct DEX review of reachable branches and HA reconciliation"
+    "uncertainties": "Pending direct DEX review of reachable branches and HA reconciliation",
+    "local_groups": [
+      "daily"
+    ]
   },
   {
     "id": "G14-07",
@@ -2350,7 +2471,11 @@
     "implementation_gaps": "Opt-in HA notification destinations/status, preserve existing event contract and threshold policies",
     "acceptance": "Opt-in HA notification destinations/status, preserve existing event contract and threshold policies / 18",
     "status": "pending",
-    "uncertainties": "Pending direct DEX review of reachable branches and HA reconciliation"
+    "uncertainties": "Pending direct DEX review of reachable branches and HA reconciliation",
+    "local_groups": [
+      "alarms",
+      "controls"
+    ]
   },
   {
     "id": "G14-12",
@@ -2378,7 +2503,10 @@
     "implementation_gaps": "Historical daily warning flags, exact recovered chemistry predicates and temperature >100, context/provenance, excluded history samples distinct",
     "acceptance": "Historical daily warning flags, exact recovered chemistry predicates and temperature >100, context/provenance, excluded history samples distinct / 06/14",
     "status": "pending",
-    "uncertainties": "Pending direct DEX review of reachable branches and HA reconciliation"
+    "uncertainties": "Pending direct DEX review of reachable branches and HA reconciliation",
+    "local_groups": [
+      "daily"
+    ]
   },
   {
     "id": "G14-14",
@@ -2392,7 +2520,10 @@
     "implementation_gaps": "Bounded pending evidence inbox, purpose isolation, progress/processing, eligibility >3.0 V as separate APK presentation classification, reconciliation and explicit retention",
     "acceptance": "Bounded pending evidence inbox, purpose isolation, progress/processing, eligibility >3.0 V as separate APK presentation classification, reconciliation and explicit retention / migration; independently anchored import only",
     "status": "pending",
-    "uncertainties": "Pending direct DEX review of reachable branches and HA reconciliation"
+    "uncertainties": "Pending direct DEX review of reachable branches and HA reconciliation",
+    "local_groups": [
+      "history"
+    ]
   },
   {
     "id": "G14-15",
@@ -2448,7 +2579,11 @@
     "implementation_gaps": "Correct inverted daily status mapping 0 normal/1 low/2 charging; reconcile live/offline motion labels while retaining wire-order fields",
     "acceptance": "Correct inverted daily status mapping 0 normal/1 low/2 charging; reconcile live/offline motion labels while retaining wire-order fields / compatibility tests; no Bluetooth transport changes",
     "status": "pending",
-    "uncertainties": "Pending direct DEX review of reachable branches and HA reconciliation"
+    "uncertainties": "Pending direct DEX review of reachable branches and HA reconciliation",
+    "local_groups": [
+      "motion",
+      "daily"
+    ]
   },
   {
     "id": "FINAL",

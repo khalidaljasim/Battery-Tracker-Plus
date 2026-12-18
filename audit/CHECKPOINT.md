@@ -1,16 +1,14 @@
-# Battery Tracker Plus task list
+# Battery Tracker Plus checkpoint
 
-Full APK audit open. 88 of 176 tasks verified, 57 partial, 31 pending. These are ledger counts. Semantic coverage remains unquantified. AUDIT_TASKS.json is the authoritative queue.
+## Approved scope and baseline
 
-## Resume here
+**Next local task** — LIVE-01 then LIVE-02 and VERSION-01
 
-**Local release is not ready. Next local task is LIVE-01** in DEVELOPMENT_GAPS.md. Scope the notification callback to the active scanner attempt and request window. Run `python -B audit/live_probe.py` against the regression cases before and after a fix. LIVE-02 follows for motion ordering. Keep VERSION-01 separate. The full APK queue is independent.
+Use the approved local exception in AGENTS.md. D15507, reset and D15501 decisions use the verified protocol rows. Keep the separate Android gate open.
 
-**Current batch.** protocol-8 and protocol-9 static traces verified. The existing connector tests passed. The new probe passed valid readings, 22 malformed cases, both reset variants, recovery and two-tracker isolation. It retains four failing assertions across three methods for stale callbacks and motion labels. See ACCEPTANCE_TESTS.md. No integration changes or physical tests.
+Baseline live_probe.py failed four assertions in eight methods. version_probe.py failed cache retention with a joined frame. No hardware used.
 
-No inspected local HA path requires a vendor endpoint. Remote services are excluded where supported by evidence. Device behavior without prior provisioning is unverified. Tracker history is staged only. Before release, verify local settings upgrades, isolation and recovery on each device. Keep optional version-dependent features out until VERSION-01 passes. Firmware offers and flashing are outside local scope.
-
-**Previous batch.** protocol-0 (D15501) static request, response, sequencing and rejection verified. U06 is excluded locally and partial for the full APK. Seven focused tests passed. New audit/version_probe.py reproduces the loss of a prior 2.1 candidate after a joined notification, including after reload. See ACCEPTANCE_TESTS.md. No changes to integration behavior.
+Run `python -B audit/local_status.py` for counts and `python -B audit/next_task.py` for the separate Android queue. Local reconciliation and component acceptance count the fixed groups in COVERAGE.json independently. Hardware, live HA and RC validation remain open. No physical writes or deployment. Use PYTHONPATH=/tmp/agdeps if needed.
 
 ## Separate full APK queue
 

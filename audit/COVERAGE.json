@@ -175,11 +175,105 @@
   ],
   "local_release": {
     "ready": false,
-    "scope": "APK_HA_MATRIX.md#local-release-readiness",
-    "next_task": "LIVE-01",
+    "scope": "APK_HA_MATRIX.md#approved-comprehensive-local-release",
+    "next_task": "LIVE-01 then LIVE-02 and VERSION-01",
     "protocol-0": "Static trace verified. VERSION-01 failing in stage.",
     "existing_configuration_catalog-40": "U06 excluded from local release. Full APK review partial.",
     "protocol-8": "Static audit verified. LIVE-01 freshness and LIVE-02 motion failures remain open.",
-    "protocol-9": "Static audit verified. Offline marker rejection and two-entry isolation passed. Hardware pending."
+    "protocol-9": "Static audit verified. Offline marker rejection and two-entry isolation passed. Hardware pending.",
+    "groups": {
+      "live": [
+        "BLE",
+        "TX",
+        "protocol-8",
+        "protocol-9"
+      ],
+      "motion": [
+        "protocol-8",
+        "G14-18"
+      ],
+      "firmware": [
+        "protocol-0"
+      ],
+      "lifecycle": [
+        "existing_configuration_catalog-0",
+        "existing_configuration_catalog-1",
+        "existing_configuration_catalog-12",
+        "api-5",
+        "api-6",
+        "G14-05"
+      ],
+      "recovery": [
+        "BLE",
+        "TX",
+        "protocol-1"
+      ],
+      "profiles": [
+        "existing_configuration_catalog-2",
+        "existing_configuration_catalog-3",
+        "existing_configuration_catalog-4",
+        "existing_configuration_catalog-5",
+        "existing_configuration_catalog-6",
+        "existing_configuration_catalog-7",
+        "existing_configuration_catalog-8",
+        "protocol-10"
+      ],
+      "history": [
+        "HIST",
+        "protocol-6",
+        "protocol-7",
+        "protocol-11",
+        "G14-14"
+      ],
+      "daily": [
+        "G14-06",
+        "G14-13",
+        "G14-18"
+      ],
+      "cranking": [
+        "protocol-2",
+        "G14-01",
+        "G14-02"
+      ],
+      "charging": [
+        "protocol-3",
+        "protocol-4",
+        "protocol-5",
+        "G14-01",
+        "G14-02",
+        "G14-03"
+      ],
+      "alarms": [
+        "G14-11",
+        "existing_configuration_catalog-13",
+        "existing_configuration_catalog-14",
+        "existing_configuration_catalog-15",
+        "existing_configuration_catalog-16",
+        "existing_configuration_catalog-17"
+      ],
+      "controls": [
+        "existing_configuration_catalog-1",
+        "existing_configuration_catalog-2",
+        "G14-03",
+        "G14-11"
+      ],
+      "diagnostics": [
+        "G14-05",
+        "BLE"
+      ]
+    },
+    "reconciled": [
+      "live",
+      "motion",
+      "firmware"
+    ],
+    "implemented": [],
+    "open_defects": [
+      "LIVE-01",
+      "LIVE-02",
+      "VERSION-01"
+    ],
+    "hardware": "0/10 candidate checks, two trackers",
+    "acceptance": "Baseline live_probe.py failed four assertions in eight methods. version_probe.py failed cache retention with a joined frame. No hardware used."
   }
 }

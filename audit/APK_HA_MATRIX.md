@@ -102,3 +102,15 @@ WORKFLOWS.md linked controls table maps the additional Android screens. Validate
 
 - api-0 is Android vendor policy, excluded from local HA. config_flow.py keeps discovery and identity checks local. Do not translate account results, connectivity failures or elapsed time into authorization, device commands or data deletion.
 - api-1 remains partial. The shared Retrofit proxy and observer paths establish no emailLogin-specific fallback or need for HA credentials. Keep local setup independent of the vendor account.
+
+## Approved comprehensive local release
+
+COVERAGE.json local_release.groups links the 13 functional groups to existing APK rows. Reconciled means a documented local behavior decision supported by source evidence. Implemented requires production linkage and passing targeted acceptance. These are equally counted work groups, not an estimate of effort. Regression, independent review, packaging and physical validation are additional release gates. Later batch entries supersede earlier snapshots.
+
+Order of execution is freshness and motion, firmware persistence, lifecycle and recovery, profiles and migration, history acquisition and anchors, daily interpretation, cranking, charging, alarms, staged integration, HA controls and diagnostics. Preserve entries and entity IDs. No clock, authorization, profile, maintenance or firmware operations. No live device operations in development.
+
+Targeted dependency review adds the local event paths. Lo7.run 19a258 +046f–0533 reaches Lbg.c 1c4080 and Lbg.b 1c3e68 with local event parsing and DAO storage before remote charge submission. The staged manager, capture, result_archive, notifications and alarms paths use local state. No vendor response is an input to the HA decoders or alarm policy. Add/edit local fallback is documented at 416ae0, 192e50 and 192c68. No journey pricing, parking timer, Android display setting or flasher is required for these operations. Keep these and unrelated cloud workflows in the full queue. The D15501 byte 5 branch, D15502 provisioning and D15508 device state remain potential device restrictions. Do not bypass or assume them. Check on each tracker separately. Guided charging analysis is required, active testing is unauthorized.
+
+### Approved scope and baseline
+
+Use the approved local exception in AGENTS.md. D15507, reset and D15501 decisions use the verified protocol rows. Keep the separate Android gate open.

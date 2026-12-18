@@ -110,3 +110,7 @@ The existing connector suite passed six tests and four subtests including two re
 - Both reset suffixes passed alone, before valid data and after valid data. Independent and concurrent tracker simulations passed. Neither marker fabricated telemetry. Failed polls preserved the other entry and scanner cleanup completed.
 - **LIVE-01, two failures.** A 13.30 V subscription-time frame followed only by reset counted as success. After a truncated first attempt a late 12.50 V callback from the first scanner completed the second attempt despite its reset-only response. Keep both tests red until the poll rejects stale callbacks.
 - **LIVE-02, two failing subtests.** For (2,7) and (0,65535) the coordinator reported A/B instead of max/min. (7,2) and (8,8) passed. The staged standalone telemetry helper passed all four ordered pairs with raw values preserved and both reset rejections. It is separate from the production connector.
+
+### Approved scope and baseline
+
+Baseline live_probe.py failed four assertions in eight methods. version_probe.py failed cache retention with a joined frame. No hardware used.

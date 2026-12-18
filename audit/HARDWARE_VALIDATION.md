@@ -15,3 +15,7 @@ For each tracker, document its existing provisioning state and whether local dis
 ### D15507 and D15507FF
 
 For each tracker separately, record anonymized timing of subscription, request and first notification. Check whether unsolicited readings, echoes or marker variants occur before or during a poll. Compare signed temperature, voltage, SOC, state and motion word ordering against contemporaneous observations. During scanner fallback and out-of-range recovery, verify that only a current response advances last success, and a marker or disconnect on one tracker cannot refresh or clear the other. The synthetic tests do not establish physical motion units, firmware-specific suffixes or radio timing.
+
+## Approved local matrix
+
+For each of the two trackers separately retain five pending groups. Record provisioning/discovery and GATT, calibrated live readings plus firmware comparison and alarms, range loss with concurrent recovery, anchored ordinary history plus daily flags and gaps, and naturally available cranking and charging records with measurements and empty responses. No active operations. Missing events remain unvalidated. Offline replay cannot certify radio timing or device state.
