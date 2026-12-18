@@ -118,3 +118,7 @@ Baseline live_probe.py failed four assertions in eight methods. version_probe.py
 ### LIVE-01 and LIVE-02
 
 10/10 live_probe.py including cancellation, late delivery, first reply and raw fields. Connector suite 6/6 plus 4 subtests. Synthetic only.
+
+### VERSION-01 and progressive relevance
+
+version_probe.py ../recovery/files ../stage08 passed joined, truncated, reload, isolation and fresh eligibility checks. Earlier live 10/10 and connector 6/6. No physical evidence.

@@ -55,3 +55,7 @@ At disconnect 03fd–0427 the device is removed from Lyh0.b and both power alarm
 ## Feedback, uploads and clocks
 
 [VENDOR_WORKFLOWS.md](VENDOR_WORKFLOWS.md) covers delivered feedback, diagnostic collection, account writes and queue callbacks. See ALGORITHM_REFERENCE.md for daily upload flags and CONFIGURATION_REFERENCE.md U05 for the corrected expiry semantics. Direct evidence takes precedence over previous UI labels. The absence of a call in the inherited linked sample does not establish that a declared API is unreachable.
+
+## Execution amendment
+
+The local gate permits verified fixes and documented native adaptations in parallel with continued function-level tracing. All historical exclusion labels describe provisional scheduling decisions. For untraced functions keep the relevance decision pending even when no HA caller exists. Preserve the source reference and evidence for each function within its workflow. Track inputs, transformations, dependencies, consequences and HA value before a disposition. Local status counts only documented complete workflow decisions and never implies a percentage of methods assessed. Full closure still requires function-level accounting.

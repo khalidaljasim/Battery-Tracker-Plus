@@ -1441,7 +1441,7 @@
     "verified_behaviour": "On characteristic setup Android sends D15501, padded to one encrypted block on FFF3. The ordinary FFF4 dispatch checks the prefix after accumulator branches. It requests a clock update, derives major + minor/10, requests MTU when connected to GATT and caches the version before the vendor path. An arbitrary notification can release the wait.",
     "evidence": "experimental/beta14_audit/workflow_register.json#/protocol/0 and PROTOCOL_SPECIFICATION.md 19a258 +02c8, PROTOCOL_SPECIFICATION.md D15501 (4129dc:0058, 1c1024:0378–03ad, 1c1fe8:0003–002e, 19a258:011e–03fc), audit/version_probe.py, ACCEPTANCE_TESTS.md VERSION-01",
     "ha_equivalent": "Production bm7_connect.py stores transient raw hex. Staged capture.py and protocol.py use explicit version reads and a strict one-block decoder.",
-    "implementation_gaps": "VERSION-01: the staged manager promotes a joined response after a decode error, losing the previous candidate on reload. Keep version traffic out of routine polls.",
+    "implementation_gaps": "Staged VERSION-01 fixed by patch 08. Integrate entry-specific firmware cache and sensor. Byte 5 network path still unresolved.",
     "acceptance": "Verify direction, payload, sequencing and rejection",
     "status": "verified",
     "uncertainties": "Static request and response behavior verified. Physical framing across firmware variants and access in previously unprovisioned states remain untested. Version is not authorization.",
@@ -1584,7 +1584,13 @@
     "local_groups": [
       "live",
       "motion"
-    ]
+    ],
+    "relevance": {
+      "reviewed": true,
+      "decision": "adapt",
+      "io": "Encrypted 16-byte FFF4 D15507 → signed temperature, SOC, voltage, state and ordered motion per current request",
+      "value": "HA needs fresh measurements tied to one entry. Publish existing coordinator keys and retain wire order."
+    }
   },
   {
     "id": "protocol-9",
@@ -1601,7 +1607,13 @@
     "uncertainties": "Actual marker timing and suffix variants by firmware unverified. No evidence of a physical reset command.",
     "local_groups": [
       "live"
-    ]
+    ],
+    "relevance": {
+      "reviewed": true,
+      "decision": "adapt",
+      "io": "D15507FF prefix clears point lists across Android connections. Do not convert the marker to measurements.",
+      "value": "Preserve unrelated coordinator state. Reject the marker without advancing last success."
+    }
   },
   {
     "id": "protocol-10",

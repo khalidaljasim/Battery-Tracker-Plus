@@ -1,0 +1,13 @@
+--- a/custom_components/bm7/advanced_toolkit/manager.py
++++ b/custom_components/bm7/advanced_toolkit/manager.py
+@@ -280,6 +280,10 @@
+             previous_candidates = dict(self.last_candidate)
+             self.latest[kind] = record
+             if (capture['outcome'] in ('response_candidate','end_marker_candidate','no_data_candidate')
++                    and (kind != 'version' or (
++                        capture['outcome'] == 'response_candidate'
++                        and not record.get('decode_error')
++                        and (record.get('report') or {}).get('decoded', {}).get('version_candidate')))
+                     and not session_error and not capture.get('transport_error')
+                     and not capture.get('notification_cleanup_error') and not capture.get('invalid_frames')):
+                 self.last_candidate[kind] = record

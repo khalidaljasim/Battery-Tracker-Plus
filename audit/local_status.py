@@ -19,3 +19,8 @@ for field in ("reconciled", "implemented"):
     print(field, len(set(local[field])), "/", len(groups))
 for field in ("open_defects", "acceptance", "hardware", "ready", "next_task"):
     print(field, local[field])
+assessed = [t for t in tasks if t.get("relevance", {}).get("reviewed")]
+for t in assessed:
+    assert all(t.get(k) for k in ("verified_behaviour", "evidence", "ha_equivalent"))
+    assert all(t["relevance"].get(k) for k in ("decision", "value", "io"))
+print("Relevance decisions", len(assessed), "/", len(tasks), "workflow rows, method total unknown")

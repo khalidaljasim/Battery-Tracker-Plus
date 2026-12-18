@@ -91,6 +91,18 @@ async def run():
         retained,
     )
 
+    assert joined.get("decode_error") == "ValueError"
+    assert after.latest["version"]["capture"]["frames_hex"]
+    assert after.latest["version"].get("decode_error") == "ValueError"
+    separate = manager.AdvancedManager(asyncio.Lock(), connect, Store())
+    await separate.load()
+    assert metrics.metric(separate, "firmware_version_candidate") is None
+    client.frames = [frame[:-1]]
+    await after.run("version", enable=True, timeout=0.05)
+    again = manager.AdvancedManager(asyncio.Lock(), connect, store)
+    await again.load()
+    assert metrics.metric(again, "firmware_version_candidate") == "2.1"
+
     # Supply only synthetic capture results. Stop at a mocked submission boundary.
     for major, minor, eligible in [(1, 6, False), (1, 7, True), (2, 10, False)]:
         payload = (command + bytes([major, minor])).ljust(16, b"\0")

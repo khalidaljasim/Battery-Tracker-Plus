@@ -1,12 +1,12 @@
 # Battery Tracker Plus checkpoint
 
-## LIVE-01 and LIVE-02
+## VERSION-01 and progressive relevance
 
-**Next local task** — VERSION-01 firmware retention then lifecycle
+**Next local task** — Promote guarded manager and lifecycle into production. Keep 08 separate from stage 01–07.
 
-bm7_connect.py uses a synchronous per-attempt callback, opened immediately before request and closed before unsubscribe. First valid reply wins. coordinator.py retains raw A/B and orders the existing keys by max/min (1c5754). Same-window unsolicited frames have no wire transaction ID.
+08-version.patch applies to the patched beta14 stage after 01–07. Preserve latest raw failure while promoting only successfully decoded firmware. D15507 and reset decisions documented in the ledger. D15501 version display has local value, byte 5 and remote dependencies remain open. See MASTER_AUDIT.md for the parallel semantic queue.
 
-10/10 live_probe.py including cancellation, late delivery, first reply and raw fields. Connector suite 6/6 plus 4 subtests. Synthetic only.
+version_probe.py ../recovery/files ../stage08 passed joined, truncated, reload, isolation and fresh eligibility checks. Earlier live 10/10 and connector 6/6. No physical evidence.
 
 Run `python -B audit/local_status.py` for counts and `python -B audit/next_task.py` for the separate Android queue. Local reconciliation and component acceptance count the fixed groups in COVERAGE.json independently. Hardware, live HA and RC validation remain open. No physical writes or deployment. Use PYTHONPATH=/tmp/agdeps if needed.
 

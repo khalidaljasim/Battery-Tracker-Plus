@@ -2,6 +2,10 @@
 
 Paths are relative to custom_components/bm7. Staged paths refer to the private beta14-gap-work tree with experimental/beta14_regressions patches 01–07. Status applies to the named scope.
 
+## Progressive relevance review
+
+All earlier exclusions and deferrals are provisional until traced. Ownership and scheduling do not determine value. Use the ledger relevance fields with each referenced trace, inputs, dependencies, output, decision and native equivalent. A missing field is an open review. A mixed workflow keeps pending branches even after local functionality is delivered.
+
 ## Local release readiness
 
 **Not ready.** No unresolved vendor operation is called as a prerequisite on the inspected HA paths. This is a code dependency finding. Whether both physical devices will respond without prior Android provisioning or in a restricted device state is unknown. Do not infer permission or device capability from a successful poll or a version frame.
@@ -19,7 +23,7 @@ These dispositions do not close any Android workflow. The evidence comes from VE
 
 - **Exclude remote functions.** api-12 firmware offer lookup, api-19/20 history and sync uploads, api-24/25 test uploads, api-29 remote trip submission, api-34/36 log checks and file transfer. Continue local data handling independently. Exclude only the remote portion of these flows. A successful upload is not a measurement or tracker acknowledgement.
 - **Mixed behavior.** api-5/6 add and edit have local persistence even on error. Exclude the network requests and preserve local entry changes without importing Android account state.
-- **Unresolved relevance.** api-1–4, 7–11, 13–18, 21–23, 26–28, 30–31 and 33 have no demonstrated dependency on the inspected paths. Their names and declarations alone cannot establish all side effects. Leave these open without caller searches. Revisit for local release only if a supported local operation needs specific evidence from them.
+- **Unresolved relevance.** api-1–4, 7–11, 13–18, 21–23, 26–28, 30–31 and 33 have no demonstrated dependency on the inspected paths. Their names and declarations alone cannot establish all side effects. Trace these progressively in the full queue, prioritizing actual dependencies.
 
 ### D15501 and U06
 
@@ -118,3 +122,7 @@ Use the approved local exception in AGENTS.md. D15507, reset and D15501 decision
 ### LIVE-01 and LIVE-02
 
 bm7_connect.py uses a synchronous per-attempt callback, opened immediately before request and closed before unsubscribe. First valid reply wins. coordinator.py retains raw A/B and orders the existing keys by max/min (1c5754). Same-window unsolicited frames have no wire transaction ID.
+
+### VERSION-01 and progressive relevance
+
+08-version.patch applies to the patched beta14 stage after 01–07. Preserve latest raw failure while promoting only successfully decoded firmware. D15507 and reset decisions documented in the ledger. D15501 version display has local value, byte 5 and remote dependencies remain open. See MASTER_AUDIT.md for the parallel semantic queue.
