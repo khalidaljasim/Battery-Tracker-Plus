@@ -178,3 +178,7 @@ GitHub run 50288215692 passed both jobs including the new storage rehearsal. Off
 ### Device identity and trip field persistence
 
 Private DEX configuration operand checks passed. Current component passed five SQLite cases and 16 marker fixtures. The journey summary probe requires the staged manager, which passed legacy and complete rows. The production manager lacks that staged method, so no production journey-summary pass is claimed. Stable identity and file-backed entry isolation passed in GitHub run 50288215692.
+
+### Export isolation, calendar and timer semantics
+
+Both GitHub jobs passed on 10105d5 (50289116906). Configuration operands passed. Current chart probe passed three SQLite ranges, both reversed resets and all series, pages and extrema on 690, 720 and 750 sample days. Staged parking tests passed 10 durations, two invalid bounds and expiry and restore simulations. No production timer claimed.

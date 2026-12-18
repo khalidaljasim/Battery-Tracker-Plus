@@ -153,6 +153,11 @@
     "existing_configuration_catalog-32",
     "existing_configuration_catalog-33",
     "existing_configuration_catalog-34",
+    "existing_configuration_catalog-35",
+    "existing_configuration_catalog-36",
+    "existing_configuration_catalog-37",
+    "existing_configuration_catalog-38",
+    "existing_configuration_catalog-39",
     "G14-01",
     "G14-02",
     "G14-03",
@@ -185,13 +190,12 @@
     "api-31",
     "api-33",
     "existing_configuration_catalog-26",
-    "existing_configuration_catalog-39",
     "existing_configuration_catalog-40"
   ],
   "local_release": {
     "ready": false,
     "scope": "APK_HA_MATRIX.md#approved-comprehensive-local-release",
-    "next_task": "Trace U01 and U02 in ShareActivity. Determine exported date and device matching, data scope and privacy implications for HA.",
+    "next_task": "U06 — resolve static file normalization and transfer verification from 22c3b4 and 18c34c only. Keep flashing disabled and physical confirmation separate.",
     "protocol-0": "Read action, per-entry retention and diagnostic sensor linked.",
     "existing_configuration_catalog-40": "U06 excluded from local release. Full APK review partial.",
     "protocol-8": "LIVE-01/02 passed offline. Physical timing and motion units pending.",
@@ -309,7 +313,7 @@
     ],
     "open_defects": [],
     "hardware": "0/10 candidate checks, two trackers",
-    "acceptance": "Private DEX configuration operand checks passed. Current component passed five SQLite cases and 16 marker fixtures. The journey summary probe requires the staged manager, which passed legacy and complete rows. The production manager lacks that staged method, so no production journey-summary pass is claimed. Stable identity and file-backed entry isolation passed in GitHub run 50288215692.",
+    "acceptance": "Both GitHub jobs passed on 10105d5 (50289116906). Configuration operands passed. Current chart probe passed three SQLite ranges, both reversed resets and all series, pages and extrema on 690, 720 and 750 sample days. Staged parking tests passed 10 durations, two invalid bounds and expiry and restore simulations. No production timer claimed.",
     "automated_suites": {
       "repository": [
         17,

@@ -52,4 +52,27 @@ with (Path(sys.argv[1]) / "apk-audit/classes.dex").open("rb") as dex:
         literal(item, formatting, b"%.1f")
     literal(0x41F544, 0x7D, b"%.1f")
 
-print("Device slots, map selection, trip fields, distance and fee operands passed")
+    def sparse(item, pc, key, expected):
+        opcode, delta = ins(item, pc, "Hi")
+        assert opcode & 255 == 0x2C
+        kind, size = ins(item, pc + delta, "HH")
+        assert kind == 0x200
+        table = ins(item, pc + delta + 2, "i" * (size * 2))
+        assert pc + table[size + table[:size].index(key)] == expected
+
+    literal(0x220228, 2, b"yyyy")
+    assert ins(0x259CC0, 0x16, "HHHHH") == (0x413, 12, 0x4335, 25, 0x2412)
+    assert ins(0x413D10, 12, "HHHHHH") == (0x43C, 4, 0x1412, 0x40F, 0x412, 0x40F)
+    assert ins(0x41CE34, 0xC, "HH") == (0x5112, 0x1212)
+    assert ins(0x41CE34, 0x58, "Hh") == (0x2533, -16)
+    sparse(0x190F08, 6, 28, 0xF)
+    sparse(0x1B81A8, 0x17, 12, 0x110)
+    # Only unchecked rows loop back. Subscription registration ends the click.
+    assert ins(0x41CFF8, 0x63, "Hh") == (0x338, -16)
+    assert ins(0x41CFF8, 0xAC, "H") == (0xE,)
+    assert ins(0x28B20C, 0x70, "HHii") == (0x100, 1, 0, 13)
+    assert ins(0x423EE4, 0x33, "HI")[1] == 0x7F030007
+    assert ins(0x425930, 8, "HH") == (0x9033, 10)
+    assert ins(0x424B84, 0x2B, "H") == (0x12,)
+
+print("Device, map, trip, export and chart configuration operands passed")

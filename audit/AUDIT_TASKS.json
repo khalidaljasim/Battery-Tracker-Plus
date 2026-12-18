@@ -2536,13 +2536,19 @@
     "dependencies": [
       "SOURCE"
     ],
-    "verified_behaviour": null,
-    "evidence": "experimental/beta14_audit/workflow_register.json#/existing_configuration_catalog/35",
-    "ha_equivalent": "Not implemented as APK-style XLS export",
-    "implementation_gaps": "Unreconciled",
-    "acceptance": "Verify defaults, bounds, persistence and migration",
-    "status": "pending",
-    "uncertainties": "Pending direct DEX review of reachable branches and HA reconciliation"
+    "verified_behaviour": "Default month starts day one at 00:00:00 with residual milliseconds. Year navigation and future-month UI filtering precede a month callback.",
+    "evidence": "experimental/beta14_audit/workflow_register.json#/existing_configuration_catalog/35, CONFIGURATION_REFERENCE.md Monthly export, charts and parking, 41ce10, 41ce34, 259cc0, 259b04, 413d10, 194cec, 190e3c, 2acc68",
+    "ha_equivalent": "Adapt to explicit local calendar queries. Defer files containing journey and location data.",
+    "implementation_gaps": "No open static gap in this row. See hardware and release registers.",
+    "acceptance": "Verify calendar seed, year boundary and selected month. Do not silently export user data.",
+    "status": "verified",
+    "uncertainties": "Offline client semantics. No live sharing, Android alarms, remote responses or hardware validation performed.",
+    "relevance": {
+      "reviewed": true,
+      "decision": "adapt",
+      "io": "Default month starts day one at 00:00:00 with residual milliseconds. Year navigation and future-month UI filtering precede a month callback.",
+      "value": "Adapt to explicit local calendar queries. Defer files containing journey and location data."
+    }
   },
   {
     "id": "existing_configuration_catalog-36",
@@ -2550,13 +2556,19 @@
     "dependencies": [
       "SOURCE"
     ],
-    "verified_behaviour": null,
-    "evidence": "experimental/beta14_audit/workflow_register.json#/existing_configuration_catalog/36",
-    "ha_equivalent": "Not implemented as APK-style XLS export",
-    "implementation_gaps": "Unreconciled",
-    "acceptance": "Verify defaults, bounds, persistence and migration",
-    "status": "pending",
-    "uncertainties": "Pending direct DEX review of reachable branches and HA reconciliation"
+    "verified_behaviour": "First sequence one is preselected. A tap clears peers. Only the first checked address reaches a single export subscription.",
+    "evidence": "experimental/beta14_audit/workflow_register.json#/existing_configuration_catalog/36, CONFIGURATION_REFERENCE.md Monthly export, charts and parking, 41ce34, 190f08, 41cff8, 1b81a8, 1b6d34, 28b20c",
+    "ha_equivalent": "Use an explicit HA entry for local calendar and test history. No automatic sharing or workbook replication.",
+    "implementation_gaps": "No open static gap in this row. See hardware and release registers.",
+    "acceptance": "Empty selection sends nothing. A selection must never combine devices.",
+    "status": "verified",
+    "uncertainties": "Offline client semantics. No live sharing, Android alarms, remote responses or hardware validation performed.",
+    "relevance": {
+      "reviewed": true,
+      "decision": "adapt",
+      "io": "First sequence one is preselected. A tap clears peers. Only the first checked address reaches a single export subscription.",
+      "value": "Use an explicit HA entry for local calendar and test history. No automatic sharing or workbook replication."
+    }
   },
   {
     "id": "existing_configuration_catalog-37",
@@ -2564,13 +2576,19 @@
     "dependencies": [
       "SOURCE"
     ],
-    "verified_behaviour": null,
-    "evidence": "experimental/beta14_audit/workflow_register.json#/existing_configuration_catalog/37",
-    "ha_equivalent": "HA dashboard history views",
-    "implementation_gaps": "Unreconciled",
-    "acceptance": "Verify defaults, bounds, persistence and migration",
-    "status": "pending",
-    "uncertainties": "Pending direct DEX review of reachable branches and HA reconciliation"
+    "verified_behaviour": "Index zero selects one day. Changes select 1, 3 or 5 days. Reset can invert multi-day ranges.",
+    "evidence": "experimental/beta14_audit/workflow_register.json#/existing_configuration_catalog/37, CONFIGURATION_REFERENCE.md Monthly export, charts and parking, 423ee4, 425930, 4247d8, 424954, STORAGE.md, chart_probe.py",
+    "ha_equivalent": "HA local day paging avoids fixed-length DST assumptions and performs no implicit device reads.",
+    "implementation_gaps": "No open static gap in this row. See hardware and release registers.",
+    "acceptance": "Verify both DST transitions, ordinary dates, page boundaries and inverted Android reset.",
+    "status": "verified",
+    "uncertainties": "Offline client semantics. No live sharing, Android alarms, remote responses or hardware validation performed.",
+    "relevance": {
+      "reviewed": true,
+      "decision": "adapt",
+      "io": "Index zero selects one day. Changes select 1, 3 or 5 days. Reset can invert multi-day ranges.",
+      "value": "HA local day paging avoids fixed-length DST assumptions and performs no implicit device reads."
+    }
   },
   {
     "id": "existing_configuration_catalog-38",
@@ -2578,13 +2596,19 @@
     "dependencies": [
       "SOURCE"
     ],
-    "verified_behaviour": null,
-    "evidence": "experimental/beta14_audit/workflow_register.json#/existing_configuration_catalog/38",
-    "ha_equivalent": "HA dashboard graphs",
-    "implementation_gaps": "Unreconciled",
-    "acceptance": "Verify defaults, bounds, persistence and migration",
-    "status": "pending",
-    "uncertainties": "Pending direct DEX review of reachable branches and HA reconciliation"
+    "verified_behaviour": "Pager starts at voltage. Power and temperature occupy the other two pages. Four checkbox states govern per-page drawing.",
+    "evidence": "experimental/beta14_audit/workflow_register.json#/existing_configuration_catalog/38, CONFIGURATION_REFERENCE.md Monthly export, charts and parking, 424b84, 4249e0, 2bcb90, 28e228, 29b5a8, 4252fc, 4255fc, chart_probe.py",
+    "ha_equivalent": "HA history_calendar selects one series per entry. Compose multiple tracker charts with HA native controls.",
+    "implementation_gaps": "No open static gap in this row. See hardware and release registers.",
+    "acceptance": "Verify all three series and extrema with entry isolation.",
+    "status": "verified",
+    "uncertainties": "Offline client semantics. No live sharing, Android alarms, remote responses or hardware validation performed.",
+    "relevance": {
+      "reviewed": true,
+      "decision": "adapt",
+      "io": "Pager starts at voltage. Power and temperature occupy the other two pages. Four checkbox states govern per-page drawing.",
+      "value": "HA history_calendar selects one series per entry. Compose multiple tracker charts with HA native controls."
+    }
   },
   {
     "id": "existing_configuration_catalog-39",
@@ -2592,13 +2616,19 @@
     "dependencies": [
       "SOURCE"
     ],
-    "verified_behaviour": "Minimum 600 seconds. Success schedules expiry at the unchanged end timestamp. Cancellation uses switch and timestamp zero.",
-    "evidence": "experimental/beta14_audit/workflow_register.json#/existing_configuration_catalog/39, CONFIGURATION_REFERENCE.md 195c28 2865c4 28669c 288188 406e5c",
-    "ha_equivalent": "Staged parking.py and manager.py _parking_loop",
-    "implementation_gaps": "PARK-01 advance reminder only.",
-    "acceptance": "Verify defaults, bounds, persistence and migration",
-    "status": "partial",
-    "uncertainties": "Confirm legacy timer restore and user-facing defaults."
+    "verified_behaviour": "Default picker 30 minutes, minimum 10. Server success arms at expiry. Inactive or cancelled state clears countdown. Staged restoration retains legacy lead and duration.",
+    "evidence": "experimental/beta14_audit/workflow_register.json#/existing_configuration_catalog/39, CONFIGURATION_REFERENCE.md 195c28 2865c4 28669c 288188 406e5c, CONFIGURATION_REFERENCE.md Monthly export, charts and parking, 195808, 195c28, 2865c4, 28669c, 288188, 413e44, parking_probe.py, parking_dispatch_probe.py",
+    "ha_equivalent": "Defer parking sessions. Keep unrelated battery alarms independent. Staged timer only, no new HA service.",
+    "implementation_gaps": "No open static gap in this row. See hardware and release registers.",
+    "acceptance": "Verify bounds, cancellation, expiry, missed delivery and legacy restore in the staged timer.",
+    "status": "verified",
+    "uncertainties": "Offline client semantics. No live sharing, Android alarms, remote responses or hardware validation performed.",
+    "relevance": {
+      "reviewed": true,
+      "decision": "defer",
+      "io": "Default picker 30 minutes, minimum 10. Server success arms at expiry. Inactive or cancelled state clears countdown. Staged restoration retains legacy lead and duration.",
+      "value": "Defer parking sessions. Keep unrelated battery alarms independent. Staged timer only, no new HA service."
+    }
   },
   {
     "id": "existing_configuration_catalog-40",

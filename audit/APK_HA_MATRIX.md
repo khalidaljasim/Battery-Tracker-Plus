@@ -184,3 +184,7 @@ protocol-12 verified for Android sender semantics. Seven call sites include a di
 ### Device identity and trip field persistence
 
 D10–12 and T01–06 verified. Android sequence affects connection eligibility. HA retains stable entry identity without the four-slot filter. Preserve historical measurements independently of Android expenses, notes and trip classification. G06 selection and refresh verified, startup reader still missing.
+
+### Export isolation, calendar and timer semantics
+
+U01–05 reconciled. The first checked address ends export iteration. Android workbooks can include locations and remarks. Adapt explicit date, entry and series selection through local calendar and event actions. Defer workbook sharing and parking sessions. No change to HA options or entities.
