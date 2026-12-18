@@ -112,7 +112,8 @@
     "existing_configuration_catalog-24",
     "existing_configuration_catalog-25",
     "existing_configuration_catalog-27",
-    "existing_configuration_catalog-28"
+    "existing_configuration_catalog-28",
+    "G14-05"
   ],
   "partial_tasks": [
     "api-1",
@@ -176,8 +177,8 @@
   "local_release": {
     "ready": false,
     "scope": "APK_HA_MATRIX.md#approved-comprehensive-local-release",
-    "next_task": "Promote guarded manager and lifecycle into production. Keep 08 separate from stage 01–07.",
-    "protocol-0": "Staged candidate retention passes. Production wiring pending.",
+    "next_task": "Profiles, calibration, local options migration and alarm preferences. Then history/anchors and event projections.",
+    "protocol-0": "Offline HA store and reload passed. Native display pending.",
     "existing_configuration_catalog-40": "U06 excluded from local release. Full APK review partial.",
     "protocol-8": "LIVE-01/02 passed offline. Physical timing and motion units pending.",
     "protocol-9": "Static audit verified. Offline marker rejection and two-entry isolation passed. Hardware pending.",
@@ -265,14 +266,16 @@
     "reconciled": [
       "live",
       "motion",
-      "firmware"
+      "firmware",
+      "lifecycle"
     ],
     "implemented": [
       "live",
-      "motion"
+      "motion",
+      "lifecycle"
     ],
     "open_defects": [],
     "hardware": "0/10 candidate checks, two trackers",
-    "acceptance": "version_probe.py ../recovery/files ../stage08 passed joined, truncated, reload, isolation and fresh eligibility checks. Earlier live 10/10 and connector 6/6. No physical evidence."
+    "acceptance": "HA 2025.1.4 modules with simulated HA/store/transport passed 5/5 via PYTHONPATH=. ../ha-test/bin/python audit/ha_component_probe.py. No HA runtime startup. lifecycle_probe.py . passed rollback and next tick. live_probe.py 12/12, connector 6/6 plus 4 subtests and version_probe.py ../recovery/files ../stage08 passed."
   }
 }

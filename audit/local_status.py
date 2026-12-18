@@ -1,4 +1,5 @@
 """Count approved acceptance groups separately from the Android audit."""
+
 import json
 from collections import Counter
 from pathlib import Path
@@ -9,11 +10,15 @@ coverage = json.loads((root / "COVERAGE.json").read_text())
 local = coverage["local_release"]
 groups = local["groups"]
 assert len({t["id"] for t in tasks}) == len(tasks)
-assert {t["id"] for t in tasks if t["status"] == "verified"} == set(coverage["verified_tasks"])
+assert {t["id"] for t in tasks if t["status"] == "verified"} == set(
+    coverage["verified_tasks"]
+)
 assert set(local["reconciled"]) <= set(groups)
 assert set(local["implemented"]) <= set(local["reconciled"])
 for name, refs in groups.items():
-    assert refs and set(refs) <= {t["id"] for t in tasks if name in t.get("local_groups", [])}
+    assert refs and set(refs) <= {
+        t["id"] for t in tasks if name in t.get("local_groups", [])
+    }
 print("APK", Counter(t["status"] for t in tasks))
 for field in ("reconciled", "implemented"):
     print(field, len(set(local[field])), "/", len(groups))
@@ -23,4 +28,10 @@ assessed = [t for t in tasks if t.get("relevance", {}).get("reviewed")]
 for t in assessed:
     assert all(t.get(k) for k in ("verified_behaviour", "evidence", "ha_equivalent"))
     assert all(t["relevance"].get(k) for k in ("decision", "value", "io"))
-print("Relevance decisions", len(assessed), "/", len(tasks), "workflow rows, method total unknown")
+print(
+    "Relevance decisions",
+    len(assessed),
+    "/",
+    len(tasks),
+    "workflow rows, method total unknown",
+)

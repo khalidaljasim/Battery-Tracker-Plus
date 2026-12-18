@@ -44,6 +44,7 @@ ha = load_coordinator()
 
 def entry(address):
     c = object.__new__(ha.BM7DataUpdateCoordinator)
+    c.operation_lock = asyncio.Lock()
     c.hass = object()
     c.device_address = address
     c.config_entry = SimpleNamespace(
@@ -169,6 +170,24 @@ class LiveTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(
             (c._battery.voltage, c._battery.percent, c._battery.state), battery
         )
+
+    async def test_scanner_and_subscription_failures(self):
+        await self.rejected(self.a)
+        first, second = Client(), Client(valid)
+        first.start_notify = AsyncMock(side_effect=ConnectionError())
+        self.devices["a"] = [first, second]
+        reading = await self.a._async_update_data()
+        self.assertEqual(first.events, ["disconnect"])
+        self.assertEqual(reading[ha.KEY_VOLTAGE_DEVICE], 13.3)
+        self.assertEqual(self.a.poll_stats.consecutive_failures, 0)
+
+    async def test_disconnected_scanner_recovery(self):
+        failed, working = Client(), Client(other)
+        failed.write_gatt_char = AsyncMock(side_effect=ConnectionError())
+        self.devices["a"] = [failed, working]
+        result = await self.a._async_update_data()
+        self.assertEqual(failed.events[-2:], [("stop", "FFF4"), "disconnect"])
+        self.assertEqual(result[ha.KEY_VOLTAGE_DEVICE], 12.5)
 
     async def test_readings(self):
         for sign, state, soc in [(0, 0, 0), (1, 1, 100), (0, 2, 50)]:

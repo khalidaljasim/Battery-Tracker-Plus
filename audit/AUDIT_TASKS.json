@@ -985,8 +985,8 @@
       "SOURCE"
     ],
     "verified_behaviour": "Assigns sequence 1 when local DAO empty. Both response and error paths include local writes. Declared POST.",
-    "evidence": "experimental/beta14_audit/workflow_register.json#/api/5, VENDOR_WORKFLOWS.md 416ae0 192e50 192c68, direct_sites.py 416ae0+0154, ApiStores annotation directory 8536920 decimal",
-    "ha_equivalent": "Vendor service inapplicable to local HA",
+    "evidence": "experimental/beta14_audit/workflow_register.json#/api/5, VENDOR_WORKFLOWS.md 416ae0 192e50 192c68, direct_sites.py 416ae0+0154, ApiStores annotation directory 8536920 decimal, WORKFLOWS.md 1e7e68 and 1b9f0c, ha_component_probe.py",
+    "ha_equivalent": "config_flow.py uses discovered address and existing unique ID. HA registry owns renaming. async_remove_entry only deletes that entry’s two stores.",
     "implementation_gaps": "Preserve local state independently of account services.",
     "acceptance": "Trace callers and error fallback",
     "status": "partial",
@@ -1002,8 +1002,8 @@
       "SOURCE"
     ],
     "verified_behaviour": "Posts events 26 and 30 after local write. Both response and error paths include local writes. Declared POST.",
-    "evidence": "experimental/beta14_audit/workflow_register.json#/api/6, VENDOR_WORKFLOWS.md 416ae0 192e50 192c68, direct_sites.py 416ae0+0219, ApiStores annotation directory 8536920 decimal",
-    "ha_equivalent": "Vendor service inapplicable to local HA",
+    "evidence": "experimental/beta14_audit/workflow_register.json#/api/6, VENDOR_WORKFLOWS.md 416ae0 192e50 192c68, direct_sites.py 416ae0+0219, ApiStores annotation directory 8536920 decimal, WORKFLOWS.md 1e7e68 and 1b9f0c, ha_component_probe.py",
+    "ha_equivalent": "config_flow.py uses discovered address and existing unique ID. HA registry owns renaming. async_remove_entry only deletes that entry’s two stores.",
     "implementation_gaps": "Preserve local state independently of account services.",
     "acceptance": "Trace callers and error fallback",
     "status": "partial",
@@ -1441,7 +1441,7 @@
     "verified_behaviour": "On characteristic setup Android sends D15501, padded to one encrypted block on FFF3. The ordinary FFF4 dispatch checks the prefix after accumulator branches. It requests a clock update, derives major + minor/10, requests MTU when connected to GATT and caches the version before the vendor path. An arbitrary notification can release the wait.",
     "evidence": "experimental/beta14_audit/workflow_register.json#/protocol/0 and PROTOCOL_SPECIFICATION.md 19a258 +02c8, PROTOCOL_SPECIFICATION.md D15501 (4129dc:0058, 1c1024:0378–03ad, 1c1fe8:0003–002e, 19a258:011e–03fc), audit/version_probe.py, ACCEPTANCE_TESTS.md VERSION-01",
     "ha_equivalent": "Production bm7_connect.py stores transient raw hex. Staged capture.py and protocol.py use explicit version reads and a strict one-block decoder.",
-    "implementation_gaps": "Staged VERSION-01 fixed by patch 08. Integrate entry-specific firmware cache and sensor. Byte 5 network path still unresolved.",
+    "implementation_gaps": "Guarded candidate persistence linked to production. Add native firmware display and read action. Byte 5 path remains open.",
     "acceptance": "Verify direction, payload, sequencing and rejection",
     "status": "verified",
     "uncertainties": "Static request and response behavior verified. Physical framing across firmware variants and access in previously unprovisioned states remain untested. Version is not authorization.",
@@ -1670,8 +1670,8 @@
       "SOURCE"
     ],
     "verified_behaviour": "Manual entry validates twelve hex digits and checks local duplicates.",
-    "evidence": "experimental/beta14_audit/workflow_register.json#/existing_configuration_catalog/0, WORKFLOWS.md 41986c 40b3f8",
-    "ha_equivalent": "config_flow.py discovery",
+    "evidence": "experimental/beta14_audit/workflow_register.json#/existing_configuration_catalog/0, WORKFLOWS.md 41986c 40b3f8, WORKFLOWS.md 1e7e68 and 1b9f0c, ha_component_probe.py",
+    "ha_equivalent": "config_flow.py uses discovered address and existing unique ID. HA registry owns renaming. async_remove_entry only deletes that entry’s two stores.",
     "implementation_gaps": "Review manual HA adaptation",
     "acceptance": "Verify defaults, bounds, persistence and migration",
     "status": "partial",
@@ -1687,8 +1687,8 @@
       "SOURCE"
     ],
     "verified_behaviour": "Trimmed name up to 16, blank substitutes MAC.",
-    "evidence": "CONFIGURATION_REFERENCE.md activity_add_battery 416ae0 411f78 411ff8 40b01c 40b5c8",
-    "ha_equivalent": "staged app_records.py device_settings",
+    "evidence": "CONFIGURATION_REFERENCE.md activity_add_battery 416ae0 411f78 411ff8 40b01c 40b5c8, WORKFLOWS.md 1e7e68 and 1b9f0c, ha_component_probe.py",
+    "ha_equivalent": "config_flow.py uses discovered address and existing unique ID. HA registry owns renaming. async_remove_entry only deletes that entry’s two stores.",
     "implementation_gaps": "Check persistence through save callback and user reset",
     "acceptance": "Verify defaults, bounds, persistence and migration",
     "status": "partial",
@@ -1867,8 +1867,8 @@
       "SOURCE"
     ],
     "verified_behaviour": "DAO and preference removal use different address formats.",
-    "evidence": "experimental/beta14_audit/workflow_register.json#/existing_configuration_catalog/12, WORKFLOWS.md and CONFIGURATION_REFERENCE.md 1a1548 1e7e68 412018",
-    "ha_equivalent": "Staged __init__.py",
+    "evidence": "experimental/beta14_audit/workflow_register.json#/existing_configuration_catalog/12, WORKFLOWS.md and CONFIGURATION_REFERENCE.md 1a1548 1e7e68 412018, WORKFLOWS.md 1e7e68 and 1b9f0c, ha_component_probe.py",
+    "ha_equivalent": "config_flow.py uses discovered address and existing unique ID. HA registry owns renaming. async_remove_entry only deletes that entry’s two stores.",
     "implementation_gaps": "G14-05 check retention and migration across re-add.",
     "acceptance": "Separate config deletion from unload and hiding.",
     "status": "partial",
@@ -2386,17 +2386,23 @@
     "dependencies": [
       "SOURCE"
     ],
-    "verified_behaviour": null,
-    "evidence": "experimental/beta14_audit/APK_FUNCTIONAL_GAP_CLOSURE.md",
-    "ha_equivalent": "Beta13 + both staged patches",
-    "implementation_gaps": "Explicit entry removal cleanup; unload/reload non-destructive",
+    "verified_behaviour": "After confirmation the APK removes ten DAO records by selected address and clears compact-address preferences. The surviving list can be resequenced, not an HA deletion requirement.",
+    "evidence": "experimental/beta14_audit/APK_FUNCTIONAL_GAP_CLOSURE.md, WORKFLOWS.md 1a1548, 1e7e68, STORAGE.md, removal_probe.py, lifecycle_probe.py, ha_component_probe.py",
+    "ha_equivalent": "Explicit async_remove_entry clears two entry-local stores. Unload keeps stores. Timer rollback covers refusal and cancellation. HA owns registry and recorder retention.",
+    "implementation_gaps": "No open static gap in this row. See hardware and release registers.",
     "acceptance": "Explicit entry removal cleanup; unload/reload non-destructive / storage lifecycle",
-    "status": "pending",
-    "uncertainties": "Pending direct DEX review of reachable branches and HA reconciliation",
+    "status": "verified",
+    "uncertainties": "No atomic Android deletion claim. No physical erase or recorder purge tested.",
     "local_groups": [
       "lifecycle",
       "diagnostics"
-    ]
+    ],
+    "relevance": {
+      "reviewed": true,
+      "decision": "adapt",
+      "io": "Confirmed selected addresses → DAO and preference deletion, selection list refresh.",
+      "value": "Prevent loss of another device and unintended archive deletion across reload. Use entry-scoped HA removal hook."
+    }
   },
   {
     "id": "G14-06",

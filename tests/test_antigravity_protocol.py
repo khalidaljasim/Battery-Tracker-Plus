@@ -6,6 +6,8 @@ import sys
 import types
 import unittest
 from unittest.mock import patch, AsyncMock
+# Load the native cipher registry outside the temporary sys.modules sandbox.
+import cryptography.hazmat.primitives.ciphers  # noqa: F401
 from Crypto.Cipher import AES
 
 ROOT = pathlib.Path(__file__).resolve().parents[1] / "custom_components" / "bm7"

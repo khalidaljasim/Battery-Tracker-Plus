@@ -4,6 +4,7 @@ This module contains the BM7DataUpdateCoordinator class, which manages fetching 
 
 from __future__ import annotations
 
+import asyncio
 import time
 import logging
 from datetime import timedelta
@@ -66,12 +67,14 @@ class BM7DataUpdateCoordinator(DataUpdateCoordinator):
         self.device_address = config_entry.data[CONF_DEVICE_ADDRESS]
         self._battery = Battery(config_entry.data)
         self.tracker_identity = None
+        self.operation_lock = asyncio.Lock()
         self.poll_stats = PollStats()
         self._stats_store = Store(hass, 1, f"{DOMAIN}.poll_stats.{config_entry.entry_id}")
         super().__init__(
             hass,
             _LOGGER,
             name=DOMAIN,
+            config_entry=config_entry,
             update_interval=timedelta(seconds=config_entry.data[CONF_UPDATE_INTERVAL]),
         )
 
@@ -88,6 +91,13 @@ class BM7DataUpdateCoordinator(DataUpdateCoordinator):
             _LOGGER.warning("Could not save BM7 polling statistics", exc_info=True)
 
     async def _async_update_data(self) -> dict:
+        async with self.operation_lock:
+            manager = getattr(self, "advanced_manager", None)
+            if manager is not None and manager._closed:
+                raise UpdateFailed("Tracker entry is unloading")
+            return await self._async_poll_locked()
+
+    async def _async_poll_locked(self) -> dict:
         """Fetch fresh data; never report cached data as a successful poll."""
         started = time.monotonic()
         try:

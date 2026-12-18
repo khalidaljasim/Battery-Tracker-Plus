@@ -10,7 +10,7 @@ from typing import Optional
 from bleak_retry_connector import BleakClientWithServiceCache, establish_connection
 from bleak.backends.characteristic import BleakGATTCharacteristic
 from bleak.backends.scanner import AdvertisementData
-from Crypto.Cipher import AES
+from .advanced_toolkit.protocol import decrypt_notification, encrypt_command
 
 from habluetooth import BaseHaScanner, BluetoothScannerDevice
 from homeassistant.core import HomeAssistant
@@ -19,10 +19,8 @@ from homeassistant.components.bluetooth import async_scanner_devices_by_address
 from .const import (
     CHARACTERISTIC_UUID_NOTIFY,
     CHARACTERISTIC_UUID_WRITE,
-    CRYPT_KEY,
     BLEAK_CLIENT_TIMEOUT,
     GATT_DATA_REALTIME,
-    GATT_DATA_VERSION,
     GATT_NOTIFY_REALTIME_PREFIX,
     GATT_NOTIFY_VERSION_PREFIX,
 )
@@ -148,15 +146,13 @@ class BM7Connector:
             ],
         )
 
-    def _decrypt(self, data: bytearray) -> bytearray:
+    def _decrypt(self, data: bytearray) -> bytes:
         """Decrypt the received data using AES."""
-        cipher = AES.new(CRYPT_KEY, AES.MODE_CBC, 16 * b"\0")
-        return cipher.decrypt(data)
+        return decrypt_notification(data)
 
-    def _encrypt(self, data: bytearray) -> bytearray:
-        """Encrypt the data to be sent using AES."""
-        cipher = AES.new(CRYPT_KEY, AES.MODE_CBC, 16 * b"\0")
-        return cipher.encrypt(data)
+    def _encrypt(self, data: bytearray) -> bytes:
+        """Encrypt a single live request using the shared block codec."""
+        return encrypt_command(data)
 
     async def _notify_callback(
             self,

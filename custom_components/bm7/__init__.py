@@ -19,6 +19,7 @@ from .const import (
     PLATFORMS
 )
 from .coordinator import BM7DataUpdateCoordinator
+from .advanced import setup_manager
 
 if TYPE_CHECKING:
     from homeassistant.core import HomeAssistant
@@ -66,6 +67,7 @@ async def async_setup_entry(
         return False
     coordinator = BM7DataUpdateCoordinator(hass, entry)
     await coordinator.async_load_poll_stats()
+    await setup_manager(coordinator)
     entry.runtime_data = BM7Data(coordinator)
     if hass.data.get(DOMAIN) is None:
         hass.data.setdefault(
@@ -73,8 +75,17 @@ async def async_setup_entry(
             {COMPONENT: EntityComponent(_LOGGER, DOMAIN, hass)}
         )
     hass.data[DOMAIN][entry.entry_id] = entry.data
-    await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
+    try:
+        await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
+    except BaseException:
+        hass.data[DOMAIN].pop(entry.entry_id, None)
+        await coordinator.advanced_manager.close()
+        raise
     entry.async_on_unload(entry.add_update_listener(async_reload_entry))
+    try:
+        await coordinator.advanced_manager.restore_history_schedule()
+    except Exception:
+        _LOGGER.warning("Could not restore experimental schedule", exc_info=True)
     return True
 
 
@@ -83,12 +94,31 @@ async def async_unload_entry(
         entry: BM7ConfigEntry
 ) -> bool:
     """Unload a config entry."""
-    unload_ok: bool = await hass.config_entries.async_unload_platforms(entry, PLATFORMS)
+    manager = entry.runtime_data.coordinator.advanced_manager
+    try:
+        await manager.close()
+        unload_ok: bool = await hass.config_entries.async_unload_platforms(entry, PLATFORMS)
+    except BaseException:
+        manager.reopen(rollback=True)
+        raise
+    if not unload_ok:
+        manager.reopen(rollback=True)
     if unload_ok:
         del hass.data[DOMAIN][entry.entry_id]
         if len(hass.data[DOMAIN]) == 0:
             hass.data.pop(DOMAIN)
     return unload_ok
+
+
+async def async_remove_entry(hass: HomeAssistant, entry: BM7ConfigEntry) -> None:
+    """Remove only this explicitly deleted entry's local BM7 stores.
+
+    Unload/reload deliberately retains them. HA owns entity/recorder lifecycle;
+    no recorder purge, physical erase or other tracker is touched here.
+    """
+    from homeassistant.helpers.storage import Store
+    for namespace in ("advanced", "poll_stats"):
+        await Store(hass, 1, f"{DOMAIN}.{namespace}.{entry.entry_id}").async_remove()
 
 
 async def async_reload_entry(

@@ -122,3 +122,7 @@ Baseline live_probe.py failed four assertions in eight methods. version_probe.py
 ### VERSION-01 and progressive relevance
 
 version_probe.py ../recovery/files ../stage08 passed joined, truncated, reload, isolation and fresh eligibility checks. Earlier live 10/10 and connector 6/6. No physical evidence.
+
+### Production storage, discovery and lifecycle
+
+HA 2025.1.4 modules with simulated HA/store/transport passed 5/5 via PYTHONPATH=. ../ha-test/bin/python audit/ha_component_probe.py. No HA runtime startup. lifecycle_probe.py . passed rollback and next tick. live_probe.py 12/12, connector 6/6 plus 4 subtests and version_probe.py ../recovery/files ../stage08 passed.

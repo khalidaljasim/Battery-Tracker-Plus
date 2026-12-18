@@ -1,12 +1,12 @@
 # Battery Tracker Plus checkpoint
 
-## VERSION-01 and progressive relevance
+## Production storage, discovery and lifecycle
 
-**Next local task** — Promote guarded manager and lifecycle into production. Keep 08 separate from stage 01–07.
+**Next local task** — Profiles, calibration, local options migration and alarm preferences. Then history/anchors and event projections.
 
-08-version.patch applies to the patched beta14 stage after 01–07. Preserve latest raw failure while promoting only successfully decoded firmware. D15507 and reset decisions documented in the ledger. D15501 version display has local value, byte 5 and remote dependencies remain open. See MASTER_AUDIT.md for the parallel semantic queue.
+Promoted staged local manager, storage and protocol dependencies including patches 01–05 and 08. Omitted active charging transport, configuration submission, journey actions and parking dispatch. Keep legacy storage fields. Use registry names without changing entry IDs. Explicitly bind coordinator entry and read manifest relative to integration. Firmware uses one guarded response and cannot advance live state. No schedule enabled by default.
 
-version_probe.py ../recovery/files ../stage08 passed joined, truncated, reload, isolation and fresh eligibility checks. Earlier live 10/10 and connector 6/6. No physical evidence.
+HA 2025.1.4 modules with simulated HA/store/transport passed 5/5 via PYTHONPATH=. ../ha-test/bin/python audit/ha_component_probe.py. No HA runtime startup. lifecycle_probe.py . passed rollback and next tick. live_probe.py 12/12, connector 6/6 plus 4 subtests and version_probe.py ../recovery/files ../stage08 passed.
 
 Run `python -B audit/local_status.py` for counts and `python -B audit/next_task.py` for the separate Android queue. Local reconciliation and component acceptance count the fixed groups in COVERAGE.json independently. Hardware, live HA and RC validation remain open. No physical writes or deployment. Use PYTHONPATH=/tmp/agdeps if needed.
 

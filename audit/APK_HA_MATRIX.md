@@ -126,3 +126,7 @@ bm7_connect.py uses a synchronous per-attempt callback, opened immediately befor
 ### VERSION-01 and progressive relevance
 
 08-version.patch applies to the patched beta14 stage after 01–07. Preserve latest raw failure while promoting only successfully decoded firmware. D15507 and reset decisions documented in the ledger. D15501 version display has local value, byte 5 and remote dependencies remain open. See MASTER_AUDIT.md for the parallel semantic queue.
+
+### Production storage, discovery and lifecycle
+
+Promoted staged local manager, storage and protocol dependencies including patches 01–05 and 08. Omitted active charging transport, configuration submission, journey actions and parking dispatch. Keep legacy storage fields. Use registry names without changing entry IDs. Explicitly bind coordinator entry and read manifest relative to integration. Firmware uses one guarded response and cannot advance live state. No schedule enabled by default.

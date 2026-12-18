@@ -9,6 +9,7 @@ validating user input.
 from __future__ import annotations
 
 from enum import Enum
+from pathlib import Path
 from typing import TYPE_CHECKING, Any
 import fnmatch
 import json
@@ -16,7 +17,6 @@ import logging
 from bluetooth_adapters import AdapterDetails
 from habluetooth import BaseHaScanner
 import voluptuous as vol
-import aiofiles
 
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.config_entries import ConfigFlow, OptionsFlow
@@ -254,10 +254,9 @@ class BM7ConfigFlow(ConfigFlow, domain=DOMAIN):
             return self._bluetooth_config
         _LOGGER.debug("Loading Bluetooth configuration from manifest.json")
         try:
-            async with aiofiles.open(
-                f"custom_components/{DOMAIN}/manifest.json", encoding="utf-8"
-            ) as f:
-                manifest_data = await f.read()
+            manifest_data = await self.hass.async_add_executor_job(
+                Path(__file__).with_name("manifest.json").read_text, "utf-8"
+            )
             manifest = json.loads(manifest_data)
             self._bluetooth_config = manifest["bluetooth"]
             _LOGGER.debug("Bluetooth configuration loaded: %s", self._bluetooth_config)
