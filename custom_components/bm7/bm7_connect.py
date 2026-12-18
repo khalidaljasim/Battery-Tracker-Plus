@@ -164,6 +164,9 @@ class BM7Connector:
             data: bytearray
     ):
         """Callback function to handle notifications from the BM7 device."""
+        self._decode_notification(self._data, data)
+
+    def _decode_notification(self, target: BM7Data, data: bytearray) -> None:
         if len(data) != 16:
             return
         message = self._decrypt(data).hex()
@@ -173,21 +176,21 @@ class BM7Connector:
         _LOGGER.debug("Received data from BM7 at %s: %s", self._address, message)
         if message.startswith(GATT_NOTIFY_REALTIME_PREFIX):
             try:
-                self._data.RealTime = BM7RealTimeData(message)
+                target.RealTime = BM7RealTimeData(message)
             except ValueError:
                 _LOGGER.debug("Ignoring invalid realtime packet")
                 return
             _LOGGER.debug(
                 "Decoded real-time data from BM7 at %s: %s",
                 self._address,
-                self._data.RealTime,
+                target.RealTime,
             )
         elif message.startswith(GATT_NOTIFY_VERSION_PREFIX):
-            self._data.Firmware = BM7Firmware(message)
+            target.Firmware = BM7Firmware(message)
             _LOGGER.debug(
                 "Decoded firmware version from BM7 at %s: %s",
                 self._address,
-                self._data.Firmware,
+                target.Firmware,
             )
 
     async def get_data(self) -> BM7Data:
@@ -198,50 +201,16 @@ class BM7Connector:
                           self._address,
                           scanner.scanner.name)
             try:
-                self._data = BM7Data(
-                    scanner.advertisement,
-                    scanner.scanner
-                )
+                target = BM7Data(scanner.advertisement, scanner.scanner)
                 client = await establish_connection(
                     BleakClientWithServiceCache, scanner.ble_device,
                     self._address, max_attempts=2,
                 )
                 try:
-                    await asyncio.wait_for(client.start_notify(
-                        CHARACTERISTIC_UUID_NOTIFY, self._notify_callback
-                    ), timeout=BLEAK_CLIENT_TIMEOUT)
-                    try:
-                        characteristic = client.services.get_characteristic(
-                            CHARACTERISTIC_UUID_WRITE
-                        )
-                        if characteristic is None:
-                            raise BM7DeviceError("Missing write characteristic")
-                        properties = characteristic.properties
-                        if "write-without-response" in properties:
-                            response = False
-                        elif "write" in properties:
-                            response = True
-                        else:
-                            raise BM7DeviceError("No supported write method")
-                        await asyncio.wait_for(
-                            client.write_gatt_char(
-                                characteristic,
-                                self._encrypt(bytearray.fromhex(GATT_DATA_REALTIME)),
-                                response=response,
-                            ),
-                            timeout=BLEAK_CLIENT_TIMEOUT,
-                        )
-                        async with asyncio.timeout(BLEAK_CLIENT_TIMEOUT):
-                            while self._data.RealTime is None:
-                                await asyncio.sleep(0.1)
-                    finally:
-                        await asyncio.wait_for(
-                            client.stop_notify(CHARACTERISTIC_UUID_NOTIFY),
-                            timeout=BLEAK_CLIENT_TIMEOUT,
-                        )
+                    await self._request_live(client, target)
                 finally:
                     await asyncio.wait_for(client.disconnect(), timeout=BLEAK_CLIENT_TIMEOUT)
-                return self._data
+                return target
             except Exception as e:
                 exceptions.append(e)
                 _LOGGER.debug(
@@ -250,3 +219,47 @@ class BM7Connector:
         raise BM7DeviceError(
             f"No scanner returned telemetry: {exceptions}"
         ) from (exceptions[-1] if exceptions else None)
+
+    async def _request_live(self, client, target: BM7Data) -> None:
+        """Own the callback and request window for exactly one connection."""
+        received = asyncio.Event()
+        accepting = False
+        # Bleak calls sync handlers directly. Some transports await the result.
+        completed = asyncio.get_running_loop().create_future()
+        completed.set_result(None)
+
+        def notify(sender, data):
+            # Check at delivery, before any task scheduling can shift the window.
+            if accepting and not received.is_set():
+                self._decode_notification(target, data)
+                if target.RealTime is not None:
+                    received.set()
+            return completed
+
+        await asyncio.wait_for(
+            client.start_notify(CHARACTERISTIC_UUID_NOTIFY, notify),
+            timeout=BLEAK_CLIENT_TIMEOUT,
+        )
+        try:
+            characteristic = client.services.get_characteristic(CHARACTERISTIC_UUID_WRITE)
+            if characteristic is None:
+                raise BM7DeviceError("Missing write characteristic")
+            properties = characteristic.properties
+            if "write-without-response" in properties:
+                response = False
+            elif "write" in properties:
+                response = True
+            else:
+                raise BM7DeviceError("No supported write method")
+            request = self._encrypt(bytearray.fromhex(GATT_DATA_REALTIME))
+            async with asyncio.timeout(BLEAK_CLIENT_TIMEOUT):
+                accepting = True
+                await client.write_gatt_char(characteristic, request, response=response)
+            async with asyncio.timeout(BLEAK_CLIENT_TIMEOUT):
+                await received.wait()
+        finally:
+            accepting = False
+            await asyncio.wait_for(
+                client.stop_notify(CHARACTERISTIC_UUID_NOTIFY),
+                timeout=BLEAK_CLIENT_TIMEOUT,
+            )

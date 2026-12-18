@@ -16,6 +16,7 @@ from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, Upda
 from .utils import convert_temperature
 from .device_metadata import identify_tracker
 from .poll_stats import PollStats
+from .advanced_toolkit.protocol import motion_fields
 from .battery import Battery
 from .bm7_connect import BM7Connector, BM7Data, BM7DeviceError
 from .const import (
@@ -122,7 +123,10 @@ class BM7DataUpdateCoordinator(DataUpdateCoordinator):
                 getattr(data.Advertisement, "RSSI", None) if data.Advertisement else None,
                 getattr(data.Advertisement, "Scanner", None) if data.Advertisement else None,
             )
+            motion = motion_fields(data.RealTime.RapidAcceleration, data.RealTime.RapidDeceleration)
             result = {
+                "motion_a_raw": motion["motion_a_raw"],
+                "motion_b_raw": motion["motion_b_raw"],
                 KEY_VOLTAGE_DEVICE: data.RealTime.Voltage,
                 KEY_VOLTAGE_CORRECTED: voltage_corrected,
                 KEY_TEMPERATURE_DEVICE: data.RealTime.Temperature,
@@ -142,8 +146,8 @@ class BM7DataUpdateCoordinator(DataUpdateCoordinator):
                 KEY_STATE_ALGORITHM: self._battery.info.state_algorithm.value,
                 KEY_DEVICE_PERCENTAGE: data.RealTime.Percent,
                 KEY_DEVICE_STATE: data.RealTime.State,
-                KEY_RAPID_ACCELERATION: data.RealTime.RapidAcceleration,
-                KEY_RAPID_DECELERATION: data.RealTime.RapidDeceleration,
+                KEY_RAPID_ACCELERATION: motion["rapid_acce"],
+                KEY_RAPID_DECELERATION: motion["rapid_dece"],
                 KEY_BLUETOOTH_SCANNER: data.Advertisement.Scanner if data.Advertisement else None,
             }
             self.poll_stats.record(True, time.monotonic() - started)

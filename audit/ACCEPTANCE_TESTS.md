@@ -114,3 +114,7 @@ The existing connector suite passed six tests and four subtests including two re
 ### Approved scope and baseline
 
 Baseline live_probe.py failed four assertions in eight methods. version_probe.py failed cache retention with a joined frame. No hardware used.
+
+### LIVE-01 and LIVE-02
+
+10/10 live_probe.py including cancellation, late delivery, first reply and raw fields. Connector suite 6/6 plus 4 subtests. Synthetic only.

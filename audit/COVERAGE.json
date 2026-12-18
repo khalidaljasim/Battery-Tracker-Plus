@@ -176,10 +176,10 @@
   "local_release": {
     "ready": false,
     "scope": "APK_HA_MATRIX.md#approved-comprehensive-local-release",
-    "next_task": "LIVE-01 then LIVE-02 and VERSION-01",
+    "next_task": "VERSION-01 firmware retention then lifecycle",
     "protocol-0": "Static trace verified. VERSION-01 failing in stage.",
     "existing_configuration_catalog-40": "U06 excluded from local release. Full APK review partial.",
-    "protocol-8": "Static audit verified. LIVE-01 freshness and LIVE-02 motion failures remain open.",
+    "protocol-8": "LIVE-01/02 passed offline. Physical timing and motion units pending.",
     "protocol-9": "Static audit verified. Offline marker rejection and two-entry isolation passed. Hardware pending.",
     "groups": {
       "live": [
@@ -267,13 +267,14 @@
       "motion",
       "firmware"
     ],
-    "implemented": [],
+    "implemented": [
+      "live",
+      "motion"
+    ],
     "open_defects": [
-      "LIVE-01",
-      "LIVE-02",
       "VERSION-01"
     ],
     "hardware": "0/10 candidate checks, two trackers",
-    "acceptance": "Baseline live_probe.py failed four assertions in eight methods. version_probe.py failed cache retention with a joined frame. No hardware used."
+    "acceptance": "10/10 live_probe.py including cancellation, late delivery, first reply and raw fields. Connector suite 6/6 plus 4 subtests. Synthetic only."
   }
 }

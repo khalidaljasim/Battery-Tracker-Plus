@@ -191,6 +191,7 @@ class LiveTests(unittest.IsolatedAsyncioTestCase):
                 raw = bytearray.fromhex(fixture["PACKET"])
                 raw[9:13] = a.to_bytes(2, "big") + b.to_bytes(2, "big")
                 r = await self.poll(self.a, Client(encrypt(raw)))
+                self.assertEqual((r["motion_a_raw"], r["motion_b_raw"]), (a, b))
                 self.assertEqual(
                     (r[ha.KEY_RAPID_ACCELERATION], r[ha.KEY_RAPID_DECELERATION]),
                     (max(a, b), min(a, b)),
@@ -238,6 +239,34 @@ class LiveTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(
             (r[ha.KEY_VOLTAGE_DEVICE], self.a.poll_stats.successful), (13.30, 1)
         )
+
+    async def test_late_after_close_and_first_reply_wins(self):
+        client = Client(valid, other)
+        result = await self.poll(self.a, client)
+        await client.callback(None, other)
+        self.assertEqual(result[ha.KEY_VOLTAGE_DEVICE], 13.3)
+        self.assertEqual(self.a._battery.voltage, 13.3)
+
+    async def test_cancel_cleans_up_and_recovers(self):
+        client = Client()
+        started = asyncio.Event()
+        original = client.write_gatt_char
+
+        async def wait_for_cancel(*args, **kwargs):
+            await original(*args, **kwargs)
+            started.set()
+            await asyncio.Event().wait()
+
+        client.write_gatt_char = wait_for_cancel
+        task = asyncio.create_task(self.poll(self.a, client))
+        await asyncio.wait_for(started.wait(), 1)
+        task.cancel()
+        with self.assertRaises(asyncio.CancelledError):
+            await task
+        await client.callback(None, other)
+        self.assertIsNone(self.a.poll_stats.last_success)
+        result = await self.poll(self.a, Client(valid, late_from=client))
+        self.assertEqual(result[ha.KEY_VOLTAGE_DEVICE], 13.3)
 
     async def test_pre_request_reading_cannot_complete_poll(self):
         await self.rejected(self.a, Client(reset, startup=[valid]))

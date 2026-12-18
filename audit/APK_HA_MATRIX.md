@@ -114,3 +114,7 @@ Targeted dependency review adds the local event paths. Lo7.run 19a258 +046f–05
 ### Approved scope and baseline
 
 Use the approved local exception in AGENTS.md. D15507, reset and D15501 decisions use the verified protocol rows. Keep the separate Android gate open.
+
+### LIVE-01 and LIVE-02
+
+bm7_connect.py uses a synchronous per-attempt callback, opened immediately before request and closed before unsubscribe. First valid reply wins. coordinator.py retains raw A/B and orders the existing keys by max/min (1c5754). Same-window unsolicited frames have no wire transaction ID.

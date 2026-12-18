@@ -1,12 +1,12 @@
 # Battery Tracker Plus checkpoint
 
-## Approved scope and baseline
+## LIVE-01 and LIVE-02
 
-**Next local task** — LIVE-01 then LIVE-02 and VERSION-01
+**Next local task** — VERSION-01 firmware retention then lifecycle
 
-Use the approved local exception in AGENTS.md. D15507, reset and D15501 decisions use the verified protocol rows. Keep the separate Android gate open.
+bm7_connect.py uses a synchronous per-attempt callback, opened immediately before request and closed before unsubscribe. First valid reply wins. coordinator.py retains raw A/B and orders the existing keys by max/min (1c5754). Same-window unsolicited frames have no wire transaction ID.
 
-Baseline live_probe.py failed four assertions in eight methods. version_probe.py failed cache retention with a joined frame. No hardware used.
+10/10 live_probe.py including cancellation, late delivery, first reply and raw fields. Connector suite 6/6 plus 4 subtests. Synthetic only.
 
 Run `python -B audit/local_status.py` for counts and `python -B audit/next_task.py` for the separate Android queue. Local reconciliation and component acceptance count the fixed groups in COVERAGE.json independently. Hardware, live HA and RC validation remain open. No physical writes or deployment. Use PYTHONPATH=/tmp/agdeps if needed.
 
