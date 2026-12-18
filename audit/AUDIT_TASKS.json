@@ -1541,12 +1541,12 @@
       "SOURCE"
     ],
     "verified_behaviour": "Positive count selects preflight or ordinary mode",
-    "evidence": "experimental/beta14_audit/workflow_register.json#/protocol/6 and PROTOCOL_SPECIFICATION.md 19a258 +0534",
-    "ha_equivalent": "Compare production and staged candidates",
+    "evidence": "experimental/beta14_audit/workflow_register.json#/protocol/6 and PROTOCOL_SPECIFICATION.md 19a258 +0534, PROTOCOL_SPECIFICATION.md Ordinary capture decision and stop branch",
+    "ha_equivalent": "No automatic stop or clock command. Only independently anchored ordinary history in manager.reconcile_history.",
     "implementation_gaps": "History data/range; header used for progress; complete offset body missing",
     "acceptance": "Verify direction, payload, sequencing and rejection",
     "status": "partial",
-    "uncertainties": "Check all callers, state dependencies, malformed data and applicable HA tests",
+    "uncertainties": "D15505 zero-offset capture uses count and marker checks. Need independent offset response, marker and gap evidence for other streams.",
     "local_groups": [
       "history"
     ]
@@ -1558,12 +1558,12 @@
       "SOURCE"
     ],
     "verified_behaviour": "Distinct from in-stream terminator",
-    "evidence": "experimental/beta14_audit/workflow_register.json#/protocol/7 and PROTOCOL_SPECIFICATION.md 19a258 +05ae",
-    "ha_equivalent": "Compare production and staged candidates",
+    "evidence": "experimental/beta14_audit/workflow_register.json#/protocol/7 and PROTOCOL_SPECIFICATION.md 19a258 +05ae, PROTOCOL_SPECIFICATION.md Ordinary capture decision and stop branch",
+    "ha_equivalent": "No automatic stop or clock command. Only independently anchored ordinary history in manager.reconcile_history.",
     "implementation_gaps": "Stop-reading-history response; not an authorized new transmission",
     "acceptance": "Verify direction, payload, sequencing and rejection",
     "status": "partial",
-    "uncertainties": "Check all callers, state dependencies, malformed data and applicable HA tests",
+    "uncertainties": "D15506 logs stop response at 19a258:05ae–05ce, not a transfer delimiter. Need concrete CMD_HISTORY_END sender and preconditions.",
     "local_groups": [
       "history"
     ]
@@ -1639,12 +1639,12 @@
       "SOURCE"
     ],
     "verified_behaviour": "Four-byte big-endian epoch seconds",
-    "evidence": "experimental/beta14_audit/workflow_register.json#/protocol/11 and PROTOCOL_SPECIFICATION.md 19a258 +02eb",
-    "ha_equivalent": "Compare production and staged candidates",
+    "evidence": "experimental/beta14_audit/workflow_register.json#/protocol/11 and PROTOCOL_SPECIFICATION.md 19a258 +02eb, PROTOCOL_SPECIFICATION.md Ordinary capture decision and stop branch",
+    "ha_equivalent": "No automatic stop or clock command. Only independently anchored ordinary history in manager.reconcile_history.",
     "implementation_gaps": "Clock-related follow-up in version branch, uses currentTimeMillis; no automatic clock changes",
     "acceptance": "Verify direction, payload, sequencing and rejection",
     "status": "partial",
-    "uncertainties": "Check all callers, state dependencies, malformed data and applicable HA tests",
+    "uncertainties": "D15509 seconds are a host-to-device time proposal. Device application and readback remain unknown.",
     "local_groups": [
       "history"
     ]
@@ -2452,16 +2452,22 @@
     "dependencies": [
       "SOURCE"
     ],
-    "verified_behaviour": null,
-    "evidence": "experimental/beta14_audit/APK_FUNCTIONAL_GAP_CLOSURE.md",
-    "ha_equivalent": "Beta13 + both staged patches",
-    "implementation_gaps": "Timezone-aware history month/day availability; no fabricated activity",
+    "verified_behaviour": "40e454 selects a month by day and device, 1ebf70 distinguishes empty, flagged and clear dates.",
+    "evidence": "experimental/beta14_audit/APK_FUNCTIONAL_GAP_CLOSURE.md, STORAGE.md Calendar delivery, ALGORITHM_REFERENCE.md Daily history, daily_probe.py, chart_probe.py and ha_component_probe.py",
+    "ha_equivalent": "advanced_toolkit.history_view with explicit historical profile context. Local provenance and UTC keys preserve DST folds.",
+    "implementation_gaps": "No open static gap in this row. See hardware and release registers.",
     "acceptance": "Timezone-aware history month/day availability; no fabricated activity / 14",
-    "status": "pending",
-    "uncertainties": "Pending direct DEX review of reachable branches and HA reconciliation",
+    "status": "verified",
+    "uncertainties": "Physical time and chemistry attribution are separate. GUI linking tracked under controls.",
     "local_groups": [
       "daily"
-    ]
+    ],
+    "relevance": {
+      "reviewed": true,
+      "decision": "adapt",
+      "io": "40e454 selects a month by day and device, 1ebf70 distinguishes empty, flagged and clear dates.",
+      "value": "Entry-local timezone month and bounded daily pages avoid inventing samples on missing dates."
+    }
   },
   {
     "id": "G14-07",
@@ -2557,16 +2563,22 @@
     "dependencies": [
       "SOURCE"
     ],
-    "verified_behaviour": null,
-    "evidence": "experimental/beta14_audit/APK_FUNCTIONAL_GAP_CLOSURE.md",
-    "ha_equivalent": "Beta13 + both staged patches",
-    "implementation_gaps": "Historical daily warning flags, exact recovered chemistry predicates and temperature >100, context/provenance, excluded history samples distinct",
+    "verified_behaviour": "40a554 and 1c6644 OR temperature above 100 and voltage at or above 2af9a4 cutoffs independently, using zero override.",
+    "evidence": "experimental/beta14_audit/APK_FUNCTIONAL_GAP_CLOSURE.md, STORAGE.md Calendar delivery, ALGORITHM_REFERENCE.md Daily history, daily_probe.py, chart_probe.py and ha_component_probe.py",
+    "ha_equivalent": "advanced_toolkit.history_view with explicit historical profile context. Local provenance and UTC keys preserve DST folds.",
+    "implementation_gaps": "No open static gap in this row. See hardware and release registers.",
     "acceptance": "Historical daily warning flags, exact recovered chemistry predicates and temperature >100, context/provenance, excluded history samples distinct / 06/14",
-    "status": "pending",
-    "uncertainties": "Pending direct DEX review of reachable branches and HA reconciliation",
+    "status": "verified",
+    "uncertainties": "Physical time and chemistry attribution are separate. GUI linking tracked under controls.",
     "local_groups": [
       "daily"
-    ]
+    ],
+    "relevance": {
+      "reviewed": true,
+      "decision": "adapt",
+      "io": "40a554 and 1c6644 OR temperature above 100 and voltage at or above 2af9a4 cutoffs independently, using zero override.",
+      "value": "Separate local low warning from APK voltage status. Unknown profile never establishes clear voltage."
+    }
   },
   {
     "id": "G14-14",
@@ -2574,13 +2586,13 @@
     "dependencies": [
       "SOURCE"
     ],
-    "verified_behaviour": null,
-    "evidence": "experimental/beta14_audit/APK_FUNCTIONAL_GAP_CLOSURE.md",
-    "ha_equivalent": "Beta13 + both staged patches",
-    "implementation_gaps": "Bounded pending evidence inbox, purpose isolation, progress/processing, eligibility >3.0 V as separate APK presentation classification, reconciliation and explicit retention",
+    "verified_behaviour": "1c4378:01fe–021d includes exactly 3 V. 411538 and 425034 distinguish acquisition and processing.",
+    "evidence": "ALGORITHM_REFERENCE.md, PROTOCOL_SPECIFICATION.md, ha_component_probe.py and APK_FUNCTIONAL_GAP_CLOSURE.md",
+    "ha_equivalent": "Bounded pending_history with explicit independent anchor, save rollback and conflict retention.",
+    "implementation_gaps": "Wire review and progress to native HA actions. Validate real offsets and clock separately.",
     "acceptance": "Bounded pending evidence inbox, purpose isolation, progress/processing, eligibility >3.0 V as separate APK presentation classification, reconciliation and explicit retention / migration; independently anchored import only",
-    "status": "pending",
-    "uncertainties": "Pending direct DEX review of reachable branches and HA reconciliation",
+    "status": "partial",
+    "uncertainties": "No trustworthy general event/gap anchor or physical offset response.",
     "local_groups": [
       "history"
     ]

@@ -1,12 +1,12 @@
 # Battery Tracker Plus checkpoint
 
-## Profile and migration acceptance
+## Ordinary history retention and daily interpretation
 
-**Next local task** — Independent history anchors, bounded pending records and daily views, then event and alarm delivery.
+**Next local task** — Native HA read actions, pending history review, event history, firmware display and alerts.
 
-Promoted local HA options for 6/12/24 V, seven chemistry profiles and custom curves. Preserved monitoring identifiers and unrelated entry options. Rejected nonfinite calibration and preserved corrected zero. D03–D09 decisions are local profile metadata and test context. Existing live SOC algorithms are unchanged. Alarm options staged for delivery checks.
+Entry-scoped pending capture inbox preserves independent raw frames, progress and manual attribution. Eight pending captures stop new reads. Failed saves restore the inbox. Timers never authorize automatic timestamp assignment. G14-06/13 local views verified. Protocol-6/7/11 retain stream and clock gaps.
 
-HA component 9/9 with new profile save, reload, legacy review, ID and calibration checks. profile_probe.py ../recovery/files . passed 288 combinations, 33 constants, 98 offered, 190 rejected and 21 curve cases. curve_transition_probe.py . and settings_restore_probe.py . passed.
+HA component probe 11/11 including DST, full inbox, future and naive anchors, duplicates, conflict and persistence rollback. history_probe.py . passed seven boundary cases. daily_probe.py ../recovery/files . passed 24 comparisons and six temperature pairs. chart_probe.py passed 690/750/720 points per series. lifecycle_probe.py . passed.
 
 Run `python -B audit/local_status.py` for counts and `python -B audit/next_task.py` for the separate Android queue. Local reconciliation and component acceptance count the fixed groups in COVERAGE.json independently. Hardware, live HA and RC validation remain open. No physical writes or deployment. Use PYTHONPATH=/tmp/agdeps if needed.
 

@@ -1,6 +1,7 @@
 """Run with HA installed and repository on PYTHONPATH. No HA startup or radio."""
 
 import asyncio
+from datetime import datetime
 from contextlib import asynccontextmanager
 from copy import deepcopy
 from types import SimpleNamespace
@@ -185,6 +186,86 @@ class Component(unittest.IsolatedAsyncioTestCase):
         await m._save()
         self.assertEqual(self.hass.stores[key]["app_profile_legacy_review"], invalid)
         self.assertIsNone(self.hass.stores[key]["app_profile_settings"])
+
+    async def acquire(self, manager, payload="4b03214050032650", extra=()):
+        self.client.frames = [
+            protocol.encrypt_command(bytes.fromhex("d155050002")),
+            protocol.encrypt_command(bytes.fromhex(payload + "fffefe")),
+            *extra,
+        ]
+        return await manager.run("history", enable=True, history_records=2, timeout=0.1)
+
+    async def test_history_inbox_and_calendar(self):
+        m = self.a.runtime_data.coordinator.advanced_manager
+        record = await self.acquire(m)
+        key = record["pending_id"]
+        self.assertEqual(
+            m.history_progress, {"phase": "pending_review", "bytes_received": 32}
+        )
+        self.assertEqual(await m._import_scheduled_record(record), "anchor_required")
+        self.assertFalse(m.history_candidate)
+        await bm7.async_unload_entry(self.hass, self.a)
+        m = (await self.setup_entry("a")).runtime_data.coordinator.advanced_manager
+        self.assertIn(key, m.pending_history)
+        anchor = datetime.fromisoformat("2025-03-09T07:01:00+00:00")
+        kwargs = dict(
+            pending_id=key,
+            reference_source="synthetic matched sample",
+            nominal_voltage=12,
+            battery_type=1,
+            profile_source="fixture",
+        )
+        for bad in (anchor.replace(tzinfo=None), anchor.replace(year=2099)):
+            with self.assertRaises(ValueError):
+                await m.reconcile_history(bad, **kwargs)
+        preview = await m.reconcile_history(anchor, **kwargs)
+        self.assertTrue(preview["accepted"])
+        self.assertFalse(m.history_candidate)
+        with patch.object(m.storage, "async_save", side_effect=OSError):
+            with self.assertRaises(OSError):
+                await m.reconcile_history(anchor, commit=True, **kwargs)
+        self.assertIn(key, m.pending_history)
+        self.assertFalse(m.history_candidate)
+        await m.reconcile_history(anchor, commit=True, **kwargs)
+        self.assertFalse(m.pending_history)
+        self.assertEqual(len(m.history_candidate), 2)
+        day = await m.read_history_view(
+            month="2025-03", day="2025-03-09", timezone_name="America/New_York"
+        )
+        flags = day["days"][8]
+        self.assertEqual(flags["eligible_count"], 2)
+        for name in (
+            "low_voltage_candidate",
+            "apk_battery_vol_status",
+            "high_temperature_candidate",
+        ):
+            self.assertTrue(flags[name])
+            self.assertIsNone(day["days"][0][name])
+        self.assertEqual(
+            [p["timestamp"][11:16] for p in day["points"]], ["07:01", "06:59"]
+        )
+        duplicate = await self.acquire(m)
+        kwargs.update(pending_id=duplicate["pending_id"])
+        result = await m.reconcile_history(anchor, commit=True, **kwargs)
+        self.assertEqual(result["duplicates"], 2)
+        conflict = await self.acquire(m, "4b13214050032650")
+        kwargs.update(pending_id=conflict["pending_id"])
+        result = await m.reconcile_history(anchor, commit=True, **kwargs)
+        self.assertFalse(result["persisted"])
+        self.assertIn(kwargs["pending_id"], m.pending_history)
+        self.assertEqual(m.history_candidate[anchor.isoformat()]["voltage_v"], 12.0)
+
+    async def test_pending_bounds(self):
+        m = self.a.runtime_data.coordinator.advanced_manager
+        for _ in range(8):
+            record = await self.acquire(m, extra=[bytes(16)])
+            self.assertFalse(m.pending_history[record["pending_id"]]["eligible"])
+        with self.assertRaises(RuntimeError):
+            await self.acquire(m)
+        self.assertEqual(len(self.client.sent), 8)
+        await m.discard_history_capture(record["pending_id"])
+        self.assertEqual(len(m.pending_history), 7)
+        self.assertFalse(m.history_candidate)
 
     async def test_store_removal(self):
         b = await self.setup_entry("b")

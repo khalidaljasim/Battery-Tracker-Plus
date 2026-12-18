@@ -134,3 +134,7 @@ Promoted staged local manager, storage and protocol dependencies including patch
 ### Profile and migration acceptance
 
 Promoted local HA options for 6/12/24 V, seven chemistry profiles and custom curves. Preserved monitoring identifiers and unrelated entry options. Rejected nonfinite calibration and preserved corrected zero. D03–D09 decisions are local profile metadata and test context. Existing live SOC algorithms are unchanged. Alarm options staged for delivery checks.
+
+### Ordinary history retention and daily interpretation
+
+Entry-scoped pending capture inbox preserves independent raw frames, progress and manual attribution. Eight pending captures stop new reads. Failed saves restore the inbox. Timers never authorize automatic timestamp assignment. G14-06/13 local views verified. Protocol-6/7/11 retain stream and clock gaps.

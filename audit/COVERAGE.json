@@ -117,7 +117,9 @@
     "existing_configuration_catalog-25",
     "existing_configuration_catalog-27",
     "existing_configuration_catalog-28",
-    "G14-05"
+    "G14-05",
+    "G14-06",
+    "G14-13"
   ],
   "partial_tasks": [
     "api-1",
@@ -172,12 +174,13 @@
     "existing_configuration_catalog-12",
     "existing_configuration_catalog-26",
     "existing_configuration_catalog-39",
-    "existing_configuration_catalog-40"
+    "existing_configuration_catalog-40",
+    "G14-14"
   ],
   "local_release": {
     "ready": false,
     "scope": "APK_HA_MATRIX.md#approved-comprehensive-local-release",
-    "next_task": "Independent history anchors, bounded pending records and daily views, then event and alarm delivery.",
+    "next_task": "Native HA read actions, pending history review, event history, firmware display and alerts.",
     "protocol-0": "Offline HA store and reload passed. Native display pending.",
     "existing_configuration_catalog-40": "U06 excluded from local release. Full APK review partial.",
     "protocol-8": "LIVE-01/02 passed offline. Physical timing and motion units pending.",
@@ -268,16 +271,18 @@
       "motion",
       "firmware",
       "lifecycle",
-      "profiles"
+      "profiles",
+      "daily"
     ],
     "implemented": [
       "live",
       "motion",
       "lifecycle",
-      "profiles"
+      "profiles",
+      "daily"
     ],
     "open_defects": [],
     "hardware": "0/10 candidate checks, two trackers",
-    "acceptance": "HA component 9/9 with new profile save, reload, legacy review, ID and calibration checks. profile_probe.py ../recovery/files . passed 288 combinations, 33 constants, 98 offered, 190 rejected and 21 curve cases. curve_transition_probe.py . and settings_restore_probe.py . passed."
+    "acceptance": "HA component probe 11/11 including DST, full inbox, future and naive anchors, duplicates, conflict and persistence rollback. history_probe.py . passed seven boundary cases. daily_probe.py ../recovery/files . passed 24 comparisons and six temperature pairs. chart_probe.py passed 690/750/720 points per series. lifecycle_probe.py . passed."
   }
 }

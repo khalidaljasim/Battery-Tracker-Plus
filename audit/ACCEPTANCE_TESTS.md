@@ -130,3 +130,7 @@ HA 2025.1.4 modules with simulated HA/store/transport passed 5/5 via PYTHONPATH=
 ### Profile and migration acceptance
 
 HA component 9/9 with new profile save, reload, legacy review, ID and calibration checks. profile_probe.py ../recovery/files . passed 288 combinations, 33 constants, 98 offered, 190 rejected and 21 curve cases. curve_transition_probe.py . and settings_restore_probe.py . passed.
+
+### Ordinary history retention and daily interpretation
+
+HA component probe 11/11 including DST, full inbox, future and naive anchors, duplicates, conflict and persistence rollback. history_probe.py . passed seven boundary cases. daily_probe.py ../recovery/files . passed 24 comparisons and six temperature pairs. chart_probe.py passed 690/750/720 points per series. lifecycle_probe.py . passed.

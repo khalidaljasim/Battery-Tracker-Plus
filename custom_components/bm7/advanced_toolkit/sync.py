@@ -68,12 +68,18 @@ def ordinary_history_span(report: dict) -> bytes | None:
     if not 1 <= advertised <= count:
         return None
     body = bytearray()
-    for frame in frames[header + 1 :]:
+    for index, frame in enumerate(frames[header + 1 :], start=header + 1):
+        if frame.startswith(bytes.fromhex("d15507")):
+            return None
         body.extend(frame)
         size = advertised * 4
         if len(body) < size + 3:
             continue
-        if bytes(body[size : size + 3]) != END or any(body[size + 3 :]):
+        if (
+            index != len(frames) - 1
+            or bytes(body[size : size + 3]) != END
+            or any(body[size + 3 :])
+        ):
             return None
         raw = bytes(body[:size])
         for i in range(0, len(raw), 4):

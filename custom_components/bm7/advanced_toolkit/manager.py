@@ -12,6 +12,9 @@ from .capture import (
 )
 from .report import replay
 from .reconcile import merge_ordinary
+from .result_archive import digest, stamp
+
+MAX_PENDING = 8
 from .protocol import MAX_HISTORY_RECORDS
 
 _LOGGER = logging.getLogger(__name__)
@@ -41,6 +44,8 @@ class AdvancedManager:
         self.test_archive_error = None
         self._test_archive_unparsed = None
         self.history_candidate = {}
+        self.pending_history = {}
+        self.history_progress = {"phase": "idle", "bytes_received": 0}
         self._listeners = set()
         self._closed = False
         self._history_task = None
@@ -216,6 +221,22 @@ class AdvancedManager:
             )
             self._history_ledger_dirty = False
             self._history_ledger_save_error = None
+            pending = data.get("pending_history", {})
+            if not isinstance(pending, dict) or len(pending) > MAX_PENDING:
+                raise ValueError("Invalid pending history store")
+            for key, item in pending.items():
+                if (
+                    not isinstance(item, dict)
+                    or item.get("purpose") != "ordinary"
+                    or digest(item) != key
+                ):
+                    raise ValueError("Pending history needs review")
+            self.pending_history = pending
+            if "pending_history" not in data:
+                # Keep one previously retained ordinary capture when migrating.
+                record = self.last_candidate.get("history")
+                if record:
+                    self._retain_history(record)
             archive = data.get("history_candidate", {})
             if isinstance(archive, dict) and len(archive) <= MAX_HISTORY_RECORDS:
                 self.history_candidate = archive
@@ -327,6 +348,13 @@ class AdvancedManager:
                     raise RuntimeError(
                         "Unarchived test evidence requires review before another capture"
                     )
+            ordinary = (
+                kind == "history" and not raw_offset_probe and not history_start_offset
+            )
+            if ordinary and len(self.pending_history) >= MAX_PENDING:
+                raise RuntimeError("Review pending history before another acquisition")
+            if ordinary:
+                self._progress("acquiring", 0)
             capture = None
             session_error = None
             cancelled = None
@@ -336,6 +364,7 @@ class AdvancedManager:
                         client,
                         kind,
                         explicitly_enabled=True,
+                        progress=self._progress if ordinary else None,
                         allow_active_test=allow_active_test,
                         timeout=timeout,
                         settle_seconds=self.settle_seconds,
@@ -363,6 +392,8 @@ class AdvancedManager:
                         "frames_hex": [],
                         "hardware_validated": False,
                     }
+            if ordinary:
+                self._progress("processing", self.history_progress["bytes_received"])
             # Store raw capture before attempting decoding. Keep at most one
             # capture per command, bounded by capture_session's byte limit.
             record = {
@@ -389,6 +420,13 @@ class AdvancedManager:
                 if cancelled is not None:
                     raise cancelled
                 return record
+            previous_pending = self.pending_history
+            if ordinary:
+                self._retain_history(record)
+                self._progress(
+                    "pending_review" if "pending_id" in record else "no_import",
+                    self.history_progress["bytes_received"],
+                )
             previous_latest = dict(self.latest)
             previous_candidates = dict(self.last_candidate)
             self.latest[kind] = record
@@ -441,6 +479,11 @@ class AdvancedManager:
             try:
                 await self._save()
             except BaseException:
+                self.pending_history = previous_pending
+                if ordinary:
+                    self._progress(
+                        "save_failed", self.history_progress["bytes_received"]
+                    )
                 self.latest = previous_latest
                 self.last_candidate = previous_candidates
                 self.test_archive = previous_test_archive
@@ -454,6 +497,7 @@ class AdvancedManager:
     async def _save(self):
         await self.storage.async_save(
             {
+                "pending_history": self.pending_history,
                 "test_archive": self._test_archive_unparsed
                 if self.test_archive_error
                 else self.test_archive,
@@ -708,11 +752,70 @@ class AdvancedManager:
     def read(self, kind, *, candidate=False):
         return (self.last_candidate if candidate else self.latest).get(kind)
 
+    def _progress(self, phase, count):
+        previous = self.history_progress
+        self.history_progress = {"phase": phase, "bytes_received": count}
+        if (
+            phase != previous["phase"]
+            or count // 4096 != previous["bytes_received"] // 4096
+        ):
+            self.notify()
+
+    def _retain_history(self, record):
+        from .sync import ordinary_history_span
+
+        cap = record.get("capture", {})
+        if (
+            cap.get("kind") != "history"
+            or cap.get("history_start_offset", 0)
+            or cap.get("raw_offset_probe")
+            or not cap.get("frames_hex")
+            or not record.get("received_at")
+        ):
+            return
+        try:
+            eligible = (
+                not record.get("session_error")
+                and not record.get("decode_error")
+                and ordinary_history_span(cap) is not None
+            )
+        except (TypeError, ValueError, KeyError):
+            eligible = False
+        if cap.get("outcome") == "no_data_candidate":
+            return
+        item = {
+            "capture": cap,
+            "received_at": record["received_at"],
+            "eligible": eligible,
+            "purpose": "ordinary",
+            "session_error": record.get("session_error"),
+        }
+        key = digest(item)
+        self.pending_history = {**self.pending_history, key: item}
+        record["pending_id"] = key
+
+    async def discard_history_capture(self, pending_id):
+        """Forget one explicitly selected inbox item, never an imported sample."""
+        async with self.lock:
+            if self._closed or pending_id not in self.pending_history:
+                raise ValueError("Capture is no longer pending")
+            previous = self.pending_history
+            self.pending_history = {
+                k: v for k, v in previous.items() if k != pending_id
+            }
+            try:
+                await self._save()
+            except BaseException:
+                self.pending_history = previous
+                raise
+            self.notify()
+
     async def reconcile_history(
         self,
         reference,
         *,
         reference_source,
+        pending_id,
         commit=False,
         nominal_voltage=None,
         battery_type=None,
@@ -722,8 +825,19 @@ class AdvancedManager:
         async with self.lock:
             if self._closed:
                 raise RuntimeError("Capture manager is closed")
-            record = self.last_candidate.get("history")
-            if not record or record.get("session_error"):
+            record = self.pending_history.get(pending_id)
+            if not record or not record["eligible"] or digest(record) != pending_id:
+                raise ValueError("Unknown or ineligible ordinary capture")
+            if (
+                reference.utcoffset() is None
+                or reference > stamp(record["received_at"])
+                or not isinstance(reference_source, str)
+                or len(reference_source) > 256
+            ):
+                raise ValueError(
+                    "Independent timezone-aware reference at or before receipt required"
+                )
+            if record.get("session_error"):
                 raise ValueError("No usable candidate history capture")
             result = merge_ordinary(
                 self.history_candidate,
@@ -738,13 +852,20 @@ class AdvancedManager:
             accepted = result.pop("committed")
             if len(rows) > MAX_HISTORY_RECORDS:
                 raise ValueError("Candidate archive capacity exceeded")
+            if not result["inserted"] and not result["duplicates"]:
+                accepted = False
             if accepted and commit:
+                previous_pending = self.pending_history
+                self.pending_history = {
+                    k: v for k, v in self.pending_history.items() if k != pending_id
+                }
                 previous = self.history_candidate
                 self.history_candidate = rows
                 try:
                     await self._save()
                 except BaseException:
                     self.history_candidate = previous
+                    self.pending_history = previous_pending
                     raise
                 self.notify()
             return {
@@ -965,7 +1086,8 @@ class AdvancedManager:
             "scheduled_attempts_retained": len(self.scheduled_attempts),
             "scheduled_attempts_dropped": self.scheduled_attempts_dropped,
             "scheduled_attempts_save_error": self._history_ledger_save_error,
-            "automatic_import": self._history_auto_import,
+            "automatic_import": False,
+            "legacy_auto_import_requested": self._history_auto_import,
             "recent_zero_offset_recovery_candidate": self._history_auto_import,
             "automatic_nonzero_offset_recovery": False,
             "restart_persistence": self._history_schedule_saved is not None,
@@ -1154,7 +1276,7 @@ class AdvancedManager:
             self._history_result = "guided_skipped"
         else:
             try:
-                # Existing opt-in experimental import is unchanged.
+                # A saved recovery preference may expand the read, never authorize import.
                 # Capture-only schedules use the established ten-record request.
                 count = 10
                 if self._history_auto_import and self.history_candidate:
@@ -1213,65 +1335,9 @@ class AdvancedManager:
             await self._history_tick(start, datetime.now(timezone.utc))
 
     async def _import_scheduled_record(self, record):
-        """Archive ordinary complete frames only, using an unverified request-time anchor."""
-        from .sync import apk_request_reference
-
-        capture = record.get("capture", {})
-        if (
-            record.get("session_error")
-            or capture.get("transport_error")
-            or capture.get("notification_cleanup_error")
-            or capture.get("invalid_frames")
-        ):
-            return "capture_error"
-        if capture.get("raw_offset_probe"):
-            return "raw_offset_observation_not_importable"
-        if capture.get("history_start_offset", 0):
-            return "offset_capture_requires_manual_anchor"
-        if capture.get("outcome") == "no_data_candidate":
-            return "no_data_candidate"
-        if capture.get("outcome") != "end_marker_candidate" or not capture.get(
-            "command_started_at"
-        ):
-            return "capture_not_importable"
-        if self._history_zone is None:
-            return "reference_timezone_missing"
-        stamp = datetime.fromisoformat(capture["command_started_at"])
-        if stamp.utcoffset() is None:
-            return "reference_timezone_missing"
-        reference = apk_request_reference(stamp.astimezone(self._history_zone))
-        async with self.lock:
-            if self._closed:
-                return "closed"
-            # Prior candidates used the opposite minute parity. Never mix those
-            # automatically with corrected anchors or change saved timestamps.
-            if any(
-                row.get("reference_source") == "scheduled_apk_request_time_candidate"
-                for row in self.history_candidate.values()
-            ):
-                return "legacy_anchor_review_required"
-            try:
-                result = merge_ordinary(
-                    self.history_candidate,
-                    capture,
-                    reference,
-                    reference_source="scheduled_apk_request_time_even_minute_v2",
-                )
-            except ValueError:
-                return "mixed_or_unresolved_history"
-            if not result["committed"]:
-                return "candidate_conflict"
-            if len(result["records"]) > MAX_HISTORY_RECORDS:
-                return "archive_capacity"
-            previous = self.history_candidate
-            self.history_candidate = result["records"]
-            try:
-                await self._save()
-            except BaseException:
-                self.history_candidate = previous
-                raise
-            self.notify()
-            return "candidate_imported"
+        # Preserve earlier schedule settings without assuming the request clock
+        # is a device timestamp. Ordinary captures await independent evidence.
+        return "anchor_required" if record.get("pending_id") else "no_import"
 
     async def history_coverage(self, *, through=None):
         """Identify missing nominal slots between archived candidate timestamps."""

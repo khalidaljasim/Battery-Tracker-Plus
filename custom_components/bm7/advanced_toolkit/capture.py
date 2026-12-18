@@ -197,6 +197,7 @@ async def capture_session(
     client,
     kind: str,
     *,
+    progress=None,
     explicitly_enabled: bool = False,
     timeout: float = 45,
     max_bytes: int = 262144,
@@ -253,6 +254,8 @@ async def capture_session(
         if not armed:
             return
         capture.feed(bytes(data), round((time.monotonic() - started) * 1000))
+        if progress is not None:
+            progress("acquiring", capture._size)
         if capture.outcome != "pending":
             done.set()
 
