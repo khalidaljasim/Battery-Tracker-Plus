@@ -6,14 +6,15 @@ The no-history branch requests 51840 before our independent safety cap.
 No commands are sent.
 """
 
-from datetime import datetime, timezone, timedelta
+from datetime import UTC, datetime, timedelta
+
+from .history import END, HISTORY_HEADER
 from .protocol import (
     MAX_HISTORY_RECORDS,
-    history_request,
-    history_measurement,
     decrypt_notification,
+    history_measurement,
+    history_request,
 )
-from .history import HISTORY_HEADER, END
 
 
 def plan_history(now: datetime, latest: datetime | None, *, cap: int = 10) -> dict:
@@ -34,7 +35,7 @@ def plan_history(now: datetime, latest: datetime | None, *, cap: int = 10) -> di
     )
     count = min(cap, desired)
     return {
-        "aligned_reference_utc": aligned.astimezone(timezone.utc).isoformat(),
+        "aligned_reference_utc": aligned.astimezone(UTC).isoformat(),
         "desired_count_candidate": desired,
         "requested_count": count,
         "request_hex": history_request(count).hex(),
@@ -46,7 +47,7 @@ def plan_history(now: datetime, latest: datetime | None, *, cap: int = 10) -> di
 
 def ordinary_history_span(report: dict) -> bytes | None:
     """Recognize demonstrated ordinary-record framing, not event/gap variants."""
-    if report.get("raw_offset_probe"):
+    if report.get("raw_offset_probe") or report.get("history_start_offset", 0) != 0:
         return None
     count = report.get("requested_records")
     if type(count) is not int or not 1 <= count <= MAX_HISTORY_RECORDS:
@@ -69,7 +70,9 @@ def ordinary_history_span(report: dict) -> bytes | None:
         return None
     body = bytearray()
     for index, frame in enumerate(frames[header + 1 :], start=header + 1):
-        if frame.startswith(bytes.fromhex("d15507")):
+        # A control notification can also look like a valid high-voltage
+        # sample followed by a marker. Keep the evidence out of the calendar.
+        if frame.startswith(bytes.fromhex("d155")):
             return None
         body.extend(frame)
         size = advertised * 4
@@ -102,9 +105,7 @@ def apk_request_reference(now: datetime) -> datetime:
         raise ValueError("Timezone-aware reference required")
     epoch_minute = int(now.timestamp() // 60) * 60
     truncated = datetime.fromtimestamp(epoch_minute, now.tzinfo)
-    return datetime.fromtimestamp(
-        epoch_minute - 60 * (1 - truncated.minute % 2), timezone.utc
-    )
+    return datetime.fromtimestamp(epoch_minute - 60 * (1 - truncated.minute % 2), UTC)
 
 
 def ordinary_timestamp_candidate(report: dict, request_reference: datetime) -> tuple:
@@ -120,7 +121,7 @@ def ordinary_timestamp_candidate(report: dict, request_reference: datetime) -> t
     raw = ordinary_history_span(report)
     if raw is None:
         raise ValueError("Ordinary history framing not established")
-    anchor = request_reference.astimezone(timezone.utc)
+    anchor = request_reference.astimezone(UTC)
     from dataclasses import replace
 
     # Lbg.d 0206 skips sub-3 V rows before the counter increment at 021b.
@@ -169,7 +170,7 @@ def preview_backfill(now, timestamps, *, cap=10):
     for stamp in timestamps:
         if not isinstance(stamp, datetime) or stamp.utcoffset() is None:
             raise ValueError("Timezone-aware archive timestamps required")
-        seconds = (reference - stamp.astimezone(timezone.utc)).total_seconds()
+        seconds = (reference - stamp.astimezone(UTC)).total_seconds()
         if seconds < 0 or seconds % 120:
             return {**result, "reason": "off_grid_archive"}
         offsets.add(int(seconds // 120))
@@ -242,7 +243,7 @@ def recent_recovery_plan(now, timestamps, *, cap=10):
         return {**result, "recovery_reason": "no_archive_anchor"}
     offsets = set()
     for stamp in timestamps:
-        seconds = (reference - stamp.astimezone(timezone.utc)).total_seconds()
+        seconds = (reference - stamp.astimezone(UTC)).total_seconds()
         if seconds < 0 or seconds % 120:
             return {**result, "recovery_reason": "off_grid_archive"}
         offsets.add(int(seconds // 120))

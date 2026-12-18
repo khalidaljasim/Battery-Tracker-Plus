@@ -1,12 +1,12 @@
 # Battery Tracker Plus checkpoint
 
-## Device identity, authorization dependencies and crank routing
+## History attribution, native controls and Actions recovery
 
-**Next local task** — Final component integration checks, audit status consistency, history recovery and native UI verification. Keep unresolved offset and stop-command evidence explicit.
+**Next local task** — Trace guided charging control decisions in G14-03, verify event output units and archive isolation. Review api-4 with the saved device traces.
 
-Verified add/edit body transformation, local fallbacks and case-insensitive event selection. Device provisioning remains hardware dependent. D15501 never initiates side effects in HA. Two new regressions corrected. DISC-01 address casing could offer a saved tracker again. CRANK-01 interleaved live/history frames could invalidate the crank curve. Keep raw frames for review.
+D15505 transfer progress, D15506 receive handling and G14-14 are reconciled at static scope. Hardware timing remains unverified. HIST-02 and HIST-03 corrected in the component. The HA platform probe validates both trackers’ IDs and availability, all seven registered actions and their selectors. The guided charge workflow remains partial.
 
-HA component 20/20 after reproducing duplicate discovery and absent crank report, including three version flag values without follow-up traffic. At the preceding validation gate root 17/17, stage08 84/84 and original and stage08 compatibility 83/83 each. The compatibility runner needs the original overlay directory along with tests. No hardware used.
+GitHub Actions run 50284012506 passed on eca1672 after adding the missing cryptography dependency. Clean Python 3.13 repository 17/17 and live 12/12. HA 2025.1.4 component 25/25 using simulated transports and stores. Lifecycle, history, daily, protocol and targeted stop-field probes passed. No device activity.
 
 Run `python -B audit/local_status.py` for counts and `python -B audit/next_task.py` for the separate Android queue. Local reconciliation and component acceptance count the fixed groups in COVERAGE.json independently. Hardware, live HA and RC validation remain open. No physical writes or deployment. Use PYTHONPATH=/tmp/agdeps if needed.
 

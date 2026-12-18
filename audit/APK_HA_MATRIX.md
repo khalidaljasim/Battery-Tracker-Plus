@@ -1,4 +1,6 @@
-# Reconciliation at ae832c8 plus private calendar patch
+# APK and Home Assistant reconciliation
+
+[Current component findings](#approved-comprehensive-local-release) supersede the earlier baseline tables. See CHECKPOINT.md and local_status.py for the active gate.
 
 Paths are relative to custom_components/bm7. Staged paths refer to the private beta14-gap-work tree with experimental/beta14_regressions patches 01–07. Status applies to the named scope.
 
@@ -6,7 +8,7 @@ Paths are relative to custom_components/bm7. Staged paths refer to the private b
 
 All earlier exclusions and deferrals are provisional until traced. Ownership and scheduling do not determine value. Use the ledger relevance fields with each referenced trace, inputs, dependencies, output, decision and native equivalent. A missing field is an open review. A mixed workflow keeps pending branches even after local functionality is delivered.
 
-## Local release readiness
+## Baseline at ae832c8 plus private calendar patch
 
 **Not ready.** No unresolved vendor operation is called as a prerequisite on the inspected HA paths. This is a code dependency finding. Whether both physical devices will respond without prior Android provisioning or in a restricted device state is unknown. Do not infer permission or device capability from a successful poll or a version frame.
 
@@ -150,3 +152,7 @@ Fresh polls alone drive device SOC and periodic status. Preserve per-entry latch
 ### Device identity, authorization dependencies and crank routing
 
 Verified add/edit body transformation, local fallbacks and case-insensitive event selection. Device provisioning remains hardware dependent. D15501 never initiates side effects in HA. Two new regressions corrected. DISC-01 address casing could offer a saved tracker again. CRANK-01 interleaved live/history frames could invalidate the crank curve. Keep raw frames for review.
+
+### History attribution, native controls and Actions recovery
+
+D15505 transfer progress, D15506 receive handling and G14-14 are reconciled at static scope. Hardware timing remains unverified. HIST-02 and HIST-03 corrected in the component. The HA platform probe validates both trackers’ IDs and availability, all seven registered actions and their selectors. The guided charge workflow remains partial.

@@ -146,3 +146,7 @@ HA component probe 11/11 including DST, full inbox, future and naive anchors, du
 ### Device identity, authorization dependencies and crank routing
 
 HA component 20/20 after reproducing duplicate discovery and absent crank report, including three version flag values without follow-up traffic. At the preceding validation gate root 17/17, stage08 84/84 and original and stage08 compatibility 83/83 each. The compatibility runner needs the original overlay directory along with tests. No hardware used.
+
+### History attribution, native controls and Actions recovery
+
+GitHub Actions run 50284012506 passed on eca1672 after adding the missing cryptography dependency. Clean Python 3.13 repository 17/17 and live 12/12. HA 2025.1.4 component 25/25 using simulated transports and stores. Lifecycle, history, daily, protocol and targeted stop-field probes passed. No device activity.

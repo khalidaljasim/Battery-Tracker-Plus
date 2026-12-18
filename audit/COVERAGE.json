@@ -100,6 +100,8 @@
     "protocol-3",
     "protocol-4",
     "protocol-5",
+    "protocol-6",
+    "protocol-7",
     "protocol-8",
     "protocol-9",
     "protocol-10",
@@ -135,6 +137,7 @@
     "G14-06",
     "G14-11",
     "G14-13",
+    "G14-14",
     "G14-18"
   ],
   "partial_tasks": [
@@ -170,8 +173,6 @@
     "api-33",
     "api-34",
     "api-36",
-    "protocol-6",
-    "protocol-7",
     "protocol-12",
     "existing_configuration_catalog-9",
     "existing_configuration_catalog-10",
@@ -179,13 +180,12 @@
     "existing_configuration_catalog-26",
     "existing_configuration_catalog-39",
     "existing_configuration_catalog-40",
-    "G14-03",
-    "G14-14"
+    "G14-03"
   ],
   "local_release": {
     "ready": false,
     "scope": "APK_HA_MATRIX.md#approved-comprehensive-local-release",
-    "next_task": "Final component integration checks, audit status consistency, history recovery and native UI verification. Keep unresolved offset and stop-command evidence explicit.",
+    "next_task": "Trace guided charging control decisions in G14-03, verify event output units and archive isolation. Review api-4 with the saved device traces.",
     "protocol-0": "Read action, per-entry retention and diagnostic sensor linked.",
     "existing_configuration_catalog-40": "U06 excluded from local release. Full APK review partial.",
     "protocol-8": "LIVE-01/02 passed offline. Physical timing and motion units pending.",
@@ -284,7 +284,8 @@
       "charging",
       "alarms",
       "diagnostics",
-      "recovery"
+      "recovery",
+      "history"
     ],
     "implemented": [
       "live",
@@ -296,10 +297,37 @@
       "cranking",
       "alarms",
       "diagnostics",
-      "recovery"
+      "recovery",
+      "history"
     ],
     "open_defects": [],
     "hardware": "0/10 candidate checks, two trackers",
-    "acceptance": "HA component 20/20 after reproducing duplicate discovery and absent crank report, including three version flag values without follow-up traffic. At the preceding validation gate root 17/17, stage08 84/84 and original and stage08 compatibility 83/83 each. The compatibility runner needs the original overlay directory along with tests. No hardware used."
+    "acceptance": "GitHub Actions run 50284012506 passed on eca1672 after adding the missing cryptography dependency. Clean Python 3.13 repository 17/17 and live 12/12. HA 2025.1.4 component 25/25 using simulated transports and stores. Lifecycle, history, daily, protocol and targeted stop-field probes passed. No device activity.",
+    "automated_suites": {
+      "repository": [
+        17,
+        17
+      ],
+      "live": [
+        12,
+        12
+      ],
+      "component": [
+        25,
+        25
+      ],
+      "staged_08": [
+        84,
+        84
+      ],
+      "legacy_original": [
+        83,
+        83
+      ],
+      "legacy_overlay_08": [
+        83,
+        83
+      ]
+    }
   }
 }

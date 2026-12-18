@@ -1,10 +1,10 @@
 """Run with HA installed and repository on PYTHONPATH. No HA startup or radio."""
 
-from datetime import datetime
+import unittest
 from contextlib import asynccontextmanager
 from copy import deepcopy
+from datetime import datetime
 from types import SimpleNamespace
-import unittest
 from unittest.mock import AsyncMock, MagicMock, patch
 
 from custom_components import bm7
@@ -247,22 +247,24 @@ class Component(unittest.IsolatedAsyncioTestCase):
         m = (await self.setup_entry("a")).runtime_data.coordinator.advanced_manager
         self.assertIn(key, m.pending_history)
         anchor = datetime.fromisoformat("2025-03-09T07:01:00+00:00")
-        kwargs = dict(
-            pending_id=key,
-            reference_source="synthetic matched sample",
-            nominal_voltage=12,
-            battery_type=1,
-            profile_source="fixture",
-        )
+        kwargs = {
+            "pending_id": key,
+            "reference_source": "synthetic matched sample",
+            "nominal_voltage": 12,
+            "battery_type": 1,
+            "profile_source": "fixture",
+        }
         for bad in (anchor.replace(tzinfo=None), anchor.replace(year=2099)):
             with self.assertRaises(ValueError):
                 await m.reconcile_history(bad, **kwargs)
         preview = await m.reconcile_history(anchor, **kwargs)
         self.assertTrue(preview["accepted"])
         self.assertFalse(m.history_candidate)
-        with patch.object(m.storage, "async_save", side_effect=OSError):
-            with self.assertRaises(OSError):
-                await m.reconcile_history(anchor, commit=True, **kwargs)
+        with (
+            patch.object(m.storage, "async_save", side_effect=OSError),
+            self.assertRaises(OSError),
+        ):
+            await m.reconcile_history(anchor, commit=True, **kwargs)
         self.assertIn(key, m.pending_history)
         self.assertFalse(m.history_candidate)
         await m.reconcile_history(anchor, commit=True, **kwargs)
@@ -307,8 +309,9 @@ class Component(unittest.IsolatedAsyncioTestCase):
         self.assertFalse(m.history_candidate)
 
     async def action(self, service, admin=True, **options):
-        from custom_components.bm7 import actions
         from homeassistant.config_entries import ConfigEntryState
+
+        from custom_components.bm7 import actions
 
         self.hass.auth.async_get_user = AsyncMock(
             return_value=SimpleNamespace(is_admin=admin)
@@ -332,8 +335,8 @@ class Component(unittest.IsolatedAsyncioTestCase):
         )
 
     async def test_restricted_actions(self):
-        from homeassistant.exceptions import HomeAssistantError
         import voluptuous as vol
+        from homeassistant.exceptions import HomeAssistantError
 
         with self.assertRaises(HomeAssistantError):
             await self.action("read_tracker", admin=False, kind="version")
@@ -352,11 +355,11 @@ class Component(unittest.IsolatedAsyncioTestCase):
         receipt = await self.action("read_tracker", kind="history")
         item = (await self.action("pending_history"))["pending"][0]
         self.assertEqual(item["pending_id"], receipt["pending_id"])
-        opts = dict(
-            pending_id=item["pending_id"],
-            anchor="2025-01-01T00:01:00+00:00",
-            reference_source="synthetic source",
-        )
+        opts = {
+            "pending_id": item["pending_id"],
+            "anchor": "2025-01-01T00:01:00+00:00",
+            "reference_source": "synthetic source",
+        }
         preview = await self.action("review_history", action="preview", **opts)
         self.assertFalse(preview["persisted"])
         await self.action("review_history", action="import", **opts)
@@ -501,6 +504,7 @@ class Component(unittest.IsolatedAsyncioTestCase):
 
     async def test_diagnostics(self):
         import json
+
         from custom_components.bm7 import diagnostics
 
         c = self.a.runtime_data.coordinator
@@ -522,9 +526,11 @@ class Component(unittest.IsolatedAsyncioTestCase):
         self.assertTrue(await m.observe_soc_locked(60, now_epoch=1000))
         self.assertFalse(await m.observe_soc_locked(90, now_epoch=1010))
         self.assertFalse(await m.observe_soc_locked(60, now_epoch=1300))
-        with patch.object(m.storage, "async_save", side_effect=OSError):
-            with self.assertRaises(OSError):
-                await m.observe_soc_locked(60, now_epoch=1301)
+        with (
+            patch.object(m.storage, "async_save", side_effect=OSError),
+            self.assertRaises(OSError),
+        ):
+            await m.observe_soc_locked(60, now_epoch=1301)
         self.assertTrue(await m.observe_soc_locked(60, now_epoch=1301))
 
     def test_offline_motion_order(self):
@@ -549,6 +555,131 @@ class Component(unittest.IsolatedAsyncioTestCase):
             await self.action("read_tracker", kind="version")
         self.assertEqual(self.client.sent, [bytes.fromhex("d15501") + bytes(13)] * 3)
         self.assertIsNone(self.a.runtime_data.coordinator.poll_stats.last_success)
+
+    async def test_unattributed_history_preserved(self):
+        legacy = {
+            "2025-01-01T00:01:00+00:00": {
+                "kind": "measurement",
+                "voltage_v": 13.1,
+                "flags": 0,
+                "reference_source": "scheduled_apk_request_time_even_minute_v2",
+            }
+        }
+        self.hass.stores["bm7.advanced.b"] = {"history_candidate": legacy}
+        m = (await self.setup_entry("b")).runtime_data.coordinator.advanced_manager
+        result = await m.read_history_view(timezone_name="UTC", month="2025-01")
+        self.assertEqual(result["unattributed_records_held"], 1)
+        self.assertEqual(result["days"][0]["eligible_count"], 0)
+        await m._save()
+        self.assertEqual(
+            self.hass.stores["bm7.advanced.b"]["history_candidate"], legacy
+        )
+
+    async def test_history_control_is_never_a_measurement(self):
+        manager = self.a.runtime_data.coordinator.advanced_manager
+        for prefix in ("d15506", "d15507", "d15505"):
+            self.client.frames = [
+                protocol.encrypt_command(bytes.fromhex("d155050001")),
+                protocol.encrypt_command(bytes.fromhex(prefix + "00fffefe")),
+            ]
+            record = await manager.run(
+                "history", enable=True, history_records=1, timeout=0.1
+            )
+            pending = manager.pending_history[record["pending_id"]]
+            self.assertFalse(pending["eligible"], prefix)
+            self.assertEqual(
+                pending["capture"]["frames_hex"], [f.hex() for f in self.client.frames]
+            )
+        self.assertEqual(len(self.client.sent), 3)
+        self.assertFalse(manager.history_candidate)
+
+    async def test_history_progress_and_capacity(self):
+        m = self.a.runtime_data.coordinator.advanced_manager
+        states = []
+        m.subscribe(lambda: states.append(dict(m.history_progress)))
+        for _ in range(8):
+            await self.acquire(m)
+        self.assertIn(99, [row.get("percent_candidate") for row in states])
+        self.assertNotIn(100, [row.get("percent_candidate") for row in states])
+        self.assertFalse(m.history_candidate)
+        now = datetime.fromisoformat("2025-01-01T00:00:00+00:00")
+        await m._history_tick(now, now)
+        self.assertEqual(m.history_schedule_status()["last_result"], "inbox_full")
+        self.assertEqual(len(self.client.sent), 8)
+
+    async def test_platform_and_action_descriptions(self):
+        from pathlib import Path
+
+        from homeassistant.helpers.selector import selector
+        from homeassistant.util.yaml import load_yaml_dict
+
+        from custom_components.bm7 import actions
+
+        await bm7.async_setup(self.hass, {})
+        docs = load_yaml_dict(str(Path(bm7.__file__).with_name("services.yaml")))
+        registrations = self.hass.services.async_register.call_args_list
+        self.assertEqual(set(docs), set(actions.ACTIONS))
+        self.assertCountEqual([call.args[1] for call in registrations], docs)
+        for call in registrations:
+            fields = docs[call.args[1]]["fields"]
+            self.assertEqual(set(fields), set(call.kwargs["schema"].schema))
+            for field in fields.values():
+                selector(field["selector"])
+
+        seen = set()
+        for entry in (self.a, await self.setup_entry("b")):
+            c = entry.runtime_data.coordinator
+            c.async_refresh = AsyncMock()
+            entities = []
+            await sensor.async_setup_entry(self.hass, entry, entities.extend)
+            c.async_refresh.assert_awaited_once()
+            by_id = {e.unique_id: e for e in entities}
+            self.assertEqual(len(entities), len(by_id))
+            self.assertFalse(seen.intersection(by_id))
+            seen.update(by_id)
+            for e in entities:
+                self.assertEqual(
+                    e.device_info["identifiers"], {("bm7", entry.entry_id)}
+                )
+            c.last_update_success = False
+            self.assertFalse(by_id[f"bm7_voltage_{entry.entry_id}"].available)
+            self.assertTrue(by_id[f"bm7_poll_outcome_{entry.entry_id}"].available)
+            self.assertIsNone(
+                by_id[
+                    f"bm7_experimental_cranking_voltage_{entry.entry_id}"
+                ].native_value
+            )
+            self.assertEqual(
+                by_id[
+                    f"bm7_experimental_pending_history_count_{entry.entry_id}"
+                ].native_value,
+                0,
+            )
+        self.assertFalse(self.client.sent)
+
+    async def test_history_duplicate_reanchors_held_sample(self):
+        m = self.a.runtime_data.coordinator.advanced_manager
+        key = (await self.acquire(m))["pending_id"]
+        when = datetime.fromisoformat("2025-01-01T01:01:00+00:00")
+        options = {"reference_source": "independent observation", "pending_id": key}
+        await m.reconcile_history(when, commit=True, **options)
+        old = m.history_candidate[when.isoformat()]
+        old["reference_source"] = "scheduled_apk_request_time_even_minute_v2"
+        old["legacy_extra"] = "retain"
+        options["pending_id"] = (await self.acquire(m))["pending_id"]
+        before = deepcopy(m.history_candidate)
+        preview = await m.reconcile_history(when, **options)
+        self.assertEqual(m.history_candidate, before)
+        self.assertEqual(preview["duplicates"], 2)
+        result = await m.reconcile_history(when, commit=True, **options)
+        self.assertTrue(result["persisted"])
+        current = m.history_candidate[when.isoformat()]
+        self.assertEqual(current["reference_source"], options["reference_source"])
+        self.assertEqual(current["prior_reference_source"], old["reference_source"])
+        self.assertEqual(current["legacy_extra"], "retain")
+        view = await m.read_history_view(month="2025-01", timezone_name="UTC")
+        self.assertEqual(view["unattributed_records_held"], 0)
+        self.assertEqual(view["days"][0]["eligible_count"], 2)
 
     async def test_store_removal(self):
         b = await self.setup_entry("b")

@@ -10,9 +10,13 @@ coverage = json.loads((root / "COVERAGE.json").read_text())
 local = coverage["local_release"]
 groups = local["groups"]
 assert len({t["id"] for t in tasks}) == len(tasks)
-assert {t["id"] for t in tasks if t["status"] == "verified"} == set(
-    coverage["verified_tasks"]
-)
+assert {t["status"] for t in tasks} <= {"verified", "partial", "pending"}
+for status in ("verified", "partial"):
+    assert [t["id"] for t in tasks if t["status"] == status] == coverage[
+        status + "_tasks"
+    ]
+for field in ("reconciled", "implemented"):
+    assert len(set(local[field])) == len(local[field])
 assert set(local["reconciled"]) <= set(groups)
 assert set(local["implemented"]) <= set(local["reconciled"])
 for name, refs in groups.items():

@@ -69,3 +69,9 @@ Journey summary now tolerates partial legacy anchors while preserving duration t
 **LIVE-01 — resolved offline, freshness.** In bm7_connect.py isolate callback state per scanner attempt. Accept a response only during the originating request, including immediate replies during the write. Invalidate callbacks on every exit. A pre-request or prior-attempt frame must never advance PollStats.last_success, change battery state or complete a later poll. Keep valid recovery and cleanup covered by audit/live_probe.py.
 
 **LIVE-02 — resolved offline, motion labels.** Keep raw 16-bit A/B in wire order and publish max/min under the existing rapid acceleration/deceleration keys, preserving entity identity. Retain both equal and asymmetric cases. No physical unit has been established.
+
+### Production history and control regression gate
+
+- HIST-02 resolved offline. A same-time, same-raw duplicate consumed an explicitly attributed capture while leaving its old scheduled estimate unusable. Preserve old provenance and metadata when accepting the independently matched time. Keep preview and failed saves isolated.
+- HIST-03 resolved offline. A D15506 response followed by a syntactically valid delimiter passed ordinary measurement checks. Quarantine ambiguous D155-prefixed bodies and nonzero offsets. Retain raw evidence.
+- The local control surface is restricted to reviewed operations. Independent clock and range evidence, positive device samples and guided charge parity remain open. No approved active charge procedure or tracker writes.

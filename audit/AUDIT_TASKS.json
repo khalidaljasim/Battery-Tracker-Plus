@@ -1588,16 +1588,22 @@
     "dependencies": [
       "SOURCE"
     ],
-    "verified_behaviour": "Positive count selects preflight or ordinary mode",
-    "evidence": "experimental/beta14_audit/workflow_register.json#/protocol/6 and PROTOCOL_SPECIFICATION.md 19a258 +0534, PROTOCOL_SPECIFICATION.md Ordinary capture decision and stop branch",
-    "ha_equivalent": "No automatic stop or clock command. Only independently anchored ordinary history in manager.reconcile_history.",
-    "implementation_gaps": "History data/range; header used for progress; complete offset body missing",
+    "verified_behaviour": "1c5d78 ordinary, 1c5b84 date range and 1c5ed0 test requests. 19a258 count selects ordinary or test mode, 99% progress cap, FFFEFE routes body with saved reference.",
+    "evidence": "experimental/beta14_audit/workflow_register.json#/protocol/6 and PROTOCOL_SPECIFICATION.md 19a258 +0534, PROTOCOL_SPECIFICATION.md Ordinary capture decision and stop branch, PROTOCOL_SPECIFICATION.md History transfer progress and control separation, history_stop_probe.py, ha_component_probe.py, history_probe.py",
+    "ha_equivalent": "capture.py, sync.py and manager.py enforce clean zero-offset ordinary transfer and independent anchor.",
+    "implementation_gaps": "No open static gap in this row. See hardware and release registers.",
     "acceptance": "Verify direction, payload, sequencing and rejection",
-    "status": "partial",
-    "uncertainties": "D15505 zero-offset capture uses count and marker checks. Need independent offset response, marker and gap evidence for other streams.",
+    "status": "verified",
+    "uncertainties": "No independent nonzero range, gap, device clock or transfer timing observations.",
     "local_groups": [
       "history"
-    ]
+    ],
+    "relevance": {
+      "reviewed": true,
+      "decision": "adapt",
+      "io": "1c5d78 ordinary, 1c5b84 date range and 1c5ed0 test requests. 19a258 count selects ordinary or test mode, 99% progress cap, FFFEFE routes body with saved reference.",
+      "value": "Show bounded progress and retain uncertain data without publishing fabricated samples."
+    }
   },
   {
     "id": "protocol-7",
@@ -1605,16 +1611,22 @@
     "dependencies": [
       "SOURCE"
     ],
-    "verified_behaviour": "Distinct from in-stream terminator",
-    "evidence": "experimental/beta14_audit/workflow_register.json#/protocol/7 and PROTOCOL_SPECIFICATION.md 19a258 +05ae, PROTOCOL_SPECIFICATION.md Ordinary capture decision and stop branch",
-    "ha_equivalent": "No automatic stop or clock command. Only independently anchored ordinary history in manager.reconcile_history.",
-    "implementation_gaps": "Stop-reading-history response; not an authorized new transmission",
+    "verified_behaviour": "19a258:05ae–05ce receives a D15506 prefix and logs it without parsing a body or finalizing the stream. No direct CMD_HISTORY_END read in either DEX.",
+    "evidence": "experimental/beta14_audit/workflow_register.json#/protocol/7 and PROTOCOL_SPECIFICATION.md 19a258 +05ae, PROTOCOL_SPECIFICATION.md Ordinary capture decision and stop branch, PROTOCOL_SPECIFICATION.md History transfer progress and control separation, history_stop_probe.py, ha_component_probe.py, history_probe.py",
+    "ha_equivalent": "sync.py rejects ambiguous control-shaped frames during import. No transmission.",
+    "implementation_gaps": "No open static gap in this row. See hardware and release registers.",
     "acceptance": "Verify direction, payload, sequencing and rejection",
-    "status": "partial",
-    "uncertainties": "D15506 logs stop response at 19a258:05ae–05ce, not a transfer delimiter. Need concrete CMD_HISTORY_END sender and preconditions.",
+    "status": "verified",
+    "uncertainties": "No evidence of a dynamically constructed stop request or its prerequisites. Inbound static branch only.",
     "local_groups": [
       "history"
-    ]
+    ],
+    "relevance": {
+      "reviewed": true,
+      "decision": "adapt",
+      "io": "19a258:05ae–05ce receives a D15506 prefix and logs it without parsing a body or finalizing the stream. No direct CMD_HISTORY_END read in either DEX.",
+      "value": "Separating stop logging from transfer completion prevents spurious samples."
+    }
   },
   {
     "id": "protocol-8",
@@ -2730,16 +2742,22 @@
     "dependencies": [
       "SOURCE"
     ],
-    "verified_behaviour": "411538 and 425034 distinct progress and processing states. 1c4378 includes 3.00 V.",
-    "evidence": "ALGORITHM_REFERENCE.md, PROTOCOL_SPECIFICATION.md, ha_component_probe.py and APK_FUNCTIONAL_GAP_CLOSURE.md, PROTOCOL_SPECIFICATION.md, ha_component_probe.py, gauge_probe.py",
-    "ha_equivalent": "actions.py, advanced_sensor.py and advanced_toolkit.manager with entry-specific read and review actions",
-    "implementation_gaps": "Confirm physical count and offset interpretation, device time anchor and gap/event rules.",
-    "acceptance": "Bounded pending evidence inbox, purpose isolation, progress/processing, eligibility >3.0 V as separate APK presentation classification, reconciliation and explicit retention / migration; independently anchored import only",
-    "status": "partial",
-    "uncertainties": "Confirm physical count and offset interpretation, device time anchor and gap/event rules.",
+    "verified_behaviour": "411538 and 425034 distinguish progress and processing. 19a258 caps progress at 99. 1c4378 includes 3.00 V and skips lower voltages before advancing the eligible index.",
+    "evidence": "ALGORITHM_REFERENCE.md, PROTOCOL_SPECIFICATION.md, ha_component_probe.py and APK_FUNCTIONAL_GAP_CLOSURE.md, PROTOCOL_SPECIFICATION.md, ha_component_probe.py, gauge_probe.py, PROTOCOL_SPECIFICATION.md History transfer progress and control separation, history_stop_probe.py, ha_component_probe.py, history_probe.py",
+    "ha_equivalent": "Bounded per-entry manager inbox, explicit anchored merge and retention, calendar and pending_history action.",
+    "implementation_gaps": "No open static gap in this row. See hardware and release registers.",
+    "acceptance": "Bounded pending evidence inbox, purpose isolation, progress/processing, eligibility >=3.0 V per 1c4378 as separate APK presentation classification, reconciliation and explicit retention / migration; independently anchored import only",
+    "status": "verified",
+    "uncertainties": "No independent nonzero range, gap, device clock or transfer timing observations.",
     "local_groups": [
       "history"
-    ]
+    ],
+    "relevance": {
+      "reviewed": true,
+      "decision": "adapt",
+      "io": "411538 and 425034 distinguish progress and processing. 19a258 caps progress at 99. 1c4378 includes 3.00 V and skips lower voltages before advancing the eligible index.",
+      "value": "Keep measured data separate from inferred dates while retaining evidence and supporting review."
+    }
   },
   {
     "id": "G14-15",

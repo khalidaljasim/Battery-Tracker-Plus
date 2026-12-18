@@ -8,14 +8,15 @@ actual device-side behavior is not hardware validated. Caller owns disconnect.
 import asyncio
 import time
 from dataclasses import dataclass, field
-from datetime import datetime, timezone
+from datetime import UTC, datetime
+
+from .history import CRANK_CURVE_START, CRANK_HEADER, EMPTY, END, HISTORY_HEADER
 from .protocol import (
-    encrypt_command,
     decrypt_notification,
-    history_request,
+    encrypt_command,
     history_range_request,
+    history_request,
 )
-from .history import END, CRANK_CURVE_START, EMPTY, HISTORY_HEADER, CRANK_HEADER
 
 REQUESTS = {
     "history": HISTORY_HEADER,
@@ -261,7 +262,12 @@ async def capture_session(
             return
         capture.feed(bytes(data), round((time.monotonic() - started) * 1000))
         if progress is not None:
-            progress("acquiring", capture._size)
+            count = capture.advertised_count
+            estimate = None
+            if count and count <= history_records:
+                # Lo7.run 0276–0299 caps in-flight progress at 99.
+                estimate = min(99, len(capture.payload) * 100 // (count * 4))
+            progress("acquiring", capture._size, estimate)
         if capture.outcome != "pending":
             done.set()
 
@@ -281,7 +287,7 @@ async def capture_session(
         subscribed = True
         # Arm just before write so immediate replies are not lost.
         started = time.monotonic()
-        command_started_at = datetime.now(timezone.utc).isoformat()
+        command_started_at = datetime.now(UTC).isoformat()
         armed = True
         async with asyncio.timeout(10):
             await client.write_gatt_char(
@@ -314,7 +320,7 @@ async def capture_session(
     except asyncio.CancelledError:
         cancelled = True
         capture.outcome = "cancelled"
-    except Exception as exc:
+    except Exception as exc:  # noqa: BLE001 - retain backend failure type with raw evidence
         transport_error = type(exc).__name__
         capture.outcome = "transport_error"
     finally:
@@ -329,7 +335,7 @@ async def capture_session(
                 cancelled = True
                 capture.outcome = "cancelled"
                 cleanup_error = "CancelledError"
-            except Exception as exc:
+            except Exception as exc:  # noqa: BLE001 - retain backend failure type with raw evidence
                 cleanup_error = type(exc).__name__
         cleanup_ms = round((time.monotonic() - cleanup_started) * 1000)
     result = {

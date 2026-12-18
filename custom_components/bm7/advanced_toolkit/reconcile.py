@@ -7,9 +7,29 @@ refuses conflicts instead of silently overwriting an unverified anchor.
 """
 
 from dataclasses import asdict
-from datetime import timezone
-from .sync import ordinary_timestamp_candidate
+from datetime import UTC
+
 from .history_view import historical_context
+from .sync import ordinary_timestamp_candidate
+
+
+def attributed(row):
+    """Require provenance independent of a legacy schedule estimate."""
+    source = row.get("reference_source") if isinstance(row, dict) else None
+    return (
+        isinstance(source, str)
+        and bool(source.strip())
+        and not source.strip().casefold().startswith("scheduled_apk_")
+    )
+
+
+def attributed_view(archive, **options):
+    from .history_view import view
+
+    rows = {key: row for key, row in archive.items() if attributed(row)}
+    result = view(rows, **options)
+    result["unattributed_records_held"] = len(archive) - len(rows)
+    return result
 
 
 def merge_ordinary(
@@ -22,7 +42,7 @@ def merge_ordinary(
     battery_type=None,
     profile_source=None,
 ) -> dict:
-    if not isinstance(reference_source, str) or not reference_source.strip():
+    if not attributed({"reference_source": reference_source}):
         raise ValueError("Reference provenance required")
     context = historical_context(nominal_voltage, battery_type, profile_source)
     records = ordinary_timestamp_candidate(capture, reference)
@@ -30,7 +50,7 @@ def merge_ordinary(
     inserted = duplicates = 0
     conflicts = []
     for r in records:
-        key = r.timestamp.astimezone(timezone.utc).isoformat()
+        key = r.timestamp.astimezone(UTC).isoformat()
         row = asdict(r)
         row["timestamp"] = key
         row["reference_source"] = reference_source
@@ -45,6 +65,14 @@ def merge_ordinary(
             context is None or previous.get("historical_profile_context") == context
         ):
             duplicates += 1
+            if not attributed(previous):
+                # An identical raw measurement at the same independently supplied
+                # instant can now be shown. Preserve its prior provenance for review.
+                merged[key] = {
+                    **previous,
+                    **row,
+                    "prior_reference_source": previous.get("reference_source"),
+                }
         else:
             conflicts.append(
                 {

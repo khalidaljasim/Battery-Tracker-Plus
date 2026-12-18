@@ -2,19 +2,20 @@
 
 import asyncio
 import logging
-from datetime import datetime, timezone
+from datetime import UTC, datetime
+from itertools import pairwise
+
 from .capture import (
-    capture_session,
-    capture_request,
-    CaptureCancelled,
     REQUESTS,
+    CaptureCancelled,
+    capture_request,
+    capture_session,
     validate_raw_offset_probe,
 )
-from .report import replay
-from .reconcile import merge_ordinary
-from .result_archive import digest, stamp
-
 from .protocol import MAX_HISTORY_RECORDS
+from .reconcile import attributed_view, merge_ordinary
+from .report import replay
+from .result_archive import digest, stamp
 
 MAX_PENDING = 8
 
@@ -101,7 +102,7 @@ class AdvancedManager:
             except (ValueError, KeyError, TypeError):
                 self.alarm_settings = {"enabled": False, "thresholds": [60, 80]}
                 self.alarm_sent = {}
-            from .notifications import settings, restore_state, DEFAULTS
+            from .notifications import DEFAULTS, restore_state, settings
 
             try:
                 self.notification_settings = settings(
@@ -144,8 +145,8 @@ class AdvancedManager:
                 legacy if isinstance(legacy, dict) else None
             )
             if isinstance(saved_profile, dict):
-                from .app_profile import profile_settings
                 from .app_catalog import validate_curve
+                from .app_profile import profile_settings
 
                 try:
                     curve = saved_profile.get("stored_curve_v")
@@ -242,8 +243,15 @@ class AdvancedManager:
                 if record:
                     self._retain_history(record)
             archive = data.get("history_candidate", {})
-            if isinstance(archive, dict) and len(archive) <= MAX_HISTORY_RECORDS:
-                self.history_candidate = archive
+            if (
+                not isinstance(archive, dict)
+                or len(archive) > MAX_HISTORY_RECORDS
+                or any(not isinstance(row, dict) for row in archive.values())
+            ):
+                raise ValueError(
+                    "Invalid history archive. Keep stored evidence for review."
+                )
+            self.history_candidate = archive
 
     def subscribe(self, callback):
         self._listeners.add(callback)
@@ -327,11 +335,12 @@ class AdvancedManager:
                 raise RuntimeError("Capture manager is closed")
             if raw_offset_probe and self.guided_status()["next_stage"] != 1:
                 raise RuntimeError("Guided charging sequence in progress")
-            if scheduled_crank:
-                if kind != "cranking" or not self.scheduled_crank_allowed():
-                    raise PermissionError(
-                        "Scheduled crank read not enabled or charging test in progress"
-                    )
+            if scheduled_crank and (
+                kind != "cranking" or not self.scheduled_crank_allowed()
+            ):
+                raise PermissionError(
+                    "Scheduled crank read not enabled or charging test in progress"
+                )
             if guided and not kind.startswith("charging_stage_"):
                 raise ValueError("Guided mode is only for charging")
             from . import result_archive as tests
@@ -387,7 +396,7 @@ class AdvancedManager:
                         "hardware_validated": False,
                     }
                 capture = {**capture, "outcome": "cancelled"}
-            except Exception as exc:
+            except Exception as exc:  # noqa: BLE001 - retain backend failure type with raw evidence
                 session_error = type(exc).__name__
                 if capture is None:
                     capture = {
@@ -401,7 +410,7 @@ class AdvancedManager:
             # Store raw capture before attempting decoding. Keep at most one
             # capture per command, bounded by capture_session's byte limit.
             record = {
-                "received_at": datetime.now(timezone.utc).isoformat(),
+                "received_at": datetime.now(UTC).isoformat(),
                 "capture": capture,
                 "session_error": session_error,
             }
@@ -477,7 +486,7 @@ class AdvancedManager:
                     self.notification_settings,
                     self.notification_state,
                     (record.get("report") or {}).get("decoded"),
-                    datetime.now(timezone.utc).timestamp(),
+                    datetime.now(UTC).timestamp(),
                 )
                 if events:
                     record["notification_events"] = events
@@ -540,7 +549,7 @@ class AdvancedManager:
         from .protocol import decrypt_notification
 
         when = stamp(received_at)
-        if when > datetime.now(timezone.utc) or len(encrypted_frame) != 32:
+        if when > datetime.now(UTC) or len(encrypted_frame) != 32:
             raise ValueError(
                 "Expected an existing capture and its original receipt time"
             )
@@ -668,7 +677,7 @@ class AdvancedManager:
 
         if self._closed or not self.alarm_settings["enabled"]:
             return []
-        now = datetime.now(timezone.utc).timestamp() if now_epoch is None else now_epoch
+        now = datetime.now(UTC).timestamp() if now_epoch is None else now_epoch
         events, updated = evaluate(self.alarm_settings, self.alarm_sent, soc, now)
         if updated != self.alarm_sent:
             previous = self.alarm_sent
@@ -788,7 +797,7 @@ class AdvancedManager:
 
         if self._closed:
             return []
-        now = datetime.now(timezone.utc).timestamp() if now_epoch is None else now_epoch
+        now = datetime.now(UTC).timestamp() if now_epoch is None else now_epoch
         events, updated = periodic(
             self.notification_settings,
             self.notification_state,
@@ -811,11 +820,15 @@ class AdvancedManager:
     def read(self, kind, *, candidate=False):
         return (self.last_candidate if candidate else self.latest).get(kind)
 
-    def _progress(self, phase, count):
+    def _progress(self, phase, count, estimate=None):
         previous = self.history_progress
         self.history_progress = {"phase": phase, "bytes_received": count}
+        if estimate is not None:
+            self.history_progress["percent_candidate"] = estimate
         if (
             phase != previous["phase"]
+            or estimate is not None
+            and estimate // 10 != previous.get("percent_candidate", -10) // 10
             or count // 4096 != previous["bytes_received"] // 4096
         ):
             self.notify()
@@ -898,7 +911,8 @@ class AdvancedManager:
                 )
             if record.get("session_error"):
                 raise ValueError("No usable candidate history capture")
-            result = merge_ordinary(
+            result = await asyncio.to_thread(
+                merge_ordinary,
                 self.history_candidate,
                 record["capture"],
                 reference,
@@ -1074,12 +1088,14 @@ class AdvancedManager:
 
     async def read_history_view(self, **options):
         """Calendar and chart projection of the candidate archive only."""
-        from .history_view import view
-
         async with self.lock:
             if self._closed:
                 raise RuntimeError("Capture manager is closed")
-            return view(self.history_candidate, **options)
+            # ZoneInfo may read files. Keep timezone lookup and the archive walk
+            # off the HA loop and work on one stable snapshot.
+            return await asyncio.to_thread(
+                attributed_view, self.history_candidate, **options
+            )
 
     async def read_history_archive(self, *, limit=100, before=None):
         """Return a bounded newest-first page; before is an exclusive UTC cursor."""
@@ -1102,7 +1118,7 @@ class AdvancedManager:
             return {
                 "records": [dict(row) for _, row in page],
                 "archive_count": len(self.history_candidate),
-                "next_before": page[-1][0].astimezone(timezone.utc).isoformat()
+                "next_before": page[-1][0].astimezone(UTC).isoformat()
                 if len(rows) > limit
                 else None,
                 "timestamps_hardware_validated": False,
@@ -1130,7 +1146,7 @@ class AdvancedManager:
                     now, timestamps, cap=cap
                 ),
                 "archive_count": len(self.history_candidate),
-                "latest_candidate_utc": latest.astimezone(timezone.utc).isoformat()
+                "latest_candidate_utc": latest.astimezone(UTC).isoformat()
                 if latest is not None
                 else None,
                 "archive_timestamps_hardware_validated": False,
@@ -1183,33 +1199,32 @@ class AdvancedManager:
                 zone = ZoneInfo(reference_timezone)
             except (ValueError, ZoneInfoNotFoundError, TypeError) as exc:
                 raise ValueError("Invalid reference timezone") from exc
-        async with self._schedule_lock:
-            async with self.lock:
-                if self._closed:
-                    raise RuntimeError("Capture manager is closed")
-                if self._history_task is not None and not self._history_task.done():
-                    raise RuntimeError("History schedule already running")
-                previous = self._history_schedule_saved
-                self._history_schedule_saved = (
-                    {
-                        "interval_seconds": interval_seconds,
-                        "auto_import": auto_import,
-                        "reference_timezone": reference_timezone,
-                    }
-                    if persist
-                    else None
-                )
-                try:
-                    if previous != self._history_schedule_saved:
-                        await self._save()
-                except BaseException:
-                    self._history_schedule_saved = previous
-                    raise
-                self._history_interval = interval_seconds
-                self._history_auto_import = auto_import
-                self._history_zone = zone
-                self._history_result = "waiting"
-                self._history_task = asyncio.create_task(self._history_loop())
+        async with self._schedule_lock, self.lock:
+            if self._closed:
+                raise RuntimeError("Capture manager is closed")
+            if self._history_task is not None and not self._history_task.done():
+                raise RuntimeError("History schedule already running")
+            previous = self._history_schedule_saved
+            self._history_schedule_saved = (
+                {
+                    "interval_seconds": interval_seconds,
+                    "auto_import": auto_import,
+                    "reference_timezone": reference_timezone,
+                }
+                if persist
+                else None
+            )
+            try:
+                if previous != self._history_schedule_saved:
+                    await self._save()
+            except BaseException:
+                self._history_schedule_saved = previous
+                raise
+            self._history_interval = interval_seconds
+            self._history_auto_import = auto_import
+            self._history_zone = zone
+            self._history_result = "waiting"
+            self._history_task = asyncio.create_task(self._history_loop())
         return self.history_schedule_status()
 
     async def restore_history_schedule(self):
@@ -1298,7 +1313,7 @@ class AdvancedManager:
             _LOGGER.warning("Scheduled crank read failed", exc_info=True)
 
     def _append_history_attempt(self, start, end, outcome, requested_count=None):
-        from .history_ledger import attempt, append_attempt
+        from .history_ledger import append_attempt, attempt
 
         row = attempt(start, end, outcome, requested_count)
         self.scheduled_attempts, self.scheduled_attempts_dropped = append_attempt(
@@ -1326,6 +1341,8 @@ class AdvancedManager:
         record = None
         if self._closed:
             self._history_result = "closed_skipped"
+        elif len(self.pending_history) >= MAX_PENDING:
+            self._history_result = "inbox_full"
         elif self.lock.locked():
             self._history_result = "busy_skipped"
         elif self.guided_status()["next_stage"] != 1:
@@ -1384,11 +1401,11 @@ class AdvancedManager:
         # Window covers the actual wait, not a claimed span of tracker records.
         # No catch-up bursts or fabricated points.
         while not self._closed:
-            start = datetime.now(timezone.utc)
+            start = datetime.now(UTC)
             await asyncio.sleep(self._history_interval)
             if self._closed:
                 break
-            await self._history_tick(start, datetime.now(timezone.utc))
+            await self._history_tick(start, datetime.now(UTC))
 
     async def _import_scheduled_record(self, record):
         # Preserve earlier schedule settings without assuming the request clock
@@ -1406,7 +1423,7 @@ class AdvancedManager:
             gaps = []
             missing = 0
             irregular = 0
-            for older, newer in zip(stamps, stamps[1:]):
+            for older, newer in pairwise(stamps):
                 delta = (newer - older).total_seconds()
                 if delta <= 0 or delta % 120:
                     irregular += 1
