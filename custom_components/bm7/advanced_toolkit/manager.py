@@ -14,8 +14,9 @@ from .report import replay
 from .reconcile import merge_ordinary
 from .result_archive import digest, stamp
 
-MAX_PENDING = 8
 from .protocol import MAX_HISTORY_RECORDS
+
+MAX_PENDING = 8
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -458,6 +459,7 @@ class AdvancedManager:
             previous_notifications = self.notification_state
             if (
                 kind == "cranking"
+                and record.get("test_archive_outcome") == "archived_candidate"
                 and cancelled is None
                 and not self._closed
                 and capture["outcome"] == "end_marker_candidate"
@@ -490,6 +492,9 @@ class AdvancedManager:
                 self.notification_state = previous_notifications
                 raise
             self.notify()
+            if self.notification_sink is not None and not self._closed:
+                for event in record.get("notification_events", []):
+                    self.notification_sink(event)
             if cancelled is not None:
                 raise cancelled
             return record
@@ -524,6 +529,49 @@ class AdvancedManager:
                 "scheduled_attempts_dropped": self.scheduled_attempts_dropped,
             }
         )
+
+    async def import_charge(self, encrypted_frame, received_at):
+        """Replay a recorded final response. No device access or inferred test profile."""
+        from . import result_archive as tests
+        from .protocol import decrypt_notification
+
+        when = stamp(received_at)
+        if when > datetime.now(timezone.utc) or len(encrypted_frame) != 32:
+            raise ValueError(
+                "Expected an existing capture and its original receipt time"
+            )
+        raw = bytes.fromhex(encrypted_frame)
+        if len(raw) != 16 or not decrypt_notification(raw).startswith(
+            bytes.fromhex("d1550403")
+        ):
+            raise ValueError("Expected one final charging response")
+        capture = {
+            "kind": "charging_stage_3",
+            "frames_hex": [raw.hex()],
+            "outcome": "response_candidate",
+            "invalid_frames": 0,
+            "frame_times_ms": [0],
+        }
+        row = tests.candidate({"capture": capture, "received_at": when.isoformat()})
+        if row is None:
+            raise ValueError("No supported charging result")
+        row["source"] = "imported_response"
+        async with self.lock:
+            if self._closed or self.test_archive_error:
+                raise RuntimeError("Archive unavailable")
+            previous = self.test_archive
+            updated, state = tests.add(previous, row)
+            if state == "archive_capacity":
+                raise ValueError("Archive capacity reached")
+            if state == "archived_candidate":
+                self.test_archive = updated
+                try:
+                    await self._save()
+                except BaseException:
+                    self.test_archive = previous
+                    raise
+                self.notify()
+            return {"id": row["id"], "outcome": state, "hardware_validated": False}
 
     async def read_test_archive(self, **options):
         from . import result_archive as tests
@@ -1232,9 +1280,6 @@ class AdvancedManager:
                 self._scheduled_crank_result = "capture_error"
                 return
             self._scheduled_crank_result = capture["outcome"]
-            if self.notification_sink is not None and not self._closed:
-                for event in record.get("notification_events", []):
-                    self.notification_sink(event)
         except PermissionError:
             self._scheduled_crank_result = "disabled_or_guided_skipped"
         except Exception as exc:

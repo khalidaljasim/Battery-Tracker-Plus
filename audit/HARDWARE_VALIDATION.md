@@ -19,3 +19,5 @@ For each tracker separately, record anonymized timing of subscription, request a
 ## Approved local matrix
 
 For each of the two trackers separately retain five pending groups. Record provisioning/discovery and GATT, calibrated live readings plus firmware comparison and alarms, range loss with concurrent recovery, anchored ordinary history plus daily flags and gaps, and naturally available cranking and charging records with measurements and empty responses. No active operations. Missing events remain unvalidated. Offline replay cannot certify radio timing or device state.
+
+For event checks, distinguish original event time from receipt. Compare actual minimum, curve, duration, unloaded/loaded voltage, ripple and status with matching original observations for each tracker. Record unknown units, unavailable positive results and zero-data replies separately. An imported frame cannot confirm the source tracker or prove physical test completion. Active charging, configuration, unlocking and clock writes remain unauthorized.

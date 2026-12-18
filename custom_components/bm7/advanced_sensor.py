@@ -1,0 +1,104 @@
+"""Entry-local diagnostic projections of stored observations."""
+
+from homeassistant.components.sensor import SensorEntity, SensorDeviceClass
+from homeassistant.const import UnitOfElectricPotential
+from homeassistant.helpers.entity import DeviceInfo, EntityCategory
+
+from .advanced_toolkit.metrics import metric
+from .const import DOMAIN
+
+EVENTS = {
+    "cranking_voltage": ("cranking", "voltage_v"),
+    "cranking_duration_raw": ("cranking", "duration_raw"),
+    "cranking_status": ("cranking", "status_label_candidate"),
+    "charging_no_load_voltage": ("charging_stage_3", "no_load_v"),
+    "charging_load_voltage": ("charging_stage_3", "load_v"),
+    "charging_ripple_raw": ("charging_stage_3", "ripple_raw"),
+    "charging_status": ("charging_stage_3", "status_label_candidate"),
+}
+
+
+class ArchiveSensor(SensorEntity):
+    _attr_has_entity_name = True
+    _attr_entity_category = EntityCategory.DIAGNOSTIC
+    _attr_should_poll = False
+
+    def __init__(self, coordinator, key):
+        self.manager = coordinator.advanced_manager
+        self.key = key
+        self._attr_name = key.replace("_", " ").capitalize()
+        # Keep staged diagnostic IDs for existing users.
+        self._attr_unique_id = (
+            f"{DOMAIN}_experimental_{key}_{coordinator.device_address}"
+        )
+        self._attr_device_info = DeviceInfo(
+            identifiers={(DOMAIN, coordinator.device_address)}
+        )
+        if key.endswith("_voltage"):
+            self._attr_device_class = SensorDeviceClass.VOLTAGE
+            self._attr_native_unit_of_measurement = UnitOfElectricPotential.VOLT
+
+    async def async_added_to_hass(self):
+        await super().async_added_to_hass()
+        self.async_on_remove(self.manager.subscribe(self.async_write_ha_state))
+
+    def _event(self):
+        kind, _ = EVENTS[self.key]
+        return max(
+            (v for v in self.manager.test_archive.values() if v["kind"] == kind),
+            key=lambda v: (v["received_at"], v["id"]),
+            default=None,
+        )
+
+    @property
+    def native_value(self):
+        if self.key in EVENTS:
+            row = self._event()
+            if row is None:
+                return None
+            field = EVENTS[self.key][1]
+            return (
+                row[field]
+                if field == "status_label_candidate"
+                else row["decoded"][field]
+            )
+        if self.key == "pending_history_count":
+            return len(self.manager.pending_history)
+        return metric(self.manager, self.key)
+
+    @property
+    def extra_state_attributes(self):
+        if self.key in EVENTS:
+            row = self._event() or {}
+            return {
+                k: row.get(k)
+                for k in (
+                    "received_at",
+                    "source",
+                    "device_timestamp_candidate_utc",
+                    "hardware_validated",
+                )
+            }
+        if self.key == "firmware_version_candidate":
+            stored = self.manager.read("version", candidate=True) or {}
+            return {
+                "received_at": stored.get("received_at"),
+                "hardware_validated": False,
+            }
+        if self.key == "pending_history_count":
+            return dict(self.manager.history_progress)
+        return {}
+
+
+def archive_sensors(coordinator):
+    return [
+        ArchiveSensor(coordinator, key)
+        for key in (
+            "firmware_version_candidate",
+            "history_archive_count",
+            "pending_history_count",
+            "saved_app_profile_label",
+            "saved_app_application_label",
+            *EVENTS,
+        )
+    ]

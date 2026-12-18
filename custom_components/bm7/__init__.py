@@ -20,6 +20,7 @@ from .const import (
 )
 from .coordinator import BM7DataUpdateCoordinator
 from .advanced import setup_manager
+from .actions import register_actions
 
 if TYPE_CHECKING:
     from homeassistant.core import HomeAssistant
@@ -54,6 +55,7 @@ async def async_setup(
         config: dict
 ):
     """Set up the BM7 component."""
+    register_actions(hass)
     _LOGGER.debug("BM7 component is set up")
     return True
 

@@ -1,6 +1,5 @@
 """Run with HA installed and repository on PYTHONPATH. No HA startup or radio."""
 
-import asyncio
 from datetime import datetime
 from contextlib import asynccontextmanager
 from copy import deepcopy
@@ -266,6 +265,116 @@ class Component(unittest.IsolatedAsyncioTestCase):
         await m.discard_history_capture(record["pending_id"])
         self.assertEqual(len(m.pending_history), 7)
         self.assertFalse(m.history_candidate)
+
+    async def action(self, service, admin=True, **options):
+        from custom_components.bm7 import actions
+        from homeassistant.config_entries import ConfigEntryState
+
+        self.hass.auth.async_get_user = AsyncMock(
+            return_value=SimpleNamespace(is_admin=admin)
+        )
+        self.hass.config.time_zone = "UTC"
+        self.a.domain = "bm7"
+        self.a.state = ConfigEntryState.LOADED
+        self.hass.config_entries.async_get_entry.return_value = self.a
+        self.hass.services.async_register.reset_mock()
+        actions.register_actions(self.hass)
+        registration = next(
+            call
+            for call in self.hass.services.async_register.call_args_list
+            if call.args[1] == service
+        )
+        data = registration.kwargs["schema"]({"entry_id": "a", **options})
+        return await registration.args[2](
+            SimpleNamespace(
+                data=data, service=service, context=SimpleNamespace(user_id="local")
+            )
+        )
+
+    async def test_restricted_actions(self):
+        from homeassistant.exceptions import HomeAssistantError
+        import voluptuous as vol
+
+        with self.assertRaises(HomeAssistantError):
+            await self.action("read_tracker", admin=False, kind="version")
+        with self.assertRaises(vol.Invalid):
+            await self.action("read_tracker", kind="charging_stage_1")
+        self.assertFalse(self.client.sent)
+        await self.action("history_schedule", enabled=True)
+        status = await self.action("pending_history")
+        self.assertTrue(status["schedule"]["running"])
+        await self.action("history_schedule", enabled=False)
+        self.assertFalse(self.client.sent)
+        self.client.frames = [
+            protocol.encrypt_command(bytes.fromhex("d155050001")),
+            protocol.encrypt_command(bytes.fromhex("50032140fffefe")),
+        ]
+        receipt = await self.action("read_tracker", kind="history")
+        item = (await self.action("pending_history"))["pending"][0]
+        self.assertEqual(item["pending_id"], receipt["pending_id"])
+        opts = dict(
+            pending_id=item["pending_id"],
+            anchor="2025-01-01T00:01:00+00:00",
+            reference_source="synthetic source",
+        )
+        preview = await self.action("review_history", action="preview", **opts)
+        self.assertFalse(preview["persisted"])
+        await self.action("review_history", action="import", **opts)
+        view = await self.action("history_calendar", month="2025-01")
+        self.assertEqual(view["days"][0]["eligible_count"], 1)
+        self.assertIsNone(view["days"][0]["apk_battery_vol_status"])
+
+    async def test_archives(self):
+        from homeassistant.exceptions import HomeAssistantError
+
+        c = self.a.runtime_data.coordinator
+        m = c.advanced_manager
+        sensors = {x.key: x for x in sensor.archive_sensors(c)}
+        await m.save_named_profile(
+            nominal_voltage=12, profile="agm", scene=1, commit=True
+        )
+        crank = bytes.fromhex("d15503020384012c6553f100fffffe38438efffefe")
+        self.client.frames = [
+            protocol.encrypt_command(crank[i : i + 16])
+            for i in range(0, len(crank), 16)
+        ]
+        for outcome in ("archived_candidate", "duplicate"):
+            result = await self.action("read_tracker", kind="cranking")
+            self.assertEqual(result["archive"], outcome)
+        self.client.frames = [protocol.encrypt_command(bytes.fromhex("d15503ff"))]
+        await self.action("read_tracker", kind="cranking")
+        self.assertEqual(sensors["cranking_voltage"].native_value, 9)
+        self.assertEqual(sensors["cranking_status"].native_value, "voltage_low")
+        await m.save_named_profile(
+            nominal_voltage=12, profile="lifepo4", scene=1, commit=True
+        )
+        record = (await self.action("test_history"))["records"][0]
+        self.assertEqual(record["profile_context"]["settings"]["profile_id"], "agm")
+        detail = await self.action("test_history", record_id=record["id"])
+        self.assertIsNotNone(detail["record"]["assessment"]["cranking"])
+        self.assertNotIn("capture", detail["record"])
+        before = list(self.client.sent)
+        when = "2025-02-03T15:30:00+00:00"
+        with self.assertRaises(HomeAssistantError):
+            await self.action(
+                "import_charge", encrypted_frame=bytes(16).hex(), received_at=when
+            )
+        raw = protocol.encrypt_command(bytes.fromhex("d1550403010528053c000a"))
+        for outcome in ("archived_candidate", "duplicate"):
+            response = await self.action(
+                "import_charge", encrypted_frame=raw.hex(), received_at=when
+            )
+            self.assertEqual(response["outcome"], outcome)
+        self.assertEqual(self.client.sent, before)
+        self.assertEqual(sensors["charging_no_load_voltage"].native_value, 13.2)
+        self.assertEqual(sensors["charging_load_voltage"].native_value, 13.4)
+        self.assertEqual(sensors["charging_ripple_raw"].native_value, 10)
+        await bm7.async_unload_entry(self.hass, self.a)
+        restored = (
+            await self.setup_entry("a")
+        ).runtime_data.coordinator.advanced_manager
+        self.assertEqual(len(restored.test_archive), 2)
+        self.assertIsNone(restored.test_archive[response["id"]]["profile_context"])
 
     async def test_store_removal(self):
         b = await self.setup_entry("b")

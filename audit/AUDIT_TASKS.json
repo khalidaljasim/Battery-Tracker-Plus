@@ -1441,7 +1441,7 @@
     "verified_behaviour": "On characteristic setup Android sends D15501, padded to one encrypted block on FFF3. The ordinary FFF4 dispatch checks the prefix after accumulator branches. It requests a clock update, derives major + minor/10, requests MTU when connected to GATT and caches the version before the vendor path. An arbitrary notification can release the wait.",
     "evidence": "experimental/beta14_audit/workflow_register.json#/protocol/0 and PROTOCOL_SPECIFICATION.md 19a258 +02c8, PROTOCOL_SPECIFICATION.md D15501 (4129dc:0058, 1c1024:0378–03ad, 1c1fe8:0003–002e, 19a258:011e–03fc), audit/version_probe.py, ACCEPTANCE_TESTS.md VERSION-01",
     "ha_equivalent": "Production bm7_connect.py stores transient raw hex. Staged capture.py and protocol.py use explicit version reads and a strict one-block decoder.",
-    "implementation_gaps": "Guarded candidate persistence linked to production. Add native firmware display and read action. Byte 5 path remains open.",
+    "implementation_gaps": "Native read action and firmware candidate sensor verified offline. Byte 5 network branch remains open.",
     "acceptance": "Verify direction, payload, sequencing and rejection",
     "status": "verified",
     "uncertainties": "Static request and response behavior verified. Physical framing across firmware variants and access in previously unprovisioned states remain untested. Version is not authorization.",
@@ -1472,13 +1472,13 @@
     "dependencies": [
       "SOURCE"
     ],
-    "verified_behaviour": "FF no data, otherwise accumulates crank",
-    "evidence": "experimental/beta14_audit/workflow_register.json#/protocol/2 and PROTOCOL_SPECIFICATION.md 19a258 +046f",
-    "ha_equivalent": "Compare production and staged candidates",
-    "implementation_gaps": "Stored cranking; FF no-data candidate; positive data pending",
+    "verified_behaviour": "1c4080 and 19a258 cranking markers and empty FF response.",
+    "evidence": "experimental/beta14_audit/workflow_register.json#/protocol/2 and PROTOCOL_SPECIFICATION.md 19a258 +046f, PROTOCOL_SPECIFICATION.md, ha_component_probe.py, gauge_probe.py",
+    "ha_equivalent": "actions.py, advanced_sensor.py and advanced_toolkit.manager with entry-specific read and review actions",
+    "implementation_gaps": "Need physical positive transfer and remaining accumulator routing evidence.",
     "acceptance": "Verify direction, payload, sequencing and rejection",
     "status": "partial",
-    "uncertainties": "Check all callers, state dependencies, malformed data and applicable HA tests",
+    "uncertainties": "Need physical positive transfer and remaining accumulator routing evidence.",
     "local_groups": [
       "cranking"
     ]
@@ -1489,16 +1489,22 @@
     "dependencies": [
       "SOURCE"
     ],
-    "verified_behaviour": "First charge response logged",
-    "evidence": "experimental/beta14_audit/workflow_register.json#/protocol/3 and PROTOCOL_SPECIFICATION.md 19a258 +04cb",
-    "ha_equivalent": "Compare production and staged candidates",
-    "implementation_gaps": "Charging stage 1 response; explicit supervised action",
+    "verified_behaviour": "D1550401 click with activity invokes Lrx.g with wait false. Seven timer emissions advance independently. FFF4 branch 04cb–04eb only logs the matched prefix.",
+    "evidence": "experimental/beta14_audit/workflow_register.json#/protocol/3 and PROTOCOL_SPECIFICATION.md 19a258 +04cb, WORKFLOWS.md 293664, 293394, PROTOCOL_SPECIFICATION.md 19a258, 1c3e68, protocol_probe.py and ha_component_probe.py",
+    "ha_equivalent": "No active test path. Only replay an explicitly supplied complete final response via import_charge.",
+    "implementation_gaps": "No open static gap in this row. See hardware and release registers.",
     "acceptance": "Verify direction, payload, sequencing and rejection",
-    "status": "partial",
-    "uncertainties": "Check all callers, state dependencies, malformed data and applicable HA tests",
+    "status": "verified",
+    "uncertainties": "Timer cannot establish physical success. Actual responses and electrical conditions need hardware evidence.",
     "local_groups": [
       "charging"
-    ]
+    ],
+    "relevance": {
+      "reviewed": true,
+      "decision": "defer",
+      "io": "D1550401 click with activity invokes Lrx.g with wait false. Seven timer emissions advance independently. FFF4 branch 04cb–04eb only logs the matched prefix.",
+      "value": "No standalone measurement. Active stimulation is outside current authorization."
+    }
   },
   {
     "id": "protocol-4",
@@ -1506,16 +1512,22 @@
     "dependencies": [
       "SOURCE"
     ],
-    "verified_behaviour": "Second charge response logged",
-    "evidence": "experimental/beta14_audit/workflow_register.json#/protocol/4 and PROTOCOL_SPECIFICATION.md 19a258 +04ed",
-    "ha_equivalent": "Compare production and staged candidates",
-    "implementation_gaps": "Charging stage 2 response; explicit supervised action",
+    "verified_behaviour": "D1550402 click with activity invokes Lrx.g with wait false. Seven timer emissions advance independently. FFF4 branch 04ed–050d only logs the matched prefix.",
+    "evidence": "experimental/beta14_audit/workflow_register.json#/protocol/4 and PROTOCOL_SPECIFICATION.md 19a258 +04ed, WORKFLOWS.md 293968, 293394, PROTOCOL_SPECIFICATION.md 19a258, 1c3e68, protocol_probe.py and ha_component_probe.py",
+    "ha_equivalent": "No active test path. Only replay an explicitly supplied complete final response via import_charge.",
+    "implementation_gaps": "No open static gap in this row. See hardware and release registers.",
     "acceptance": "Verify direction, payload, sequencing and rejection",
-    "status": "partial",
-    "uncertainties": "Check all callers, state dependencies, malformed data and applicable HA tests",
+    "status": "verified",
+    "uncertainties": "Timer cannot establish physical success. Actual responses and electrical conditions need hardware evidence.",
     "local_groups": [
       "charging"
-    ]
+    ],
+    "relevance": {
+      "reviewed": true,
+      "decision": "defer",
+      "io": "D1550402 click with activity invokes Lrx.g with wait false. Seven timer emissions advance independently. FFF4 branch 04ed–050d only logs the matched prefix.",
+      "value": "No standalone measurement. Active stimulation is outside current authorization."
+    }
   },
   {
     "id": "protocol-5",
@@ -1523,16 +1535,22 @@
     "dependencies": [
       "SOURCE"
     ],
-    "verified_behaviour": "Final charge result parsed and stored",
-    "evidence": "experimental/beta14_audit/workflow_register.json#/protocol/5 and PROTOCOL_SPECIFICATION.md 19a258 +050f",
-    "ha_equivalent": "Compare production and staged candidates",
-    "implementation_gaps": "Charging stage 3/result; positive evidence pending",
+    "verified_behaviour": "D1550403 click with activity invokes Lrx.g with wait false. Seven timer emissions advance independently. FFF4 branch 050f–0532 calls Lbg.b for status, two voltage words and ripple, then local persistence with phone time and separate upload.",
+    "evidence": "experimental/beta14_audit/workflow_register.json#/protocol/5 and PROTOCOL_SPECIFICATION.md 19a258 +050f, WORKFLOWS.md 293c38, 293394, PROTOCOL_SPECIFICATION.md 19a258, 1c3e68, protocol_probe.py and ha_component_probe.py",
+    "ha_equivalent": "No active test path. Only replay an explicitly supplied complete final response via import_charge.",
+    "implementation_gaps": "No open static gap in this row. See hardware and release registers.",
     "acceptance": "Verify direction, payload, sequencing and rejection",
-    "status": "partial",
-    "uncertainties": "Check all callers, state dependencies, malformed data and applicable HA tests",
+    "status": "verified",
+    "uncertainties": "Timer cannot establish physical success. Actual responses and electrical conditions need hardware evidence.",
     "local_groups": [
       "charging"
-    ]
+    ],
+    "relevance": {
+      "reviewed": true,
+      "decision": "adapt",
+      "io": "D1550403 click with activity invokes Lrx.g with wait false. Seven timer emissions advance independently. FFF4 branch 050f–0532 calls Lbg.b for status, two voltage words and ripple, then local persistence with phone time and separate upload.",
+      "value": "Store the final measurements and status locally with explicit receipt, separate from live telemetry."
+    }
   },
   {
     "id": "protocol-6",
@@ -2360,17 +2378,23 @@
     "dependencies": [
       "SOURCE"
     ],
-    "verified_behaviour": null,
-    "evidence": "experimental/beta14_audit/APK_FUNCTIONAL_GAP_CLOSURE.md",
-    "ha_equivalent": "Beta13 + both staged patches",
-    "implementation_gaps": "Persistent positive crank/charge archives; no-data/failure must not replace positive evidence; bounded paging and dedupe",
+    "verified_behaviour": "1c4080 and 1c3e68 store positive results with separate keys and clocks. Empty crank is separate from a new positive result.",
+    "evidence": "experimental/beta14_audit/APK_FUNCTIONAL_GAP_CLOSURE.md, STORAGE.md 40ca88, 40cbc4, 1c4080, 1c3e68, result_clock_probe.py and ha_component_probe.py",
+    "ha_equivalent": "advanced_toolkit.result_archive, actions.test_history and advanced_sensor retain and project results. No remote acknowledgement required.",
+    "implementation_gaps": "No open static gap in this row. See hardware and release registers.",
     "acceptance": "Persistent positive crank/charge archives; no-data/failure must not replace positive evidence; bounded paging and dedupe / storage schema and migration",
-    "status": "pending",
-    "uncertainties": "Pending direct DEX review of reachable branches and HA reconciliation",
+    "status": "verified",
+    "uncertainties": "Stored context does not establish physical chemistry. Imported addresses and time cannot be independently authenticated.",
     "local_groups": [
       "cranking",
       "charging"
-    ]
+    ],
+    "relevance": {
+      "reviewed": true,
+      "decision": "adapt",
+      "io": "1c4080 and 1c3e68 store positive results with separate keys and clocks. Empty crank is separate from a new positive result.",
+      "value": "Keep entry-specific positive captures, distinct conflicting events and bounded paged retrieval after failures."
+    }
   },
   {
     "id": "G14-02",
@@ -2378,17 +2402,23 @@
     "dependencies": [
       "SOURCE"
     ],
-    "verified_behaviour": null,
-    "evidence": "experimental/beta14_audit/APK_FUNCTIONAL_GAP_CLOSURE.md",
-    "ha_equivalent": "Beta13 + both staged patches",
-    "implementation_gaps": "Immutable local test-time context; device time candidate distinct from HA receipt",
+    "verified_behaviour": "1c4080 decodes device seconds while 1c3e68 uses phone test time. Both copy battery context.",
+    "evidence": "experimental/beta14_audit/APK_FUNCTIONAL_GAP_CLOSURE.md, STORAGE.md 40ca88, 40cbc4, 1c4080, 1c3e68, result_clock_probe.py and ha_component_probe.py",
+    "ha_equivalent": "advanced_toolkit.result_archive, actions.test_history and advanced_sensor retain and project results. No remote acknowledgement required.",
+    "implementation_gaps": "No open static gap in this row. See hardware and release registers.",
     "acceptance": "Immutable local test-time context; device time candidate distinct from HA receipt / 01",
-    "status": "pending",
-    "uncertainties": "Pending direct DEX review of reachable branches and HA reconciliation",
+    "status": "verified",
+    "uncertainties": "Stored context does not establish physical chemistry. Imported addresses and time cannot be independently authenticated.",
     "local_groups": [
       "cranking",
       "charging"
-    ]
+    ],
+    "relevance": {
+      "reviewed": true,
+      "decision": "adapt",
+      "io": "1c4080 decodes device seconds while 1c3e68 uses phone test time. Both copy battery context.",
+      "value": "Snapshot saved local context at capture, separate device and HA timestamps and keep imported or migrated context unknown."
+    }
   },
   {
     "id": "G14-03",
@@ -2396,13 +2426,13 @@
     "dependencies": [
       "SOURCE"
     ],
-    "verified_behaviour": null,
-    "evidence": "experimental/beta14_audit/APK_FUNCTIONAL_GAP_CLOSURE.md",
-    "ha_equivalent": "Beta13 + both staged patches",
-    "implementation_gaps": "Status labels, first-zero curve treatment, raw preservation, exact gauge operation order, guided three-stage workflow",
+    "verified_behaviour": "296c1c and 2978a4 render status and gauges, 293394 advances on timer independent of receipt.",
+    "evidence": "experimental/beta14_audit/APK_FUNCTIONAL_GAP_CLOSURE.md, PROTOCOL_SPECIFICATION.md, ha_component_probe.py, gauge_probe.py",
+    "ha_equivalent": "actions.py, advanced_sensor.py and advanced_toolkit.manager with entry-specific read and review actions",
+    "implementation_gaps": "No guided active test. Retain positive hardware validation and response timing as unresolved.",
     "acceptance": "Status labels, first-zero curve treatment, raw preservation, exact gauge operation order, guided three-stage workflow / 01/02; positive hardware validation separate",
-    "status": "pending",
-    "uncertainties": "Pending direct DEX review of reachable branches and HA reconciliation",
+    "status": "partial",
+    "uncertainties": "No guided active test. Retain positive hardware validation and response timing as unresolved.",
     "local_groups": [
       "charging",
       "controls"
@@ -2586,13 +2616,13 @@
     "dependencies": [
       "SOURCE"
     ],
-    "verified_behaviour": "1c4378:01fe–021d includes exactly 3 V. 411538 and 425034 distinguish acquisition and processing.",
-    "evidence": "ALGORITHM_REFERENCE.md, PROTOCOL_SPECIFICATION.md, ha_component_probe.py and APK_FUNCTIONAL_GAP_CLOSURE.md",
-    "ha_equivalent": "Bounded pending_history with explicit independent anchor, save rollback and conflict retention.",
-    "implementation_gaps": "Wire review and progress to native HA actions. Validate real offsets and clock separately.",
+    "verified_behaviour": "411538 and 425034 distinct progress and processing states. 1c4378 includes 3.00 V.",
+    "evidence": "ALGORITHM_REFERENCE.md, PROTOCOL_SPECIFICATION.md, ha_component_probe.py and APK_FUNCTIONAL_GAP_CLOSURE.md, PROTOCOL_SPECIFICATION.md, ha_component_probe.py, gauge_probe.py",
+    "ha_equivalent": "actions.py, advanced_sensor.py and advanced_toolkit.manager with entry-specific read and review actions",
+    "implementation_gaps": "Confirm physical count and offset interpretation, device time anchor and gap/event rules.",
     "acceptance": "Bounded pending evidence inbox, purpose isolation, progress/processing, eligibility >3.0 V as separate APK presentation classification, reconciliation and explicit retention / migration; independently anchored import only",
     "status": "partial",
-    "uncertainties": "No trustworthy general event/gap anchor or physical offset response.",
+    "uncertainties": "Confirm physical count and offset interpretation, device time anchor and gap/event rules.",
     "local_groups": [
       "history"
     ]

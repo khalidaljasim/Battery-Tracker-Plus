@@ -138,3 +138,7 @@ Promoted local HA options for 6/12/24 V, seven chemistry profiles and custom cur
 ### Ordinary history retention and daily interpretation
 
 Entry-scoped pending capture inbox preserves independent raw frames, progress and manual attribution. Eight pending captures stop new reads. Failed saves restore the inbox. Timers never authorize automatic timestamp assignment. G14-06/13 local views verified. Protocol-6/7/11 retain stream and clock gaps.
+
+### Native actions and test archives
+
+Admin actions scope each operation to one loaded entry. Read version, ordinary history or stored crank. Explicitly review captures and browse calendars, event snapshots and imported final charging results. Active charging blocked. Version and event sensors use retained evidence. Stages 1 and 2 deferred based on traced logging and timer behavior. Independent charge acquisition remains unproven.

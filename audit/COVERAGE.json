@@ -93,6 +93,9 @@
     "api-32",
     "api-35",
     "protocol-0",
+    "protocol-3",
+    "protocol-4",
+    "protocol-5",
     "protocol-8",
     "protocol-9",
     "existing_configuration_catalog-2",
@@ -117,6 +120,8 @@
     "existing_configuration_catalog-25",
     "existing_configuration_catalog-27",
     "existing_configuration_catalog-28",
+    "G14-01",
+    "G14-02",
     "G14-05",
     "G14-06",
     "G14-13"
@@ -158,9 +163,6 @@
     "api-36",
     "protocol-1",
     "protocol-2",
-    "protocol-3",
-    "protocol-4",
-    "protocol-5",
     "protocol-6",
     "protocol-7",
     "protocol-10",
@@ -175,13 +177,14 @@
     "existing_configuration_catalog-26",
     "existing_configuration_catalog-39",
     "existing_configuration_catalog-40",
+    "G14-03",
     "G14-14"
   ],
   "local_release": {
     "ready": false,
     "scope": "APK_HA_MATRIX.md#approved-comprehensive-local-release",
-    "next_task": "Native HA read actions, pending history review, event history, firmware display and alerts.",
-    "protocol-0": "Offline HA store and reload passed. Native display pending.",
+    "next_task": "Fresh-only alarms, diagnostic redaction, HA GUI checks, then consolidated acceptance.",
+    "protocol-0": "Read action, per-entry retention and diagnostic sensor linked.",
     "existing_configuration_catalog-40": "U06 excluded from local release. Full APK review partial.",
     "protocol-8": "LIVE-01/02 passed offline. Physical timing and motion units pending.",
     "protocol-9": "Static audit verified. Offline marker rejection and two-entry isolation passed. Hardware pending.",
@@ -272,17 +275,21 @@
       "firmware",
       "lifecycle",
       "profiles",
-      "daily"
+      "daily",
+      "cranking",
+      "charging"
     ],
     "implemented": [
       "live",
       "motion",
       "lifecycle",
       "profiles",
-      "daily"
+      "daily",
+      "firmware",
+      "cranking"
     ],
     "open_defects": [],
     "hardware": "0/10 candidate checks, two trackers",
-    "acceptance": "HA component probe 11/11 including DST, full inbox, future and naive anchors, duplicates, conflict and persistence rollback. history_probe.py . passed seven boundary cases. daily_probe.py ../recovery/files . passed 24 comparisons and six temperature pairs. chart_probe.py passed 690/750/720 points per series. lifecycle_probe.py . passed."
+    "acceptance": "13/13 HA component checks, including admin rejection, schedule, preview/import, event deduplication, no-data preservation, context snapshot and offline final charge replay. protocol_probe.py extended for six DEX arrays. result_clock_probe.py passed two charge times and conflicting crank evidence. gauge_probe.py passed 39,612 voltage and 65,536 ripple cases plus zero chart. No hardware."
   }
 }

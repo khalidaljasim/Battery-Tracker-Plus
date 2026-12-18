@@ -59,6 +59,7 @@ from .const import (
 )
 from .bm7_connect import BM7RealTimeState
 from .battery import Battery, BatteryState
+from .advanced_sensor import archive_sensors
 
 if TYPE_CHECKING:
     from . import BM7ConfigEntry
@@ -89,6 +90,7 @@ async def async_setup_entry(
         BM7BluetoothScannerSensor(coordinator),
         BM7LastSuccessfulPollSensor(coordinator),
         BM7PollOutcomeSensor(coordinator),
+        *archive_sensors(coordinator),
     ]
     async_add_entities(entities)
 

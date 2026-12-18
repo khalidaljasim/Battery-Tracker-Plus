@@ -1,6 +1,7 @@
 """Offline synthetic checks against private DEX and the staged candidate."""
 
 import runpy
+import struct
 import sys
 from pathlib import Path
 
@@ -11,10 +12,27 @@ p = runpy.run_path(str(stage / "custom_components/bm7/advanced_toolkit/protocol.
 dex = (src / "apk-audit/classes.dex").read_bytes()
 offset = 0x220378 + 16 + 2 * 0x46 + 8
 key = dex[offset : offset + 16]
+# Constants.<clinit> has a padded array payload per command.
+for pc, suffix in [
+    (0x76, "03"),
+    (0x7C, "0401"),
+    (0x82, "0402"),
+    (0x88, "0403"),
+    (0x8E, "05"),
+    (0x94, "06"),
+]:
+    command = bytes.fromhex("d155" + suffix)
+    start = 0x4129DC + 16 + pc * 2
+    assert struct.unpack_from("<HHI", dex, start) == (0x300, 1, len(command))
+    assert dex[start + 8 : start + 8 + len(command)] == command
 frames = []
 plain = []
 for cmd in [
     "d15507",
+    "d15503",
+    "d1550401",
+    "d1550402",
+    "d1550403",
     "d1550500000000000a",
     "d1550901020304",
     "d1550801",

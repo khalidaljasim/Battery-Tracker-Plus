@@ -1,12 +1,12 @@
 # Battery Tracker Plus checkpoint
 
-## Ordinary history retention and daily interpretation
+## Native actions and test archives
 
-**Next local task** — Native HA read actions, pending history review, event history, firmware display and alerts.
+**Next local task** — Fresh-only alarms, diagnostic redaction, HA GUI checks, then consolidated acceptance.
 
-Entry-scoped pending capture inbox preserves independent raw frames, progress and manual attribution. Eight pending captures stop new reads. Failed saves restore the inbox. Timers never authorize automatic timestamp assignment. G14-06/13 local views verified. Protocol-6/7/11 retain stream and clock gaps.
+Admin actions scope each operation to one loaded entry. Read version, ordinary history or stored crank. Explicitly review captures and browse calendars, event snapshots and imported final charging results. Active charging blocked. Version and event sensors use retained evidence. Stages 1 and 2 deferred based on traced logging and timer behavior. Independent charge acquisition remains unproven.
 
-HA component probe 11/11 including DST, full inbox, future and naive anchors, duplicates, conflict and persistence rollback. history_probe.py . passed seven boundary cases. daily_probe.py ../recovery/files . passed 24 comparisons and six temperature pairs. chart_probe.py passed 690/750/720 points per series. lifecycle_probe.py . passed.
+13/13 HA component checks, including admin rejection, schedule, preview/import, event deduplication, no-data preservation, context snapshot and offline final charge replay. protocol_probe.py extended for six DEX arrays. result_clock_probe.py passed two charge times and conflicting crank evidence. gauge_probe.py passed 39,612 voltage and 65,536 ripple cases plus zero chart. No hardware.
 
 Run `python -B audit/local_status.py` for counts and `python -B audit/next_task.py` for the separate Android queue. Local reconciliation and component acceptance count the fixed groups in COVERAGE.json independently. Hardware, live HA and RC validation remain open. No physical writes or deployment. Use PYTHONPATH=/tmp/agdeps if needed.
 

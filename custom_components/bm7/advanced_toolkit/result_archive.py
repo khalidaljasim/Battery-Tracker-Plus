@@ -248,7 +248,11 @@ def page(
         result = {**deepcopy(row), **summary(row), "assessment": None}
         ctx = row.get("profile_context")
         p = (ctx or {}).get("settings") or {}
-        if p.get("nominal_voltage") in (12, 24) and p.get("battery_type") in (1, 2):
+        if (
+            p.get("scene") != 7
+            and p.get("nominal_voltage") in (12, 24)
+            and p.get("battery_type") in (1, 2)
+        ):
             from .presentation import assessment
 
             result["assessment"] = assessment(
