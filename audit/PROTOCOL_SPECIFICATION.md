@@ -124,3 +124,11 @@ A complete positive ordinary capture still requires independent timestamp eviden
 ### Firmware observation boundary
 
 VENDOR_WORKFLOWS.md documents three query paths. The screen click uses a fixed vm even when the version gate passes. The event and connected presenter use the observed or cached value. None is evidence of a later installed version. On reload the integration replays the retained D15501 frames instead of trusting a cached display string. Missing or damaged evidence cannot establish a version.
+
+### D1550F dispatch and non-acknowledgement
+
+There are seven observed scheduling sites in the saved traces. Both single-device callbacks (29d624 and 29d5bc at +0006) start the worker before posting UI work. UpgradeLayout 2abd84:0047 passes decimal 24, which takes the default success and failure branches (264788:001d after event 46 and 264680:000b). The alternate MultiDevicesUpgradeView 42813c:0010–001e requires a connected object and passes decimal 18. Only this selector takes 264788:0036, 264680:0024 and 26461c:000e when the view still holds its object. The last branch handles cancellation via 22c388:0006. Selector 24 returns immediately on cancellation. Lsu1.f and m are dispatched at 1c205c:00c5 and :00e2.
+
+Worker tag 5 has no variable payload. 18e5fc:0007 clears v5, :01f0–01fb waits 2000 ms and calls g with the six literal bytes and false. The result is discarded. :01ff–0203 prints a caught exception and returns. 1c19b0 adds 50 ms and 21fd44:001e–002e zero-extends the six bytes to one cipher block. Encryption exception handling logs and sets a null value before the connection checks. The checks and characteristic write are shared with other g calls. The false flag bypasses waiting at :0075 and retries at :0093, including when the write returns false. No dedicated acknowledgement, variable input parser or firmware readback is established here.
+
+HA disposition is to defer the entire maintenance send. An upgrade UI event provides no trusted version measurement. The device effect and reception remain unknown. The offline operand probe and protocol comparison use no radio.

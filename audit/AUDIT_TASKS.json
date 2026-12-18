@@ -1816,13 +1816,19 @@
     "dependencies": [
       "SOURCE"
     ],
-    "verified_behaviour": "UTF-8 text via delayed worker",
-    "evidence": "experimental/beta14_audit/workflow_register.json#/protocol/12 and PROTOCOL_SPECIFICATION.md 18e5fc +01f5",
-    "ha_equivalent": "Compare production and staged candidates",
-    "implementation_gaps": "Maintenance path, effect unverified, disabled",
+    "verified_behaviour": "Single-device success and failure, UpgradeLayout success and failure and connected alternate view completion or cancellation schedule a fixed UTF-8 send. Worker discards the result, bypasses wait and retry, and logs caught exceptions.",
+    "evidence": "experimental/beta14_audit/workflow_register.json#/protocol/12 and PROTOCOL_SPECIFICATION.md 18e5fc +01f5, PROTOCOL_SPECIFICATION.md D1550F dispatch and non-acknowledgement, dispatch_probe.py, protocol_probe.py 443135353046",
+    "ha_equivalent": "No maintenance action. Keep firmware measurements independent.",
+    "implementation_gaps": "No open static gap in this row. See hardware and release registers.",
     "acceptance": "Verify direction, payload, sequencing and rejection",
-    "status": "partial",
-    "uncertainties": "Check all callers, state dependencies, malformed data and applicable HA tests"
+    "status": "verified",
+    "uncertainties": "No evidence of device effect or acknowledgement. No physical validation or firmware action authorized.",
+    "relevance": {
+      "reviewed": true,
+      "decision": "defer",
+      "io": "Upgrade callbacks to delayed fixed text and ignored write return.",
+      "value": "Defer the maintenance send. No trusted telemetry or firmware result comes from this path."
+    }
   },
   {
     "id": "existing_configuration_catalog-0",

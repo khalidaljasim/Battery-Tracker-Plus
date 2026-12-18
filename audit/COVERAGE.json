@@ -118,6 +118,7 @@
     "protocol-9",
     "protocol-10",
     "protocol-11",
+    "protocol-12",
     "existing_configuration_catalog-0",
     "existing_configuration_catalog-1",
     "existing_configuration_catalog-2",
@@ -174,7 +175,6 @@
     "api-30",
     "api-31",
     "api-33",
-    "protocol-12",
     "existing_configuration_catalog-9",
     "existing_configuration_catalog-10",
     "existing_configuration_catalog-11",
@@ -185,7 +185,7 @@
   "local_release": {
     "ready": false,
     "scope": "APK_HA_MATRIX.md#approved-comprehensive-local-release",
-    "next_task": "Trace protocol-12 D1550F sender, payload and error handling. Keep maintenance writes disabled.",
+    "next_task": "Trace D10–12 provisioning values into local persistence and consumers. Reuse 416ae0 and 1f7a44 and separate identity from Android slot order.",
     "protocol-0": "Read action, per-entry retention and diagnostic sensor linked.",
     "existing_configuration_catalog-40": "U06 excluded from local release. Full APK review partial.",
     "protocol-8": "LIVE-01/02 passed offline. Physical timing and motion units pending.",
@@ -303,7 +303,7 @@
     ],
     "open_defects": [],
     "hardware": "0/10 candidate checks, two trackers",
-    "acceptance": "GitHub run 50287104797 passed on caa04d7. Expanded dispatch operands passed. Isolated HA storage rehearsal 1/1 passed against a clean component export. Real file-backed Store and service registry preserved firmware evidence and charge history across reload and removed only the selected entry. Mocked authentication and platform forwarding, no startup or radio. Added this check to CI.",
+    "acceptance": "GitHub run 50288215692 passed both jobs including the new storage rehearsal. Offline dispatch and protocol probes passed against the private DEX and current component including six-byte text padding and wait/retry bypass. No device effects tested.",
     "automated_suites": {
       "repository": [
         17,

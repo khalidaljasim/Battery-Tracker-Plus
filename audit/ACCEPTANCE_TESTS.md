@@ -170,3 +170,7 @@ GitHub run 50286540645 passed both jobs on e1766b9. Reproduced late 9.01 V overr
 ### Journey and diagnostic paths, isolated upgrade rehearsal
 
 GitHub run 50287104797 passed on caa04d7. Expanded dispatch operands passed. Isolated HA storage rehearsal 1/1 passed against a clean component export. Real file-backed Store and service registry preserved firmware evidence and charge history across reload and removed only the selected entry. Mocked authentication and platform forwarding, no startup or radio. Added this check to CI.
+
+### Post-upgrade command dispatch
+
+GitHub run 50288215692 passed both jobs including the new storage rehearsal. Offline dispatch and protocol probes passed against the private DEX and current component including six-byte text padding and wait/retry bypass. No device effects tested.

@@ -28,7 +28,7 @@ with (Path(sys.argv[1]) / "apk-audit/classes.dex").open("rb") as dex:
     switch(0x1F41C4, 2, {1: 0x18})
     switch(0x1BB030, 12, {5: 0x587})
     switch(0x293394, 11, {0: 0x65, 1: 0x36})
-    switch(0x18E5FC, 10, {6: 0x194})
+    switch(0x18E5FC, 10, {5: 0x1EE, 6: 0x194})
     switch(0x1C3940, 2, {0: 8, 1: 8})
     switch(0x1C3978, 5, {0: 0xAD, 1: 0x92, 2: 0x62})
     switch(0x1C3308, 9, {0: 0x12B, 1: 0xF6, 2: 0xC0, 3: 0x8B, 4: 0x56})
@@ -45,6 +45,24 @@ with (Path(sys.argv[1]) / "apk-audit/classes.dex").open("rb") as dex:
     switch(0x192C68, 7, {0: 0x42})
     switch(0x1947FC, 2, {0: 9})
     assert read(0x192FC4 + 16 + 2 * 2, "Hh")[1] == 200
+    # UpgradeLayout uses the default branches. The alternate view uses tag 18.
+    assert read(0x2ABD84 + 16 + 2 * 0x47, "HH") == (0x213, 24)
+    assert read(0x42813C + 16 + 2 * 0x19, "HH") == (0x113, 18)
+    for item, target in [(0x26461C, 6), (0x264680, 0x1C), (0x264788, 0x2E)]:
+        switch(item, 2, {18: target})
+        delta = read(item + 16 + 2 * 2, "Hi")[1]
+        assert read(item + 16 + 2 * (2 + delta), "HH") == (0x100, 1)
+    assert read(0x1C2420 + 16 + 2 * 4, "H") == (0x5212,)
+    assert read(0x18E5FC + 16 + 2 * 7, "H") == (0x0512,)  # v5 = false
+    assert read(0x18E5FC + 16 + 2 * 0x1F0, "HH") == (0x116, 2000)
+    opcode, index = read(0x18E5FC + 16 + 2 * 0x1F5, "HH")
+    assert opcode == 0x11A
+    offset = read(read(60, "I")[0] + index * 4, "I")[0]
+    assert read(offset, "8s") == (b"\x06D1550F\0",)
+    assert read(0x18E5FC + 16 + 2 * 0x1FB, "H2xHH") == (0x306E, 0x510, 0x528)
+    # Both the wait loop and recursive retry are skipped for a false wait flag.
+    assert read(0x1C19B0 + 16 + 2 * 0x75, "HH") == (0x938, 0x1C)
+    assert read(0x1C19B0 + 16 + 2 * 0x93, "HH") == (0x938, 0x36)
     # 35c argument nibbles. size() receiver v1, service.i(v2) on v0.
     assert read(0x18E5FC + 16 + 2 * 0x1C2, "H2xH") == (0x1072, 0x01)
     assert read(0x18E5FC + 16 + 2 * 0x1C8, "H2xH") == (0x206E, 0x20)

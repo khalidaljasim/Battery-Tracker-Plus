@@ -1,18 +1,18 @@
 # Battery Tracker Plus checkpoint
 
-## Journey and diagnostic paths, isolated upgrade rehearsal
+## Post-upgrade command dispatch
 
-**Next local task** — Trace protocol-12 D1550F sender, payload and error handling. Keep maintenance writes disabled.
+**Next local task** — Trace D10–12 provisioning values into local persistence and consumers. Reuse 416ae0 and 1f7a44 and separate identity from Android slot order.
 
-api-29, api-34 and api-36 deferred after tracing five trip submissions, four log checks and multipart log uploads. Local measurements need no output from these paths. Preserve private HA diagnostics. api-26–28, api-30–31 and api-33 still lack selected request and subscriber evidence. See VENDOR_WORKFLOWS.md.
+protocol-12 verified for Android sender semantics. Seven call sites include a distinct cancellation branch for selector 18. Selector 24 does not send on cancellation. HA leaves maintenance disabled and does not infer firmware success.
 
-GitHub run 50287104797 passed on caa04d7. Expanded dispatch operands passed. Isolated HA storage rehearsal 1/1 passed against a clean component export. Real file-backed Store and service registry preserved firmware evidence and charge history across reload and removed only the selected entry. Mocked authentication and platform forwarding, no startup or radio. Added this check to CI.
+GitHub run 50288215692 passed both jobs including the new storage rehearsal. Offline dispatch and protocol probes passed against the private DEX and current component including six-byte text padding and wait/retry bypass. No device effects tested.
 
 Run `python -B audit/local_status.py` for counts and `python -B audit/next_task.py` for the separate Android queue. Local reconciliation and component acceptance count the fixed groups in COVERAGE.json independently. Hardware, live HA and RC validation remain open. No physical writes or deployment. Use PYTHONPATH=/tmp/agdeps if needed.
 
 ## Separate full APK queue
 
-`python audit/next_task.py` still selects **protocol-12 — D1550F** for the full audit. Trace unresolved paths progressively in parallel with local work. No final exclusion without evidence. No live calls or APK rescan.
+`python audit/next_task.py` still selects **existing_configuration_catalog-9 — D10** for the full audit. Trace unresolved paths progressively in parallel with local work. No final exclusion without evidence. No live calls or APK rescan.
 
 **api-2 and api-3 remain partial.** Each targeted lookup in the saved evidence returned unrelated or insufficient matches. See VENDOR_WORKFLOWS.md for the exact offsets. Resume api-2 with a mail-code event handler and response subscriber, api-3 with a provider result handler and sign-in consumer. No new link to api-1. api-4 and api-7 also need concrete caller evidence. api-9 and api-10 have similar evidence blockers. api-13 needs a serialNo-bound caller. api-16–18 and api-21–23 lack a request binding. api-26–28, api-30–31 and api-33 lack bound subscribers. These 20 vendor rows still count against FINAL.
 
