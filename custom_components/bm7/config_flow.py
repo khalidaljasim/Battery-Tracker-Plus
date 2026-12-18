@@ -276,34 +276,21 @@ class BM7ConfigFlow(ConfigFlow, domain=DOMAIN):
             raise
         return self._bluetooth_config
 
+    def _known_addresses(self) -> set[str]:
+        # Match Android BatteryInfo.equals while retaining the original HA ID.
+        return {key.casefold() for key in self._async_current_ids() if key}
+
     async def _get_devices(self) -> dict[str, Any]:
-        """Get a list of devices filtered by service UUID."""
-        _LOGGER.debug("Discovering Bluetooth devices")
+        """Deduplicate by address without logging surrounding advertisements."""
         bluetooth_config = await self.bluetooth_config()
-        devices: dict[str, Any] = {}
-        all_devices: str = ""
-        valid_devices: str = ""
-        current_addresses = self._async_current_ids()
-        for connectable in list(set(item["connectable"] for item in bluetooth_config)):
-            _LOGGER.debug(
-                "Discovering Bluetooth devices with connectable: %s", connectable
-            )
-            for service_info in async_discovered_service_info(
-                self.hass, connectable=connectable
-            ):
-                if _LOGGER.isEnabledFor(logging.DEBUG):
-                    all_devices += f"\n{self.format_device_info(service_info)}"
-                if (
-                    service_info.address in current_addresses
-                    or service_info.address in devices
-                ):
-                    continue
-                if await self._is_valid_device(service_info):
-                    devices[service_info.address] = self._get_name(service_info)
-                    valid_devices += f"\n{self.format_device_info(service_info)}"
-        _LOGGER.debug("All Bluetooth devices:\n%s", all_devices)
-        _LOGGER.info("BM7 Bluetooth devices:\n%s", valid_devices)
-        _LOGGER.debug("Discovered devices: %s", devices)
+        devices = {}
+        seen = self._known_addresses()
+        for connectable in {item["connectable"] for item in bluetooth_config}:
+            for info in async_discovered_service_info(self.hass, connectable=connectable):
+                key = info.address.casefold()
+                if key not in seen and await self._is_valid_device(info):
+                    devices[info.address] = self._get_name(info)
+                    seen.add(key)
         return devices
 
     async def _is_valid_device(self, service_info: BluetoothServiceInfoBleak) -> bool:
@@ -333,16 +320,6 @@ class BM7ConfigFlow(ConfigFlow, domain=DOMAIN):
         _LOGGER.debug("Device %s is valid: %s", service_info.address, is_valid)
         return is_valid
 
-    @staticmethod
-    def format_device_info(service_info: BluetoothServiceInfoBleak):
-        """Format the device information for logging."""
-        return (
-            f"\nMAC:{service_info.address} Name:'{service_info.name}'\n"
-            f"\tUUID:{','.join(f'({uuid})' for uuid in service_info.service_uuids)}\n"
-            f"\tManufacturer:{','.join(f'({item})' for item in service_info.manufacturer_data.items())}\n"
-            f"\tData:{','.join(f'({item})' for item in service_info.service_data.items())}\n"
-        )
-
     async def async_step_bluetooth(
         self,
         discovery_info: BluetoothServiceInfoBleak
@@ -351,6 +328,8 @@ class BM7ConfigFlow(ConfigFlow, domain=DOMAIN):
         _LOGGER.debug("Starting Bluetooth step with discovery info: %s", discovery_info)
         if not await self._is_valid_device(discovery_info):
             return self.async_abort(reason="no_devices_found")
+        if discovery_info.address.casefold() in self._known_addresses():
+            return self.async_abort(reason="already_configured")
         await self.async_set_unique_id(discovery_info.address)
         self._abort_if_unique_id_configured()
         self.context["title_placeholders"] = {"name": self._get_name(discovery_info)}
@@ -385,6 +364,8 @@ class BM7ConfigFlow(ConfigFlow, domain=DOMAIN):
             self._data.update(user_input)
             _LOGGER.debug("Updated data: %s", self._data)
             device_address = user_input[CONF_DEVICE_ADDRESS]
+            if device_address.casefold() in self._known_addresses():
+                return self.async_abort(reason="already_configured")
             await self.async_set_unique_id(device_address, raise_on_progress=False)
             self._abort_if_unique_id_configured()
             #            self.context["title_placeholders"] = {"name": discovery.title}

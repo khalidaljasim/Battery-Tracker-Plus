@@ -38,6 +38,7 @@
             }
         },
         "abort": {
+            "already_configured": "This tracker is already configured.",
             "no_devices_found": "No BM7 devices were found."
         },
         "error": {

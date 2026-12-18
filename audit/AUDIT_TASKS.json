@@ -984,16 +984,22 @@
     "dependencies": [
       "SOURCE"
     ],
-    "verified_behaviour": "Assigns sequence 1 when local DAO empty. Both response and error paths include local writes. Declared POST.",
-    "evidence": "experimental/beta14_audit/workflow_register.json#/api/5, VENDOR_WORKFLOWS.md 416ae0 192e50 192c68, direct_sites.py 416ae0+0154, ApiStores annotation directory 8536920 decimal, WORKFLOWS.md 1e7e68 and 1b9f0c, ha_component_probe.py",
-    "ha_equivalent": "config_flow.py uses discovered address and existing unique ID. HA registry owns renaming. async_remove_entry only deletes that entry’s two stores.",
-    "implementation_gaps": "Preserve local state independently of account services.",
+    "verified_behaviour": "A new device posts an encoded RequestParam body. Empty DAO sets sequence 1. Both callback paths attempt local replace before leaving the screen.",
+    "evidence": "experimental/beta14_audit/workflow_register.json#/api/5, VENDOR_WORKFLOWS.md 416ae0 192e50 192c68, direct_sites.py 416ae0+0154, ApiStores annotation directory 8536920 decimal, WORKFLOWS.md 1e7e68 and 1b9f0c, ha_component_probe.py, WORKFLOWS.md AddNo, 1e7e68, VENDOR_WORKFLOWS.md Device add/edit serialization, 411d50 and ha_component_probe.py",
+    "ha_equivalent": "HA config entry setup must succeed without remote registration. Defer cloud serialization.",
+    "implementation_gaps": "No open static gap in this row. See hardware and release registers.",
     "acceptance": "Trace callers and error fallback",
-    "status": "partial",
-    "uncertainties": "Verify field serialization and cross-screen reconciliation.",
+    "status": "verified",
+    "uncertainties": "No assertion of vendor acceptance, registration state or remote device deletion.",
     "local_groups": [
       "lifecycle"
-    ]
+    ],
+    "relevance": {
+      "reviewed": true,
+      "decision": "adapt",
+      "io": "A new device posts an encoded RequestParam body. Empty DAO sets sequence 1. Both callback paths attempt local replace before leaving the screen.",
+      "value": "HA config entry setup must succeed without remote registration. Defer cloud serialization."
+    }
   },
   {
     "id": "api-6",
@@ -1001,16 +1007,22 @@
     "dependencies": [
       "SOURCE"
     ],
-    "verified_behaviour": "Posts events 26 and 30 after local write. Both response and error paths include local writes. Declared POST.",
-    "evidence": "experimental/beta14_audit/workflow_register.json#/api/6, VENDOR_WORKFLOWS.md 416ae0 192e50 192c68, direct_sites.py 416ae0+0219, ApiStores annotation directory 8536920 decimal, WORKFLOWS.md 1e7e68 and 1b9f0c, ha_component_probe.py",
-    "ha_equivalent": "config_flow.py uses discovered address and existing unique ID. HA registry owns renaming. async_remove_entry only deletes that entry’s two stores.",
-    "implementation_gaps": "Preserve local state independently of account services.",
+    "verified_behaviour": "Edit posts the same field set with a reversed serialized curve. Success and error callbacks update local storage and post events 26 and 30. Event 26 filters by address ignoring case.",
+    "evidence": "experimental/beta14_audit/workflow_register.json#/api/6, VENDOR_WORKFLOWS.md 416ae0 192e50 192c68, direct_sites.py 416ae0+0219, ApiStores annotation directory 8536920 decimal, WORKFLOWS.md 1e7e68 and 1b9f0c, ha_component_probe.py, WORKFLOWS.md AddNo, 1e7e68, VENDOR_WORKFLOWS.md Device add/edit serialization, 411d50 and ha_component_probe.py",
+    "ha_equivalent": "Update local profile and registry by stable identity. A local save never certifies remote sync.",
+    "implementation_gaps": "No open static gap in this row. See hardware and release registers.",
     "acceptance": "Trace callers and error fallback",
-    "status": "partial",
-    "uncertainties": "Verify field serialization and cross-screen reconciliation.",
+    "status": "verified",
+    "uncertainties": "No assertion of vendor acceptance, registration state or remote device deletion.",
     "local_groups": [
       "lifecycle"
-    ]
+    ],
+    "relevance": {
+      "reviewed": true,
+      "decision": "adapt",
+      "io": "Edit posts the same field set with a reversed serialized curve. Success and error callbacks update local storage and post events 26 and 30. Event 26 filters by address ignoring case.",
+      "value": "Update local profile and registry by stable identity. A local save never certifies remote sync."
+    }
   },
   {
     "id": "api-7",
@@ -1439,15 +1451,21 @@
       "SOURCE"
     ],
     "verified_behaviour": "On characteristic setup Android sends D15501, padded to one encrypted block on FFF3. The ordinary FFF4 dispatch checks the prefix after accumulator branches. It requests a clock update, derives major + minor/10, requests MTU when connected to GATT and caches the version before the vendor path. An arbitrary notification can release the wait.",
-    "evidence": "experimental/beta14_audit/workflow_register.json#/protocol/0 and PROTOCOL_SPECIFICATION.md 19a258 +02c8, PROTOCOL_SPECIFICATION.md D15501 (4129dc:0058, 1c1024:0378–03ad, 1c1fe8:0003–002e, 19a258:011e–03fc), audit/version_probe.py, ACCEPTANCE_TESTS.md VERSION-01",
+    "evidence": "experimental/beta14_audit/workflow_register.json#/protocol/0 and PROTOCOL_SPECIFICATION.md 19a258 +02c8, PROTOCOL_SPECIFICATION.md D15501 (4129dc:0058, 1c1024:0378–03ad, 1c1fe8:0003–002e, 19a258:011e–03fc), audit/version_probe.py, ACCEPTANCE_TESTS.md VERSION-01, PROTOCOL_SPECIFICATION.md Recovery dependencies and ha_component_probe.py",
     "ha_equivalent": "Production bm7_connect.py stores transient raw hex. Staged capture.py and protocol.py use explicit version reads and a strict one-block decoder.",
-    "implementation_gaps": "Native read action and firmware candidate sensor verified offline. Byte 5 network branch remains open.",
+    "implementation_gaps": "No clock, authorization or upgrade follow-up in HA. Verify installed version independently.",
     "acceptance": "Verify direction, payload, sequencing and rejection",
     "status": "verified",
     "uncertainties": "Static request and response behavior verified. Physical framing across firmware variants and access in previously unprovisioned states remain untested. Version is not authorization.",
     "local_groups": [
       "firmware"
-    ]
+    ],
+    "relevance": {
+      "reviewed": true,
+      "decision": "adapt",
+      "io": "19a258:02eb–03fc receives D15501, derives major + minor/10 and independently initiates clock and authorization branches.",
+      "value": "Offer a retained entry-specific measured version candidate without device-side follow-up actions."
+    }
   },
   {
     "id": "protocol-1",
@@ -1455,16 +1473,22 @@
     "dependencies": [
       "SOURCE"
     ],
-    "verified_behaviour": "Zero result invokes profile sequence",
-    "evidence": "experimental/beta14_audit/workflow_register.json#/protocol/1 and PROTOCOL_SPECIFICATION.md 19a258 +043a",
-    "ha_equivalent": "Compare production and staged candidates",
-    "implementation_gaps": "Vendor authenticity/authorization-write response; no automatic writes",
+    "verified_behaviour": "Version byte 5 and network state select Android authorization and checkMac paths. The authorization response status gates the profile path.",
+    "evidence": "experimental/beta14_audit/workflow_register.json#/protocol/1 and PROTOCOL_SPECIFICATION.md 19a258 +043a, PROTOCOL_SPECIFICATION.md Recovery dependencies, VENDOR_WORKFLOWS.md 1c3804/1c37c4, CONFIGURATION_REFERENCE.md, protocol_probe.py and ha_component_probe.py",
+    "ha_equivalent": "Observe failure locally. No lock, unlock or vendor authorization, even after a version read.",
+    "implementation_gaps": "No open static gap in this row. See hardware and release registers.",
     "acceptance": "Verify direction, payload, sequencing and rejection",
-    "status": "partial",
-    "uncertainties": "Check all callers, state dependencies, malformed data and applicable HA tests",
+    "status": "verified",
+    "uncertainties": "Static client decisions only. Device restrictions, applied state, readback, clock and real event timing remain unverified.",
     "local_groups": [
       "recovery"
-    ]
+    ],
+    "relevance": {
+      "reviewed": true,
+      "decision": "defer",
+      "io": "Version byte 5 and network state select Android authorization and checkMac paths. The authorization response status gates the profile path.",
+      "value": "Observe failure locally. No lock, unlock or vendor authorization, even after a version read."
+    }
   },
   {
     "id": "protocol-2",
@@ -1472,16 +1496,22 @@
     "dependencies": [
       "SOURCE"
     ],
-    "verified_behaviour": "1c4080 and 19a258 cranking markers and empty FF response.",
-    "evidence": "experimental/beta14_audit/workflow_register.json#/protocol/2 and PROTOCOL_SPECIFICATION.md 19a258 +046f, PROTOCOL_SPECIFICATION.md, ha_component_probe.py, gauge_probe.py",
-    "ha_equivalent": "actions.py, advanced_sensor.py and advanced_toolkit.manager with entry-specific read and review actions",
-    "implementation_gaps": "Need physical positive transfer and remaining accumulator routing evidence.",
+    "verified_behaviour": "A stored cranking request selects FF no-data or an accumulator that excludes live and history prefixes. Both delimiters precede parsing of voltage, time, duration and packed curve fields. Both outcomes return Android to live data.",
+    "evidence": "experimental/beta14_audit/workflow_register.json#/protocol/2 and PROTOCOL_SPECIFICATION.md 19a258 +046f, PROTOCOL_SPECIFICATION.md, ha_component_probe.py, gauge_probe.py, PROTOCOL_SPECIFICATION.md Recovery dependencies, VENDOR_WORKFLOWS.md 1c3804/1c37c4, CONFIGURATION_REFERENCE.md, protocol_probe.py and ha_component_probe.py",
+    "ha_equivalent": "Explicit local read and bounded event archive, preserve raw mixed frames, no extra automatic live request.",
+    "implementation_gaps": "No open static gap in this row. See hardware and release registers.",
     "acceptance": "Verify direction, payload, sequencing and rejection",
-    "status": "partial",
-    "uncertainties": "Need physical positive transfer and remaining accumulator routing evidence.",
+    "status": "verified",
+    "uncertainties": "Static client decisions only. Device restrictions, applied state, readback, clock and real event timing remain unverified.",
     "local_groups": [
       "cranking"
-    ]
+    ],
+    "relevance": {
+      "reviewed": true,
+      "decision": "adapt",
+      "io": "A stored cranking request selects FF no-data or an accumulator that excludes live and history prefixes. Both delimiters precede parsing of voltage, time, duration and packed curve fields. Both outcomes return Android to live data.",
+      "value": "Explicit local read and bounded event archive, preserve raw mixed frames, no extra automatic live request."
+    }
   },
   {
     "id": "protocol-3",
@@ -1639,16 +1669,22 @@
     "dependencies": [
       "SOURCE"
     ],
-    "verified_behaviour": "p gates ten-record test",
-    "evidence": "experimental/beta14_audit/workflow_register.json#/protocol/10 and PROTOCOL_SPECIFICATION.md 19a258 +03fe",
-    "ha_equivalent": "Compare production and staged candidates",
-    "implementation_gaps": "Battery type/configuration write response; not full curve readback",
+    "verified_behaviour": "The profile encoding depends on voltage, scene, chemistry and calculation mode. One or two payloads are used. A response checks pending state and can launch history but never verifies saved values.",
+    "evidence": "experimental/beta14_audit/workflow_register.json#/protocol/10 and PROTOCOL_SPECIFICATION.md 19a258 +03fe, PROTOCOL_SPECIFICATION.md Recovery dependencies, VENDOR_WORKFLOWS.md 1c3804/1c37c4, CONFIGURATION_REFERENCE.md, protocol_probe.py and ha_component_probe.py",
+    "ha_equivalent": "Preserve HA settings, preview locally and never claim physical application.",
+    "implementation_gaps": "No open static gap in this row. See hardware and release registers.",
     "acceptance": "Verify direction, payload, sequencing and rejection",
-    "status": "partial",
-    "uncertainties": "Check all callers, state dependencies, malformed data and applicable HA tests",
+    "status": "verified",
+    "uncertainties": "Static client decisions only. Device restrictions, applied state, readback, clock and real event timing remain unverified.",
     "local_groups": [
       "profiles"
-    ]
+    ],
+    "relevance": {
+      "reviewed": true,
+      "decision": "defer",
+      "io": "The profile encoding depends on voltage, scene, chemistry and calculation mode. One or two payloads are used. A response checks pending state and can launch history but never verifies saved values.",
+      "value": "Preserve HA settings, preview locally and never claim physical application."
+    }
   },
   {
     "id": "protocol-11",
@@ -1656,16 +1692,22 @@
     "dependencies": [
       "SOURCE"
     ],
-    "verified_behaviour": "Four-byte big-endian epoch seconds",
-    "evidence": "experimental/beta14_audit/workflow_register.json#/protocol/11 and PROTOCOL_SPECIFICATION.md 19a258 +02eb, PROTOCOL_SPECIFICATION.md Ordinary capture decision and stop branch",
-    "ha_equivalent": "No automatic stop or clock command. Only independently anchored ordinary history in manager.reconcile_history.",
-    "implementation_gaps": "Clock-related follow-up in version branch, uses currentTimeMillis; no automatic clock changes",
+    "verified_behaviour": "The version response triggers a host epoch-seconds proposal in four big-endian bytes. No evidence of applied time in that branch.",
+    "evidence": "experimental/beta14_audit/workflow_register.json#/protocol/11 and PROTOCOL_SPECIFICATION.md 19a258 +02eb, PROTOCOL_SPECIFICATION.md Ordinary capture decision and stop branch, PROTOCOL_SPECIFICATION.md Recovery dependencies, VENDOR_WORKFLOWS.md 1c3804/1c37c4, CONFIGURATION_REFERENCE.md, protocol_probe.py and ha_component_probe.py",
+    "ha_equivalent": "Require independent timestamps. No device time setting.",
+    "implementation_gaps": "No open static gap in this row. See hardware and release registers.",
     "acceptance": "Verify direction, payload, sequencing and rejection",
-    "status": "partial",
-    "uncertainties": "D15509 seconds are a host-to-device time proposal. Device application and readback remain unknown.",
+    "status": "verified",
+    "uncertainties": "Static client decisions only. Device restrictions, applied state, readback, clock and real event timing remain unverified.",
     "local_groups": [
       "history"
-    ]
+    ],
+    "relevance": {
+      "reviewed": true,
+      "decision": "defer",
+      "io": "The version response triggers a host epoch-seconds proposal in four big-endian bytes. No evidence of applied time in that branch.",
+      "value": "Require independent timestamps. No device time setting."
+    }
   },
   {
     "id": "protocol-12",
@@ -1687,16 +1729,22 @@
     "dependencies": [
       "SOURCE"
     ],
-    "verified_behaviour": "Manual entry validates twelve hex digits and checks local duplicates.",
-    "evidence": "experimental/beta14_audit/workflow_register.json#/existing_configuration_catalog/0, WORKFLOWS.md 41986c 40b3f8, WORKFLOWS.md 1e7e68 and 1b9f0c, ha_component_probe.py",
-    "ha_equivalent": "config_flow.py uses discovered address and existing unique ID. HA registry owns renaming. async_remove_entry only deletes that entry’s two stores.",
-    "implementation_gaps": "Review manual HA adaptation",
+    "verified_behaviour": "Manual serial is trimmed, uppercased and checked as six octets before exact DAO duplicate lookup and a separate validity check.",
+    "evidence": "experimental/beta14_audit/workflow_register.json#/existing_configuration_catalog/0, WORKFLOWS.md 41986c 40b3f8, WORKFLOWS.md 1e7e68 and 1b9f0c, ha_component_probe.py, WORKFLOWS.md AddNo, 1e7e68, VENDOR_WORKFLOWS.md Device add/edit serialization, 411d50 and ha_component_probe.py",
+    "ha_equivalent": "Use HA discovery and case-insensitive duplicate rejection. Preserve the original identifier. Manual Android serial or camera enrollment does not establish HA Bluetooth availability.",
+    "implementation_gaps": "No open static gap in this row. See hardware and release registers.",
     "acceptance": "Verify defaults, bounds, persistence and migration",
-    "status": "partial",
-    "uncertainties": "Review manual HA adaptation",
+    "status": "verified",
+    "uncertainties": "No assertion of vendor acceptance, registration state or remote device deletion.",
     "local_groups": [
       "lifecycle"
-    ]
+    ],
+    "relevance": {
+      "reviewed": true,
+      "decision": "adapt",
+      "io": "Manual serial is trimmed, uppercased and checked as six octets before exact DAO duplicate lookup and a separate validity check.",
+      "value": "Use HA discovery and case-insensitive duplicate rejection. Preserve the original identifier. Manual Android serial or camera enrollment does not establish HA Bluetooth availability."
+    }
   },
   {
     "id": "existing_configuration_catalog-1",
@@ -1704,17 +1752,23 @@
     "dependencies": [
       "SOURCE"
     ],
-    "verified_behaviour": "Trimmed name up to 16, blank substitutes MAC.",
-    "evidence": "CONFIGURATION_REFERENCE.md activity_add_battery 416ae0 411f78 411ff8 40b01c 40b5c8, WORKFLOWS.md 1e7e68 and 1b9f0c, ha_component_probe.py",
-    "ha_equivalent": "config_flow.py uses discovered address and existing unique ID. HA registry owns renaming. async_remove_entry only deletes that entry’s two stores.",
-    "implementation_gaps": "Check persistence through save callback and user reset",
+    "verified_behaviour": "Optional name trimmed, blank falls back to MAC. Android input limit 16. 40b01c/40b5c8 persist it and event 26 applies only to a matching BatteryInfo.",
+    "evidence": "CONFIGURATION_REFERENCE.md activity_add_battery 416ae0 411f78 411ff8 40b01c 40b5c8, WORKFLOWS.md 1e7e68 and 1b9f0c, ha_component_probe.py, WORKFLOWS.md AddNo, 1e7e68, VENDOR_WORKFLOWS.md Device add/edit serialization, 411d50 and ha_component_probe.py",
+    "ha_equivalent": "Use HA registry naming and retain user-assigned names and IDs, without truncating existing Unicode names.",
+    "implementation_gaps": "No open static gap in this row. See hardware and release registers.",
     "acceptance": "Verify defaults, bounds, persistence and migration",
-    "status": "partial",
-    "uncertainties": "Trace post-save reconciliation and existing entry migration",
+    "status": "verified",
+    "uncertainties": "No assertion of vendor acceptance, registration state or remote device deletion.",
     "local_groups": [
       "lifecycle",
       "controls"
-    ]
+    ],
+    "relevance": {
+      "reviewed": true,
+      "decision": "adapt",
+      "io": "Optional name trimmed, blank falls back to MAC. Android input limit 16. 40b01c/40b5c8 persist it and event 26 applies only to a matching BatteryInfo.",
+      "value": "Use HA registry naming and retain user-assigned names and IDs, without truncating existing Unicode names."
+    }
   },
   {
     "id": "existing_configuration_catalog-2",
@@ -1926,16 +1980,22 @@
     "dependencies": [
       "SOURCE"
     ],
-    "verified_behaviour": "DAO and preference removal use different address formats.",
-    "evidence": "experimental/beta14_audit/workflow_register.json#/existing_configuration_catalog/12, WORKFLOWS.md and CONFIGURATION_REFERENCE.md 1a1548 1e7e68 412018, WORKFLOWS.md 1e7e68 and 1b9f0c, ha_component_probe.py",
-    "ha_equivalent": "config_flow.py uses discovered address and existing unique ID. HA registry owns renaming. async_remove_entry only deletes that entry’s two stores.",
-    "implementation_gaps": "G14-05 check retention and migration across re-add.",
+    "verified_behaviour": "Add and edit persist the local battery model. On deletion selected addresses clear the associated data and preferences. Sequence reassignment does not alter identity.",
+    "evidence": "experimental/beta14_audit/workflow_register.json#/existing_configuration_catalog/12, WORKFLOWS.md and CONFIGURATION_REFERENCE.md 1a1548 1e7e68 412018, WORKFLOWS.md 1e7e68 and 1b9f0c, ha_component_probe.py, WORKFLOWS.md AddNo, 1e7e68, VENDOR_WORKFLOWS.md Device add/edit serialization, 411d50 and ha_component_probe.py",
+    "ha_equivalent": "Remove only selected entry stores, keep recorder and surviving entries. Reload never deletes settings.",
+    "implementation_gaps": "No open static gap in this row. See hardware and release registers.",
     "acceptance": "Separate config deletion from unload and hiding.",
-    "status": "partial",
-    "uncertainties": "G14-05 check retention and migration across re-add.",
+    "status": "verified",
+    "uncertainties": "No assertion of vendor acceptance, registration state or remote device deletion.",
     "local_groups": [
       "lifecycle"
-    ]
+    ],
+    "relevance": {
+      "reviewed": true,
+      "decision": "adapt",
+      "io": "Add and edit persist the local battery model. On deletion selected addresses clear the associated data and preferences. Sequence reassignment does not alter identity.",
+      "value": "Remove only selected entry stores, keep recorder and surviving entries. Reload never deletes settings."
+    }
   },
   {
     "id": "existing_configuration_catalog-13",

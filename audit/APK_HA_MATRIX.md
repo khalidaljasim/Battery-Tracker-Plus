@@ -146,3 +146,7 @@ Admin actions scope each operation to one loaded entry. Read version, ordinary h
 ### Notification and diagnostic integration
 
 Fresh polls alone drive device SOC and periodic status. Preserve per-entry latches across short connections and emit abnormal alerts only for new positive crank archives. Optional persistent notifications complement local events. Diagnostics allowlist excludes scanner, identifiers, raw payloads, user text and keys. Historical motion keeps wire order, unlike live readings.
+
+### Device identity, authorization dependencies and crank routing
+
+Verified add/edit body transformation, local fallbacks and case-insensitive event selection. Device provisioning remains hardware dependent. D15501 never initiates side effects in HA. Two new regressions corrected. DISC-01 address casing could offer a saved tracker again. CRANK-01 interleaved live/history frames could invalidate the crank curve. Keep raw frames for review.

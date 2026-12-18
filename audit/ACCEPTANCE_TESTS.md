@@ -142,3 +142,7 @@ HA component probe 11/11 including DST, full inbox, future and naive anchors, du
 ### Notification and diagnostic integration
 
 17/17 HA component checks. Includes threshold rearm and failed save rollback, alarm delivery, duplicate suppression, two-entry isolation, historical ordering and redaction. Live 12/12, 36 abnormal comparisons, 52 interval values, nine threshold pairs, ten first alerts, settings restoration, 16 flag-5 fixtures and five SQLite cases passed. Ruff F/E9 clean.
+
+### Device identity, authorization dependencies and crank routing
+
+HA component 20/20 after reproducing duplicate discovery and absent crank report, including three version flag values without follow-up traffic. At the preceding validation gate root 17/17, stage08 84/84 and original and stage08 compatibility 83/83 each. The compatibility runner needs the original overlay directory along with tests. No hardware used.

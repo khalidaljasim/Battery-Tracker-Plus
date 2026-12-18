@@ -155,6 +155,12 @@ class Capture:
                 if count == 0:
                     self.outcome = "no_data_candidate"
                 return
+        elif self.kind == "cranking" and plain.startswith(
+            (bytes.fromhex("d15507"), HISTORY_HEADER)
+        ):
+            # Lo7.run 19a258:01e0–01f0. Retain the raw frame above, but
+            # neither append it to the curve nor publish it as fresh data.
+            return
         else:
             self.payload.extend(plain)
         if self.kind == "history" and EMPTY in plain:

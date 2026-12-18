@@ -117,6 +117,46 @@ class Component(unittest.IsolatedAsyncioTestCase):
             flow.hass = self.hass
             self.assertEqual(await flow._get_devices(), {})
 
+    async def test_discovery_identity_case(self):
+        flow = config_flow.BM7ConfigFlow()
+        flow.hass = self.hass
+        self.hass.async_add_executor_job = AsyncMock(
+            side_effect=lambda fn, *args: fn(*args)
+        )
+        first = SimpleNamespace(
+            address="AA:BB:CC:DD:EE:01",
+            name="BM300",
+            manufacturer_data={},
+            service_uuids=[],
+            service_data={},
+            rssi=-67,
+            source="fixture",
+            connectable=True,
+        )
+        second = SimpleNamespace(
+            address="AA:BB:CC:DD:EE:02",
+            name="BM300",
+            manufacturer_data={},
+            service_uuids=[],
+            service_data={},
+            rssi=-67,
+            source="fixture",
+            connectable=True,
+        )
+        with (
+            patch.object(
+                flow, "_async_current_ids", return_value={first.address.lower()}
+            ),
+            patch.object(
+                config_flow,
+                "async_discovered_service_info",
+                return_value=[first, second],
+            ),
+        ):
+            self.assertEqual(list(await flow._get_devices()), [second.address])
+            result = await flow.async_step_bluetooth(first)
+            self.assertEqual(result["reason"], "already_configured")
+
     async def test_options_roundtrip(self):
         original = deepcopy((self.a.data, self.a.options))
         c = self.a.runtime_data.coordinator
@@ -324,6 +364,25 @@ class Component(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(view["days"][0]["eligible_count"], 1)
         self.assertIsNone(view["days"][0]["apk_battery_vol_status"])
 
+    async def test_crank_interleaved_traffic(self):
+        m = self.a.runtime_data.coordinator.advanced_manager
+        packet = bytes.fromhex("d15503020384012c6553f100fffffe38438efffefe")
+        self.client.frames = [
+            protocol.encrypt_command(x)
+            for x in [
+                packet[:16],
+                bytes.fromhex("d155070015005e053200000000000000"),
+                bytes.fromhex("d155050001"),
+                packet[16:],
+            ]
+        ]
+        result = await m.run("cranking", enable=True, timeout=0.1)
+        self.assertEqual(len(result["capture"]["frames_hex"]), 4)
+        self.assertEqual(result["report"]["decoded"]["curve_voltage_v"], [9, 9.1])
+        self.assertEqual(result["test_archive_outcome"], "archived_candidate")
+        self.assertEqual(len(self.client.sent), 1)
+        self.assertFalse(self.a.runtime_data.coordinator.poll_stats.last_success)
+
     async def test_archives(self):
         from homeassistant.exceptions import HomeAssistantError
 
@@ -481,6 +540,15 @@ class Component(unittest.IsolatedAsyncioTestCase):
             self.assertEqual(
                 (live["rapid_acce"], live["rapid_dece"]), (max(a, b), min(a, b))
             )
+
+    async def test_version_has_no_device_side_effects(self):
+        for flag in (0, 1, 255):
+            self.client.frames = [
+                protocol.encrypt_command(bytes.fromhex("d155010201") + bytes([flag]))
+            ]
+            await self.action("read_tracker", kind="version")
+        self.assertEqual(self.client.sent, [bytes.fromhex("d15501") + bytes(13)] * 3)
+        self.assertIsNone(self.a.runtime_data.coordinator.poll_stats.last_success)
 
     async def test_store_removal(self):
         b = await self.setup_entry("b")
