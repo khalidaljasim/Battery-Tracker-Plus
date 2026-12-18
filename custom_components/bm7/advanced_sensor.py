@@ -5,6 +5,7 @@ from homeassistant.const import UnitOfElectricPotential, UnitOfTime
 from homeassistant.helpers.entity import DeviceInfo, EntityCategory
 
 from .advanced_toolkit.metrics import metric
+from .advanced_toolkit.result_archive import stamp
 from .const import DOMAIN
 
 EVENTS = {
@@ -53,16 +54,39 @@ class ArchiveSensor(SensorEntity):
 
     def _event(self):
         kind, _ = EVENTS[self.key]
-        return max(
-            (v for v in self.manager.test_archive.values() if v["kind"] == kind),
-            key=lambda v: (v["received_at"], v["id"]),
-            default=None,
+        rows = [
+            row for row in self.manager.test_archive.values() if row["kind"] == kind
+        ]
+        if not rows:
+            return None, None, False
+        # CrankDao.getLast orders by event time. ChargeDao uses the phone's
+        # receipt clock. Do not let an undated or future crank displace a
+        # plausible dated result, or pick a winner between conflicting frames.
+        basis = "received_at"
+        if kind == "cranking":
+            dated = [
+                row
+                for row in rows
+                if row["device_timestamp_candidate_utc"] is not None
+                and stamp(row["device_timestamp_candidate_utc"])
+                <= stamp(row["received_at"])
+            ]
+            if dated:
+                basis = "device_time_candidate"
+                newest = max(row["device_timestamp_raw"] for row in dated)
+                rows = [row for row in dated if row["device_timestamp_raw"] == newest]
+                if len(rows) > 1:
+                    return None, basis, True
+        return (
+            max(rows, key=lambda row: (stamp(row["received_at"]), row["id"])),
+            basis,
+            False,
         )
 
     @property
     def native_value(self):
         if self.key in EVENTS:
-            row = self._event()
+            row, _, _ = self._event()
             if row is None:
                 return None
             field = EVENTS[self.key][1]
@@ -78,15 +102,20 @@ class ArchiveSensor(SensorEntity):
     @property
     def extra_state_attributes(self):
         if self.key in EVENTS:
-            row = self._event() or {}
+            row, basis, conflict = self._event()
+            row = row or {}
             return {
-                k: row.get(k)
-                for k in (
-                    "received_at",
-                    "source",
-                    "device_timestamp_candidate_utc",
-                    "hardware_validated",
-                )
+                "selection_basis": basis,
+                "conflicting_event_candidate": conflict,
+                **{
+                    k: row.get(k)
+                    for k in (
+                        "received_at",
+                        "source",
+                        "device_timestamp_candidate_utc",
+                        "hardware_validated",
+                    )
+                },
             }
         if self.key == "firmware_version_candidate":
             stored = self.manager.read("version", candidate=True) or {}

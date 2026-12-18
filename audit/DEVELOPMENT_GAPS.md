@@ -81,3 +81,5 @@ Journey summary now tolerates partial legacy anchors while preserving duration t
 EVENT-01 resolved offline. Selecting an archive ID bypassed the requested event type. Require both selectors to agree and retain per-entry lookup. The display units are now backed by the Android field-to-view trace. A historic profile supplied for a comparison does not replace archived context. Active charge acquisition and independent device validation remain outside this verification.
 
 VERSION-02 corrected on restore. A stale cached report could disagree with retained bytes, and an older store containing only the latest valid response lost its diagnostic. Replay clean evidence for all three layouts, retain failed candidate evidence separately, and expose a review indicator without the payload.
+
+EVENT-02 resolved offline. A late 9.01 V result could mask a newer 9.12 V cranking event. Sensor selection now follows plausible device time, exposes the basis and reports ambiguous ties. Evidence and receipt-order pages remain intact.

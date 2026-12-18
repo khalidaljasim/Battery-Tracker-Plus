@@ -386,6 +386,56 @@ class Component(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(len(self.client.sent), 1)
         self.assertFalse(self.a.runtime_data.coordinator.poll_stats.last_success)
 
+    async def test_crank_order_and_conflicts(self):
+        c = self.a.runtime_data.coordinator
+        entity = next(
+            s for s in sensor.archive_sensors(c) if s.key == "cranking_voltage"
+        )
+
+        async def acquire(seconds, centivolts):
+            body = (
+                bytes.fromhex("d1550302")
+                + centivolts.to_bytes(2, "big")
+                + bytes.fromhex("012c")
+                + seconds.to_bytes(4, "big")
+                + bytes.fromhex("fffffe38438efffefe")
+            )
+            self.client.frames = [
+                protocol.encrypt_command(body[i : i + 16])
+                for i in range(0, len(body), 16)
+            ]
+            out = await self.action("read_tracker", kind="cranking")
+            self.assertEqual(out["archive"], "archived_candidate")
+
+        await acquire(0, 911)
+        self.assertEqual(entity.native_value, 9.11)
+        self.assertEqual(
+            entity.extra_state_attributes["selection_basis"], "received_at"
+        )
+        await acquire(1700000001, 912)
+        await acquire(1700000000, 901)
+        self.assertEqual(entity.native_value, 9.12)
+        await acquire(0, 900)
+        await acquire(0xFFFFFFFF, 860)
+        self.assertEqual(entity.native_value, 9.12)
+        self.assertEqual(
+            entity.extra_state_attributes["selection_basis"], "device_time_candidate"
+        )
+        await acquire(1700000001, 899)
+        self.assertTrue(entity.extra_state_attributes["conflicting_event_candidate"])
+        self.assertIsNone(entity.native_value)
+        self.assertEqual((await self.action("test_history"))["total"], 6)
+        await bm7.async_unload_entry(self.hass, self.a)
+        self.a = await self.setup_entry("a")
+        c = self.a.runtime_data.coordinator
+        entity = next(
+            s for s in sensor.archive_sensors(c) if s.key == "cranking_voltage"
+        )
+        self.assertIsNone(entity.native_value)
+        await acquire(1700000002, 931)
+        self.assertEqual(entity.native_value, 9.31)
+        self.assertFalse(entity.extra_state_attributes["conflicting_event_candidate"])
+
     async def test_charge_assessment_context_and_isolation(self):
         import voluptuous as vol
         from homeassistant.exceptions import HomeAssistantError

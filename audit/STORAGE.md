@@ -59,3 +59,7 @@ Staged __init__.py:61–120 loads polling state and advanced manager, forwards p
 ### Production lifecycle
 
 The earlier lifecycle comparison predates patch 01. The production hook snapshots a running timer, closes the manager, then restores it only on refusal or exception. On explicit removal HA deletes only bm7.advanced and bm7.poll_stats scoped by entry ID. HA manages entity and recorder retention. The source removal path is WORKFLOWS.md 1e7e68. No account or deletion of unrelated location records is required by that path.
+
+### Latest event selection
+
+40c744 and 40bf9c at 001c–0048 filter by mac, order test_time DESC and deserialize the first matching crank or charge object. For crank the stored time comes from the payload. Charge time comes from the phone. Keep the HA archive browser ordered by receipt for ingestion review. For crank sensors, prefer the latest positive Android-range event timestamp no later than its receipt. Where no such time exists, label the selection as received_at. If two payloads disagree at the newest plausible time show unknown with a conflict flag until a later unambiguous event is available. Preserve both recordings and this behavior on reload. This is an intentional conservative adaptation of Android replacement semantics.

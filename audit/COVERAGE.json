@@ -97,6 +97,8 @@
     "api-12",
     "api-14",
     "api-15",
+    "api-19",
+    "api-20",
     "api-24",
     "api-25",
     "api-32",
@@ -160,8 +162,6 @@
     "api-16",
     "api-17",
     "api-18",
-    "api-19",
-    "api-20",
     "api-21",
     "api-22",
     "api-23",
@@ -185,7 +185,7 @@
   "local_release": {
     "ready": false,
     "scope": "APK_HA_MATRIX.md#approved-comprehensive-local-release",
-    "next_task": "Continue api-16 through api-20 using the saved history and synchronization queues. Keep independent installation rehearsal and physical checks open.",
+    "next_task": "Resume api-26 and adjacent journey queries against their local alternatives. Hardware timing and acquisition remain open. See LOCAL_RELEASE.md for the isolated upgrade guide.",
     "protocol-0": "Read action, per-entry retention and diagnostic sensor linked.",
     "existing_configuration_catalog-40": "U06 excluded from local release. Full APK review partial.",
     "protocol-8": "LIVE-01/02 passed offline. Physical timing and motion units pending.",
@@ -303,7 +303,7 @@
     ],
     "open_defects": [],
     "hardware": "0/10 candidate checks, two trackers",
-    "acceptance": "GitHub run 50285867073 passed both protocol and component jobs on 61f21e0. Clean Python 3.13 HA 2025.1.4 ran 27 component tests. Repo 17 and live 12 also passed. The new targeted DEX dispatch probe passed. Unchanged staged and cross-version suites retain their separately labelled results.",
+    "acceptance": "GitHub run 50286540645 passed both jobs on e1766b9. Reproduced late 9.01 V overriding 9.12 V. HA component 28/28 after fixing selection, including unknown event times, conflicts, reload and recovery. Daily, event clock and dispatch probes passed.",
     "automated_suites": {
       "repository": [
         17,
@@ -314,8 +314,8 @@
         12
       ],
       "component": [
-        27,
-        27
+        28,
+        28
       ],
       "staged_08": [
         84,

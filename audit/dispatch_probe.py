@@ -23,6 +23,8 @@ with (Path(sys.argv[1]) / "apk-audit/classes.dex").open("rb") as dex:
             target = pc + read(payload + 8 + index * 4, "i")[0]
             assert target == expected, (hex(item), key, hex(target))
 
+    switch(0x1C2734, 4, {0: 0x43})
+    switch(0x1E7E68, 4, {7: 0x20})
     switch(0x1F41C4, 2, {1: 0x18})
     switch(0x1BB030, 12, {5: 0x587})
     switch(0x293394, 11, {0: 0x65, 1: 0x36})

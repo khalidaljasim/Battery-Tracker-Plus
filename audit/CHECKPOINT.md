@@ -1,20 +1,20 @@
 # Battery Tracker Plus checkpoint
 
-## Firmware offers and local release verification
+## Synchronization boundaries and out-of-order crank results
 
-**Next local task** — Continue api-16 through api-20 using the saved history and synchronization queues. Keep independent installation rehearsal and physical checks open.
+**Next local task** — Resume api-26 and adjacent journey queries against their local alternatives. Hardware timing and acquisition remain open. See LOCAL_RELEASE.md for the isolated upgrade guide.
 
-api-12, api-14 and api-15 traced through actual payload sources and observers. Keep firmware and profile state local. api-13 remains unresolved. LOCAL_RELEASE.md covers rehearsal, rollback, seven admin actions and evidence limits. No active charging acquisition, hardware verification or release approval inferred.
+api-19 and api-20 traced. api-16–18 and api-21–23 still require actual request bindings. EVENT-02 corrected after confirming CrankDao and ChargeDao order by different time sources. Sensor conflicts stay unknown and retain both events. No physical operations.
 
-GitHub run 50285867073 passed both protocol and component jobs on 61f21e0. Clean Python 3.13 HA 2025.1.4 ran 27 component tests. Repo 17 and live 12 also passed. The new targeted DEX dispatch probe passed. Unchanged staged and cross-version suites retain their separately labelled results.
+GitHub run 50286540645 passed both jobs on e1766b9. Reproduced late 9.01 V overriding 9.12 V. HA component 28/28 after fixing selection, including unknown event times, conflicts, reload and recovery. Daily, event clock and dispatch probes passed.
 
 Run `python -B audit/local_status.py` for counts and `python -B audit/next_task.py` for the separate Android queue. Local reconciliation and component acceptance count the fixed groups in COVERAGE.json independently. Hardware, live HA and RC validation remain open. No physical writes or deployment. Use PYTHONPATH=/tmp/agdeps if needed.
 
 ## Separate full APK queue
 
-`python audit/next_task.py` still selects **api-16 — getAllData** for the full audit. Trace unresolved paths progressively in parallel with local work. No final exclusion without evidence. No live calls or APK rescan.
+`python audit/next_task.py` still selects **api-26 — calTrip** for the full audit. Trace unresolved paths progressively in parallel with local work. No final exclusion without evidence. No live calls or APK rescan.
 
-**api-2 and api-3 remain partial.** Each targeted lookup in the saved evidence returned unrelated or insufficient matches. See VENDOR_WORKFLOWS.md for the exact offsets. Resume api-2 with a mail-code event handler and response subscriber, api-3 with a provider result handler and sign-in consumer. No new link to api-1. api-4 and api-7 also need concrete caller evidence. api-9 and api-10 have similar evidence blockers. api-13 needs a serialNo-bound caller. All eight still count against FINAL.
+**api-2 and api-3 remain partial.** Each targeted lookup in the saved evidence returned unrelated or insufficient matches. See VENDOR_WORKFLOWS.md for the exact offsets. Resume api-2 with a mail-code event handler and response subscriber, api-3 with a provider result handler and sign-in consumer. No new link to api-1. api-4 and api-7 also need concrete caller evidence. api-9 and api-10 have similar evidence blockers. api-13 needs a serialNo-bound caller. api-16–18 and api-21–23 lack a request binding. All 14 still count against FINAL.
 
 **api-1 — emailLogin remains partial.** The saved presenter and observer traces and one targeted alternative through Retrofit dispatch did not identify a caller. See VENDOR_WORKFLOWS.md. Resume only with evidence binding the selected Method and receiver to an application caller and result/error subscriber. Clear its `blocked_on_evidence` field when that link becomes available. It still counts against FINAL. No other endpoint was identified by this trace.
 

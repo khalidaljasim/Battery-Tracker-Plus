@@ -162,3 +162,7 @@ Python 3.13 clean suite 17/17 and live probe 12/12. Offline HA 2025.1.4 componen
 ### Firmware offers and local release verification
 
 GitHub run 50285867073 passed both protocol and component jobs on 61f21e0. Clean Python 3.13 HA 2025.1.4 ran 27 component tests. Repo 17 and live 12 also passed. The new targeted DEX dispatch probe passed. Unchanged staged and cross-version suites retain their separately labelled results.
+
+### Synchronization boundaries and out-of-order crank results
+
+GitHub run 50286540645 passed both jobs on e1766b9. Reproduced late 9.01 V overriding 9.12 V. HA component 28/28 after fixing selection, including unknown event times, conflicts, reload and recovery. Daily, event clock and dispatch probes passed.

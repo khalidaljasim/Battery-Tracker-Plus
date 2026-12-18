@@ -1192,12 +1192,13 @@
       "SOURCE"
     ],
     "verified_behaviour": "Declared. No direct invoke-interface in either DEX. Declared POST.",
-    "evidence": "experimental/beta14_audit/workflow_register.json#/api/16, direct_sites.py no direct interface invocation, ApiStores annotation directory 8536920 decimal",
-    "ha_equivalent": "Vendor service not reproduced; local functional adaptation where applicable",
+    "evidence": "experimental/beta14_audit/workflow_register.json#/api/16, direct_sites.py no direct interface invocation, ApiStores annotation directory 8536920 decimal, VENDOR_WORKFLOWS.md History and real-time synchronization",
+    "ha_equivalent": "Local history and event archives. Remote relevance still unresolved.",
     "implementation_gaps": "No observed direct behavior to reproduce in HA.",
     "acceptance": "Trace callers and error fallback",
     "status": "partial",
-    "uncertainties": "Check indirect dispatch and dynamic code scope before final exclusion."
+    "uncertainties": "Missing selected ApiStores.getAllData receiver, subscription and result/error handling. 1c5d78 and the upload queues use local DAOs and other calls.",
+    "blocked_on_evidence": "Missing selected ApiStores.getAllData receiver, subscription and result/error handling. 1c5d78 and the upload queues use local DAOs and other calls."
   },
   {
     "id": "api-17",
@@ -1206,12 +1207,13 @@
       "SOURCE"
     ],
     "verified_behaviour": "Declared. No direct invoke-interface in either DEX. Declared POST.",
-    "evidence": "experimental/beta14_audit/workflow_register.json#/api/17, direct_sites.py no direct interface invocation, ApiStores annotation directory 8536920 decimal",
-    "ha_equivalent": "Vendor service not reproduced; local functional adaptation where applicable",
+    "evidence": "experimental/beta14_audit/workflow_register.json#/api/17, direct_sites.py no direct interface invocation, ApiStores annotation directory 8536920 decimal, VENDOR_WORKFLOWS.md History and real-time synchronization",
+    "ha_equivalent": "Local history and event archives. Remote relevance still unresolved.",
     "implementation_gaps": "No observed direct behavior to reproduce in HA.",
     "acceptance": "Trace callers and error fallback",
     "status": "partial",
-    "uncertainties": "Check indirect dispatch and dynamic code scope before final exclusion."
+    "uncertainties": "Missing selected ApiStores.getMoreHistory receiver, subscription and result/error handling. 1c5d78 and the upload queues use local DAOs and other calls.",
+    "blocked_on_evidence": "Missing selected ApiStores.getMoreHistory receiver, subscription and result/error handling. 1c5d78 and the upload queues use local DAOs and other calls."
   },
   {
     "id": "api-18",
@@ -1220,12 +1222,13 @@
       "SOURCE"
     ],
     "verified_behaviour": "Declared. No direct invoke-interface in either DEX. Declared POST.",
-    "evidence": "experimental/beta14_audit/workflow_register.json#/api/18, direct_sites.py no direct interface invocation, ApiStores annotation directory 8536920 decimal",
-    "ha_equivalent": "Vendor service not reproduced; local functional adaptation where applicable",
+    "evidence": "experimental/beta14_audit/workflow_register.json#/api/18, direct_sites.py no direct interface invocation, ApiStores annotation directory 8536920 decimal, VENDOR_WORKFLOWS.md History and real-time synchronization",
+    "ha_equivalent": "Local history and event archives. Remote relevance still unresolved.",
     "implementation_gaps": "No observed direct behavior to reproduce in HA.",
     "acceptance": "Trace callers and error fallback",
     "status": "partial",
-    "uncertainties": "Check indirect dispatch and dynamic code scope before final exclusion."
+    "uncertainties": "Missing selected ApiStores.getSyncTimestamp receiver, subscription and result/error handling. 414744 returns a stored long.",
+    "blocked_on_evidence": "Missing selected ApiStores.getSyncTimestamp receiver, subscription and result/error handling. 414744 returns a stored long."
   },
   {
     "id": "api-19",
@@ -1233,13 +1236,19 @@
     "dependencies": [
       "SOURCE"
     ],
-    "verified_behaviour": "Direct uploadHistory invocation at 40a554 Day flags stored before upload, success marks uploaded. Successful service callback persists and advances the queue. Declared POST.",
-    "evidence": "experimental/beta14_audit/workflow_register.json#/api/19 and classes.dex 40a554, VENDOR_WORKFLOWS.md 1c3308 40a554 1c6644 1c3bc0, direct_sites.py 1c6644+011f 40a554+0121, ApiStores annotation directory 8536920 decimal",
-    "ha_equivalent": "Vendor service inapplicable to local HA",
-    "implementation_gaps": "Preserve local archive and separate sync status.",
+    "verified_behaviour": "Day records precede encrypted metadata and separate history submission. Direct path uses supplied reference and one retry. Recovery sends zero and retries three times. Success advances each queue.",
+    "evidence": "experimental/beta14_audit/workflow_register.json#/api/19 and classes.dex 40a554, VENDOR_WORKFLOWS.md 1c3308 40a554 1c6644 1c3bc0, direct_sites.py 1c6644+011f 40a554+0121, ApiStores annotation directory 8536920 decimal, VENDOR_WORKFLOWS.md History and real-time synchronization, 1c2848, 1c6644, 40a554, 1c68ec, 191170, 1c2734, 1bb030, 40a800, 1c3308",
+    "ha_equivalent": "Retain independently anchored history, daily flags and timezone-aware calendar. No remote submission or deletion.",
+    "implementation_gaps": "No open static gap in this row. See hardware and release registers.",
     "acceptance": "Trace callers and error fallback",
-    "status": "partial",
-    "uncertainties": "Trace retry scheduling and remaining direct callers."
+    "status": "verified",
+    "uncertainties": "No evidence of server acceptance or eventual delivery. Hardware time alignment separate.",
+    "relevance": {
+      "reviewed": true,
+      "decision": "adapt",
+      "io": "Day records precede encrypted metadata and separate history submission. Direct path uses supplied reference and one retry. Recovery sends zero and retries three times. Success advances each queue.",
+      "value": "Retain independently anchored history, daily flags and timezone-aware calendar. No remote submission or deletion."
+    }
   },
   {
     "id": "api-20",
@@ -1247,13 +1256,19 @@
     "dependencies": [
       "SOURCE"
     ],
-    "verified_behaviour": "Direct uploadSync invocation at 40a800 Sync includes voltage, SOC, temperature and status. Successful service callback persists and advances the queue. Declared POST.",
-    "evidence": "experimental/beta14_audit/workflow_register.json#/api/20 and classes.dex 40a800, VENDOR_WORKFLOWS.md 1c3308 40a800 1c2734, direct_sites.py 1c2734+0051 40a800+00aa, ApiStores annotation directory 8536920 decimal",
-    "ha_equivalent": "Vendor service inapplicable to local HA",
-    "implementation_gaps": "Preserve local archive and separate sync status.",
+    "verified_behaviour": "First, status transition and disconnect paths submit saved readings via flatMap. Successful response marks uploaded. Connectivity recovery uses three retries and a separate queue.",
+    "evidence": "experimental/beta14_audit/workflow_register.json#/api/20 and classes.dex 40a800, VENDOR_WORKFLOWS.md 1c3308 40a800 1c2734, direct_sites.py 1c2734+0051 40a800+00aa, ApiStores annotation directory 8536920 decimal, VENDOR_WORKFLOWS.md History and real-time synchronization, 1c2848, 1c6644, 40a554, 1c68ec, 191170, 1c2734, 1bb030, 40a800, 1c3308",
+    "ha_equivalent": "Fresh observations and local counters stay independent of delivery and remote session state.",
+    "implementation_gaps": "No open static gap in this row. See hardware and release registers.",
     "acceptance": "Trace callers and error fallback",
-    "status": "partial",
-    "uncertainties": "Trace retry scheduling and remaining direct callers."
+    "status": "verified",
+    "uncertainties": "No evidence of server acceptance or eventual delivery. Hardware time alignment separate.",
+    "relevance": {
+      "reviewed": true,
+      "decision": "adapt",
+      "io": "First, status transition and disconnect paths submit saved readings via flatMap. Successful response marks uploaded. Connectivity recovery uses three retries and a separate queue.",
+      "value": "Fresh observations and local counters stay independent of delivery and remote session state."
+    }
   },
   {
     "id": "api-21",
@@ -1262,12 +1277,13 @@
       "SOURCE"
     ],
     "verified_behaviour": "Declared. No direct invoke-interface in either DEX. Declared POST.",
-    "evidence": "experimental/beta14_audit/workflow_register.json#/api/21, direct_sites.py no direct interface invocation, ApiStores annotation directory 8536920 decimal",
-    "ha_equivalent": "Vendor service not reproduced; local functional adaptation where applicable",
+    "evidence": "experimental/beta14_audit/workflow_register.json#/api/21, direct_sites.py no direct interface invocation, ApiStores annotation directory 8536920 decimal, VENDOR_WORKFLOWS.md History and real-time synchronization",
+    "ha_equivalent": "Local history and event archives. Remote relevance still unresolved.",
     "implementation_gaps": "No observed direct behavior to reproduce in HA.",
     "acceptance": "Trace callers and error fallback",
     "status": "partial",
-    "uncertainties": "Check indirect dispatch and dynamic code scope before final exclusion."
+    "uncertainties": "Missing selected ApiStores.getBatchStatus receiver, subscription and result/error handling. 1c5d78 and the upload queues use local DAOs and other calls.",
+    "blocked_on_evidence": "Missing selected ApiStores.getBatchStatus receiver, subscription and result/error handling. 1c5d78 and the upload queues use local DAOs and other calls."
   },
   {
     "id": "api-22",
@@ -1276,12 +1292,13 @@
       "SOURCE"
     ],
     "verified_behaviour": "Declared. No direct invoke-interface in either DEX. Declared POST.",
-    "evidence": "experimental/beta14_audit/workflow_register.json#/api/22, direct_sites.py no direct interface invocation, ApiStores annotation directory 8536920 decimal",
-    "ha_equivalent": "Vendor service not reproduced; local functional adaptation where applicable",
+    "evidence": "experimental/beta14_audit/workflow_register.json#/api/22, direct_sites.py no direct interface invocation, ApiStores annotation directory 8536920 decimal, VENDOR_WORKFLOWS.md History and real-time synchronization",
+    "ha_equivalent": "Local history and event archives. Remote relevance still unresolved.",
     "implementation_gaps": "No observed direct behavior to reproduce in HA.",
     "acceptance": "Trace callers and error fallback",
     "status": "partial",
-    "uncertainties": "Check indirect dispatch and dynamic code scope before final exclusion."
+    "uncertainties": "Missing selected ApiStores.getLastCrank receiver, subscription and result/error handling. 1e7e68 reads a local DAO.",
+    "blocked_on_evidence": "Missing selected ApiStores.getLastCrank receiver, subscription and result/error handling. 1e7e68 reads a local DAO."
   },
   {
     "id": "api-23",
@@ -1290,12 +1307,13 @@
       "SOURCE"
     ],
     "verified_behaviour": "Declared. No direct invoke-interface in either DEX. Declared POST.",
-    "evidence": "experimental/beta14_audit/workflow_register.json#/api/23, direct_sites.py no direct interface invocation, ApiStores annotation directory 8536920 decimal",
-    "ha_equivalent": "Vendor service not reproduced; local functional adaptation where applicable",
+    "evidence": "experimental/beta14_audit/workflow_register.json#/api/23, direct_sites.py no direct interface invocation, ApiStores annotation directory 8536920 decimal, VENDOR_WORKFLOWS.md History and real-time synchronization",
+    "ha_equivalent": "Local history and event archives. Remote relevance still unresolved.",
     "implementation_gaps": "No observed direct behavior to reproduce in HA.",
     "acceptance": "Trace callers and error fallback",
     "status": "partial",
-    "uncertainties": "Check indirect dispatch and dynamic code scope before final exclusion."
+    "uncertainties": "Missing selected ApiStores.getLastCharge receiver, subscription and result/error handling. 1e7e68 reads a local DAO.",
+    "blocked_on_evidence": "Missing selected ApiStores.getLastCharge receiver, subscription and result/error handling. 1e7e68 reads a local DAO."
   },
   {
     "id": "api-24",

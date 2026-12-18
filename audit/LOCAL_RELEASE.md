@@ -23,7 +23,7 @@ An administrator can select **Developer tools → Actions** and choose a single 
 | bm7.test_history | Browse by receipt time. Supply the revision when paging. Open an event by ID for detail. For a record without a profile snapshot, an independently supported 12 or 24 V profile, numeric type and source enable a one-time comparison. |
 | bm7.import_charge | Offline replay of one already recorded encrypted final result and its original offset-aware receipt time. The operator must establish the tracker and source. This cannot acquire a charge test or prove the test happened. |
 
-A scheduled request time cannot substitute for a sample timestamp. Without independent timing evidence, leave the capture pending. Event receipt, crank device time and historical sample anchors have different meanings. The component keeps candidate records outside HA recorder backfill. No profile submission, clock change, active charging stages, firmware installation or vendor sign-in is required by these controls.
+A scheduled request time cannot substitute for a sample timestamp. Without independent timing evidence, leave the capture pending. Event receipt, crank device time and historical sample anchors have different meanings. The cranking sensor prefers the latest plausible device timestamp. Check selection_basis and conflicting_event_candidate when the displayed value differs from the most recent receipt. Conflicting latest results stay in the archive with the sensor value unknown. The component keeps candidate records outside HA recorder backfill. No profile submission, clock change, active charging stages, firmware installation or vendor sign-in is required by these controls.
 
 ## Installation rehearsal and rollback
 

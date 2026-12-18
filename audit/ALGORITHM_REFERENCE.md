@@ -30,7 +30,7 @@ BatteryInfo 411ee8 reads stored SOC. 4123fc invalidates the curve on a voltage c
 
 40a554 0032–0092 and 1c6644 0036–007c parse nonempty historical data and OR two independent flags across samples, stopping when both are set. Empty data starts both at zero. 413594 accepts temperature strictly above 100. Despite the isVoltageError name, 4135bc passes a zero override to 2af9a4 and returns its result directly. With the current device type and nominal voltage the flag means at least one sample at or above cutoff. 40a554 00b4–00c3 writes that flag to batteryVolStatus and the temperature flag to batteryTempStatus. A mixed day can contain both a low voltage sample and a positive Android voltage flag. Keep these meanings separate.
 
-The day status is written via RecordDao before remote acknowledgement. The payload uses getRecordDateCN and syncTimestamp string 0. localZone uses the default timezone offset at upload time divided successively by 60, 60 and 1000 with integer truncation. This loses fractional hours and can use a different DST offset from the recorded day. Preserve timezone-aware historical timestamps in HA.
+The day status is written via RecordDao before remote acknowledgement. Both use getRecordDateCN. Only 40a554 supplies syncTimestamp string 0. 1c6644 uses the long reference supplied via 1c2848. localZone uses the default timezone offset at upload time divided successively by 60, 60 and 1000 with integer truncation. This loses fractional hours and can use a different DST offset from the recorded day. Preserve timezone-aware historical timestamps in HA.
 
 ### Single battery display selection
 

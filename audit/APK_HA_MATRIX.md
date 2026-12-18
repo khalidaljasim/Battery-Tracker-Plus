@@ -168,3 +168,7 @@ VERSION-02 fixed. Rebuild the firmware diagnostic from encrypted notification ev
 ### Firmware offers and local release verification
 
 api-12, api-14 and api-15 traced through actual payload sources and observers. Keep firmware and profile state local. api-13 remains unresolved. LOCAL_RELEASE.md covers rehearsal, rollback, seven admin actions and evidence limits. No active charging acquisition, hardware verification or release approval inferred.
+
+### Synchronization boundaries and out-of-order crank results
+
+api-19 and api-20 traced. api-16–18 and api-21–23 still require actual request bindings. EVENT-02 corrected after confirming CrankDao and ChargeDao order by different time sources. Sensor conflicts stay unknown and retain both events. No physical operations.
