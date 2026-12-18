@@ -130,3 +130,7 @@ bm7_connect.py uses a synchronous per-attempt callback, opened immediately befor
 ### Production storage, discovery and lifecycle
 
 Promoted staged local manager, storage and protocol dependencies including patches 01–05 and 08. Omitted active charging transport, configuration submission, journey actions and parking dispatch. Keep legacy storage fields. Use registry names without changing entry IDs. Explicitly bind coordinator entry and read manifest relative to integration. Firmware uses one guarded response and cannot advance live state. No schedule enabled by default.
+
+### Profile and migration acceptance
+
+Promoted local HA options for 6/12/24 V, seven chemistry profiles and custom curves. Preserved monitoring identifiers and unrelated entry options. Rejected nonfinite calibration and preserved corrected zero. D03–D09 decisions are local profile metadata and test context. Existing live SOC algorithms are unchanged. Alarm options staged for delivery checks.

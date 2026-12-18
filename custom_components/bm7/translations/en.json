@@ -50,14 +50,12 @@
     "options": {
         "step": {
             "init": {
-                "title": "Re-configuration of the BM7 monitor",
-                "description": "Basic device configuration parameters.",
-                "data": {
-                    "state_algorithm": "Battery calculation algorithm",
-                    "update_interval": "Data update interval",
-                    "voltage_offset": "Voltage correction",
-                    "temperature_offset": "Temperature correction",
-                    "temperature_unit": "Temperature unit"
+                "title": "Battery Tracker Plus settings",
+                "description": "Choose monitoring settings or local app-equivalent configuration. Local settings do not write the tracker.",
+                "menu_options": {
+                    "monitoring": "Existing monitoring and local battery calculation",
+                    "app_profile": "Battery profile and custom SOC curve",
+                    "app_alerts": "Notifications and SOC alarms"
                 }
             },
             "custom_calculation": {
@@ -81,6 +79,71 @@
                     "custom_sod_min": "Minimum discharge voltage (SOD)",
                     "custom_sod_max": "Maximum charge voltage (SOD)"
                 }
+            },
+            "monitoring": {
+                "title": "Re-configuration of the BM7 monitor",
+                "description": "Basic device configuration parameters.",
+                "data": {
+                    "state_algorithm": "Battery calculation algorithm",
+                    "update_interval": "Data update interval",
+                    "voltage_offset": "Voltage correction",
+                    "temperature_offset": "Temperature correction",
+                    "temperature_unit": "Temperature unit"
+                }
+            },
+            "app_profile": {
+                "title": "Nominal battery voltage",
+                "description": "Choose a local configuration to review. No physical battery chemistry is inferred.",
+                "data": {
+                    "nominal_voltage": "Nominal voltage"
+                }
+            },
+            "app_profile_choice": {
+                "title": "Battery profile and application",
+                "description": "Choose the original APK profile and a voltage-compatible application. These values are saved locally only.",
+                "data": {
+                    "profile": "Battery profile",
+                    "scene": "Battery application"
+                }
+            },
+            "app_curve": {
+                "title": "Custom SOC curve",
+                "description": "Enter 11 descending voltages from 100% to 0% in 0.01 V increments within {limits}. Original defaults are {default_curve}. Reset discards edits.",
+                "data": {
+                    "reset_curve": "Reset to APK default curve",
+                    "soc_100": "100% (V)",
+                    "soc_90": "90% (V)",
+                    "soc_80": "80% (V)",
+                    "soc_70": "70% (V)",
+                    "soc_60": "60% (V)",
+                    "soc_50": "50% (V)",
+                    "soc_40": "40% (V)",
+                    "soc_30": "30% (V)",
+                    "soc_20": "20% (V)",
+                    "soc_10": "10% (V)",
+                    "soc_0": "0% (V)"
+                }
+            },
+            "app_profile_review": {
+                "title": "Review local battery profile",
+                "description": "{voltage} V {profile} for {application} (0x{profile_hex}). Local curve in volts is {curve}. Saving preserves live device SOC and existing monitoring settings. It does not program the tracker.",
+                "data": {
+                    "save_local": "Confirm saving this local configuration"
+                }
+            },
+            "app_alerts": {
+                "title": "Notifications and SOC alarms",
+                "description": "Local events use fresh device SOC and status. Leave 20 points between new thresholds. Optional cranking reads require abnormal alerts and a running history schedule.",
+                "data": {
+                    "daily_enabled": "Periodic battery notification",
+                    "daily_hours": "Periodic notification interval",
+                    "abnormal_enabled": "Abnormal cranking notification",
+                    "abnormal_hours": "Abnormal notification interval",
+                    "scheduled_crank_enabled": "Allow scheduled read-only crank acquisition",
+                    "alarm_enabled": "Enable SOC alarms",
+                    "lower_threshold": "Lower SOC threshold (%)",
+                    "upper_threshold": "Upper SOC threshold (%)"
+                }
             }
         },
         "error": {
@@ -89,7 +152,15 @@
             "max_less_than_min": "The maximum voltage value must be greater than the minimum.",
             "cvr_less_than_dvr": "The CVR value must be higher than the DVR value.",
             "soc_less_than_sod": "SOC value must be greater than the value of SOD.",
-            "invalid_battery_profile": "This battery chemistry and voltage combination is not supported."
+            "invalid_battery_profile": "This battery chemistry and voltage combination is not supported.",
+            "app_invalid_settings": "Invalid settings. Check the selected values.",
+            "app_invalid_curve": "Enter 11 strictly descending points within the voltage range, in 0.01 V increments."
+        },
+        "abort": {
+            "app_local_saved": "Local settings saved. No tracker write or integration reload requested.",
+            "app_entry_unavailable": "The selected integration is not loaded.",
+            "app_cancelled": "Local configuration was not changed.",
+            "app_settings_changed": "The preview is no longer current or could not be saved. Reopen configuration and review it again."
         }
     },
     "entity": {

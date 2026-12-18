@@ -97,7 +97,9 @@ class Component(unittest.IsolatedAsyncioTestCase):
     async def test_discovery(self):
         flow = config_flow.BM7ConfigFlow()
         flow.hass = self.hass
-        self.hass.async_add_executor_job = AsyncMock(side_effect=lambda fn, *args: fn(*args))
+        self.hass.async_add_executor_job = AsyncMock(
+            side_effect=lambda fn, *args: fn(*args)
+        )
         adv = SimpleNamespace(
             name="Battery Tracker+", address="a", service_uuids=[], manufacturer_data={}
         )
@@ -114,6 +116,75 @@ class Component(unittest.IsolatedAsyncioTestCase):
         ):
             flow.hass = self.hass
             self.assertEqual(await flow._get_devices(), {})
+
+    async def test_options_roundtrip(self):
+        original = deepcopy((self.a.data, self.a.options))
+        c = self.a.runtime_data.coordinator
+        before = sensor.BM7VoltageSensor(c).unique_id
+        flow = config_flow.BM7OptionsFlow(self.a)
+        flow.hass = self.hass
+        menu = await flow.async_step_init()
+        self.assertIn("monitoring", menu["menu_options"])
+        self.assertIn("app_profile", menu["menu_options"])
+        page = await flow.async_step_app_profile({"nominal_voltage": "12"})
+        self.assertEqual(page["step_id"], "app_profile_choice")
+        page = await flow.async_step_app_profile_choice(
+            {"profile": "lithium_custom_voltage", "scene": "1"}
+        )
+        self.assertEqual(page["step_id"], "app_curve")
+        curve = page["data_schema"]({})
+        curve["soc_100"] = 13.75
+        page = await flow.async_step_app_curve(curve)
+        self.assertEqual(page["step_id"], "app_profile_review")
+        result = await flow.async_step_app_profile_review({"save_local": True})
+        self.assertEqual(result["reason"], "app_local_saved")
+        self.assertEqual(original, (self.a.data, self.a.options))
+        await bm7.async_unload_entry(self.hass, self.a)
+        loaded = (await self.setup_entry("a")).runtime_data.coordinator
+        self.assertEqual(sensor.BM7VoltageSensor(loaded).unique_id, before)
+        self.assertEqual(
+            loaded.advanced_manager.app_profile_settings["stored_curve_v"][0], 13.75
+        )
+        self.assertFalse(self.client.sent)
+
+    async def test_monitoring_upgrade(self):
+        flow = config_flow.BM7OptionsFlow(self.a)
+        flow.hass = self.hass
+        page = await flow.async_step_monitoring()
+        submitted = page["data_schema"](
+            {"voltage_offset": 0.15, "temperature_offset": -2.0}
+        )
+        await flow.async_step_monitoring(submitted)
+        result = await flow.async_step_custom_calculation(
+            {"battery_type": "agm", "battery_voltage": "12V"}
+        )
+        self.assertTrue(result["data"]["unrelated"])
+        self.assertEqual(result["data"]["device_address"], "a")
+        self.assertEqual(result["data"]["voltage_offset"], 0.15)
+        self.assertEqual(result["data"]["temperature_offset"], -2.0)
+
+    async def test_calibration(self):
+        schema = await config_flow.build_schema(
+            self.hass, self.a.data, None, True, config_flow.ConfigPage.MAIN
+        )
+        import voluptuous as vol
+
+        for bad in (float("nan"), float("inf"), float("-inf")):
+            with self.assertRaises(vol.Invalid):
+                schema({"voltage_offset": bad})
+        c = self.a.runtime_data.coordinator
+        c.data = {"voltage_corrected": 0.0, "voltage_device": 0.5}
+        self.assertEqual(sensor.BM7VoltageSensor(c).native_value, 0.0)
+
+    async def test_legacy_profile_review(self):
+        invalid = {"nominal_voltage": 9, "scene": 1, "stored_curve_v": [3, 2, 1]}
+        key = "bm7.advanced.b"
+        self.hass.stores[key] = {"app_profile_settings": invalid}
+        m = (await self.setup_entry("b")).runtime_data.coordinator.advanced_manager
+        self.assertIsNone(m.app_profile_settings)
+        await m._save()
+        self.assertEqual(self.hass.stores[key]["app_profile_legacy_review"], invalid)
+        self.assertIsNone(self.hass.stores[key]["app_profile_settings"])
 
     async def test_store_removal(self):
         b = await self.setup_entry("b")

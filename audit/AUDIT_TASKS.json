@@ -1601,7 +1601,7 @@
     "verified_behaviour": "19a258:05cf–060c recognizes D15507FF before telemetry, clears point lists across mapped non-null connections, and skips Lbg.e regardless of suffix.",
     "evidence": "experimental/beta14_audit/workflow_register.json#/protocol/9 and PROTOCOL_SPECIFICATION.md 19a258 +05cf, PROTOCOL_SPECIFICATION.md Live polling and reset dispatch, audit/live_probe.py, ACCEPTANCE_TESTS.md D15507 / D15507FF",
     "ha_equivalent": "Exact marker ignored explicitly. Other suffixes rejected by sign validation. HA deliberately isolates tracker state.",
-    "implementation_gaps": "Both marker forms rejected in isolation. LIVE-01 can still let a stale reading satisfy a reset-only attempt.",
+    "implementation_gaps": "No stale completion in synthetic replay. Verify unsolicited traffic physically.",
     "acceptance": "Verify direction, payload, sequencing and rejection",
     "status": "verified",
     "uncertainties": "Actual marker timing and suffix variants by firmware unverified. No evidence of a physical reset command.",
@@ -1704,17 +1704,23 @@
     "dependencies": [
       "SOURCE"
     ],
-    "verified_behaviour": "6 and 24 choose outer pages, otherwise middle 12 V.",
-    "evidence": "experimental/beta14_audit/workflow_register.json#/existing_configuration_catalog/2, WORKFLOWS.md 4174e8 19256c",
-    "ha_equivalent": "staged app_catalog.py and app_profile.py",
-    "implementation_gaps": "Check restoration on missing or unsupported combinations",
+    "verified_behaviour": "6, 12 or 24 V selects a scene list. Empty scene selects the first 12 V item. Other voltages initially select page 1.",
+    "evidence": "experimental/beta14_audit/workflow_register.json#/existing_configuration_catalog/2, WORKFLOWS.md 4174e8 19256c, WORKFLOWS.md 4174e8, 1934c0, 19256c, CONFIGURATION_REFERENCE.md 418a4c, 4120bc, 40b5c8 and ha_component_probe.py",
+    "ha_equivalent": "app_options.py, app_catalog.py, app_profile.py and manager.load for local persistence and review.",
+    "implementation_gaps": "No open static gap in this row. See hardware and release registers.",
     "acceptance": "Verify defaults, bounds, persistence and migration",
-    "status": "partial",
-    "uncertainties": "Check restoration on missing or unsupported combinations",
+    "status": "verified",
+    "uncertainties": "Local selector and persistence only. Physical eligibility, device application and readback remain unproven.",
     "local_groups": [
       "profiles",
       "controls"
-    ]
+    ],
+    "relevance": {
+      "reviewed": true,
+      "decision": "adapt",
+      "io": "6, 12 or 24 V selects a scene list. Empty scene selects the first 12 V item. Other voltages initially select page 1.",
+      "value": "Use explicit nominal voltage for local test context without resetting existing monitoring ranges."
+    }
   },
   {
     "id": "existing_configuration_catalog-3",
@@ -1722,16 +1728,22 @@
     "dependencies": [
       "SOURCE"
     ],
-    "verified_behaviour": "4, 5 and 5 choices by ascending nominal voltage.",
-    "evidence": "experimental/beta14_audit/workflow_register.json#/existing_configuration_catalog/3, WORKFLOWS.md 4174e8 19256c",
-    "ha_equivalent": "staged app_catalog.py and app_profile.py",
-    "implementation_gaps": "Check restoration on missing or unsupported combinations",
+    "verified_behaviour": "Scene and voltage must both match. Initial listener registration does not replay page selection. Unmatched saved scene leaves null q unchanged on Next.",
+    "evidence": "experimental/beta14_audit/workflow_register.json#/existing_configuration_catalog/3, WORKFLOWS.md 4174e8 19256c, WORKFLOWS.md 4174e8, 1934c0, 19256c, CONFIGURATION_REFERENCE.md 418a4c, 4120bc, 40b5c8 and ha_component_probe.py",
+    "ha_equivalent": "app_options.py, app_catalog.py, app_profile.py and manager.load for local persistence and review.",
+    "implementation_gaps": "No open static gap in this row. See hardware and release registers.",
     "acceptance": "Verify defaults, bounds, persistence and migration",
-    "status": "partial",
-    "uncertainties": "Check restoration on missing or unsupported combinations",
+    "status": "verified",
+    "uncertainties": "Local selector and persistence only. Physical eligibility, device application and readback remain unproven.",
     "local_groups": [
       "profiles"
-    ]
+    ],
+    "relevance": {
+      "reviewed": true,
+      "decision": "adapt",
+      "io": "Scene and voltage must both match. Initial listener registration does not replay page selection. Unmatched saved scene leaves null q unchanged on Next.",
+      "value": "Offer applicable scenes and retain unsupported legacy combinations for review."
+    }
   },
   {
     "id": "existing_configuration_catalog-4",
@@ -1748,7 +1760,13 @@
     "uncertainties": "No unresolved static behavior within selector scope",
     "local_groups": [
       "profiles"
-    ]
+    ],
+    "relevance": {
+      "reviewed": true,
+      "decision": "adapt",
+      "io": "Chemistry selection maps to numeric lead-acid or lithium codes.",
+      "value": "Keep chemistry available to assess archived tests."
+    }
   },
   {
     "id": "existing_configuration_catalog-5",
@@ -1765,7 +1783,13 @@
     "uncertainties": "No unresolved static behavior within selector scope",
     "local_groups": [
       "profiles"
-    ]
+    ],
+    "relevance": {
+      "reviewed": true,
+      "decision": "adapt",
+      "io": "Chemistry constrains regular, AGM and custom subtype choices.",
+      "value": "Offer seven supported profiles and reject incompatible tuples."
+    }
   },
   {
     "id": "existing_configuration_catalog-6",
@@ -1782,7 +1806,13 @@
     "uncertainties": "No unresolved static behavior within selector scope",
     "local_groups": [
       "profiles"
-    ]
+    ],
+    "relevance": {
+      "reviewed": true,
+      "decision": "adapt",
+      "io": "Custom profiles choose intelligent or voltage-correspondence modes.",
+      "value": "Save the selected mode, never invent a proprietary SOC formula."
+    }
   },
   {
     "id": "existing_configuration_catalog-7",
@@ -1790,16 +1820,22 @@
     "dependencies": [
       "SOURCE"
     ],
-    "verified_behaviour": "Eleven descending points edited by 0.01 within voltage-specific bounds.",
-    "evidence": "experimental/beta14_audit/workflow_register.json#/existing_configuration_catalog/7, CONFIGURATION_REFERENCE.md 4180d0 418a4c 40b01c 40b5c8 1c730c 2acec0 417e60",
-    "ha_equivalent": "staged app_catalog.py and app_profile.py",
-    "implementation_gaps": "Firmware eligibility and saved curve migration remain separate from selector parity",
+    "verified_behaviour": "Custom adapters use eleven descending values in 0.01 V increments. 6/12/24 V bounds are 4–8, 10–15 and 20–30. Noncustom selections serialize null.",
+    "evidence": "experimental/beta14_audit/workflow_register.json#/existing_configuration_catalog/7, CONFIGURATION_REFERENCE.md 4180d0 418a4c 40b01c 40b5c8 1c730c 2acec0 417e60, WORKFLOWS.md 4174e8, 1934c0, 19256c, CONFIGURATION_REFERENCE.md 418a4c, 4120bc, 40b5c8 and ha_component_probe.py",
+    "ha_equivalent": "app_options.py, app_catalog.py, app_profile.py and manager.load for local persistence and review.",
+    "implementation_gaps": "No open static gap in this row. See hardware and release registers.",
     "acceptance": "Verify defaults, bounds, persistence and migration",
-    "status": "partial",
-    "uncertainties": "Firmware eligibility and saved curve migration remain separate from selector parity",
+    "status": "verified",
+    "uncertainties": "Local selector and persistence only. Physical eligibility, device application and readback remain unproven.",
     "local_groups": [
       "profiles"
-    ]
+    ],
+    "relevance": {
+      "reviewed": true,
+      "decision": "adapt",
+      "io": "Custom adapters use eleven descending values in 0.01 V increments. 6/12/24 V bounds are 4–8, 10–15 and 20–30. Noncustom selections serialize null.",
+      "value": "Validate local curves before save and preserve unsupported legacy data."
+    }
   },
   {
     "id": "existing_configuration_catalog-8",
@@ -1807,16 +1843,22 @@
     "dependencies": [
       "SOURCE"
     ],
-    "verified_behaviour": "Reset replaces adapter contents from nominal defaults.",
-    "evidence": "experimental/beta14_audit/workflow_register.json#/existing_configuration_catalog/8, CONFIGURATION_REFERENCE.md 4180d0 418a4c 40b01c 40b5c8 1c730c 2acec0 417e60",
-    "ha_equivalent": "staged app_catalog.py and app_profile.py",
-    "implementation_gaps": "Firmware eligibility and saved curve migration remain separate from selector parity",
+    "verified_behaviour": "Reset restores the voltage-specific eleven float table. Empty persisted lists fall back to the default.",
+    "evidence": "experimental/beta14_audit/workflow_register.json#/existing_configuration_catalog/8, CONFIGURATION_REFERENCE.md 4180d0 418a4c 40b01c 40b5c8 1c730c 2acec0 417e60, WORKFLOWS.md 4174e8, 1934c0, 19256c, CONFIGURATION_REFERENCE.md 418a4c, 4120bc, 40b5c8 and ha_component_probe.py",
+    "ha_equivalent": "app_options.py, app_catalog.py, app_profile.py and manager.load for local persistence and review.",
+    "implementation_gaps": "No open static gap in this row. See hardware and release registers.",
     "acceptance": "Verify defaults, bounds, persistence and migration",
-    "status": "partial",
-    "uncertainties": "Firmware eligibility and saved curve migration remain separate from selector parity",
+    "status": "verified",
+    "uncertainties": "Local selector and persistence only. Physical eligibility, device application and readback remain unproven.",
     "local_groups": [
       "profiles"
-    ]
+    ],
+    "relevance": {
+      "reviewed": true,
+      "decision": "adapt",
+      "io": "Reset restores the voltage-specific eleven float table. Empty persisted lists fall back to the default.",
+      "value": "Allow explicit reset and clear incompatible curves on voltage or profile changes."
+    }
   },
   {
     "id": "existing_configuration_catalog-9",

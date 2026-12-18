@@ -126,3 +126,7 @@ version_probe.py ../recovery/files ../stage08 passed joined, truncated, reload, 
 ### Production storage, discovery and lifecycle
 
 HA 2025.1.4 modules with simulated HA/store/transport passed 5/5 via PYTHONPATH=. ../ha-test/bin/python audit/ha_component_probe.py. No HA runtime startup. lifecycle_probe.py . passed rollback and next tick. live_probe.py 12/12, connector 6/6 plus 4 subtests and version_probe.py ../recovery/files ../stage08 passed.
+
+### Profile and migration acceptance
+
+HA component 9/9 with new profile save, reload, legacy review, ID and calibration checks. profile_probe.py ../recovery/files . passed 288 combinations, 33 constants, 98 offered, 190 rejected and 21 curve cases. curve_transition_probe.py . and settings_restore_probe.py . passed.

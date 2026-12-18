@@ -1,6 +1,5 @@
 """Sensor platform for BM7 integration."""
 
-# TODO: Acceleration and deceleration sensors are not implemented yet.
 
 from __future__ import annotations
 
@@ -135,12 +134,9 @@ class BM7VoltageSensor(BM7SensorEntity):
     @property
     def native_value(self):
         data = self.coordinator.data or {}
-        raw = (
-            data.get(KEY_VOLTAGE_CORRECTED)
-            or data.get(KEY_VOLTAGE_DEVICE)
-            or data.get("voltage")
-            or data.get("Voltage")
-        )
+        raw = next((data[k] for k in (
+            KEY_VOLTAGE_CORRECTED, KEY_VOLTAGE_DEVICE, "voltage", "Voltage"
+        ) if data.get(k) is not None), None)
         if raw is None:
             return None
         try:

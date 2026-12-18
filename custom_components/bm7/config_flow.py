@@ -14,6 +14,8 @@ from typing import TYPE_CHECKING, Any
 import fnmatch
 import json
 import logging
+import math
+from .app_options import AppOptionsMixin
 from bluetooth_adapters import AdapterDetails
 from habluetooth import BaseHaScanner
 import voluptuous as vol
@@ -88,6 +90,12 @@ class ConfigPage(Enum):
     CUSTOM_VOLTAGE = "custom_voltage"
 
 
+def finite_voltage_or_offset(value):
+    if not math.isfinite(value):
+        raise vol.Invalid("Expected a finite number")
+    return value
+
+
 async def build_schema(
     hass: HomeAssistant,
     data: dict[str, Any],
@@ -120,13 +128,13 @@ async def build_schema(
                 vol.Required(
                     CONF_VOLTAGE_OFFSET,
                     default=data.get(CONF_VOLTAGE_OFFSET, DEFAULT_VOLTAGE_OFFSET),
-                ): vol.All(vol.Coerce(float)),
+                ): vol.All(vol.Coerce(float), finite_voltage_or_offset),
                 vol.Required(
                     CONF_TEMPERATURE_OFFSET,
                     default=data.get(
                         CONF_TEMPERATURE_OFFSET, DEFAULT_TEMPERATURE_OFFSET
                     ),
-                ): vol.All(vol.Coerce(float)),
+                ): vol.All(vol.Coerce(float), finite_voltage_or_offset),
                 vol.Required(
                     CONF_TEMPERATURE_UNIT,
                     default=data.get(CONF_TEMPERATURE_UNIT, DEFAULT_TEMPERATURE_UNIT),
@@ -179,35 +187,35 @@ async def build_schema(
                 vol.Required(
                     CONF_CUSTOM_DVR_MIN,
                     default=data.get(CONF_CUSTOM_DVR_MIN, default_range.dvr.min),
-                ): vol.All(vol.Coerce(float)),
+                ): vol.All(vol.Coerce(float), finite_voltage_or_offset),
                 vol.Required(
                     CONF_CUSTOM_DVR_MAX,
                     default=data.get(CONF_CUSTOM_DVR_MAX, default_range.dvr.max),
-                ): vol.All(vol.Coerce(float)),
+                ): vol.All(vol.Coerce(float), finite_voltage_or_offset),
                 vol.Required(
                     CONF_CUSTOM_CVR_MIN,
                     default=data.get(CONF_CUSTOM_CVR_MIN, default_range.cvr.min),
-                ): vol.All(vol.Coerce(float)),
+                ): vol.All(vol.Coerce(float), finite_voltage_or_offset),
                 vol.Required(
                     CONF_CUSTOM_CVR_MAX,
                     default=data.get(CONF_CUSTOM_CVR_MAX, default_range.cvr.max),
-                ): vol.All(vol.Coerce(float)),
+                ): vol.All(vol.Coerce(float), finite_voltage_or_offset),
                 vol.Required(
                     CONF_CUSTOM_SOD_MIN,
                     default=data.get(CONF_CUSTOM_SOD_MIN, default_range.sod.min),
-                ): vol.All(vol.Coerce(float)),
+                ): vol.All(vol.Coerce(float), finite_voltage_or_offset),
                 vol.Required(
                     CONF_CUSTOM_SOD_MAX,
                     default=data.get(CONF_CUSTOM_SOD_MAX, default_range.sod.max),
-                ): vol.All(vol.Coerce(float)),
+                ): vol.All(vol.Coerce(float), finite_voltage_or_offset),
                 vol.Required(
                     CONF_CUSTOM_SOC_MIN,
                     default=data.get(CONF_CUSTOM_SOC_MIN, default_range.soc.min),
-                ): vol.All(vol.Coerce(float)),
+                ): vol.All(vol.Coerce(float), finite_voltage_or_offset),
                 vol.Required(
                     CONF_CUSTOM_SOC_MAX,
                     default=data.get(CONF_CUSTOM_SOC_MAX, default_range.soc.max),
-                ): vol.All(vol.Coerce(float)),
+                ): vol.All(vol.Coerce(float), finite_voltage_or_offset),
             }
         )
     return vol.Schema(schema_fields)
@@ -472,7 +480,7 @@ class BM7ConfigFlow(ConfigFlow, domain=DOMAIN):
         return BM7OptionsFlow(config_entry)
 
 
-class BM7OptionsFlow(OptionsFlow):
+class BM7OptionsFlow(AppOptionsMixin, OptionsFlow):
     """Handle BM7 options."""
 
     VERSION = 1
@@ -485,10 +493,16 @@ class BM7OptionsFlow(OptionsFlow):
     async def async_step_user(self, _user_input=None):
         return await self.async_step_init()
 
-    async def async_step_init(
+    async def async_step_init(self, user_input=None) -> FlowResult:
+        """Separate local app configuration from existing monitoring options."""
+        return self.async_show_menu(step_id="init", menu_options=[
+            "monitoring", "app_profile", "app_alerts"
+        ])
+
+    async def async_step_monitoring(
         self, user_input: dict[str, Any] | None = None
     ) -> FlowResult:
-        """Handle options flow."""
+        """Handle original monitoring options flow."""
         _LOGGER.debug("Starting options flow init step with input: %s", user_input)
         errors: dict[str, str] = {}
         if user_input is not None:
@@ -503,7 +517,7 @@ class BM7OptionsFlow(OptionsFlow):
             config_page=ConfigPage.MAIN,
         )
         _LOGGER.debug("Showing options form with schema: %s", schema)
-        return self.async_show_form(step_id="init", data_schema=schema, errors=errors)
+        return self.async_show_form(step_id="monitoring", data_schema=schema, errors=errors)
 
     async def async_step_custom_calculation(
         self, user_input: dict[str, Any] | None = None
@@ -525,7 +539,7 @@ class BM7OptionsFlow(OptionsFlow):
                 return self.async_create_entry(
                     title=f"BM7 {self._data[CONF_DEVICE_ADDRESS]}",
                     description="BM7 battery monitor",
-                    data=self._data,
+                    data={**self._config_entry.options, **self._data},
                 )
         schema = await build_schema(
             self.hass,
@@ -556,7 +570,7 @@ class BM7OptionsFlow(OptionsFlow):
                 return self.async_create_entry(
                     title=f"BM7 {self._data[CONF_DEVICE_ADDRESS]}",
                     description="BM7 battery monitor",
-                    data=self._data,
+                    data={**self._config_entry.options, **self._data},
                 )
         schema = await build_schema(
             self.hass,

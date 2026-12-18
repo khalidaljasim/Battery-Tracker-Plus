@@ -95,9 +95,13 @@
     "protocol-0",
     "protocol-8",
     "protocol-9",
+    "existing_configuration_catalog-2",
+    "existing_configuration_catalog-3",
     "existing_configuration_catalog-4",
     "existing_configuration_catalog-5",
     "existing_configuration_catalog-6",
+    "existing_configuration_catalog-7",
+    "existing_configuration_catalog-8",
     "existing_configuration_catalog-13",
     "existing_configuration_catalog-14",
     "existing_configuration_catalog-15",
@@ -162,10 +166,6 @@
     "protocol-12",
     "existing_configuration_catalog-0",
     "existing_configuration_catalog-1",
-    "existing_configuration_catalog-2",
-    "existing_configuration_catalog-3",
-    "existing_configuration_catalog-7",
-    "existing_configuration_catalog-8",
     "existing_configuration_catalog-9",
     "existing_configuration_catalog-10",
     "existing_configuration_catalog-11",
@@ -177,7 +177,7 @@
   "local_release": {
     "ready": false,
     "scope": "APK_HA_MATRIX.md#approved-comprehensive-local-release",
-    "next_task": "Profiles, calibration, local options migration and alarm preferences. Then history/anchors and event projections.",
+    "next_task": "Independent history anchors, bounded pending records and daily views, then event and alarm delivery.",
     "protocol-0": "Offline HA store and reload passed. Native display pending.",
     "existing_configuration_catalog-40": "U06 excluded from local release. Full APK review partial.",
     "protocol-8": "LIVE-01/02 passed offline. Physical timing and motion units pending.",
@@ -267,15 +267,17 @@
       "live",
       "motion",
       "firmware",
-      "lifecycle"
+      "lifecycle",
+      "profiles"
     ],
     "implemented": [
       "live",
       "motion",
-      "lifecycle"
+      "lifecycle",
+      "profiles"
     ],
     "open_defects": [],
     "hardware": "0/10 candidate checks, two trackers",
-    "acceptance": "HA 2025.1.4 modules with simulated HA/store/transport passed 5/5 via PYTHONPATH=. ../ha-test/bin/python audit/ha_component_probe.py. No HA runtime startup. lifecycle_probe.py . passed rollback and next tick. live_probe.py 12/12, connector 6/6 plus 4 subtests and version_probe.py ../recovery/files ../stage08 passed."
+    "acceptance": "HA component 9/9 with new profile save, reload, legacy review, ID and calibration checks. profile_probe.py ../recovery/files . passed 288 combinations, 33 constants, 98 offered, 190 rejected and 21 curve cases. curve_transition_probe.py . and settings_restore_probe.py . passed."
   }
 }
