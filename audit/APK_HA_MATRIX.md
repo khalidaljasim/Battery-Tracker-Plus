@@ -172,3 +172,7 @@ api-12, api-14 and api-15 traced through actual payload sources and observers. K
 ### Synchronization boundaries and out-of-order crank results
 
 api-19 and api-20 traced. api-16–18 and api-21–23 still require actual request bindings. EVENT-02 corrected after confirming CrankDao and ChargeDao order by different time sources. Sensor conflicts stay unknown and retain both events. No physical operations.
+
+### Journey and diagnostic paths, isolated upgrade rehearsal
+
+api-29, api-34 and api-36 deferred after tracing five trip submissions, four log checks and multipart log uploads. Local measurements need no output from these paths. Preserve private HA diagnostics. api-26–28, api-30–31 and api-33 still lack selected request and subscriber evidence. See VENDOR_WORKFLOWS.md.

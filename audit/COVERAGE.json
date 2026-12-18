@@ -101,8 +101,11 @@
     "api-20",
     "api-24",
     "api-25",
+    "api-29",
     "api-32",
+    "api-34",
     "api-35",
+    "api-36",
     "protocol-0",
     "protocol-1",
     "protocol-2",
@@ -168,12 +171,9 @@
     "api-26",
     "api-27",
     "api-28",
-    "api-29",
     "api-30",
     "api-31",
     "api-33",
-    "api-34",
-    "api-36",
     "protocol-12",
     "existing_configuration_catalog-9",
     "existing_configuration_catalog-10",
@@ -185,7 +185,7 @@
   "local_release": {
     "ready": false,
     "scope": "APK_HA_MATRIX.md#approved-comprehensive-local-release",
-    "next_task": "Resume api-26 and adjacent journey queries against their local alternatives. Hardware timing and acquisition remain open. See LOCAL_RELEASE.md for the isolated upgrade guide.",
+    "next_task": "Trace protocol-12 D1550F sender, payload and error handling. Keep maintenance writes disabled.",
     "protocol-0": "Read action, per-entry retention and diagnostic sensor linked.",
     "existing_configuration_catalog-40": "U06 excluded from local release. Full APK review partial.",
     "protocol-8": "LIVE-01/02 passed offline. Physical timing and motion units pending.",
@@ -303,7 +303,7 @@
     ],
     "open_defects": [],
     "hardware": "0/10 candidate checks, two trackers",
-    "acceptance": "GitHub run 50286540645 passed both jobs on e1766b9. Reproduced late 9.01 V overriding 9.12 V. HA component 28/28 after fixing selection, including unknown event times, conflicts, reload and recovery. Daily, event clock and dispatch probes passed.",
+    "acceptance": "GitHub run 50287104797 passed on caa04d7. Expanded dispatch operands passed. Isolated HA storage rehearsal 1/1 passed against a clean component export. Real file-backed Store and service registry preserved firmware evidence and charge history across reload and removed only the selected entry. Mocked authentication and platform forwarding, no startup or radio. Added this check to CI.",
     "automated_suites": {
       "repository": [
         17,
@@ -328,12 +328,16 @@
       "legacy_overlay_08": [
         83,
         83
+      ],
+      "storage_rehearsal": [
+        1,
+        1
       ]
     },
     "release_blockers": [
       "Active guided charging acquisition is disabled. Only previously recorded final frames can be imported.",
       "Hardware validation for both trackers including timestamp anchors, profiles, firmware and event results.",
-      "Independent candidate verification, supported upgrade rehearsal and release packaging."
+      "Full HA startup and upgrade validation, independent candidate review and release packaging."
     ]
   }
 }

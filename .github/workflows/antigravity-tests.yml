@@ -33,3 +33,5 @@ jobs:
       - run: python -m pip check
       - name: Exercise HA entities, actions, storage and lifecycle with simulated Bluetooth
         run: python -m audit.ha_component_probe
+      - name: Rehearse an isolated store upgrade and entry removal
+        run: python -m audit.ha_storage_probe

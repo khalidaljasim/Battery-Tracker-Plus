@@ -1,20 +1,20 @@
 # Battery Tracker Plus checkpoint
 
-## Synchronization boundaries and out-of-order crank results
+## Journey and diagnostic paths, isolated upgrade rehearsal
 
-**Next local task** — Resume api-26 and adjacent journey queries against their local alternatives. Hardware timing and acquisition remain open. See LOCAL_RELEASE.md for the isolated upgrade guide.
+**Next local task** — Trace protocol-12 D1550F sender, payload and error handling. Keep maintenance writes disabled.
 
-api-19 and api-20 traced. api-16–18 and api-21–23 still require actual request bindings. EVENT-02 corrected after confirming CrankDao and ChargeDao order by different time sources. Sensor conflicts stay unknown and retain both events. No physical operations.
+api-29, api-34 and api-36 deferred after tracing five trip submissions, four log checks and multipart log uploads. Local measurements need no output from these paths. Preserve private HA diagnostics. api-26–28, api-30–31 and api-33 still lack selected request and subscriber evidence. See VENDOR_WORKFLOWS.md.
 
-GitHub run 50286540645 passed both jobs on e1766b9. Reproduced late 9.01 V overriding 9.12 V. HA component 28/28 after fixing selection, including unknown event times, conflicts, reload and recovery. Daily, event clock and dispatch probes passed.
+GitHub run 50287104797 passed on caa04d7. Expanded dispatch operands passed. Isolated HA storage rehearsal 1/1 passed against a clean component export. Real file-backed Store and service registry preserved firmware evidence and charge history across reload and removed only the selected entry. Mocked authentication and platform forwarding, no startup or radio. Added this check to CI.
 
 Run `python -B audit/local_status.py` for counts and `python -B audit/next_task.py` for the separate Android queue. Local reconciliation and component acceptance count the fixed groups in COVERAGE.json independently. Hardware, live HA and RC validation remain open. No physical writes or deployment. Use PYTHONPATH=/tmp/agdeps if needed.
 
 ## Separate full APK queue
 
-`python audit/next_task.py` still selects **api-26 — calTrip** for the full audit. Trace unresolved paths progressively in parallel with local work. No final exclusion without evidence. No live calls or APK rescan.
+`python audit/next_task.py` still selects **protocol-12 — D1550F** for the full audit. Trace unresolved paths progressively in parallel with local work. No final exclusion without evidence. No live calls or APK rescan.
 
-**api-2 and api-3 remain partial.** Each targeted lookup in the saved evidence returned unrelated or insufficient matches. See VENDOR_WORKFLOWS.md for the exact offsets. Resume api-2 with a mail-code event handler and response subscriber, api-3 with a provider result handler and sign-in consumer. No new link to api-1. api-4 and api-7 also need concrete caller evidence. api-9 and api-10 have similar evidence blockers. api-13 needs a serialNo-bound caller. api-16–18 and api-21–23 lack a request binding. All 14 still count against FINAL.
+**api-2 and api-3 remain partial.** Each targeted lookup in the saved evidence returned unrelated or insufficient matches. See VENDOR_WORKFLOWS.md for the exact offsets. Resume api-2 with a mail-code event handler and response subscriber, api-3 with a provider result handler and sign-in consumer. No new link to api-1. api-4 and api-7 also need concrete caller evidence. api-9 and api-10 have similar evidence blockers. api-13 needs a serialNo-bound caller. api-16–18 and api-21–23 lack a request binding. api-26–28, api-30–31 and api-33 lack bound subscribers. These 20 vendor rows still count against FINAL.
 
 **api-1 — emailLogin remains partial.** The saved presenter and observer traces and one targeted alternative through Retrofit dispatch did not identify a caller. See VENDOR_WORKFLOWS.md. Resume only with evidence binding the selected Method and receiver to an application caller and result/error subscriber. Clear its `blocked_on_evidence` field when that link becomes available. It still counts against FINAL. No other endpoint was identified by this trace.
 

@@ -166,3 +166,7 @@ GitHub run 50285867073 passed both protocol and component jobs on 61f21e0. Clean
 ### Synchronization boundaries and out-of-order crank results
 
 GitHub run 50286540645 passed both jobs on e1766b9. Reproduced late 9.01 V overriding 9.12 V. HA component 28/28 after fixing selection, including unknown event times, conflicts, reload and recovery. Daily, event clock and dispatch probes passed.
+
+### Journey and diagnostic paths, isolated upgrade rehearsal
+
+GitHub run 50287104797 passed on caa04d7. Expanded dispatch operands passed. Isolated HA storage rehearsal 1/1 passed against a clean component export. Real file-backed Store and service registry preserved firmware evidence and charge history across reload and removed only the selected entry. Mocked authentication and platform forwarding, no startup or radio. Added this check to CI.

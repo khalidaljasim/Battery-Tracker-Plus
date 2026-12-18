@@ -1362,12 +1362,13 @@
       "SOURCE"
     ],
     "verified_behaviour": "Declared. No direct invoke-interface in either DEX. Declared POST.",
-    "evidence": "experimental/beta14_audit/workflow_register.json#/api/26, direct_sites.py no direct interface invocation, ApiStores annotation directory 8536920 decimal",
-    "ha_equivalent": "Vendor service not reproduced; local functional adaptation where applicable",
+    "evidence": "experimental/beta14_audit/workflow_register.json#/api/26, direct_sites.py no direct interface invocation, ApiStores annotation directory 8536920 decimal, VENDOR_WORKFLOWS.md Journey synchronization and parking alternatives",
+    "ha_equivalent": "No decision until request and result consumers are traced.",
     "implementation_gaps": "No observed direct behavior to reproduce in HA.",
     "acceptance": "Trace callers and error fallback",
     "status": "partial",
-    "uncertainties": "Check indirect dispatch and dynamic code scope before final exclusion."
+    "uncertainties": "Missing ApiStores.calTrip binding, dispatch trigger and result/error subscriber. Local trip pages and detail handlers lack this link.",
+    "blocked_on_evidence": "Missing ApiStores.calTrip binding, dispatch trigger and result/error subscriber. Local trip pages and detail handlers lack this link."
   },
   {
     "id": "api-27",
@@ -1376,12 +1377,13 @@
       "SOURCE"
     ],
     "verified_behaviour": "Declared. No direct invoke-interface in either DEX. Declared POST.",
-    "evidence": "experimental/beta14_audit/workflow_register.json#/api/27, direct_sites.py no direct interface invocation, ApiStores annotation directory 8536920 decimal",
-    "ha_equivalent": "Vendor service not reproduced; local functional adaptation where applicable",
+    "evidence": "experimental/beta14_audit/workflow_register.json#/api/27, direct_sites.py no direct interface invocation, ApiStores annotation directory 8536920 decimal, VENDOR_WORKFLOWS.md Journey synchronization and parking alternatives",
+    "ha_equivalent": "No decision until request and result consumers are traced.",
     "implementation_gaps": "No observed direct behavior to reproduce in HA.",
     "acceptance": "Trace callers and error fallback",
     "status": "partial",
-    "uncertainties": "Check indirect dispatch and dynamic code scope before final exclusion."
+    "uncertainties": "Missing ApiStores.getTrip binding, dispatch trigger and result/error subscriber. Local trip pages and detail handlers lack this link.",
+    "blocked_on_evidence": "Missing ApiStores.getTrip binding, dispatch trigger and result/error subscriber. Local trip pages and detail handlers lack this link."
   },
   {
     "id": "api-28",
@@ -1390,12 +1392,13 @@
       "SOURCE"
     ],
     "verified_behaviour": "Declared. No direct invoke-interface in either DEX. Declared POST.",
-    "evidence": "experimental/beta14_audit/workflow_register.json#/api/28, direct_sites.py no direct interface invocation, ApiStores annotation directory 8536920 decimal",
-    "ha_equivalent": "Vendor service not reproduced; local functional adaptation where applicable",
+    "evidence": "experimental/beta14_audit/workflow_register.json#/api/28, direct_sites.py no direct interface invocation, ApiStores annotation directory 8536920 decimal, VENDOR_WORKFLOWS.md Journey synchronization and parking alternatives",
+    "ha_equivalent": "No decision until request and result consumers are traced.",
     "implementation_gaps": "No observed direct behavior to reproduce in HA.",
     "acceptance": "Trace callers and error fallback",
     "status": "partial",
-    "uncertainties": "Check indirect dispatch and dynamic code scope before final exclusion."
+    "uncertainties": "Missing ApiStores.getPage binding, dispatch trigger and result/error subscriber. Local trip pages and detail handlers lack this link.",
+    "blocked_on_evidence": "Missing ApiStores.getPage binding, dispatch trigger and result/error subscriber. Local trip pages and detail handlers lack this link."
   },
   {
     "id": "api-29",
@@ -1403,13 +1406,19 @@
     "dependencies": [
       "SOURCE"
     ],
-    "verified_behaviour": "Direct uploadTrip invocation at 40a9c0 Service stores remote trip ID and image on success. Direct edit does not check success in its callback. Successful service callback persists and advances the queue. Declared POST.",
-    "evidence": "experimental/beta14_audit/workflow_register.json#/api/29 and classes.dex 40a9c0, VENDOR_WORKFLOWS.md 1c3308 40a9c0 1c5a5c 41f544 2a5bf0, direct_sites.py 18c34c+04d1 1c5a5c+005f 40a9c0+005f 41f544+014b 41f544+0190, ApiStores annotation directory 8536920 decimal",
-    "ha_equivalent": "Vendor service inapplicable to local HA",
-    "implementation_gaps": "Preserve local archive and separate sync status.",
+    "verified_behaviour": "Two queues advance on success. Single trips and edits save locally before GPS-separated submission. Screen completion does not prove remote success.",
+    "evidence": "experimental/beta14_audit/workflow_register.json#/api/29 and classes.dex 40a9c0, VENDOR_WORKFLOWS.md 1c3308 40a9c0 1c5a5c 41f544 2a5bf0, direct_sites.py 18c34c+04d1 1c5a5c+005f 40a9c0+005f 41f544+014b 41f544+0190, ApiStores annotation directory 8536920 decimal, VENDOR_WORKFLOWS.md, dispatch_probe.py, classes.dex 40a9c0, 1c5a5c, 18c34c, 41f544, 1c3308, 2a5bf0",
+    "ha_equivalent": "Keep local battery history independent of location and account sync.",
+    "implementation_gaps": "No open static gap in this row. See hardware and release registers.",
     "acceptance": "Trace callers and error fallback",
-    "status": "partial",
-    "uncertainties": "Trace retry scheduling and remaining direct callers."
+    "status": "verified",
+    "uncertainties": "Client behavior only. Server receipt, retention and policy are untested.",
+    "relevance": {
+      "reviewed": true,
+      "decision": "defer",
+      "io": "Trip, GPS and owner to request, then remote ID and map updates.",
+      "value": "Keep local battery history independent of location and account sync."
+    }
   },
   {
     "id": "api-30",
@@ -1418,12 +1427,13 @@
       "SOURCE"
     ],
     "verified_behaviour": "Declared. No direct invoke-interface in either DEX. Declared POST.",
-    "evidence": "experimental/beta14_audit/workflow_register.json#/api/30, direct_sites.py no direct interface invocation, ApiStores annotation directory 8536920 decimal",
-    "ha_equivalent": "Vendor service not reproduced; local functional adaptation where applicable",
+    "evidence": "experimental/beta14_audit/workflow_register.json#/api/30, direct_sites.py no direct interface invocation, ApiStores annotation directory 8536920 decimal, VENDOR_WORKFLOWS.md Journey synchronization and parking alternatives",
+    "ha_equivalent": "No decision until request and result consumers are traced.",
     "implementation_gaps": "No observed direct behavior to reproduce in HA.",
     "acceptance": "Trace callers and error fallback",
     "status": "partial",
-    "uncertainties": "Check indirect dispatch and dynamic code scope before final exclusion."
+    "uncertainties": "Missing ApiStores.getParkByMac binding, dispatch trigger and result/error subscriber. ParkBean construction and uploadParkClock do not select this operation.",
+    "blocked_on_evidence": "Missing ApiStores.getParkByMac binding, dispatch trigger and result/error subscriber. ParkBean construction and uploadParkClock do not select this operation."
   },
   {
     "id": "api-31",
@@ -1432,12 +1442,13 @@
       "SOURCE"
     ],
     "verified_behaviour": "Declared. No direct invoke-interface in either DEX. Declared POST.",
-    "evidence": "experimental/beta14_audit/workflow_register.json#/api/31, direct_sites.py no direct interface invocation, ApiStores annotation directory 8536920 decimal",
-    "ha_equivalent": "Vendor service not reproduced; local functional adaptation where applicable",
+    "evidence": "experimental/beta14_audit/workflow_register.json#/api/31, direct_sites.py no direct interface invocation, ApiStores annotation directory 8536920 decimal, VENDOR_WORKFLOWS.md Journey synchronization and parking alternatives",
+    "ha_equivalent": "No decision until request and result consumers are traced.",
     "implementation_gaps": "No observed direct behavior to reproduce in HA.",
     "acceptance": "Trace callers and error fallback",
     "status": "partial",
-    "uncertainties": "Check indirect dispatch and dynamic code scope before final exclusion."
+    "uncertainties": "Missing ApiStores.uploadPark binding, dispatch trigger and result/error subscriber. ParkBean construction and uploadParkClock do not select this operation.",
+    "blocked_on_evidence": "Missing ApiStores.uploadPark binding, dispatch trigger and result/error subscriber. ParkBean construction and uploadParkClock do not select this operation."
   },
   {
     "id": "api-32",
@@ -1460,12 +1471,13 @@
       "SOURCE"
     ],
     "verified_behaviour": "Declared. No direct invoke-interface in either DEX. Declared POST multipart.",
-    "evidence": "experimental/beta14_audit/workflow_register.json#/api/33, direct_sites.py no direct interface invocation, ApiStores annotation directory 8536920 decimal",
-    "ha_equivalent": "Vendor service not reproduced; local functional adaptation where applicable",
+    "evidence": "experimental/beta14_audit/workflow_register.json#/api/33, direct_sites.py no direct interface invocation, ApiStores annotation directory 8536920 decimal, VENDOR_WORKFLOWS.md Journey synchronization and parking alternatives",
+    "ha_equivalent": "No decision until request and result consumers are traced.",
     "implementation_gaps": "No observed direct behavior to reproduce in HA.",
     "acceptance": "Trace callers and error fallback",
     "status": "partial",
-    "uncertainties": "Check indirect dispatch and dynamic code scope before final exclusion."
+    "uncertainties": "Missing ApiStores.uploadParkImg binding, dispatch trigger and result/error subscriber. ParkBean construction and uploadParkClock do not select this operation.",
+    "blocked_on_evidence": "Missing ApiStores.uploadParkImg binding, dispatch trigger and result/error subscriber. ParkBean construction and uploadParkClock do not select this operation."
   },
   {
     "id": "api-34",
@@ -1473,13 +1485,19 @@
     "dependencies": [
       "SOURCE"
     ],
-    "verified_behaviour": "Direct checkLog invocation at 40967c 0229 Event 29 checks connectivity and requests log settings. Success can trigger a file transfer. Declared POST.",
-    "evidence": "experimental/beta14_audit/workflow_register.json#/api/34 and classes.dex 40967c 0229, VENDOR_WORKFLOWS.md 40967c 1c3978 23825c, direct_sites.py 192c68+0099 1947fc+0057 1bb030+04c0 40967c+0229, ApiStores annotation directory 8536920 decimal",
-    "ha_equivalent": "Vendor service inapplicable to local HA",
-    "implementation_gaps": "No automatic outbound transfer. Keep configuration and diagnostics local.",
+    "verified_behaviour": "Connected setup errors, initial device list and service event 29 check remote log policy. Branches gate file transfer by code, status or file state.",
+    "evidence": "experimental/beta14_audit/workflow_register.json#/api/34 and classes.dex 40967c 0229, VENDOR_WORKFLOWS.md 40967c 1c3978 23825c, direct_sites.py 192c68+0099 1947fc+0057 1bb030+04c0 40967c+0229, ApiStores annotation directory 8536920 decimal, VENDOR_WORKFLOWS.md, dispatch_probe.py, classes.dex 192c68, 1947fc, 1bb030, 40967c, 192fc4, 23825c",
+    "ha_equivalent": "Redacted local diagnostics without remote file control.",
+    "implementation_gaps": "No open static gap in this row. See hardware and release registers.",
     "acceptance": "Trace callers and error fallback",
-    "status": "partial",
-    "uncertainties": "Reconcile additional callers and local file retention."
+    "status": "verified",
+    "uncertainties": "Client behavior only. Server receipt, retention and policy are untested.",
+    "relevance": {
+      "reviewed": true,
+      "decision": "defer",
+      "io": "Address and method to policy response and conditional file transfer.",
+      "value": "Redacted local diagnostics without remote file control."
+    }
   },
   {
     "id": "api-35",
@@ -1501,13 +1519,19 @@
     "dependencies": [
       "SOURCE"
     ],
-    "verified_behaviour": "Multipart per-device log submission requires a local file and connection. Declared POST multipart.",
-    "evidence": "experimental/beta14_audit/workflow_register.json#/api/36, VENDOR_WORKFLOWS.md 247838 193238, direct_sites.py 247838+014d, ApiStores annotation directory 8536920 decimal",
-    "ha_equivalent": "Vendor service inapplicable to local HA",
-    "implementation_gaps": "No automatic outbound transfer. Keep configuration and diagnostics local.",
+    "verified_behaviour": "Startup and disconnect submit available per-device log files with app metadata when connected. Callback logs success before common errors.",
+    "evidence": "experimental/beta14_audit/workflow_register.json#/api/36, VENDOR_WORKFLOWS.md 247838 193238, direct_sites.py 247838+014d, ApiStores annotation directory 8536920 decimal, VENDOR_WORKFLOWS.md, dispatch_probe.py, classes.dex 409370, 40967c, 247838, 193238, 1b2c08",
+    "ha_equivalent": "Keep diagnostic exports local and user initiated.",
+    "implementation_gaps": "No open static gap in this row. See hardware and release registers.",
     "acceptance": "Trace callers and error fallback",
-    "status": "partial",
-    "uncertainties": "Reconcile additional callers and local file retention."
+    "status": "verified",
+    "uncertainties": "Client behavior only. Server receipt, retention and policy are untested.",
+    "relevance": {
+      "reviewed": true,
+      "decision": "defer",
+      "io": "Device and account metadata plus log file to multipart request and response logging.",
+      "value": "Keep diagnostic exports local and user initiated."
+    }
   },
   {
     "id": "protocol-0",

@@ -85,6 +85,7 @@ Run the offline HA component probe from the repository root in a second clean Py
 python -m pip install -r audit/requirements-component.txt
 python -m pip check
 python -m audit.ha_component_probe
+python -m audit.ha_storage_probe
 ```
 
 For the separate experimental suite, use its own environment.
