@@ -220,3 +220,7 @@ All six [vendor evidence groups](PHASE_3.md) have targeted static checks. No new
 ### HIST-MIX — explicit recovery of ordinary readings
 
 The inbox now offers sample-only review for complete mixed transfers. An independent ordinary anchor is mandatory. Stop extensions consume no slot. Held evidence survives reload and must be explicitly discarded. Both saved legacy history vectors now tolerate a single valid trailing live frame. No automatic import, ride inference or new Bluetooth command. See LOCAL_RELEASE.md.
+
+### Legacy capture and offset review
+
+Restored the staged manager summary. Nonzero offsets expose diagnostic framing only and never enter the ordinary inbox. Scheduled reads distinguish held legacy anchors and acquisition failures from newly pending samples. No automatic import.

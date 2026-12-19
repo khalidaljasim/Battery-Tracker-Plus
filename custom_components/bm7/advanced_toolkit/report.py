@@ -85,7 +85,7 @@ def replay(
             output["capture"][field] = report[field]
     if report.get("outcome") is not None:
         output["capture"]["outcome"] = report["outcome"]
-    if raw_probe:
+    if raw_probe or (kind == "history" and start):
         # Diagnostic evidence only. Neither hypothesis establishes offset order,
         # timestamp anchoring or importable measurements.
         header = capture.advertised_count
@@ -127,6 +127,14 @@ def replay(
             "timestamps_hardware_validated": False,
             "archive_import_allowed": False,
         }
+        if not raw_probe and observed is not None and observed == header:
+            # Legacy offset clients expect a decoded mapping. Expose only the
+            # checked framing metadata. These words have no clock attribution.
+            output["decoded"] = {
+                "offset_observation": dict(output["offset_observation"]),
+                "anchor_source": "unknown",
+                "timestamps_hardware_validated": False,
+            }
         return output
     if (
         output["capture"]["outcome"]

@@ -13,7 +13,7 @@ from .capture import (
     validate_raw_offset_probe,
 )
 from .protocol import MAX_HISTORY_RECORDS
-from .reconcile import attributed_view, merge_ordinary
+from .reconcile import attributed, attributed_view, merge_ordinary
 from .report import replay
 from .result_archive import digest, stamp
 
@@ -861,6 +861,16 @@ class AdvancedManager:
     def read(self, kind, *, candidate=False):
         return (self.last_candidate if candidate else self.latest).get(kind)
 
+    def summary(self):
+        return {
+            kind: {
+                "received_at": record.get("received_at"),
+                "outcome": record.get("capture", {}).get("outcome"),
+                "hardware_validated": False,
+            }
+            for kind, record in self.latest.items()
+        }
+
     def _progress(self, phase, count, estimate=None):
         previous = self.history_progress
         self.history_progress = {"phase": phase, "bytes_received": count}
@@ -1518,7 +1528,24 @@ class AdvancedManager:
     async def _import_scheduled_record(self, record):
         # Preserve earlier schedule settings without assuming the request clock
         # is a device timestamp. Ordinary captures await independent evidence.
-        return "anchor_required" if record.get("pending_id") else "no_import"
+        capture = record.get("capture", {})
+        if (
+            record.get("session_error")
+            or record.get("decode_error")
+            or capture.get("transport_error")
+            or capture.get("notification_cleanup_error")
+            or capture.get("invalid_frames")
+        ):
+            return "capture_error"
+        if capture.get("raw_offset_probe"):
+            return "raw_offset_observation_not_importable"
+        if capture.get("history_start_offset"):
+            return "offset_capture_requires_manual_anchor"
+        if not record.get("pending_id"):
+            return "no_import"
+        if any(not attributed(row) for row in self.history_candidate.values()):
+            return "legacy_anchor_review_required"
+        return "anchor_required"
 
     async def history_coverage(self, *, through=None):
         """Identify missing nominal slots between archived candidate timestamps."""
