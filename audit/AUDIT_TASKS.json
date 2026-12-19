@@ -2771,15 +2771,23 @@
     "id": "G14-04",
     "apk_reference": "APK_FUNCTIONAL_GAP_CLOSURE.md G14-04",
     "dependencies": [
-      "SOURCE"
+      "SOURCE",
+      "G14-08"
     ],
-    "verified_behaviour": null,
-    "evidence": "experimental/beta14_audit/APK_FUNCTIONAL_GAP_CLOSURE.md",
-    "ha_equivalent": "Beta13 + both staged patches",
-    "implementation_gaps": "Journey stop-motion raw fields and candidate labels",
-    "acceptance": "Journey stop-motion raw fields and candidate labels / 08",
-    "status": "pending",
-    "uncertainties": "Pending direct DEX review of reachable branches and HA reconciliation"
+    "verified_behaviour": "Stop motion preserves A then B as rapidAcce and rapidDece. The app assigns these directly to speedUp and speedDown. Live telemetry sorting cannot be reused here.",
+    "evidence": "experimental/beta14_audit/APK_FUNCTIONAL_GAP_CLOSURE.md, PHASE_2.md G14-04, 1c4378:030f/0320,047e/0491,05c1–05cc. Root history.Record, Trip, report.replay, sync.ordinary_history_span. activity_gap_probe.py and trip_marker_probe.py.",
+    "ha_equivalent": "Retain raw paired words with stop evidence for battery activity review. Defer rider-behavior labels and derived ride sensors pending validation.",
+    "implementation_gaps": "Root decodes the raw stop fields but Trip contains only start, end and duration. Stage rebuild also omits motion from the trip. No automatic mixed-event ingestion. This assessment leaves the existing live decoder intact.",
+    "acceptance": "Both word orders and zero must survive replay. Reject truncated extensions. At 499/500/501 verify word consumption. Do not promote unanchored or conflicting samples, cross a gap or contaminate another entry. Review mixed-history recovery before release.",
+    "status": "verified",
+    "uncertainties": "Whether either tracker records unconnected events and what those words physically represent.",
+    "assessment_scope": "Static behavior and HA gap assessed. Release acceptance tracked separately.",
+    "relevance": {
+      "reviewed": true,
+      "decision": "adapt",
+      "io": "Stop motion preserves A then B as rapidAcce and rapidDece. The app assigns these directly to speedUp and speedDown. Live telemetry sorting cannot be reused here.",
+      "value": "Retain raw paired words with stop evidence for battery activity review. Defer rider-behavior labels and derived ride sensors pending validation. Root decodes the raw stop fields but Trip contains only start, end and duration. Stage rebuild also omits motion from the trip. No automatic mixed-event ingestion. This assessment leaves the existing live decoder intact."
+    }
   },
   {
     "id": "G14-05",
@@ -2832,29 +2840,45 @@
     "id": "G14-07",
     "apk_reference": "APK_FUNCTIONAL_GAP_CLOSURE.md G14-07",
     "dependencies": [
-      "SOURCE"
+      "SOURCE",
+      "G14-08"
     ],
-    "verified_behaviour": null,
-    "evidence": "experimental/beta14_audit/APK_FUNCTIONAL_GAP_CLOSURE.md",
-    "ha_equivalent": "Beta13 + both staged patches",
-    "implementation_gaps": "Journey calendar and day list",
-    "acceptance": "Journey calendar and day list / 08",
-    "status": "pending",
-    "uncertainties": "Pending direct DEX review of reachable branches and HA reconciliation"
+    "verified_behaviour": "The app builds year/month ranges and three category tabs. It pages 20 rows by descending start with strict stall < cursor. All-type totals instead use an inclusive start range. A crossing trip or stall at the cursor can disappear from the list but contribute to totals.",
+    "evidence": "experimental/beta14_audit/APK_FUNCTIONAL_GAP_CLOSURE.md, PHASE_2.md G14-07, 2a6c04, 298d24, 298cc4, 40f53c:001c–0055, 40f410:0011, 2984c8, STORAGE.md Trip pages and totals, trip_page_probe.py.",
+    "ha_equivalent": "Defer a dedicated journey calendar. Keep HA history_calendar focused on anchored battery samples. A future activity view should group by local start date with stable pagination.",
+    "implementation_gaps": "Stage journey_view.view uses local start, ID tie-breaks and a revision guard. Production has no journey list action. Absence of a journey row cannot establish that a bike was parked.",
+    "acceptance": "Test 21 tied starts, equal stall cursor, overnight trips, local month rollover, missing anchors, stale revisions and tracker isolation. Keep ordinary battery days independent.",
+    "status": "verified",
+    "uncertainties": "No evidence that a tracker transfer always covers an entire day.",
+    "assessment_scope": "Static behavior and HA gap assessed. Release acceptance tracked separately.",
+    "relevance": {
+      "reviewed": true,
+      "decision": "defer",
+      "io": "The app builds year/month ranges and three category tabs. It pages 20 rows by descending start with strict stall < cursor. All-type totals instead use an inclusive start range. A crossing trip or stall at the cursor can disappear from the list but contribute to totals.",
+      "value": "Defer a dedicated journey calendar. Keep HA history_calendar focused on anchored battery samples. A future activity view should group by local start date with stable pagination. Stage journey_view.view uses local start, ID tie-breaks and a revision guard. Production has no journey list action. Absence of a journey row cannot establish that a bike was parked."
+    }
   },
   {
     "id": "G14-08",
     "apk_reference": "APK_FUNCTIONAL_GAP_CLOSURE.md G14-08",
     "dependencies": [
-      "SOURCE"
+      "SOURCE",
+      "G14-14"
     ],
-    "verified_behaviour": null,
-    "evidence": "experimental/beta14_audit/APK_FUNCTIONAL_GAP_CLOSURE.md",
-    "ha_equivalent": "Beta13 + both staged patches",
-    "implementation_gaps": "Stable evidence-aware journey identity, overlap/conflict review and annotation preservation",
-    "acceptance": "Stable evidence-aware journey identity, overlap/conflict review and annotation preservation / 14; real anchored events",
-    "status": "pending",
-    "uncertainties": "Pending direct DEX review of reachable branches and HA reconciliation"
+    "verified_behaviour": "The local trip key is address plus start. Android first snaps to the latest matching start within inclusive ±120 seconds, then to the latest start with a stall within the same window of the adjusted value. It rejects an existing start < candidate ≤ stall and replaces accepted rows. This does not resolve every overlap.",
+    "evidence": "experimental/beta14_audit/APK_FUNCTIONAL_GAP_CLOSURE.md, PHASE_2.md G14-08, 1c4378, 40f78c, 40f8d4, 40e9e0, 40eb00, 4102e0, STORAGE.md. Stage journey_archive.rebuild, manager.rebuild_journey_candidates and annotate_journey. Root manager.load and _save.",
+    "ha_equivalent": "Retain activity evidence per entry with explicit timing confidence. Require review for overlaps, corrections and ambiguous annotation matches.",
+    "implementation_gaps": "Root preserves existing point, barrier, trip and annotation maps, with no equivalent staged rebuild action. Stage rejects conflicting point bytes and respects barriers, but recomputes identity from start/end. Replacing points with a +120 s correction orphaned a synthetic note. The note remained under the old key. Never auto-attach it by proximity.",
+    "acceptance": "Replay identical, adjacent, corrected, missing-start, crossed-barrier and conflicting records across two entries. Preserve notes, provenance and prior state on failure or reload. Require an explicit, reversible resolution for ambiguous matches.",
+    "status": "verified",
+    "uncertainties": "Real event retention, record order, time anchor and absolute alignment after a disconnection.",
+    "assessment_scope": "Static behavior and HA gap assessed. Release acceptance tracked separately.",
+    "relevance": {
+      "reviewed": true,
+      "decision": "adapt",
+      "io": "The local trip key is address plus start. Android first snaps to the latest matching start within inclusive ±120 seconds, then to the latest start with a stall within the same window of the adjusted value. It rejects an existing start < candidate ≤ stall and replaces accepted rows. This does not resolve every overlap.",
+      "value": "Retain activity evidence per entry with explicit timing confidence. Require review for overlaps, corrections and ambiguous annotation matches. Root preserves existing point, barrier, trip and annotation maps, with no equivalent staged rebuild action. Stage rejects conflicting point bytes and respects barriers, but recomputes identity from start/end. Replacing points with a +120 s correction orphaned a synthetic note. The note remained under the old key. Never auto-attach it by proximity."
+    }
   },
   {
     "id": "G14-09",
@@ -2972,15 +2996,24 @@
     "id": "G14-15",
     "apk_reference": "APK_FUNCTIONAL_GAP_CLOSURE.md G14-15",
     "dependencies": [
-      "SOURCE"
+      "SOURCE",
+      "G14-07",
+      "G14-08"
     ],
-    "verified_behaviour": null,
-    "evidence": "experimental/beta14_audit/APK_FUNCTIONAL_GAP_CLOSURE.md",
-    "ha_equivalent": "Beta13 + both staged patches",
-    "implementation_gaps": "Classification filters, complete dataset aggregates, currencies separate, missing values explicit",
-    "acceptance": "Classification filters, complete dataset aggregates, currencies separate, missing values explicit / 07/08",
-    "status": "pending",
-    "uncertainties": "Pending direct DEX review of reachable branches and HA reconciliation"
+    "verified_behaviour": "Android counts all three local types while summing distance and fees for the active type. A supplied TripPageBean can raise individual counts and totals independently. No universal remote dependency follows from this branch.",
+    "evidence": "experimental/beta14_audit/APK_FUNCTIONAL_GAP_CLOSURE.md, PHASE_2.md G14-15, 2984c8:0140–01bd, 41f544, 40e698, ALGORITHM_REFERENCE.md Trip distance and fees, stage journey_view.view, app_records.cost_breakdown and test_journey_view.py.",
+    "ha_equivalent": "Defer trip accounting and classifications. The observed calculations do not feed battery voltage, SOC, cranking or alarm thresholds. Preserve saved metadata without inventing costs.",
+    "implementation_gaps": "Stage filters and aggregates before paging, separates currencies and treats missing inputs as unknown. Stage uses explicit cost bases and two decimals. Android formats totals to one decimal. Root has no expense summary or category UI.",
+    "acceptance": "Verify whole-set totals across pagination, independent currency buckets, unit conventions, unknown versus explicit zero, metadata edits, category filters and per-entry isolation.",
+    "status": "verified",
+    "uncertainties": "Source of any remote maximum is unresolved under api-26–28. No automatic distance or currency inferred.",
+    "assessment_scope": "Static behavior and HA gap assessed. Release acceptance tracked separately.",
+    "relevance": {
+      "reviewed": true,
+      "decision": "defer",
+      "io": "Android counts all three local types while summing distance and fees for the active type. A supplied TripPageBean can raise individual counts and totals independently. No universal remote dependency follows from this branch.",
+      "value": "Defer trip accounting and classifications. The observed calculations do not feed battery voltage, SOC, cranking or alarm thresholds. Preserve saved metadata without inventing costs. Stage filters and aggregates before paging, separates currencies and treats missing inputs as unknown. Stage uses explicit cost bases and two decimals. Android formats totals to one decimal. Root has no expense summary or category UI."
+    }
   },
   {
     "id": "G14-16",

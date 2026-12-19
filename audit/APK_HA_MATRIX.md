@@ -196,3 +196,7 @@ U06 static client workflow reconciled. File format checks, byte counts and termi
 ### Phase 1 configuration closure
 
 U07, U08 and G06 reconciled. Use host Bluetooth discovery and entry lifecycle. Preserve existing curve review, tracker identity and version evidence. Defer phone hints, map UI and firmware promotions. Initial Google MapView is independent of the observed map=2 write. No HA settings or code changed.
+
+### Phase 2A — activity evidence and journey integrity
+
+G14-04/08/07/15 assessed. See [PHASE_2.md](PHASE_2.md). Android can store a paired event without GPS. Automatic HA history skips mixed captures. Prioritize measurement recovery and safe attribution. Defer trip calendars and expense tools. No production edits.

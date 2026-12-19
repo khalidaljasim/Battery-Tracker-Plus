@@ -190,3 +190,7 @@ GitHub run 50338118291 passed both jobs on 7e0fedd. Expanded offline dispatch ch
 ### Phase 1 configuration closure
 
 phase1_probe.py passed six key reference sets and targeted DEX checks. configuration_operands.py passed. HA subset 7/7 with simulated Bluetooth. Discovery, case handling, options and restricted actions passed before a sandbox timeout. Firmware isolation, setup failure and diagnostics passed in an isolated rerun. These tests overlap the component suite. No physical validation.
+
+### Phase 2A — activity evidence and journey integrity
+
+activity_gap_probe.py passed targeted DEX checks and four synthetic word pairs on root. trip_marker_probe.py against root passed 5 SQLite and 16 flag-5 cases. Stage08 trip_page_probe.py, journey_summary_probe.py and 13 journey-view tests passed. staged_gap_probe.py reproduced a detached annotation after reanchoring and an export duplicate. These are open staged limitations, not release passes.

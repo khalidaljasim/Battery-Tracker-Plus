@@ -165,11 +165,15 @@
     "G14-01",
     "G14-02",
     "G14-03",
+    "G14-04",
     "G14-05",
     "G14-06",
+    "G14-07",
+    "G14-08",
     "G14-11",
     "G14-13",
     "G14-14",
+    "G14-15",
     "G14-18"
   ],
   "partial_tasks": [
@@ -197,7 +201,7 @@
   "local_release": {
     "ready": false,
     "scope": "APK_HA_MATRIX.md#approved-comprehensive-local-release",
-    "next_task": "Phase 2 starts at G14-04. Compare journey stop-motion raw fields and labels against the existing 1c4378 evidence and G14-08 dependencies. Preserve the existing live motion correction.",
+    "next_task": "Phase 2B — G14-09 and G14-10. Verify export completeness and historical chart controls.",
     "protocol-0": "Read action, per-entry retention and diagnostic sensor linked.",
     "existing_configuration_catalog-40": "U06 excluded from local release. Full APK review partial.",
     "protocol-8": "LIVE-01/02 passed offline. Physical timing and motion units pending.",
@@ -315,7 +319,7 @@
     ],
     "open_defects": [],
     "hardware": "0/10 candidate checks, two trackers",
-    "acceptance": "phase1_probe.py passed six key reference sets and targeted DEX checks. configuration_operands.py passed. HA subset 7/7 with simulated Bluetooth. Discovery, case handling, options and restricted actions passed before a sandbox timeout. Firmware isolation, setup failure and diagnostics passed in an isolated rerun. These tests overlap the component suite. No physical validation.",
+    "acceptance": "activity_gap_probe.py passed targeted DEX checks and four synthetic word pairs on root. trip_marker_probe.py against root passed 5 SQLite and 16 flag-5 cases. Stage08 trip_page_probe.py, journey_summary_probe.py and 13 journey-view tests passed. staged_gap_probe.py reproduced a detached annotation after reanchoring and an export duplicate. These are open staged limitations, not release passes.",
     "automated_suites": {
       "repository": [
         17,

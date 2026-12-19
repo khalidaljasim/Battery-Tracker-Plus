@@ -83,3 +83,10 @@ EVENT-01 resolved offline. Selecting an archive ID bypassed the requested event 
 VERSION-02 corrected on restore. A stale cached report could disagree with retained bytes, and an older store containing only the latest valid response lost its diagnostic. Replay clean evidence for all three layouts, retain failed candidate evidence separately, and expose a review indicator without the payload.
 
 EVENT-02 resolved offline. A late 9.01 V result could mask a newer 9.12 V cranking event. Sensor selection now follows plausible device time, exposes the basis and reports ambiguous ties. Evidence and receipt-order pages remain intact.
+
+## Phase 2 — static reconciliation versus implementation
+
+[Phase 2 evidence and per-row acceptance gates](PHASE_2.md). G14 verification records that the comparison was completed. The following implementation decisions and uncertainties remain separate from that status.
+
+* G14-04/08 — Mixed event captures are ineligible for the root ordinary calendar. Validate the impact on disconnected battery history before release. Keep provenance, barriers and both motion words separate from inferred activity. The private stage also detaches notes on a corrected interval. Do not promote that rebuild without conflict review.
+* G14-07/15 — Defer dedicated calendar and cost features. Preserve metadata. Do not import category, distance or expense assumptions into battery metrics.
