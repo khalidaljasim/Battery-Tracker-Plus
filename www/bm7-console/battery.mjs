@@ -1,0 +1,742 @@
+import { groupSensors, loaded, request } from "./session.mjs";
+const $ = (id) => document.getElementById(id);
+const query = new URLSearchParams(location.search);
+const detail = document.body.dataset.page === "detail";
+const ha = () => parent.document.querySelector("home-assistant")?.hass;
+const known = (v) =>
+  ![null, undefined, "", "unknown", "unavailable"].includes(v);
+const display = (v) => (known(v) ? String(v).replaceAll("_", " ") : "—");
+const stamp = (t) =>
+  known(t) && Number.isFinite(new Date(t).getTime())
+    ? new Date(t).toLocaleString(undefined, { timeZone: ha().config.time_zone })
+    : "—";
+const flag = (v) => (v === true ? "Yes" : v === false ? "No" : "Unknown");
+function el(tag, text, cls) {
+  const e = document.createElement(tag);
+  if (text != null) e.textContent = text;
+  if (cls) e.className = cls;
+  return e;
+}
+function svg(width, height) {
+  const node = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  node.setAttribute("viewBox", "0 0 " + width + " " + height);
+  node.setAttribute("aria-hidden", "true");
+  return node;
+}
+function shape(node, tag, attrs) {
+  const s = document.createElementNS(node.namespaceURI, tag);
+  for (const [k, v] of Object.entries(attrs)) s.setAttribute(k, v);
+  node.append(s);
+}
+function row(root, label, value) {
+  const line = el("div", null, "row");
+  line.append(el("span", label), el("b", display(value)));
+  root.append(line);
+}
+function status(message, error = false) {
+  $("status").textContent = message;
+  $("status").classList.toggle("error", error);
+}
+const paths = {
+  history: "M3 12a9 9 0 1 0 3-7L3 8m0-5v5h5m4-1v6l4 2",
+  battery: "M3 6h17v12H3ZM23 10v4M8 12h7m-4-3v6",
+  radio: "M6 6l12 12-6 4V2l6 4L6 18",
+  bars: "M3 21V3m0 18h18M7 17v-4m5 4V6m5 11V9",
+  inbox: "M3 14l3-10h12l3 10v6H3Zm0 0h6l1 2h4l1-2h6",
+  gear: "M5 3v18m7-18v18m7-18v18M2 8h6m1 8h6m1-9h6",
+};
+function section(key, title, subtitle) {
+  const wrap = el("details"),
+    head = el("summary"),
+    words = el("span", title),
+    icon = svg(24, 24);
+  icon.setAttribute("width", 26);
+  shape(icon, "path", {
+    d: paths[key],
+    stroke: "currentColor",
+    "stroke-width": 1.7,
+    fill: "none",
+    "stroke-linejoin": "round",
+    "stroke-linecap": "round",
+  });
+  words.append(el("small", subtitle));
+  head.append(icon, words);
+  const body = el("div", null, "body");
+  wrap.append(head, body);
+  $("tools").append(wrap);
+  return body;
+}
+function field(root, title, type, values = []) {
+  const label = el("label", title),
+    input = el(type === "select" ? "select" : "input");
+  if (type === "select")
+    for (const [value, name] of values) input.add(new Option(name, value));
+  else input.type = type;
+  label.append(input);
+  root.append(label);
+  return input;
+}
+function note(root, message) {
+  root.append(el("p", message));
+}
+function output(root) {
+  const out = el("div");
+  out.setAttribute("aria-live", "polite");
+  root.append(out);
+  return out;
+}
+let selected,
+  updating = false,
+  redraw = [];
+const lockKey = Symbol.for("bm7-console-local-v1");
+const lock = (parent[lockKey] ||= new Set());
+function gates() {
+  for (const e of document.querySelectorAll("input,select,button,a")) {
+    if (e.closest(".confirm")) continue;
+    const blocked = updating || lock.has(selected);
+    if (e.tagName === "A") e.inert = blocked;
+    else e.disabled = blocked;
+  }
+}
+function button(root, label, action) {
+  const b = el("button", label);
+  b.onclick = async () => {
+    const id = selected;
+    if (!id || lock.has(id) || updating) return;
+    lock.add(id);
+    gates();
+    status("Checking " + label.toLowerCase() + "…");
+    const timer = setTimeout(
+      () =>
+        status(
+          "Still waiting for HA. Do not retry until the operation finishes.",
+        ),
+      18000,
+    );
+    try {
+      const message = await action((name, data) =>
+        request(ha(), id, name, data),
+      );
+      status(message || "Updated from Home Assistant.");
+    } catch (e) {
+      status(
+        (e.message || "Request failed.") +
+          " Check saved status before retrying.",
+        true,
+      );
+      $("status").scrollIntoView({ block: "nearest" });
+    } finally {
+      clearTimeout(timer);
+      lock.delete(id);
+      gates();
+    }
+  };
+  root.append(b);
+  return b;
+}
+function link(root, text, path) {
+  const a = el("a", text);
+  a.href = path;
+  root.append(a);
+  return a;
+}
+function card(entry, sensors) {
+  const box = el("article"),
+    heading = el("header"),
+    badge = el("span", null, "badge");
+  heading.append(el("h2", entry.title), badge);
+  const body = el("div"),
+    nav = el("nav");
+  box.append(heading, body, nav);
+  $("cards").append(box);
+  const anchor = sensors.get("poll_outcome") || sensors.get("voltage");
+  if (!detail && anchor)
+    link(
+      nav,
+      "Tracker details  ›",
+      "./detail.html?entity=" + encodeURIComponent(anchor),
+    );
+  if (detail) link(nav, "‹  All trackers", "./index.html");
+  const settings = link(
+    nav,
+    "Settings",
+    "/config/integrations/integration/bm7",
+  );
+  settings.target = "_top";
+  redraw.push(() => {
+    const state = (k) => ha().states[sensors.get(k)];
+    const poll = state("poll_outcome"),
+      ok =
+        ha().connected !== false &&
+        poll?.state === "success" &&
+        !poll.attributes.restored;
+    const fmt = (k) =>
+      ok && known(state(k)?.state)
+        ? state(k).state + " " + (state(k).attributes.unit_of_measurement || "")
+        : "—";
+    const soc = Number(state("percentage")?.state);
+    const valid =
+      ok && known(state("percentage")?.state) && soc >= 0 && soc <= 100;
+    badge.textContent =
+      ha().connected === false
+        ? "HA offline"
+        : ok
+          ? "Last poll succeeded"
+          : poll?.state === "failed"
+            ? "Poll failed"
+            : "No poll data";
+    const hero = el("div", null, "hero"),
+      gauge = el("div", null, "gauge"),
+      ring = svg(110, 110);
+    shape(ring, "circle", { cx: 55, cy: 55, r: 47 });
+    if (valid && soc > 0)
+      shape(ring, "circle", {
+        cx: 55,
+        cy: 55,
+        r: 47,
+        pathLength: 100,
+        "stroke-dasharray": soc + " 100",
+      });
+    gauge.append(ring, el("b", valid ? Math.round(soc) + "%" : "—"));
+    gauge.setAttribute("aria-label", "State of charge");
+    const readings = el("div", null, "readings");
+    readings.append(
+      el("small", "Voltage"),
+      document.createTextNode(fmt("voltage")),
+      el("small", "Temperature"),
+      document.createTextNode(fmt("temperature")),
+    );
+    hero.append(gauge, readings);
+    body.replaceChildren(hero);
+    row(body, "Battery state", ok ? state("state")?.state : null);
+    row(
+      body,
+      "Last successful reading",
+      stamp(
+        poll?.attributes.last_success || state("last_successful_poll")?.state,
+      ),
+    );
+    if (detail) {
+      row(
+        body,
+        "Firmware candidate",
+        state("experimental_firmware_version_candidate")?.state,
+      );
+      row(
+        body,
+        "Saved profile",
+        state("experimental_saved_app_profile_label")?.state,
+      );
+      row(body, "Signal", fmt("rssi"));
+      row(body, "Scanner", ok ? state("bluetooth_scanner")?.state : null);
+    }
+  });
+}
+function plot(root, points, unit) {
+  const good = points.filter((p) => Number.isFinite(p.value));
+  if (!good.length) {
+    note(root, "No eligible samples in this period.");
+    return;
+  }
+  const values = good.map((p) => p.value),
+    min = Math.min(...values),
+    max = Math.max(...values);
+  const start = Date.parse(good.at(-1).timestamp),
+    end = Date.parse(good[0].timestamp);
+  const graph = svg(300, 100);
+  graph.classList.add("plot");
+  let last;
+  for (const point of points) {
+    if (!Number.isFinite(point.value)) {
+      last = null;
+      continue;
+    }
+    const t = Date.parse(point.timestamp);
+    const x = 10 + (280 * (t - start)) / (end - start || 1),
+      y = max === min ? 50 : 90 - (80 * (point.value - min)) / (max - min);
+    if (last && last.t - t === 120000)
+      shape(graph, "line", {
+        x1: last.x,
+        y1: last.y,
+        x2: x,
+        y2: y,
+        stroke: "currentColor",
+        "stroke-width": 1.7,
+      });
+    shape(graph, "circle", { cx: x, cy: y, r: 1.65, fill: "currentColor" });
+    last = { t, x, y };
+  }
+  root.append(graph);
+  row(root, "Shown range", min + " – " + max + " " + unit);
+  note(
+    root,
+    stamp(start) + " – " + stamp(end) + " · " + good.length + " samples",
+  );
+}
+function calendar() {
+  const body = section(
+    "bars",
+    "Battery history",
+    "Day view, voltage, charge and temperature",
+  );
+  const day = field(body, "Day in Home Assistant time", "date");
+  const tz = ha().config.time_zone;
+  day.value = new Intl.DateTimeFormat("sv-SE", { timeZone: tz }).format(
+    new Date(),
+  );
+  const series = field(body, "Measurement", "select", [
+    ["voltage", "Voltage"],
+    ["soc", "State of charge"],
+    ["temperature", "Temperature"],
+  ]);
+  const load = async (call, before) => {
+    if (!day.value) throw Error("Choose a day.");
+    const args = {
+      day: day.value,
+      month: day.value.slice(0, 7),
+      series: series.value,
+    };
+    if (before) args.before = before;
+    const result = await call("history_calendar", args);
+    const summary = result.days.find((r) => r.date === day.value);
+    out.replaceChildren();
+    row(
+      out,
+      "Eligible / held",
+      summary.eligible_count + " / " + summary.excluded_count,
+    );
+    row(out, "Low voltage observed", flag(summary.low_voltage_candidate));
+    row(
+      out,
+      "High temperature observed",
+      flag(summary.high_temperature_candidate),
+    );
+    row(out, "Voltage threshold reached", flag(summary.apk_battery_vol_status));
+    plot(
+      out,
+      result.points,
+      { temperature: "°C", voltage: "V", soc: "%" }[series.value],
+    );
+    note(
+      out,
+      "Candidate timestamps · " +
+        result.timezone +
+        ". Daily flags depend on available samples and historical profile evidence.",
+    );
+    if (result.next_before)
+      button(out, "Older samples", (c) => load(c, result.next_before));
+  };
+  button(body, "Show day", (c) => load(c));
+  const out = output(body);
+  day.onchange = series.onchange = () => out.replaceChildren();
+}
+function events() {
+  const body = section(
+    "history",
+    "Cranking and charging",
+    "Browse stored results by receipt time",
+  );
+  const kind = field(body, "Event", "select", [
+    ["cranking", "Cranking"],
+    ["charging_stage_3", "Charging"],
+  ]);
+  const load = async (call, offset = 0, revision) => {
+    const args = { kind: kind.value, offset, limit: 8 };
+    if (revision) args.revision = revision;
+    const page = await call("test_history", args);
+    out.replaceChildren();
+    if (!page.records.length) note(out, "No stored results.");
+    for (const record of page.records) {
+      const d = record.decoded_summary;
+      out.append(el("h3", stamp(record.received_at)));
+      if (record.conflicting_event_candidate)
+        note(out, "Conflicting results · order unknown");
+      row(out, "Candidate", record.status_label_candidate);
+      const show = (label, key, unit) =>
+        row(out, label, Number.isFinite(d[key]) ? d[key] + " " + unit : null);
+      if (kind.value === "cranking") {
+        show("Cranking voltage", "voltage_v", "V");
+        show("Duration", "duration_ms", "ms");
+        show("Curve minimum", "curve_min_v", "V");
+        row(
+          out,
+          "Device time candidate",
+          stamp(record.device_timestamp_candidate_utc),
+        );
+      } else {
+        show("No load", "no_load_v", "V");
+        show("Loaded", "load_v", "V");
+        show("Ripple", "ripple_mv", "mV");
+      }
+    }
+    if (page.next_offset != null)
+      button(out, "Older events", (c) =>
+        load(c, page.next_offset, page.revision),
+      );
+  };
+  button(body, "Show events", (c) => load(c));
+  const out = output(body);
+  kind.onchange = () => out.replaceChildren();
+}
+function confirmed(text) {
+  // Native window.confirm may be suppressed in a sandboxed HA iframe.
+  const root = el("div", null, "confirm"),
+    nav = el("nav");
+  root.setAttribute("role", "group");
+  root.append(
+    el("h3", $("cards").querySelector("h2").textContent),
+    el("p", text),
+    nav,
+  );
+  const cancel = el("button", "Cancel"),
+    proceed = el("button", "Confirm");
+  nav.append(cancel, proceed);
+  $("tools").append(root);
+  cancel.focus();
+  root.scrollIntoView({ block: "nearest" });
+  return new Promise((resolve) => {
+    const done = (value) => {
+      root.remove();
+      resolve(value);
+    };
+    cancel.onclick = () => done(false);
+    proceed.onclick = () => done(true);
+    root.onkeydown = (e) => {
+      if (e.key === "Escape") done(false);
+    };
+  });
+}
+function inbox() {
+  const body = section(
+    "inbox",
+    "Pending history",
+    "Preview before importing samples",
+  );
+  async function load(call) {
+    const result = await call("pending_history");
+    out.replaceChildren();
+    row(
+      out,
+      "History schedule",
+      result.schedule.running ? "Running" : "Stopped",
+    );
+    if (!result.pending.length) {
+      note(out, "No pending captures.");
+      return;
+    }
+    const pick = field(out, "Select a capture", "select", [
+      ["", "Choose…"],
+      ...result.pending.map((r, i) => [
+        r.pending_id,
+        i + 1 + " · " + stamp(r.received_at) + " · " + display(r.outcome),
+      ]),
+    ]);
+    const pane = output(out);
+    pick.onchange = () => {
+      pane.replaceChildren();
+      const r = result.pending.find((it) => it.pending_id === pick.value);
+      if (!r) return;
+      row(pane, "Reported count", r.advertised_count);
+      if (r.samples_only)
+        note(
+          pane,
+          "Mixed capture. Anchor word " +
+            r.anchor_word_index +
+            ". Import samples only and retain event evidence.",
+        );
+      if (r.can_anchor) {
+        const anchor = field(
+          pane,
+          "Newest sample time with UTC offset",
+          "text",
+        );
+        anchor.placeholder = "YYYY-MM-DDTHH:MM:SS+00:00";
+        const source = field(pane, "Independent timestamp source", "text");
+        const volts = field(pane, "Historical profile (optional)", "select", [
+          ["", "Unknown"],
+          ["6", "6 V"],
+          ["12", "12 V"],
+          ["24", "24 V"],
+        ]);
+        const type = field(pane, "Battery type code", "select", [
+          ["", "Unknown"],
+          ["1", "1"],
+          ["2", "2"],
+        ]);
+        const proof = field(pane, "Profile source", "text");
+        button(pane, "Preview", async (send) => {
+          preview.replaceChildren();
+          const args = {
+            pending_id: r.pending_id,
+            anchor: anchor.value.trim(),
+            reference_source: source.value.trim(),
+          };
+          if (!args.reference_source || !/(Z|[+-]\d\d:\d\d)$/.test(args.anchor))
+            throw Error(
+              "Supply a timestamp with offset and an independent source.",
+            );
+          if (volts.value || type.value || proof.value) {
+            if (!volts.value || !type.value || !proof.value.trim())
+              throw Error(
+                "Complete the historical profile and source or leave all three blank.",
+              );
+            Object.assign(args, {
+              nominal_voltage: +volts.value,
+              battery_type: +type.value,
+              profile_source: proof.value.trim(),
+            });
+          }
+          const v = await send("review_history", {
+            ...args,
+            action: "preview",
+          });
+          row(preview, "New samples", v.inserted);
+          row(preview, "Duplicates", v.duplicates);
+          if (!v.accepted) {
+            note(
+              preview,
+              "Held for review. Check timestamps and overlapping samples.",
+            );
+            return;
+          }
+          button(preview, "Import reviewed samples", async (submit) => {
+            if (!(await confirmed("Save these samples to the local archive?")))
+              return "Import cancelled.";
+            preview.replaceChildren();
+            const saved = await submit("review_history", {
+              ...args,
+              action: r.samples_only ? "import_samples" : "import",
+            });
+            await load(submit);
+            return saved.persisted
+              ? "Samples saved locally."
+              : "Samples not saved. Review the capture.";
+          });
+        });
+        const preview = output(pane);
+        for (const input of [anchor, source, volts, type, proof])
+          input.oninput = () => preview.replaceChildren();
+      } else
+        note(
+          pane,
+          r.samples_imported
+            ? "Samples imported. Original evidence retained."
+            : "Capture held for review.",
+        );
+      button(pane, "Discard selected capture", async (send) => {
+        if (
+          !(await confirmed(
+            "Permanently discard the selected pending capture? This cannot be undone. Imported samples stay in the calendar.",
+          ))
+        )
+          return "Discard cancelled.";
+        await send("review_history", {
+          pending_id: r.pending_id,
+          action: "discard",
+        });
+        await load(send);
+        return "Pending capture discarded.";
+      });
+    };
+  }
+  button(body, "Review inbox", load);
+  const out = output(body);
+}
+function controls() {
+  const radio = section(
+    "radio",
+    "Tracker reads",
+    "Manual Bluetooth requests only",
+  );
+  const kind = field(radio, "Read", "select", [
+    ["version", "Firmware version"],
+    ["history", "Recent history · 10 records"],
+    ["cranking", "Stored crank result"],
+  ]);
+  button(radio, "Request from tracker", async (call) => {
+    if (!(await confirmed("Send this Bluetooth read request?")))
+      return "Read cancelled.";
+    receipt.replaceChildren();
+    const r = await call("read_tracker", { kind: kind.value });
+    row(receipt, "Outcome", r.outcome);
+    row(receipt, "Receipt", stamp(r.received_at));
+    if (r.error || r.invalid_frames)
+      note(receipt, "Incomplete response. Review device diagnostics.");
+    if (r.pending_id)
+      note(receipt, "Open Pending history to review the capture.");
+  });
+  const receipt = output(radio);
+  const body = section(
+    "gear",
+    "History schedule",
+    "Check status or change automatic reads",
+  );
+  const update = (data) => {
+    out.replaceChildren();
+    row(out, "Schedule", data.running ? "Running" : "Stopped");
+    if (data.running) row(out, "Interval", data.interval_seconds + " s");
+    const interval = field(out, "Interval in seconds · 900–86400", "number");
+    interval.min = 900;
+    interval.max = 86400;
+    interval.value = data.interval_seconds || 900;
+    button(
+      out,
+      data.running ? "Stop schedule" : "Start schedule",
+      async (call) => {
+        const enabled = !data.running;
+        if (enabled && (!interval.value || !interval.checkValidity()))
+          throw Error("Check the interval.");
+        if (
+          !(await confirmed(
+            enabled
+              ? "Enable recurring Bluetooth reads across restarts?"
+              : "Stop recurring reads?",
+          ))
+        )
+          return "No change.";
+        const current = (await call("pending_history")).schedule;
+        if (
+          current.running !== data.running ||
+          current.interval_seconds !== data.interval_seconds
+        ) {
+          update(current);
+          return "Schedule changed. Review its current state.";
+        }
+        update(
+          await call(
+            "history_schedule",
+            enabled
+              ? { enabled, interval_seconds: +interval.value }
+              : { enabled },
+          ),
+        );
+      },
+    );
+  };
+  button(body, "Check schedule", async (call) =>
+    update((await call("pending_history")).schedule),
+  );
+  const out = output(body);
+  const charge = section(
+    "battery",
+    "Import charging result",
+    "Use an existing final response only",
+  );
+  note(
+    charge,
+    "Verify the source tracker independently. Importing a record cannot establish that a physical test completed.",
+  );
+  const frame = field(charge, "Encrypted final frame · 32 hex digits", "text");
+  const when = field(charge, "Original receipt time with UTC offset", "text");
+  button(charge, "Import local result", async (call) => {
+    if (
+      !/^[a-f\d]{32}$/i.test(frame.value) ||
+      !/(Z|[+-]\d\d:\d\d)$/.test(when.value)
+    )
+      throw Error("Check the frame and receipt time.");
+    if (!(await confirmed("Archive this supplied charging result locally?")))
+      return "Import cancelled.";
+    const r = await call("import_charge", {
+      encrypted_frame: frame.value,
+      received_at: when.value,
+    });
+    frame.value = when.value = "";
+    return "Import outcome · " + display(r.outcome);
+  });
+}
+function render() {
+  const hass = ha();
+  if (!hass?.user?.is_admin) {
+    $("cards").replaceChildren();
+    $("tools").replaceChildren();
+    redraw = [];
+    status("Open this panel inside Home Assistant as an administrator.", true);
+    return;
+  }
+  document.documentElement.style.colorScheme = hass.themes?.darkMode
+    ? "dark"
+    : "light";
+  const css = parent.getComputedStyle(
+    parent.document.querySelector("home-assistant"),
+  );
+  for (const [key, src] of Object.entries({
+    card: "card-background-color",
+    text: "primary-text-color",
+    muted: "secondary-text-color",
+  })) {
+    const color = css.getPropertyValue("--" + src).trim();
+    if (color) document.documentElement.style.setProperty("--" + key, color);
+  }
+  redraw.forEach((fn) => fn());
+  gates();
+}
+async function boot() {
+  if (updating || lock.has(selected)) return;
+  updating = true;
+  gates();
+  redraw = [];
+  selected = null;
+  $("cards").replaceChildren();
+  $("tools").replaceChildren();
+  try {
+    for (let i = 0; i < 80 && !ha()?.user; i++)
+      await new Promise((resolve) => setTimeout(resolve, 100));
+    const hass = ha();
+    if (!hass?.user?.is_admin)
+      throw Error("An administrator session is required.");
+    if (hass.connected === false) throw Error("Home Assistant is offline.");
+    const groups = groupSensors(
+      await hass.callWS({ type: "config/entity_registry/list" }),
+    );
+    const anchor = query.get("entity");
+    for (const [id, sensors] of groups) {
+      if ((detail || anchor) && ![...sensors.values()].includes(anchor))
+        continue;
+      try {
+        const entry = await loaded(hass, id);
+        card(entry, sensors);
+        if (detail) selected = id;
+      } catch {
+        note(
+          $("cards"),
+          "Tracker not loaded. Check the integration and refresh.",
+        );
+      }
+    }
+    if (!redraw.length)
+      throw Error("No matching loaded tracker. Check the entity and refresh.");
+    if (detail) {
+      calendar();
+      events();
+      inbox();
+      controls();
+    }
+    status(
+      detail
+        ? "Last reported values · saved events are unverified"
+        : "Last reported values · select a tracker to review its history",
+    );
+    render();
+  } catch (e) {
+    status(e.message || "Unable to connect.", true);
+  } finally {
+    updating = false;
+    gates();
+  }
+}
+$("refresh").onclick = boot;
+new ResizeObserver(() => {
+  const f = window.frameElement;
+  if (!f) return;
+  const height =
+    Math.ceil(
+      document.querySelector("main").getBoundingClientRect().height + 4,
+    ) + "px";
+  f.style.height = height;
+  if (f.parentElement?.getRootNode()?.host?.localName === "hui-iframe-card") {
+    f.parentElement.style.paddingTop = "0px";
+    f.parentElement.style.height = height;
+  }
+}).observe(document.querySelector("main"));
+setInterval(render, 15000); // Only cached HA states. No polling or BLE.
+boot();

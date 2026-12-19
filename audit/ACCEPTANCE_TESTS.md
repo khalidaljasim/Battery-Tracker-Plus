@@ -258,3 +258,7 @@ Reproduced 19 orphaned diagnostics with the Beta 13 fixture. After correction 40
 ### Beta 13 handover — TG2-01 remains open
 
 Package at e5b28b9 passed 36/36 component checks, storage, two starts, two-entry reference upgrade and malformed archive isolation. A disposable source-only downgrade reproduced loss of four newer keys after save. Use only matching full backup recovery with separate consent. No physical checks.
+
+### TG2-01 — battery workspace and detail replacement
+
+Chromium simulated HA probe passed for all seven actions, two trackers, mobile and desktop layouts, confirmation cancellation, preview invalidation, access control and response metadata. Node session checks passed 2/2. Prior HA component 36/36 and reference upgrade remain applicable to unchanged component tree. No real frontend or physical test.

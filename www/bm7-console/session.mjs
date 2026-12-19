@@ -1,0 +1,88 @@
+// Only the parent HA session owns credentials. No direct BLE or vendor transport.
+export const contracts = {
+  pending_history: [],
+  history_calendar: ["month", "day", "series", "before"],
+  test_history: ["kind", "record_id", "offset", "revision", "limit"],
+  review_history: [
+    "pending_id",
+    "action",
+    "anchor",
+    "reference_source",
+    "nominal_voltage",
+    "battery_type",
+    "profile_source",
+  ],
+  history_schedule: ["enabled", "interval_seconds"],
+  import_charge: ["encrypted_frame", "received_at"],
+  read_tracker: ["kind"],
+};
+
+export function groupSensors(rows) {
+  const groups = new Map();
+  for (const r of rows) {
+    if (
+      r.platform !== "bm7" ||
+      !r.config_entry_id ||
+      !r.entity_id.startsWith("sensor.")
+    )
+      continue;
+    const match = /^bm7_(.+)_([^_]+)$/.exec(r.unique_id);
+    if (!match) continue;
+    const id = r.config_entry_id;
+    if (!groups.has(id)) groups.set(id, new Map());
+    const sensors = groups.get(id);
+    if (sensors.has(match[1]))
+      throw Error("Duplicate tracker sensor. Check the entity registry.");
+    sensors.set(match[1], r.entity_id);
+  }
+  return groups;
+}
+
+export async function loaded(hass, id) {
+  const { config_entry: entry } = await hass.callWS({
+    type: "config_entries/get_single",
+    entry_id: id,
+  });
+  if (
+    entry?.domain !== "bm7" ||
+    entry.state !== "loaded" ||
+    entry.entry_id !== id
+  )
+    throw Error("Tracker unavailable. Check the integration and refresh.");
+  return entry;
+}
+
+export async function request(hass, id, service, data = {}) {
+  if (hass?.connected === false) throw Error("Home Assistant is offline.");
+  if (!hass?.user?.is_admin) throw Error("Administrator access required.");
+  if (
+    !Object.hasOwn(contracts, service) ||
+    Object.keys(data).some((k) => !contracts[service].includes(k))
+  )
+    throw Error("Unsupported action or field.");
+  if (
+    service === "read_tracker" &&
+    !["version", "history", "cranking"].includes(data.kind)
+  )
+    throw Error("Unsupported tracker read.");
+  await loaded(hass, id);
+  const schema = (await hass.callWS({ type: "get_services" })).bm7?.[service];
+  const body = { ...data, entry_id: id };
+  if (
+    schema?.response?.optional !== false ||
+    Object.keys(body).some((k) => !schema.fields?.[k])
+  )
+    throw Error(
+      "The loaded integration does not support this request. Check its version.",
+    );
+  const result = await hass.callWS({
+    type: "call_service",
+    domain: "bm7",
+    service,
+    service_data: body,
+    return_response: true,
+  });
+  if (!result?.response || typeof result.response !== "object")
+    throw Error("Missing HA response.");
+  return result.response;
+}

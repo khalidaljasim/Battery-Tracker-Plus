@@ -206,7 +206,7 @@
   "local_release": {
     "ready": false,
     "scope": "APK_HA_MATRIX.md#approved-comprehensive-local-release",
-    "next_task": "Resolve the TG2-01 adapter scope in APK_HA_MATRIX.md, especially explicit core parking and journey commits. Verify field schemas and mandatory responses with both clients before reconsidering installation. Check HA runtime, dependencies, ownership and version ordering separately.",
+    "next_task": "Validate the replacement with real HA frontend contracts in isolation. Resolve version ordering, dependency compatibility and update ownership before any authorized deployment. See audit/TG2.md. Keep live HA and unrelated dashboards unchanged.",
     "protocol-0": "Read action, per-entry retention and diagnostic sensor linked.",
     "existing_configuration_catalog-40": "U06 excluded from local release. Full APK review partial.",
     "protocol-8": "LIVE-01/02 passed offline. Physical timing and motion units pending.",
@@ -322,11 +322,9 @@
       "recovery",
       "history"
     ],
-    "open_defects": [
-      "TG2-01"
-    ],
+    "open_defects": [],
     "hardware": "0/10 candidate checks, two trackers",
-    "acceptance": "Package at e5b28b9 passed 36/36 component checks, storage, two starts, two-entry reference upgrade and malformed archive isolation. A disposable source-only downgrade reproduced loss of four newer keys after save. Use only matching full backup recovery with separate consent. No physical checks.",
+    "acceptance": "Chromium simulated HA probe passed for all seven actions, two trackers, mobile and desktop layouts, confirmation cancellation, preview invalidation, access control and response metadata. Node session checks passed 2/2. Prior HA component 36/36 and reference upgrade remain applicable to unchanged component tree. No real frontend or physical test.",
     "automated_suites": {
       "repository": [
         27,
@@ -379,6 +377,14 @@
       "beta13_upgrade": [
         1,
         1
+      ],
+      "tg2_browser": [
+        1,
+        1
+      ],
+      "tg2_session": [
+        2,
+        2
       ]
     },
     "release_blockers": [
@@ -394,7 +400,7 @@
         "charging",
         "controls"
       ],
-      "offline_review": "TG2-01 open, native preferences and reference registry verified",
+      "offline_review": "Battery-only TG2 replacement verified in simulated browser. Real HA frontend and packaging gates pending.",
       "candidate": "held"
     }
   },

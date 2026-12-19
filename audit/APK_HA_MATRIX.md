@@ -297,3 +297,7 @@ Require mandatory HA responses, validated field selectors, authenticated adminis
 ### Beta 13 handover — TG2-01 remains open
 
 Reference upgrade retained the 40 existing registrations on both simulated entries and added three each. Native preferences restored. Archived TG2 core and detail match the handover. All 40 names mapped in APK_HA_MATRIX.md. The 22 client dependencies still lack compatible services. Keep live installation held.
+
+### TG2-01 — battery workspace and detail replacement
+
+TG2-01 superseded by owner-approved battery-only replacement. Use www/bm7-console and audit/TG2.md. The legacy 22-service adapter proposal is withdrawn. Seven supported HA actions replace the experimental client dependencies. No change to unrelated TG2 surfaces or physical operations. The local candidate remains held.

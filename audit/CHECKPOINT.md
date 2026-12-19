@@ -1,12 +1,12 @@
 # Battery Tracker Plus checkpoint
 
-## Beta 13 handover — TG2-01 remains open
+## TG2-01 — battery workspace and detail replacement
 
-**Next local task** — Resolve the TG2-01 adapter scope in APK_HA_MATRIX.md, especially explicit core parking and journey commits. Verify field schemas and mandatory responses with both clients before reconsidering installation. Check HA runtime, dependencies, ownership and version ordering separately.
+**Next local task** — Validate the replacement with real HA frontend contracts in isolation. Resolve version ordering, dependency compatibility and update ownership before any authorized deployment. See audit/TG2.md. Keep live HA and unrelated dashboards unchanged.
 
-Reference upgrade retained the 40 existing registrations on both simulated entries and added three each. Native preferences restored. Archived TG2 core and detail match the handover. All 40 names mapped in APK_HA_MATRIX.md. The 22 client dependencies still lack compatible services. Keep live installation held.
+TG2-01 superseded by owner-approved battery-only replacement. Use www/bm7-console and audit/TG2.md. The legacy 22-service adapter proposal is withdrawn. Seven supported HA actions replace the experimental client dependencies. No change to unrelated TG2 surfaces or physical operations. The local candidate remains held.
 
-Package at e5b28b9 passed 36/36 component checks, storage, two starts, two-entry reference upgrade and malformed archive isolation. A disposable source-only downgrade reproduced loss of four newer keys after save. Use only matching full backup recovery with separate consent. No physical checks.
+Chromium simulated HA probe passed for all seven actions, two trackers, mobile and desktop layouts, confirmation cancellation, preview invalidation, access control and response metadata. Node session checks passed 2/2. Prior HA component 36/36 and reference upgrade remain applicable to unchanged component tree. No real frontend or physical test.
 
 Run `python -B audit/local_status.py` for counts and `python -B audit/next_task.py` for the separate Android queue. Local reconciliation and component acceptance count the fixed groups in COVERAGE.json independently. Hardware, live HA and RC validation remain open. No physical writes or deployment. Use PYTHONPATH=/tmp/agdeps if needed.
 

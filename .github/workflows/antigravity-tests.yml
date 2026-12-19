@@ -19,6 +19,7 @@ jobs:
       - run: python audit/live_probe.py
       - run: python audit/local_status.py
       - run: python audit/next_task.py
+      - run: node --test audit/tg2_session.test.mjs
   component:
     runs-on: ubuntu-latest
     timeout-minutes: 10
