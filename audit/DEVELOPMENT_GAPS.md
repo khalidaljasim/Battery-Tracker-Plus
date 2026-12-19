@@ -95,3 +95,7 @@ EVENT-02 resolved offline. A late 9.01 V result could mask a newer 9.12 V cranki
 * G14-12 — No attributed pin source in the integration. Preserve old preferences without starting phone tracking. Keep the map deferred.
 * G14-16 — Preserve independent tracking when changing presentation. Android slot membership affects connections. Validate HA hide/show and ordering separately from disable and removal.
 * G14-17 — Component diagnostics passed a synthetic privacy check. Verify actual HA access policy, attachment metadata, filename and contents before sharing. See [support boundaries](PHASE_2.md).
+
+## Phase 3 — local safeguards
+
+[Vendor comparison](PHASE_3.md). The Android object equality checks omit dimensions needed for local archive identity. Keep device and measured time in HA. An account error must never erase HA records. Empty remote firmware text supplies no installed reading. Neither server sync metadata nor a page summary is a verified source for tracker timestamps or event totals. No new component change is justified by the twenty unbound contracts alone.

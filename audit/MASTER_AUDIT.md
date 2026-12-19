@@ -63,3 +63,7 @@ The local gate permits verified fixes and documented native adaptations in paral
 ## Phase 2 development gaps
 
 [Phase 2](PHASE_2.md) completes the nine remaining static comparisons. All 18 G14 rows now have assessments. Implementation and device validation are tracked separately in [development gaps](DEVELOPMENT_GAPS.md) and [hardware validation](HARDWARE_VALIDATION.md). The vendor evidence blockers and final reconciliation remain open.
+
+## Phase 3 — vendor evidence limits
+
+[Contracts, receiver provenance and response consumers](PHASE_3.md) narrow all twenty outstanding vendor rows. The register contains six groups with explicit per-operation evidence blockers. No newly bound workflow, permanent exclusion or change to release readiness. See the checkpoint for the evidence needed to reopen these rows.

@@ -1,22 +1,20 @@
 # Battery Tracker Plus checkpoint
 
-## Phase 3A — vendor request and response contracts
+## Phase 3B — receiver provenance and response handling
 
-**Next local task** — Phase 3B — verify adapter error branches and trace response model transformations against the local consumers. Keep api-1 blocked without a bound subscriber.
+**Next local task** — Local history reliability — isolate mixed event and ordinary sample eligibility in sync.ordinary_history_span and manager._retain_history using the Phase 2 fixtures. Keep unsafe timestamps pending. Resume vendor work only with new selection evidence.
 
-The [contract and response trace](PHASE_3.md) groups 20 unresolved methods into six evidence groups. The indexed payload readers lead to diagnostic transfers, firmware offers and journey upload acknowledgements. No unresolved method has a proven subscriber. Preserve the existing HA features and all provisional relevance decisions.
+All six [vendor evidence groups](PHASE_3.md) have targeted static checks. No new method binding was found. All 20 rows remain partial and final relevance stays open. The observed journey page inputs use local totals. Preserve local history, settings, tracker firmware evidence and per-entry identity independently of Android network state.
 
-vendor_contract_probe.py passed 20 contract checks, distinct route comparisons and ten indexed payload reads in seven methods. No live requests. A matching method selection and concrete consumer are still required for each partial row.
+vendor_dispatch_probe.py passed against both verified DEX files. It checked 55 type/field references, 34 receiver sources matched to 35 call sites, two activity reflection sites, adapter and error paths, ten data casts and two null page inputs. vendor_contract_probe.py passed all 20 contracts. Ledger and scoped Ruff checks passed. These are static results only.
 
 Run `python -B audit/local_status.py` for counts and `python -B audit/next_task.py` for the separate Android queue. Local reconciliation and component acceptance count the fixed groups in COVERAGE.json independently. Hardware, live HA and RC validation remain open. No physical writes or deployment. Use PYTHONPATH=/tmp/agdeps if needed.
 
 ## Separate full APK queue
 
-Dependency selector result — **No ready tasks. Review evidence blockers and audit gate.**. See [Phase 2](PHASE_2.md) for the static findings, unresolved acceptance criteria and hardware limits.
+The selector has no ready full-audit row. 155/176 verified, 20 vendor rows partial, FINAL pending. Relevance 80/176. The local groups remain 13/13 reconciled and 11/13 implemented. Charging, controls, mixed history, independent release checks and hardware acceptance remain open.
 
-**api-2 and api-3 remain partial.** Each targeted lookup in the saved evidence returned unrelated or insufficient matches. See VENDOR_WORKFLOWS.md for the exact offsets. Resume api-2 with a mail-code event handler and response subscriber, api-3 with a provider result handler and sign-in consumer. No new link to api-1. api-4 and api-7 also need concrete caller evidence. api-9 and api-10 have similar evidence blockers. api-13 needs a serialNo-bound caller. api-16–18 and api-21–23 lack a request binding. api-26–28, api-30–31 and api-33 lack bound subscribers. These 20 vendor rows still count against FINAL.
-
-**api-1 — emailLogin remains partial.** The saved presenter and observer traces and one targeted alternative through Retrofit dispatch did not identify a caller. See VENDOR_WORKFLOWS.md. Resume only with evidence binding the selected Method and receiver to an application caller and result/error subscriber. Clear its `blocked_on_evidence` field when that link becomes available. It still counts against FINAL. No other endpoint was identified by this trace.
+**Phase 3 evidence gate** — Start with [the six groups](PHASE_3.md) and the individual blocked_on_evidence requirements. For api-1 obtain an existing sanitized offline trace or matching app code that binds method 25127 to its ApiStores receiver, triggering handler and result/error subscriber. Method IDs, code offsets, receiver identity and control flow are sufficient. Do not collect credentials, token values, real identifiers or request contents. Do not repeat name searches, reconstruct inventories or contact vendor services. Apply the same rule per operation, clearing only the proven blockers. No new local dependency or permanent exclusion was established.
 
 Use the verified private files at /workspace/recovery/files, targeted code-item traces in /workspace/recovery and patched candidate at /workspace/recovery/stage. If the candidate alone is missing, apply experimental/beta14_regressions/01 through 07 in order to a fresh private copy of beta14-gap-work. Never reapply to an already patched tree.
 

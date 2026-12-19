@@ -206,3 +206,7 @@ Run support_gap_probe.py and removal_probe.py with the private evidence root. Lo
 ### Phase 3A — vendor request and response contracts
 
 vendor_contract_probe.py passed 20 contract checks, distinct route comparisons and ten indexed payload reads in seven methods. No live requests. A matching method selection and concrete consumer are still required for each partial row.
+
+### Phase 3B — receiver provenance and response handling
+
+vendor_dispatch_probe.py passed against both verified DEX files. It checked 55 type/field references, 34 receiver sources matched to 35 call sites, two activity reflection sites, adapter and error paths, ten data casts and two null page inputs. vendor_contract_probe.py passed all 20 contracts. Ledger and scoped Ruff checks passed. These are static results only.

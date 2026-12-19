@@ -212,3 +212,7 @@ G14-12, G14-16 and G14-17 assessed. [Phase 2](PHASE_2.md) covers all nine compar
 ### Phase 3A — vendor request and response contracts
 
 The [contract and response trace](PHASE_3.md) groups 20 unresolved methods into six evidence groups. The indexed payload readers lead to diagnostic transfers, firmware offers and journey upload acknowledgements. No unresolved method has a proven subscriber. Preserve the existing HA features and all provisional relevance decisions.
+
+### Phase 3B — receiver provenance and response handling
+
+All six [vendor evidence groups](PHASE_3.md) have targeted static checks. No new method binding was found. All 20 rows remain partial and final relevance stays open. The observed journey page inputs use local totals. Preserve local history, settings, tracker firmware evidence and per-entry identity independently of Android network state.

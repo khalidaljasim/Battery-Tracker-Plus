@@ -206,7 +206,7 @@
   "local_release": {
     "ready": false,
     "scope": "APK_HA_MATRIX.md#approved-comprehensive-local-release",
-    "next_task": "Phase 3B — verify adapter error branches and trace response model transformations against the local consumers. Keep api-1 blocked without a bound subscriber.",
+    "next_task": "Local history reliability — isolate mixed event and ordinary sample eligibility in sync.ordinary_history_span and manager._retain_history using the Phase 2 fixtures. Keep unsafe timestamps pending. Resume vendor work only with new selection evidence.",
     "protocol-0": "Read action, per-entry retention and diagnostic sensor linked.",
     "existing_configuration_catalog-40": "U06 excluded from local release. Full APK review partial.",
     "protocol-8": "LIVE-01/02 passed offline. Physical timing and motion units pending.",
@@ -324,7 +324,7 @@
     ],
     "open_defects": [],
     "hardware": "0/10 candidate checks, two trackers",
-    "acceptance": "vendor_contract_probe.py passed 20 contract checks, distinct route comparisons and ten indexed payload reads in seven methods. No live requests. A matching method selection and concrete consumer are still required for each partial row.",
+    "acceptance": "vendor_dispatch_probe.py passed against both verified DEX files. It checked 55 type/field references, 34 receiver sources matched to 35 call sites, two activity reflection sites, adapter and error paths, ten data casts and two null page inputs. vendor_contract_probe.py passed all 20 contracts. Ledger and scoped Ruff checks passed. These are static results only.",
     "automated_suites": {
       "repository": [
         17,
@@ -408,6 +408,11 @@
     "contracts_checked": 20,
     "indexed_payload_reads": 10,
     "bound_workflows": 0,
-    "evidence": "PHASE_3.md"
+    "evidence": "PHASE_3.md",
+    "receiver_sources": 34,
+    "matched_call_sites": 35,
+    "co_located_activity_reflection_sites": 2,
+    "groups_checked": 6,
+    "blocked_on_evidence": 20
   }
 }

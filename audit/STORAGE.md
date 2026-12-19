@@ -63,3 +63,5 @@ The earlier lifecycle comparison predates patch 01. The production hook snapshot
 ### Latest event selection
 
 40c744 and 40bf9c at 001c–0048 filter by mac, order test_time DESC and deserialize the first matching crank or charge object. For crank the stored time comes from the payload. Charge time comes from the phone. Keep the HA archive browser ordered by receipt for ingestion review. For crank sensors, prefer the latest positive Android-range event timestamp no later than its receipt. Where no such time exists, label the selection as received_at. If two payloads disagree at the newest plausible time show unknown with a conflict flag until a later unambiguous event is available. Preserve both recordings and this behavior on reload. This is an intentional conservative adaptation of Android replacement semantics.
+
+Phase 3 provenance correction. Both observed TripListAllBean constructors supply a null page summary. See [argument and field evidence](PHASE_3.md). The maxima branch is conditional. The two traced inputs cannot supply remote totals.
