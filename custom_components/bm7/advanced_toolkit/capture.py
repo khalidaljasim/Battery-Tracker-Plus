@@ -6,6 +6,7 @@ actual device-side behavior is not hardware validated. Caller owns disconnect.
 """
 
 import asyncio
+import itertools
 import time
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
@@ -64,6 +65,22 @@ def validate_raw_offset_probe(kind, history_records, history_start_offset, timeo
         raise ValueError(
             "Raw offset observation requires offset/count 1–10 and timeout <=45 seconds"
         )
+
+
+def saved_frames(report):
+    """Check the replay budget and notification ordering before decrypting."""
+    frames = report["frames_hex"]
+    if sum(len(frame) for frame in frames) > 2097152:
+        raise ValueError("Capture exceeds replay limit")
+    offsets = report.get("frame_times_ms")
+    if offsets is not None and (
+        not isinstance(offsets, list)
+        or len(offsets) != len(frames)
+        or any(type(t) is not int or t < 0 for t in offsets)
+        or any(a > b for a, b in itertools.pairwise(offsets))
+    ):
+        raise ValueError("Invalid capture notification timing")
+    return frames, offsets
 
 
 class CaptureCancelled(asyncio.CancelledError):

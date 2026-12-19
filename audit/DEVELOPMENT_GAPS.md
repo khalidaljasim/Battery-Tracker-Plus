@@ -99,3 +99,5 @@ EVENT-02 resolved offline. A late 9.01 V result could mask a newer 9.12 V cranki
 ## Phase 3 — local safeguards
 
 [Vendor comparison](PHASE_3.md). The Android object equality checks omit dimensions needed for local archive identity. Keep device and measured time in HA. An account error must never erase HA records. Empty remote firmware text supplies no installed reading. Neither server sync metadata nor a page summary is a verified source for tracker timestamps or event totals. No new component change is justified by the twenty unbound contracts alone.
+
+HIST-MIX resolved offline for explicitly anchored ordinary measurements around unambiguous start/stop markers. Original evidence stays in the inbox until discard. No automatic ride, charging event or gap reconstruction. Hardware counting and clock attribution remain outstanding. Review legacy manager differences separately before release.

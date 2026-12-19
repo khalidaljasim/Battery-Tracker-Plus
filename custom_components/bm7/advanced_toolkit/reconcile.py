@@ -6,11 +6,11 @@ The APK replaces history records via HistoryDao; this conservative candidate
 refuses conflicts instead of silently overwriting an unverified anchor.
 """
 
-from dataclasses import asdict
-from datetime import UTC
+from dataclasses import asdict, replace
+from datetime import UTC, timedelta
 
 from .history_view import historical_context
-from .sync import ordinary_timestamp_candidate
+from .sync import mixed_sample_slots, ordinary_timestamp_candidate
 
 
 def attributed(row):
@@ -41,17 +41,38 @@ def merge_ordinary(
     nominal_voltage=None,
     battery_type=None,
     profile_source=None,
+    samples_only=False,
 ) -> dict:
     if not attributed({"reference_source": reference_source}):
         raise ValueError("Reference provenance required")
     context = historical_context(nominal_voltage, battery_type, profile_source)
-    records = ordinary_timestamp_candidate(capture, reference)
+    summary = {}
+    if samples_only:
+        if reference.utcoffset() is None:
+            raise ValueError("Timezone-aware reference required")
+        samples, events = mixed_sample_slots(capture)
+        # Anchor the newest eligible ordinary sample, even if events precede it.
+        first, newest = samples[0]
+        anchor = reference.astimezone(UTC)
+        records = (
+            replace(row, timestamp=anchor - timedelta(minutes=2 * (slot - first)))
+            for slot, row in samples
+        )
+        summary = {
+            "event_records_held": events,
+            "newer_event_slots": first,
+            "anchor_word_index": newest.index,
+        }
+    else:
+        records = ordinary_timestamp_candidate(capture, reference)
     merged = dict(existing)
     inserted = duplicates = 0
     conflicts = []
     for r in records:
         key = r.timestamp.astimezone(UTC).isoformat()
         row = asdict(r)
+        if samples_only:
+            row["mixed_capture"] = True
         row["timestamp"] = key
         row["reference_source"] = reference_source
         row["timestamps_hardware_validated"] = False
@@ -85,6 +106,7 @@ def merge_ordinary(
             )
     if conflicts:
         return {
+            **summary,
             "records": dict(existing),
             "inserted": 0,
             "duplicates": duplicates,
@@ -92,6 +114,7 @@ def merge_ordinary(
             "committed": False,
         }
     return {
+        **summary,
         "records": merged,
         "inserted": inserted,
         "duplicates": duplicates,

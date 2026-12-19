@@ -42,8 +42,9 @@ pending_history:
 review_history:
   name: Attribute a history capture
   description: Preview before import. Supply independent evidence for the newest eligible
-    sample. Discard removes the selected inbox item only. Provide all three profile
-    fields or leave them empty.
+    ordinary sample. For mixed captures choose import_samples to keep event data
+    in the inbox and import only ordinary readings. Discard removes the selected
+    inbox item only. Provide all three profile fields or leave them empty.
   fields:
     entry_id:
       name: Battery tracker
@@ -64,6 +65,7 @@ review_history:
           options:
           - preview
           - import
+          - import_samples
           - discard
     anchor:
       name: Newest eligible sample time in ISO 8601 with UTC offset

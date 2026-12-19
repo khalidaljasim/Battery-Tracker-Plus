@@ -40,3 +40,9 @@ See [acceptance results](ACCEPTANCE_TESTS.md), [device checks](HARDWARE_VALIDATI
 ### Local support
 
 In Home Assistant, go to Settings → Devices & services, find Battery Tracker Plus and use the entry menu to download diagnostics if available. Pick the affected tracker. Check the last update, error class, history schedule, pending count and review flags. The component does not submit a support request. Keep the file private. Review the filename, identifiers, system information and any additional HA sections before sharing a minimal redacted excerpt. Never include credentials, device addresses, location, raw packets or a full log.
+
+### Recover ordinary samples from mixed history
+
+Use bm7.pending_history for one tracker. When samples_only is true, anchor_word_index is the zero-based four-byte word of the newest eligible ordinary measurement. Use bm7.review_history with preview and an independent time for that measurement. Check the recovered count, held event count and any conflicts. Choose import_samples only if the reference is supported. Ordinary import still rejects event captures. Check mixed_capture on calendar points.
+
+After import the inbox keeps the original event evidence under retained_pending_id with samples_imported true. It cannot be imported again. The item still occupies one of eight slots. Use discard on that new ID only when the original evidence is no longer needed. Discard leaves calendar readings intact. Ambiguous captures should remain pending.

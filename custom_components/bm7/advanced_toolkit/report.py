@@ -2,10 +2,17 @@
 
 from dataclasses import asdict
 from datetime import datetime
-from .capture import Capture, REQUESTS, validate_raw_offset_probe, capture_request
-from .history import decode_records, decode_crank_transfer, reconstruct_trips, END
-from .protocol import charge_result, version_response, history_measurement
-from .sync import ordinary_history_span, apk_request_reference
+
+from .capture import (
+    REQUESTS,
+    Capture,
+    capture_request,
+    saved_frames,
+    validate_raw_offset_probe,
+)
+from .history import END, decode_crank_transfer, decode_records, reconstruct_trips
+from .protocol import charge_result, history_measurement, version_response
+from .sync import apk_request_reference, ordinary_history_span
 
 
 def replay(
@@ -47,17 +54,7 @@ def replay(
         raw_offset_probe=raw_probe,
         history_start_offset=start or 0,
     )
-    frames = report["frames_hex"]
-    if sum(len(frame) for frame in frames) > 2097152:
-        raise ValueError("Capture exceeds replay limit")
-    offsets = report.get("frame_times_ms")
-    if offsets is not None and (
-        not isinstance(offsets, list)
-        or len(offsets) != len(frames)
-        or any(type(t) is not int or t < 0 for t in offsets)
-        or any(a > b for a, b in zip(offsets, offsets[1:]))
-    ):
-        raise ValueError("Invalid capture notification timing")
+    frames, offsets = saved_frames(report)
     for index, frame in enumerate(frames):
         capture.feed(bytes.fromhex(frame), offsets[index] if offsets is not None else 0)
     output = {

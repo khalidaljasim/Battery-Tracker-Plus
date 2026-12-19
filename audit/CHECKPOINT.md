@@ -1,12 +1,12 @@
 # Battery Tracker Plus checkpoint
 
-## Phase 3B — receiver provenance and response handling
+## HIST-MIX — explicit recovery of ordinary readings
 
-**Next local task** — Local history reliability — isolate mixed event and ordinary sample eligibility in sync.ordinary_history_span and manager._retain_history using the Phase 2 fixtures. Keep unsafe timestamps pending. Resume vendor work only with new selection evidence.
+**Next local task** — Review the 12 distinct legacy manager mismatches against current HA actions and the supported upgrade path. Start with persisted capture visibility and offset review. Preserve anchor requirements and device write restrictions. Charging and controls remain open.
 
-All six [vendor evidence groups](PHASE_3.md) have targeted static checks. No new method binding was found. All 20 rows remain partial and final relevance stays open. The observed journey page inputs use local totals. Preserve local history, settings, tracker firmware evidence and per-entry identity independently of Android network state.
+The inbox now offers sample-only review for complete mixed transfers. An independent ordinary anchor is mandatory. Stop extensions consume no slot. Held evidence survives reload and must be explicitly discarded. Both saved legacy history vectors now tolerate a single valid trailing live frame. No automatic import, ride inference or new Bluetooth command. See LOCAL_RELEASE.md.
 
-vendor_dispatch_probe.py passed against both verified DEX files. It checked 55 type/field references, 34 receiver sources matched to 35 call sites, two activity reflection sites, adapter and error paths, ten data casts and two null page inputs. vendor_contract_probe.py passed all 20 contracts. Ledger and scoped Ruff checks passed. These are static results only.
+The original HA mixed review and trailing notification regressions failed before correction and now pass. Repository 23/23, simulated live 12/12, HA component 30/30, isolated HA storage 1/1. Activity, marker and chart probes passed. A separate temporary legacy overlay comparison used compat08 tests, overlay files and btr_dev with component toolkit modules copied over. Ran test_sync, test_history_bounds, test_reconcile, test_skipped_history and test_manager. Commit 396220d passed 62/87 and current passes 63/87. Both saved vectors now pass in one test. The same 24 failures remain across two manager classes for legacy APIs, automatic or offset attribution, guided test and configuration permissions and journey methods. No existing assertion changed. Earlier staged results describe different artifacts.
 
 Run `python -B audit/local_status.py` for counts and `python -B audit/next_task.py` for the separate Android queue. Local reconciliation and component acceptance count the fixed groups in COVERAGE.json independently. Hardware, live HA and RC validation remain open. No physical writes or deployment. Use PYTHONPATH=/tmp/agdeps if needed.
 

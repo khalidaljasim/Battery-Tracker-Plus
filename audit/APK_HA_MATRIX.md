@@ -216,3 +216,7 @@ The [contract and response trace](PHASE_3.md) groups 20 unresolved methods into 
 ### Phase 3B — receiver provenance and response handling
 
 All six [vendor evidence groups](PHASE_3.md) have targeted static checks. No new method binding was found. All 20 rows remain partial and final relevance stays open. The observed journey page inputs use local totals. Preserve local history, settings, tracker firmware evidence and per-entry identity independently of Android network state.
+
+### HIST-MIX — explicit recovery of ordinary readings
+
+The inbox now offers sample-only review for complete mixed transfers. An independent ordinary anchor is mandatory. Stop extensions consume no slot. Held evidence survives reload and must be explicitly discarded. Both saved legacy history vectors now tolerate a single valid trailing live frame. No automatic import, ride inference or new Bluetooth command. See LOCAL_RELEASE.md.

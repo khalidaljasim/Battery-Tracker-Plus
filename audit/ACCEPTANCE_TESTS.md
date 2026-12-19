@@ -210,3 +210,7 @@ vendor_contract_probe.py passed 20 contract checks, distinct route comparisons a
 ### Phase 3B — receiver provenance and response handling
 
 vendor_dispatch_probe.py passed against both verified DEX files. It checked 55 type/field references, 34 receiver sources matched to 35 call sites, two activity reflection sites, adapter and error paths, ten data casts and two null page inputs. vendor_contract_probe.py passed all 20 contracts. Ledger and scoped Ruff checks passed. These are static results only.
+
+### HIST-MIX — explicit recovery of ordinary readings
+
+The original HA mixed review and trailing notification regressions failed before correction and now pass. Repository 23/23, simulated live 12/12, HA component 30/30, isolated HA storage 1/1. Activity, marker and chart probes passed. A separate temporary legacy overlay comparison used compat08 tests, overlay files and btr_dev with component toolkit modules copied over. Ran test_sync, test_history_bounds, test_reconcile, test_skipped_history and test_manager. Commit 396220d passed 62/87 and current passes 63/87. Both saved vectors now pass in one test. The same 24 failures remain across two manager classes for legacy APIs, automatic or offset attribution, guided test and configuration permissions and journey methods. No existing assertion changed. Earlier staged results describe different artifacts.

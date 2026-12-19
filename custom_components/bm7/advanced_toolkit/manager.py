@@ -2,7 +2,7 @@
 
 import asyncio
 import logging
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from itertools import pairwise
 
 from .capture import (
@@ -903,9 +903,50 @@ class AdvancedManager:
             "purpose": "ordinary",
             "session_error": record.get("session_error"),
         }
+        if record.get("decode_error"):
+            item["decode_error"] = record["decode_error"]
         key = digest(item)
         self.pending_history = {**self.pending_history, key: item}
         record["pending_id"] = key
+
+    @staticmethod
+    def pending_summary(key, item):
+        """Classify a snapshot without changing old inbox keys or raw captures."""
+        from .sync import mixed_sample_slots
+
+        imported = bool(item.get("samples_imported"))
+        mixed = False
+        details = {}
+        if not (
+            item["eligible"]
+            or imported
+            or item.get("session_error")
+            or item.get("decode_error")
+        ):
+            try:
+                samples, events = mixed_sample_slots(item["capture"])
+            except (KeyError, TypeError, ValueError, OverflowError):
+                pass
+            else:
+                mixed = True
+                details = {
+                    "anchor_word_index": samples[0][1].index,
+                    "recoverable_samples": len(samples),
+                    "event_records_held": events,
+                }
+        cap = item["capture"]
+        return {
+            "pending_id": key,
+            "received_at": item["received_at"],
+            "can_anchor": item["eligible"] or mixed,
+            "samples_only": mixed,
+            "samples_imported": imported,
+            "outcome": cap["outcome"],
+            "advertised_count": cap.get(
+                "advertised_count_candidate", cap.get("advertised_count")
+            ),
+            **details,
+        }
 
     async def discard_history_capture(self, pending_id):
         """Forget one explicitly selected inbox item, never an imported sample."""
@@ -930,6 +971,7 @@ class AdvancedManager:
         reference_source,
         pending_id,
         commit=False,
+        samples_only=False,
         nominal_voltage=None,
         battery_type=None,
         profile_source=None,
@@ -939,7 +981,13 @@ class AdvancedManager:
             if self._closed:
                 raise RuntimeError("Capture manager is closed")
             record = self.pending_history.get(pending_id)
-            if not record or not record["eligible"] or digest(record) != pending_id:
+            if (
+                not record
+                or digest(record) != pending_id
+                or record.get("samples_imported")
+                or record.get("decode_error")
+                or record.get("session_error")
+            ):
                 raise ValueError("Unknown or ineligible ordinary capture")
             if (
                 reference.utcoffset() is None
@@ -950,8 +998,10 @@ class AdvancedManager:
                 raise ValueError(
                     "Independent timezone-aware reference at or before receipt required"
                 )
-            if record.get("session_error"):
-                raise ValueError("No usable candidate history capture")
+            if not commit:
+                samples_only = not record["eligible"]
+            if samples_only != (not record["eligible"]):
+                raise ValueError("Use import_samples only for a reviewed mixed capture")
             result = await asyncio.to_thread(
                 merge_ordinary,
                 self.history_candidate,
@@ -961,7 +1011,13 @@ class AdvancedManager:
                 nominal_voltage=nominal_voltage,
                 battery_type=battery_type,
                 profile_source=profile_source,
+                samples_only=samples_only,
             )
+            # An ordinary anchor cannot imply a newer event after receipt.
+            if samples_only and reference.astimezone(UTC) + timedelta(
+                minutes=2 * result["newer_event_slots"]
+            ) > stamp(record["received_at"]):
+                raise ValueError("Anchor places newer events after capture")
             rows = result.pop("records")
             accepted = result.pop("committed")
             if len(rows) > MAX_HISTORY_RECORDS:
@@ -973,6 +1029,17 @@ class AdvancedManager:
                 self.pending_history = {
                     k: v for k, v in self.pending_history.items() if k != pending_id
                 }
+                if samples_only:
+                    # Keep the original event evidence inside the same inbox
+                    # bound. A fresh digest prevents replay at another anchor.
+                    held = {
+                        **record,
+                        "samples_imported": True,
+                        "sample_anchor": reference.isoformat(),
+                    }
+                    retained_id = digest(held)
+                    self.pending_history[retained_id] = held
+                    result["retained_pending_id"] = retained_id
                 previous = self.history_candidate
                 self.history_candidate = rows
                 try:

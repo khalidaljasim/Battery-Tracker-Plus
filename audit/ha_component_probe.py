@@ -296,6 +296,132 @@ class Component(unittest.IsolatedAsyncioTestCase):
         self.assertIn(kwargs["pending_id"], m.pending_history)
         self.assertEqual(m.history_candidate[anchor.isoformat()]["voltage_v"], 12.0)
 
+    async def test_mixed_history_review(self):
+        from homeassistant.exceptions import HomeAssistantError
+
+        m = self.a.runtime_data.coordinator.advanced_manager
+        other = (await self.setup_entry("b")).runtime_data.coordinator.advanced_manager
+        # Stop at word 1, motion at 2, start at 4. One extension crosses no time slot.
+        words = "4b0321404b03214400020007500326584b0321424b132140"
+        self.client.frames = [
+            protocol.encrypt_command(bytes.fromhex(frame))
+            for frame in ["d155050006", words[:32], words[32:] + "fffefe"]
+        ]
+        received = await self.action("read_tracker", kind="history", records=6)
+        key = received["pending_id"]
+        saved = deepcopy(m.pending_history[key])
+        self.assertFalse(saved["eligible"])
+        self.assertFalse(m.history_candidate)
+        await bm7.async_unload_entry(self.hass, self.a)
+        self.a = await self.setup_entry("a")
+        m = self.a.runtime_data.coordinator.advanced_manager
+        (item,) = (await self.action("pending_history"))["pending"]
+        self.assertTrue(item["can_anchor"])
+        self.assertTrue(item["samples_only"])
+        self.assertEqual(item["recoverable_samples"], 3)
+        self.assertEqual(item["anchor_word_index"], 0)
+        self.assertEqual(item["advertised_count"], 6)
+        self.assertEqual(item["pending_id"], key)
+        opts = {
+            "pending_id": key,
+            "anchor": "2025-01-01T00:05:00+00:00",
+            "reference_source": "fixture",
+        }
+        with self.assertRaises(HomeAssistantError):
+            await self.action("review_history", action="import", **opts)
+        with self.assertRaises(ValueError):
+            await other.reconcile_history(
+                datetime.fromisoformat(opts["anchor"]),
+                pending_id=key,
+                reference_source="fixture",
+                samples_only=True,
+            )
+        preview = await self.action("review_history", action="preview", **opts)
+        self.assertEqual(preview["inserted"], 3)
+        self.assertEqual(preview["event_records_held"], 2)
+        self.assertFalse(preview["persisted"])
+        self.assertFalse(m.history_candidate)
+        with (
+            patch.object(m.storage, "async_save", side_effect=OSError),
+            self.assertRaises(OSError),
+        ):
+            await m.reconcile_history(
+                datetime.fromisoformat(opts["anchor"]),
+                pending_id=key,
+                reference_source="fixture",
+                samples_only=True,
+                commit=True,
+            )
+        self.assertEqual(m.pending_history, {key: saved})
+        self.assertFalse(m.history_candidate)
+        result = await self.action("review_history", action="import_samples", **opts)
+        self.assertTrue(result["persisted"])
+        self.assertFalse(result["timestamps_hardware_validated"])
+        self.assertEqual(
+            sorted(m.history_candidate),
+            [
+                "2024-12-31T23:57:00+00:00",
+                "2025-01-01T00:01:00+00:00",
+                "2025-01-01T00:05:00+00:00",
+            ],
+        )
+        self.assertEqual([r["index"] for r in m.history_candidate.values()], [0, 3, 5])
+        self.assertFalse(m.journey_candidate)
+        self.assertFalse(other.history_candidate)
+        held = result["retained_pending_id"]
+        self.assertNotIn(key, m.pending_history)
+        self.assertEqual(m.pending_history[held]["capture"], saved["capture"])
+        await bm7.async_unload_entry(self.hass, self.a)
+        self.a = await self.setup_entry("a")
+        m = self.a.runtime_data.coordinator.advanced_manager
+        (item,) = (await self.action("pending_history"))["pending"]
+        view = await self.action("history_calendar", month="2025-01", day="2025-01-01")
+        self.assertEqual(view["days"][0]["eligible_count"], 2)
+        self.assertEqual([point["value"] for point in view["points"]], [12.0, 12.8])
+        self.assertTrue(all(point["mixed_capture"] for point in view["points"]))
+        self.assertEqual(item["pending_id"], held)
+        self.assertTrue(item["samples_imported"])
+        self.assertFalse(item["can_anchor"])
+        with self.assertRaises(HomeAssistantError):
+            await self.action(
+                "review_history",
+                action="import_samples",
+                **{**opts, "pending_id": held},
+            )
+        await self.action("review_history", action="discard", pending_id=held)
+        self.assertFalse(m.pending_history)
+        self.assertEqual(len(m.history_candidate), 3)
+        self.assertEqual(len(self.client.sent), 1)
+
+    async def test_mixed_history_timing_and_errors(self):
+        m = self.a.runtime_data.coordinator.advanced_manager
+        record = await self.acquire(m, "4b0321424b032140")
+        anchor = datetime.fromisoformat(record["received_at"])
+        opts = {
+            "pending_id": record["pending_id"],
+            "reference_source": "fixture",
+            "commit": True,
+            "samples_only": True,
+        }
+        with self.assertRaisesRegex(ValueError, "newer events"):
+            await m.reconcile_history(anchor, **opts)
+        for field in ("session_error", "decode_error"):
+            rejected = {**record, field: "fixture error"}
+            m._retain_history(rejected)
+            opts["pending_id"] = rejected["pending_id"]
+            with self.assertRaises(ValueError):
+                await m.reconcile_history(
+                    datetime.fromisoformat("2024-01-01T00:00:00+00:00"), **opts
+                )
+        self.assertEqual(
+            [
+                item["can_anchor"]
+                for item in (await self.action("pending_history"))["pending"]
+            ],
+            [True, False, False],
+        )
+        self.assertFalse(m.history_candidate)
+
     async def test_pending_bounds(self):
         m = self.a.runtime_data.coordinator.advanced_manager
         for _ in range(8):

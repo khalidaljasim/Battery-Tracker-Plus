@@ -14,6 +14,7 @@ from .protocol import (
     decrypt_notification,
     history_measurement,
     history_request,
+    telemetry,
 )
 
 
@@ -45,8 +46,8 @@ def plan_history(now: datetime, latest: datetime | None, *, cap: int = 10) -> di
     }
 
 
-def ordinary_history_span(report: dict) -> bytes | None:
-    """Recognize demonstrated ordinary-record framing, not event/gap variants."""
+def _counted_span(report: dict) -> bytes | None:
+    """Validate the transfer boundary separately from individual word roles."""
     if report.get("raw_offset_probe") or report.get("history_start_offset", 0) != 0:
         return None
     count = report.get("requested_records")
@@ -78,22 +79,91 @@ def ordinary_history_span(report: dict) -> bytes | None:
         size = advertised * 4
         if len(body) < size + 3:
             continue
-        if (
-            index != len(frames) - 1
-            or bytes(body[size : size + 3]) != END
-            or any(body[size + 3 :])
-        ):
+        if bytes(body[size : size + 3]) != END or any(body[size + 3 :]):
             return None
-        raw = bytes(body[:size])
-        for i in range(0, len(raw), 4):
-            record = raw[i : i + 4]
-            if not any(record):
+        # Some retained transfers end with a separate live notification.
+        # Validate its shape only. Never publish it or consume it as history.
+        if index != len(frames) - 1:
+            if index != len(frames) - 2:
                 return None
-            data = history_measurement(record)
-            if data["flags_raw"] & 7 or data["soc_percent"] > 100:
+            try:
+                telemetry(frames[-1])
+            except ValueError:
                 return None
-        return raw
+        return bytes(body[:size])
     return None
+
+
+def ordinary_history_span(report: dict) -> bytes | None:
+    """Recognize only ordinary records for the existing replay and import paths."""
+    raw = _counted_span(report)
+    if raw is None:
+        return None
+    for i in range(0, len(raw), 4):
+        record = raw[i : i + 4]
+        if not any(record):
+            return None
+        data = history_measurement(record)
+        if data["flags_raw"] & 7 or data["soc_percent"] > 100:
+            return None
+    return raw
+
+
+def mixed_sample_slots(report):
+    """Return (slot, ordinary row) pairs and a held event count for manual review.
+
+    A candidate must match the count as four-byte words exactly. Never try
+    alternate counts, resynchronize after an unknown word or cross a gap.
+    """
+    from .capture import saved_frames
+    from .history import CRANK_CURVE_START, EMPTY, decode_records
+
+    if report.get("kind") != "history" or report.get("rejected_notification_bytes"):
+        raise ValueError("Incomplete history")
+    # Legacy pending items omit decode_error. Recheck the replay limits and
+    # timing, then decrypt once. The terminal marker must be unique.
+    frames = report.get("frames_hex")
+    if (
+        not isinstance(frames, list)
+        or len(frames) > 16384
+        or not all(isinstance(f, str) for f in frames)
+    ):
+        raise ValueError("Invalid history frames")
+    saved_frames(report)
+    raw = _counted_span(report)
+    if (
+        not raw
+        or END in raw
+        or EMPTY in raw
+        or CRANK_CURVE_START in raw
+        or any(raw.startswith(b"\xd1\x55", i) for i in range(0, len(raw), 4))
+    ):
+        raise ValueError("Ambiguous history framing")
+    if report.get("advertised_count_candidate", len(raw) // 4) != len(raw) // 4 or (
+        "request_hex" in report
+        and report["request_hex"] != history_request(report["requested_records"]).hex()
+    ):
+        raise ValueError("History metadata mismatch")
+    samples = []
+    slot = events = 0
+    for row in decode_records(raw, newest_first=True):
+        if row.kind not in (
+            "measurement",
+            "engine_start",
+            "engine_stop",
+        ):
+            raise ValueError("Unsupported history marker")
+        # 1c4378:0168 skips a stop extension. 0206–021b advances the
+        # clock only for >=3 V measurements, including the event samples.
+        event = row.kind != "measurement"
+        events += int(event)
+        if row.voltage_v >= 3:
+            if not event:
+                samples.append((slot, row))
+            slot += 1
+    if not events or not samples:
+        raise ValueError("No recoverable mixed samples")
+    return samples, events
 
 
 def apk_request_reference(now: datetime) -> datetime:

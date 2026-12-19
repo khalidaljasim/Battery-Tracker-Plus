@@ -9,7 +9,7 @@ from unittest.mock import AsyncMock
 
 root = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(root / "custom_components/bm7"))
-from advanced_toolkit import history, manager, protocol, report, sync
+from advanced_toolkit import history, manager, protocol, reconcile, report, sync
 
 
 def trace(source):
@@ -22,6 +22,24 @@ def trace(source):
         for item in (0x40F78C, 0x40F8D4):
             assert ins(item, 0x13, "Hi")[1] == 120000
         assert ins(0x1C4378, 0x494, "Hh")[1] == 500
+        # Lbg.d first pass. Stop advances over a second word before the
+        # common threshold branch. Start restores the initial word cursor.
+        for pc, code in (
+            (0xB4, "d80d0e08"),
+            (0x14A, "02210500"),
+            (0x166, "38050700"),
+            (0x168, "01de"),
+            (0x169, "02052100"),
+            (0x16B, "29009300"),
+            (0x183, "38050300"),
+            (0x186, "020e1d00"),
+            (0x188, "28e1"),
+            (0x206, "3a0b1700"),
+            (0x21B, "d8050501"),
+            (0x21F, "d80e0e08"),
+        ):
+            expected = bytes.fromhex(code)
+            assert ins(0x1C4378, pc, f"{len(expected)}s") == (expected,)
         # No GPS fixes required on the branch to the duration guard.
         for pc in (0x68C, 0x6AA):
             assert pc + ins(0x1C4378, pc, "Hh")[1] == 0x770
@@ -63,6 +81,17 @@ def activity():
         record = capture(payload)
         assert sync.ordinary_history_span(record) is None
         assert report.replay(record)["decoded"] is None
+        recovered = reconcile.merge_ordinary(
+            {},
+            record,
+            anchor,
+            reference_source="synthetic ordinary anchor",
+            samples_only=True,
+        )
+        assert recovered["event_records_held"] == 2
+        assert recovered["anchor_word_index"] == 2
+        assert list(recovered["records"]) == [anchor.isoformat()]
+        assert recovered["records"][anchor.isoformat()]["raw_hex"] == sample.hex()
         decoded = report.replay(
             record, history_payload=payload, first_timestamp=anchor
         )["decoded"]
@@ -102,9 +131,7 @@ def activity():
     print(
         "Four wire-order cases, anchored versus unanchored replay, isolation and truncation passed"
     )
-    print(
-        "Observed gap: mixed capture held outside ordinary history. No automatic ride created."
-    )
+    print("Explicit sample recovery passed. No automatic mixed import or ride created.")
 
 
 if __name__ == "__main__":

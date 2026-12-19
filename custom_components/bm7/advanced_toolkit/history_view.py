@@ -4,11 +4,11 @@ Raw archive rows are never changed. Warning context must be explicitly
 attributed to the historical interval, not inferred from current settings.
 """
 
+import re
 from calendar import monthrange
 from copy import deepcopy
-from datetime import date, datetime, timezone
+from datetime import UTC, date, datetime
 from math import isfinite
-import re
 from zoneinfo import ZoneInfo
 
 THRESHOLDS = {1: {6: 6.1, 12: 12.3, 24: 24.6}, 2: {6: 6.5, 12: 13.05, 24: 26.1}}
@@ -154,13 +154,14 @@ def view(
         for stamp, row, classification in selected[:limit]:
             points.append(
                 {
-                    "timestamp": stamp.astimezone(timezone.utc).isoformat(),
+                    "timestamp": stamp.astimezone(UTC).isoformat(),
                     "value": row.get(field)
                     if classification["apk_ordinary_history_eligible"]
                     and finite(row.get(field))
                     else None,
                     "raw_value": row.get(field),
                     "reference_source": row.get("reference_source"),
+                    "mixed_capture": row.get("mixed_capture") is True,
                     "historical_profile_context": deepcopy(
                         row.get("historical_profile_context")
                     ),

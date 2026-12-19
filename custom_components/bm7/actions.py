@@ -1,5 +1,6 @@
 """Explicit local actions for an authenticated administrator and one entry."""
 
+import asyncio
 from datetime import datetime
 from zoneinfo import ZoneInfoNotFoundError
 
@@ -49,17 +50,11 @@ async def _read(manager, options, zone):
 
 
 async def _pending(manager, options, zone):
+    snapshot = list(manager.pending_history.items())
     return {
-        "pending": [
-            {
-                "pending_id": key,
-                "received_at": row["received_at"],
-                "can_anchor": row["eligible"],
-                "outcome": row["capture"]["outcome"],
-                "advertised_count": row["capture"].get("advertised_count"),
-            }
-            for key, row in manager.pending_history.items()
-        ],
+        "pending": await asyncio.to_thread(
+            lambda: [manager.pending_summary(k, row) for k, row in snapshot]
+        ),
         "progress": dict(manager.history_progress),
         "schedule": manager.history_schedule_status(),
     }
@@ -79,7 +74,8 @@ async def _review(manager, options, zone):
         datetime.fromisoformat(options["anchor"]),
         pending_id=key,
         reference_source=options["reference_source"],
-        commit=action == "import",
+        commit=action in ("import", "import_samples"),
+        samples_only=action == "import_samples",
         nominal_voltage=options.get("nominal_voltage"),
         battery_type=options.get("battery_type"),
         profile_source=options.get("profile_source"),
@@ -162,7 +158,9 @@ ACTIONS = {
         _review,
         {
             vol.Required("pending_id"): str,
-            vol.Required("action"): vol.In(("preview", "import", "discard")),
+            vol.Required("action"): vol.In(
+                ("preview", "import", "import_samples", "discard")
+            ),
             vol.Optional("anchor"): str,
             vol.Optional("reference_source"): str,
             vol.Optional("nominal_voltage"): _choice(6, 12, 24),
