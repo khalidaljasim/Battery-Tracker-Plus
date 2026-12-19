@@ -17,14 +17,14 @@ BUILD = identity({n: (UI / n).read_bytes() for n in ASSETS})
 seen = set()
 HOST = """<meta charset="utf-8"><home-assistant></home-assistant>
 <script>
-window.calls=[];
+window.addEventListener("hass-more-info",e=>window.more=e.detail.entityId);window.calls=[];window.stats=[];
 const rows=[], states={};
 for(const id of ["A","B"]){
-  for(const [key,state] of Object.entries({poll_outcome:id==="A"?"success":"failed",voltage:"13.26",percentage:"78",temperature:"22",state:"battery_ok"})){
+  for(const [key,state] of Object.entries({poll_outcome:id==="A"?"success":"failed",voltage:"13.26",percentage:"78",temperature:"22",state:"battery_ok",bluetooth_scanner:"hci0 (AA:BB:CC:11:22:33)",rssi:"-86",experimental_firmware_version_candidate:"2.1"})){
     const model=id==="A"?"ducati_panigale_v4_speciale":"honda_cbr600rr";
     const entity_id="sensor."+model+"_"+key;
     rows.push({device_id:"device"+id,platform:"bm7",config_entry_id:id,unique_id:"bm7_"+key+"_"+id,entity_id});
-    states[entity_id]={state,attributes:{last_success:"2025-01-05T09:01:00Z",unit_of_measurement:{voltage:"V",temperature:"°C"}[key]}};
+    states[entity_id]={state,attributes:{last_success:"2025-01-05T09:01:00Z",successful_polls:1183,failed_polls:226,consecutive_failures:0,last_duration_seconds:3.913,success_rate:84,unit_of_measurement:{voltage:"V",temperature:"°C",rssi:"dBm"}[key]}};
   }
 }
 const schemas=SCHEMAS;
@@ -35,6 +35,13 @@ window.hass=document.querySelector("home-assistant").hass={
     if(q.type==="config/entity_registry/list")return rows;
     if(q.type==="config/device_registry/list")return [{id:"deviceB",name_by_user:"Honda CBR600RR"},{id:"deviceA",name_by_user:"Ducati Panigale V4 Speciale"}];
     if(q.type==="config_entries/get_single")return {config_entry:{domain:"bm7",state:"loaded",entry_id:q.entry_id,title:q.entry_id==="A"?"BM7 AA:BB:CC:00:00:01":"BM7 AABBCC000002"}};
+    if(q.type==="recorder/statistics_during_period"){
+       stats.push(q);
+       if(q.statistic_ids.some(k=>k.includes("honda"))) throw Error("No data");
+       return Object.fromEntries(q.statistic_ids.map((id,j)=>[id,Array.from({length:288},(_,i)=>({
+       start:Date.parse(q.start_time)+i*300000,mean: i===60?null:[13.27,78,22][j]+[0.05,2,1][j]*(0.8*Math.sin(i/32)+0.08*Math.cos(i/2)+0.12*Math.sin(i/8))
+       }))]));
+    }
     if(q.type==="get_services")return {bm7:schemas};
     if(q.type!=="call_service" || q.domain!=="bm7" || !q.return_response)throw Error("Invalid request");
     calls.push(q);
@@ -138,12 +145,44 @@ with sync_playwright() as pw:
 
     assert page.url.endswith("/battery-motorcycle-ducati")
     assert seen == ASSETS
+    assert f.locator("#cards > header h2").count() == 1
+    assert f.locator(".gauge").count() == 1
+    assert f.locator(".trend").count() == 3
+    f.get_by_role("button", name="Voltage sensor details").click()
+    assert page.evaluate("more") == "sensor.ducati_panigale_v4_speciale_voltage"
+    assert f.locator(".trend.voltage rect").count() == 95
+    assert f.locator("#cards").inner_text().count("13.26 V") == 1
+    assert "Battery Tracker Plus" not in f.locator("#toolbar").inner_text()
+    assert page.evaluate(
+        "stats.length===1 && stats[0].statistic_ids.every(k=>k.includes('ducati'))"
+    )
+    assert f.locator("main").evaluate(
+        "e=>parseFloat(getComputedStyle(e).paddingBottom)>=110"
+    )
+    f.locator("summary").nth(3).click()
+    assert "hci0" in f.locator("body").inner_text()
+    assert "AA:BB" not in f.locator("body").inner_text()
+    assert "1183" in f.locator("body").inner_text()
+    f.locator("summary").nth(3).click()
+    for width in [340, 840]:
+        page.set_viewport_size({"width": width, "height": 1100})
+        assert f.locator("body").evaluate("e=>e.scrollWidth<=innerWidth")
+        assert f.locator("main").evaluate(
+            "e=>e.getBoundingClientRect().bottom-e.querySelector('details:last-child').getBoundingClientRect().bottom>110"
+        )
+        if width == 340 and len(sys.argv) > 1:
+            page.screenshot(
+                path=str(Path(sys.argv[1]).with_name("mobile.png")), full_page=True
+            )
+    page.evaluate("hass.themes={darkMode:true}")
+    f.get_by_text("Refresh", exact=True).click()
+    f.locator(".trend.voltage").wait_for()
 
     def click(label):
         f.get_by_role("button", name=label, exact=True).click()
 
     def expand(index):
-        f.locator("summary").nth(index).click()
+        f.locator("summary").nth(index if index < 2 else index + 2).click()
 
     if len(sys.argv) > 1:
         page.screenshot(
@@ -210,6 +249,8 @@ with sync_playwright() as pw:
     click("Show day")
     assert page.evaluate("calls.at(-1).service_data.entry_id") == "B"
     assert page.url.endswith("/battery-motorcycle-honda")
+    assert page.evaluate("stats.at(-1).statistic_ids.every(k=>k.includes('honda'))")
+    assert "Recorder history unavailable" in f.locator("body").inner_text()
     page.evaluate("history.back()")
     cards.nth(1).get_by_text("Honda CBR600RR").wait_for()
     assert page.url.endswith("/battery-tracker-plus")

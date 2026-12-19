@@ -97,3 +97,18 @@ test("TG2 names and routes never depend on address titles or registry order", as
   );
   assert.equal(viewPath, "/testing-ground-2/battery-tracker-plus");
 });
+
+test("24-hour charts require three valid five-minute means per interval", async () => {
+  const { quarterHours } = await import("../www/bm7-console/session.mjs");
+  const end = 86400000;
+  const samples = [0, 1, 2, 3, 5, 6, 7, 8].map((i) => ({
+    start: i * 300000,
+    mean: i,
+  }));
+  samples[7].mean = null;
+  const values = quarterHours(samples, end);
+  assert.equal(values.length, 96);
+  assert.deepEqual(values.slice(0, 3), [1, null, null]);
+  assert.equal(values.at(-1), null);
+  assert.equal(quarterHours([...samples, samples[0]], end)[0], null);
+});

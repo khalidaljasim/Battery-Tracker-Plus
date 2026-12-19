@@ -147,3 +147,27 @@ export function navigate(event, path) {
     new parent.CustomEvent("location-changed", { detail: { replace: false } }),
   );
 }
+
+// Only combine complete, contiguous sets of HA five-minute means. Gaps remain blank.
+export function quarterHours(rows, end) {
+  const start = end - 86400000;
+  const samples = new Map();
+  for (const { start: t, mean } of rows) {
+    if (
+      Number.isFinite(t) &&
+      t >= start &&
+      t < end &&
+      (t - start) % 300000 === 0
+    )
+      samples.set(t, samples.has(t) ? null : mean);
+  }
+  return Array.from({ length: 96 }, (_, i) => {
+    const t = start + 900000 * i;
+    const v = [
+      samples.get(t),
+      samples.get(t + 300000),
+      samples.get(t + 600000),
+    ];
+    return v.every(Number.isFinite) ? (v[0] + v[1] + v[2]) / 3 : null;
+  });
+}

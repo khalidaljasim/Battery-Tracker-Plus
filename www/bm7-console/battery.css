@@ -251,3 +251,191 @@ nav {
 .confirm nav {
   justify-content: flex-end;
 }
+/* One battery page inside the existing TG2 view. The parent owns global navigation. */
+body[data-page="detail"] main {
+  padding-bottom: calc(116px + env(safe-area-inset-bottom, 0px));
+}
+body[data-page="detail"] #cards {
+  display: block;
+}
+#toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin: 0 0 12px;
+}
+#toolbar nav {
+  margin: 0;
+}
+#toolbar button,
+#toolbar a {
+  background: transparent;
+  border: 0;
+  padding: 6px 4px;
+}
+#status:empty {
+  display: none;
+}
+#cards > header {
+  background: linear-gradient(116deg, #192b38, #314c59 70%, #3d5965);
+  padding: 24px 26px;
+  border-radius: 26px;
+  color: #f6fafc;
+  margin-bottom: 14px;
+}
+#cards > header small {
+  color: #d2e4ee;
+  letter-spacing: 2px;
+  font-weight: 650;
+  font-size: 0.8125rem;
+}
+#cards > header h2 {
+  font-size: clamp(21px, 4cqi, 29px);
+  margin: 6px 0;
+  letter-spacing: -0.035em;
+}
+#cards > header span {
+  font-size: 14px;
+  color: #d4e1e7;
+}
+#cards > header svg {
+  width: 54px;
+  color: #d4e6ef;
+}
+body[data-page="detail"] article header {
+  padding: 0;
+  flex-wrap: wrap;
+}
+body[data-page="detail"] article header h3 {
+  margin: 0;
+  font-size: 16px;
+}
+body[data-page="detail"] .hero {
+  gap: clamp(20px, 6cqi, 56px);
+  padding: 18px 0;
+}
+body[data-page="detail"] .readings {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2px 16px;
+  font-size: clamp(21px, 4cqi, 31px);
+}
+body[data-page="detail"] .readings small {
+  grid-row: 1;
+}
+body[data-page="detail"] .gauge {
+  width: 116px;
+  height: 116px;
+}
+body[data-page="detail"] .gauge b {
+  font-size: 29px;
+}
+body[data-page="detail"] .row b {
+  text-align: right;
+}
+.trends {
+  margin: 18px 0 22px;
+}
+.trends header {
+  flex-wrap: wrap;
+  padding: 0 4px 10px;
+}
+.charts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+.trend {
+  padding: 14px 0 0;
+  display: flex;
+  flex-direction: column;
+}
+.trend h3,
+.trend b,
+.trend p {
+  margin: 0 14px 5px;
+}
+.trend h3 {
+  font-weight: 500;
+  color: var(--muted);
+}
+.trend b {
+  font-size: 16px;
+  font-variant-numeric: tabular-nums;
+}
+.trend svg {
+  height: 72px;
+  width: 100%;
+  margin-top: auto;
+  padding-top: 12px;
+}
+.trend.percentage svg {
+  color: light-dark(#298272, #6eb9a5);
+}
+.trend.temperature svg {
+  color: light-dark(#ad722c, #dda857);
+}
+.trends > small {
+  padding-left: 4px;
+}
+.group-title {
+  font-weight: 500;
+  font-size: 16px;
+  margin: 20px 4px 10px;
+}
+.body > a {
+  display: inline-block;
+}
+.confirm,
+button,
+summary,
+input,
+select {
+  scroll-margin-block: 76px 120px;
+}
+@container (max-width:490px) {
+  #cards > header {
+    padding: 20px;
+  }
+  #cards > header svg {
+    width: 36px;
+  }
+  body[data-page="detail"] .readings {
+    display: block;
+  }
+  body[data-page="detail"] .hero {
+    justify-content: space-around;
+  }
+  .charts {
+    gap: 5px;
+  }
+  .trend {
+    border-radius: 14px;
+  }
+  .trend h3,
+  .trend b,
+  .trend p {
+    margin-inline: 7px;
+    font-size: 0.8125rem;
+  }
+  .trend svg {
+    height: 54px;
+  }
+  .trend b {
+    min-height: 38px;
+  }
+}
+.trend h3 button {
+  color: inherit;
+  padding: 0;
+  min-height: 30px;
+  text-align: left;
+  font-size: inherit;
+  background: transparent;
+  border: none;
+}
+.trend h3 button::after {
+  content: " ›";
+  color: var(--accent);
+}

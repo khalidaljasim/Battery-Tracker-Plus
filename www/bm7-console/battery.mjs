@@ -1,11 +1,12 @@
 import {
+  quarterHours,
   groupSensors,
   loaded,
   request,
   identity,
   navigate,
   viewPath,
-} from "./session.mjs?v=618874a17fa588c9";
+} from "./session.mjs?v=e163f5e4157c60ef";
 const $ = (id) => document.getElementById(id);
 const query = new URLSearchParams(location.search);
 const detail = document.body.dataset.page === "detail";
@@ -147,14 +148,222 @@ function link(root, text, path) {
   root.append(a);
   return a;
 }
+function trendPanel(sensors) {
+  const area = el("section", null, "trends");
+  const end = Math.floor(Date.now() / 900000) * 900000;
+  const heading = el("header");
+  heading.append(
+    el("h2", "Last 24 hours"),
+    el("small", "HA recorder · 15 min averages"),
+  );
+  const charts = el("div", null, "charts");
+  area.append(heading, charts);
+  $("cards").append(area);
+  const series = [
+    ["voltage", "Voltage", "V"],
+    ["percentage", "Charge", "%"],
+    [
+      "temperature",
+      "Temperature",
+      ha().states[sensors.get("temperature")]?.attributes.unit_of_measurement,
+    ],
+  ];
+  const ids = series.map(([key]) => sensors.get(key)).filter(Boolean);
+  const units = series[2][2];
+  const options = ["°C", "°F"].includes(units)
+    ? { units: { temperature: units } }
+    : {};
+  const foot = el("small", "Loading recorded values…");
+  area.append(foot);
+  if (!ids.length) {
+    foot.textContent = "No recorder sensors available.";
+    return;
+  }
+  ha()
+    .callWS({
+      type: "recorder/statistics_during_period",
+      start_time: new Date(end - 86400000).toISOString(),
+      end_time: new Date(end).toISOString(),
+      period: "5minute",
+      types: ["mean"],
+      statistic_ids: ids,
+      ...options,
+    })
+    .then((data) => {
+      if (!area.isConnected) return;
+      for (const [key, title, unit] of series) {
+        const panel = el("article", null, "trend " + key);
+        const values = quarterHours(data[sensors.get(key)] || [], end);
+        const valid = values.filter(Number.isFinite);
+        const name = el("h3", title);
+        const sensor = sensors.get(key);
+        if (sensor) {
+          const more = el("button", title);
+          more.setAttribute("aria-label", title + " sensor details");
+          more.onclick = () =>
+            parent.document
+              .querySelector("home-assistant")
+              ?.dispatchEvent(
+                new parent.CustomEvent("hass-more-info", {
+                  detail: { entityId: sensor },
+                  bubbles: true,
+                  composed: true,
+                }),
+              );
+          name.replaceChildren(more);
+        }
+        panel.append(name);
+        if (!valid.length || !unit) {
+          note(panel, "No complete intervals");
+          charts.append(panel);
+          continue;
+        }
+        const low = Math.min(...valid),
+          high = Math.max(...valid);
+        const fmt = (n) => Number(n.toFixed(key === "voltage" ? 2 : 1));
+        const label =
+          (low === high ? fmt(low) : fmt(low) + " – " + fmt(high)) + " " + unit;
+        panel.append(el("b", label));
+        const graph = svg(288, 74);
+        graph.setAttribute("preserveAspectRatio", "none");
+        for (const [i, n] of values.entries()) {
+          if (n === null) continue;
+          const height =
+            high === low ? 36 : 10 + (60 * (n - low)) / (high - low);
+          const bar = document.createElementNS(graph.namespaceURI, "rect");
+          for (const [k, v] of Object.entries({
+            x: i * 3,
+            y: 74 - height,
+            width: 2.5,
+            height,
+            rx: 1,
+            fill: "currentColor",
+          }))
+            bar.setAttribute(k, v);
+          const tooltip = document.createElementNS(graph.namespaceURI, "title");
+          tooltip.textContent =
+            stamp(end - (96 - i) * 900000) + " · " + fmt(n) + " " + unit;
+          bar.append(tooltip);
+          graph.append(bar);
+        }
+        panel.append(graph);
+        charts.append(panel);
+      }
+      foot.textContent =
+        "Range of recorded averages through " +
+        stamp(end) +
+        ". Gaps are left blank.";
+    })
+    .catch(() => {
+      charts.replaceChildren();
+      foot.textContent =
+        "Recorder history unavailable. Stored tracker events are separate.";
+    });
+}
+
+function diagnosticRows(body, state, ok, fmt, poll) {
+  body.replaceChildren();
+  const data = poll?.attributes || {};
+  const signal = fmt("rssi");
+  const scanner = state("bluetooth_scanner")?.state;
+  const clean =
+    typeof scanner === "string"
+      ? scanner.replace(/\(?\s*(?:[a-f0-9]{2}[:-]?){6}\s*\)?/gi, "").trim()
+      : null;
+  row(body, "Last signal", signal);
+  row(body, "Scanner", ok ? clean : null);
+  row(
+    body,
+    "Firmware candidate",
+    state("experimental_firmware_version_candidate")?.state,
+  );
+  row(body, "Last poll attempt", stamp(data.last_attempt));
+  row(
+    body,
+    "Poll duration",
+    Number.isFinite(data.last_duration_seconds)
+      ? data.last_duration_seconds + " s"
+      : null,
+  );
+  row(body, "Successful polls", data.successful_polls);
+  row(body, "Failed polls", data.failed_polls);
+  row(body, "Consecutive failures", data.consecutive_failures);
+  row(
+    body,
+    "Success rate",
+    Number.isFinite(data.success_rate) ? data.success_rate + "%" : null,
+  );
+  note(
+    body,
+    "Poll totals include earlier sessions. A successful poll does not imply a continuous Bluetooth connection.",
+  );
+}
+
+function profilePanel(sensors) {
+  const panel = section(
+    "gear",
+    "Battery settings and alarms",
+    "Local profile, calibration and notifications",
+  );
+  const values = el("div");
+  panel.append(values);
+  redraw.push(() => {
+    values.replaceChildren();
+    row(
+      values,
+      "Saved profile",
+      ha().states[sensors.get("experimental_saved_app_profile_label")]?.state,
+    );
+    row(
+      values,
+      "Application",
+      ha().states[sensors.get("experimental_saved_app_application_label")]
+        ?.state,
+    );
+  });
+  note(
+    panel,
+    "Open the matching tracker’s Configure menu in Home Assistant. Saved settings do not confirm the profile applied on the tracker.",
+  );
+  link(
+    panel,
+    "Open BM7 settings",
+    "/config/integrations/integration/bm7",
+  ).target = "_top";
+}
+
 function card({ name, path }, sensors) {
   const box = el("article"),
     heading = el("header"),
     badge = el("span", null, "badge");
-  heading.append(el("h2", name), badge);
+  if (detail) {
+    const title = el("div"),
+      bike = svg(72, 48);
+    title.append(
+      el("small", "MICASA"),
+      el("h2", name),
+      el("span", "Antigravity Battery Tracker Plus"),
+    );
+    shape(bike, "path", {
+      d: "M3 31a10 10 0 1 0 20 0 10 10 0 1 0-20 0M49 31a10 10 0 1 0 20 0 10 10 0 1 0-20 0M13 31L31 29L40 17M59 31L46 6H39M47 9L58 13V17H51M7 11L21 13L26 17Q36 6 47 14L40 29L34 33H27L20 19L6 15Z",
+      stroke: "currentColor",
+      "stroke-width": 3.8,
+      "stroke-linecap": "round",
+      "stroke-linejoin": "round",
+      fill: "none",
+    });
+    heading.append(title, bike);
+  } else heading.append(el("h2", name), badge);
   const body = el("div"),
     nav = el("nav");
-  box.append(heading, body, nav);
+  let diagnostic;
+  if (detail) {
+    $("cards").append(heading);
+    const overview = el("header");
+    overview.append(el("h3", "Battery overview"), badge);
+    box.append(overview, body);
+    $("toolbar").replaceChildren(nav, $("refresh"));
+  } else box.append(heading, body, nav);
   $("cards").append(box);
   const route = detail ? viewPath : path;
   if (route) {
@@ -166,12 +375,14 @@ function card({ name, path }, sensors) {
     a.target = "_top";
     a.addEventListener("click", (e) => navigate(e, route));
   }
-  const settings = link(
-    nav,
-    "Settings",
-    "/config/integrations/integration/bm7",
-  );
-  settings.target = "_top";
+  if (!detail) {
+    const settings = link(
+      nav,
+      "Settings",
+      "/config/integrations/integration/bm7",
+    );
+    settings.target = "_top";
+  }
   redraw.push(() => {
     const state = (k) => ha().states[sensors.get(k)];
     const poll = state("poll_outcome"),
@@ -217,7 +428,9 @@ function card({ name, path }, sensors) {
     );
     hero.append(gauge, readings);
     body.replaceChildren(hero);
-    row(body, "Battery state", ok ? state("state")?.state : null);
+    const label = ok ? state("state")?.state : null;
+    row(body, "Reported status", label?.toLowerCase() === "ok" ? "OK" : label);
+
     row(
       body,
       "Last successful reading",
@@ -225,21 +438,24 @@ function card({ name, path }, sensors) {
         poll?.attributes.last_success || state("last_successful_poll")?.state,
       ),
     );
-    if (detail) {
-      row(
-        body,
-        "Firmware candidate",
-        state("experimental_firmware_version_candidate")?.state,
-      );
-      row(
-        body,
-        "Saved profile",
-        state("experimental_saved_app_profile_label")?.state,
-      );
-      row(body, "Signal", fmt("rssi"));
-      row(body, "Scanner", ok ? state("bluetooth_scanner")?.state : null);
-    }
+    if (detail) diagnosticRows(diagnostic, state, ok, fmt, poll);
   });
+  if (detail) {
+    trendPanel(sensors);
+    $("tools").append(el("h3", "History and test results", "group-title"));
+    calendar();
+    events();
+    $("tools").append(el("h3", "Tracker and Bluetooth", "group-title"));
+    profilePanel(sensors);
+    diagnostic = section(
+      "radio",
+      "Communication history",
+      "Signal, firmware and polling statistics",
+    );
+    $("tools").append(el("h3", "Advanced controls", "group-title"));
+    inbox();
+    controls();
+  }
 }
 function plot(root, points, unit) {
   const good = points.filter((p) => Number.isFinite(p.value));
@@ -343,7 +559,7 @@ function events() {
   const body = section(
     "history",
     "Cranking and charging",
-    "Browse stored results by receipt time",
+    "Stored candidates by receipt time · unverified",
   );
   const kind = field(body, "Event", "select", [
     ["cranking", "Cranking"],
@@ -658,6 +874,7 @@ function render() {
   if (!hass?.user?.is_admin) {
     $("cards").replaceChildren();
     $("tools").replaceChildren();
+    if (detail) $("toolbar").replaceChildren($("refresh"));
     redraw = [];
     status("Open this panel inside Home Assistant as an administrator.", true);
     return;
@@ -687,6 +904,7 @@ async function boot() {
   selected = null;
   $("cards").replaceChildren();
   $("tools").replaceChildren();
+  if (detail) $("toolbar").replaceChildren($("refresh"));
   try {
     for (let i = 0; i < 80 && !ha()?.user; i++)
       await new Promise((resolve) => setTimeout(resolve, 100));
@@ -734,15 +952,9 @@ async function boot() {
     }
     if (!redraw.length)
       throw Error("No matching loaded tracker. Check the entity and refresh.");
-    if (detail) {
-      calendar();
-      events();
-      inbox();
-      controls();
-    }
     status(
       detail
-        ? "Last reported values · saved events are unverified"
+        ? ""
         : "Last reported values · select a tracker to review its history",
     );
     render();
