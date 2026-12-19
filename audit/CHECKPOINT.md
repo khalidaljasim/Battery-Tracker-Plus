@@ -1,12 +1,12 @@
 # Battery Tracker Plus checkpoint
 
-## Phase 2C — location, visibility and support
+## Phase 3A — vendor request and response contracts
 
-**Next local task** — Phase 3 — check for new evidence binding api-1 emailLogin to a receiver and subscriber. If absent, keep it partial and group remaining vendor blockers by missing evidence. Do not repeat prior caller searches. Track mixed-history validation independently.
+**Next local task** — Phase 3B — verify adapter error branches and trace response model transformations against the local consumers. Keep api-1 blocked without a bound subscriber.
 
-G14-12, G14-16 and G14-17 assessed. [Phase 2](PHASE_2.md) covers all nine comparisons from this phase. Keep phone fixes distinct from tracker events, appearance independent of BLE membership and the HA download separate from the component payload. All 18 G14 rows have static assessments. Charging, controls, mixed-history behavior, candidate review and hardware gates remain open.
+The [contract and response trace](PHASE_3.md) groups 20 unresolved methods into six evidence groups. The indexed payload readers lead to diagnostic transfers, firmware offers and journey upload acknowledgements. No unresolved method has a proven subscriber. Preserve the existing HA features and all provisional relevance decisions.
 
-Run support_gap_probe.py and removal_probe.py with the private evidence root. Location, visibility and share operands passed. Ten device deletion predicates isolated the selected entry and retained shared GPS. Shared Phase 2 HA subset 9/9, including diagnostics, rollback and removal, counted once. HTTP authorization, UI and physical behavior remain untested.
+vendor_contract_probe.py passed 20 contract checks, distinct route comparisons and ten indexed payload reads in seven methods. No live requests. A matching method selection and concrete consumer are still required for each partial row.
 
 Run `python -B audit/local_status.py` for counts and `python -B audit/next_task.py` for the separate Android queue. Local reconciliation and component acceptance count the fixed groups in COVERAGE.json independently. Hardware, live HA and RC validation remain open. No physical writes or deployment. Use PYTHONPATH=/tmp/agdeps if needed.
 

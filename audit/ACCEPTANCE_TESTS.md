@@ -202,3 +202,7 @@ chart_probe.py against root passed three SQLite ranges, two inverted resets, cha
 ### Phase 2C — location, visibility and support
 
 Run support_gap_probe.py and removal_probe.py with the private evidence root. Location, visibility and share operands passed. Ten device deletion predicates isolated the selected entry and retained shared GPS. Shared Phase 2 HA subset 9/9, including diagnostics, rollback and removal, counted once. HTTP authorization, UI and physical behavior remain untested.
+
+### Phase 3A — vendor request and response contracts
+
+vendor_contract_probe.py passed 20 contract checks, distinct route comparisons and ten indexed payload reads in seven methods. No live requests. A matching method selection and concrete consumer are still required for each partial row.

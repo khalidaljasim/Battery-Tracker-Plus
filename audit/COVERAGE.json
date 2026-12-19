@@ -206,7 +206,7 @@
   "local_release": {
     "ready": false,
     "scope": "APK_HA_MATRIX.md#approved-comprehensive-local-release",
-    "next_task": "Phase 3 — check for new evidence binding api-1 emailLogin to a receiver and subscriber. If absent, keep it partial and group remaining vendor blockers by missing evidence. Do not repeat prior caller searches. Track mixed-history validation independently.",
+    "next_task": "Phase 3B — verify adapter error branches and trace response model transformations against the local consumers. Keep api-1 blocked without a bound subscriber.",
     "protocol-0": "Read action, per-entry retention and diagnostic sensor linked.",
     "existing_configuration_catalog-40": "U06 excluded from local release. Full APK review partial.",
     "protocol-8": "LIVE-01/02 passed offline. Physical timing and motion units pending.",
@@ -324,7 +324,7 @@
     ],
     "open_defects": [],
     "hardware": "0/10 candidate checks, two trackers",
-    "acceptance": "Run support_gap_probe.py and removal_probe.py with the private evidence root. Location, visibility and share operands passed. Ten device deletion predicates isolated the selected entry and retained shared GPS. Shared Phase 2 HA subset 9/9, including diagnostics, rollback and removal, counted once. HTTP authorization, UI and physical behavior remain untested.",
+    "acceptance": "vendor_contract_probe.py passed 20 contract checks, distinct route comparisons and ten indexed payload reads in seven methods. No live requests. A matching method selection and concrete consumer are still required for each partial row.",
     "automated_suites": {
       "repository": [
         17,
@@ -369,5 +369,45 @@
       "Full HA startup and upgrade validation, independent candidate review and release packaging.",
       "Establish whether mixed event captures withhold ordinary battery history on either tracker. See PHASE_2.md G14-04/08."
     ]
+  },
+  "phase3": {
+    "groups": {
+      "identity": [
+        "api-1",
+        "api-2",
+        "api-3"
+      ],
+      "devices": [
+        "api-4",
+        "api-7",
+        "api-9",
+        "api-10"
+      ],
+      "firmware": [
+        "api-13"
+      ],
+      "records": [
+        "api-16",
+        "api-17",
+        "api-18",
+        "api-21",
+        "api-22",
+        "api-23"
+      ],
+      "journeys": [
+        "api-26",
+        "api-27",
+        "api-28"
+      ],
+      "parking": [
+        "api-30",
+        "api-31",
+        "api-33"
+      ]
+    },
+    "contracts_checked": 20,
+    "indexed_payload_reads": 10,
+    "bound_workflows": 0,
+    "evidence": "PHASE_3.md"
   }
 }

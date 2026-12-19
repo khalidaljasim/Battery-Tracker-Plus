@@ -925,14 +925,15 @@
     "dependencies": [
       "SOURCE"
     ],
-    "verified_behaviour": "Declared. No direct invoke-interface in either DEX. Declared POST. Lfd builds two ApiStores proxies. Retrofit dispatch receives an already selected Method. Annotation parse errors remove the cache entry and propagate. No emailLogin-specific subscription established.",
-    "evidence": "experimental/beta14_audit/workflow_register.json#/api/1, direct_sites.py no direct interface invocation, ApiStores annotation directory 8536920 decimal, VENDOR_WORKFLOWS.md api-1 (1b2fac, classes2.dex 176b0c/177160/1766d0/177050, shared observer 1b2bb4/1b2c08/1b2c54)",
+    "verified_behaviour": "Declared. No direct invoke-interface in either DEX. Declared POST. Lfd builds two ApiStores proxies. Retrofit dispatch receives an already selected Method. Annotation parse errors remove the cache entry and propagate. No emailLogin-specific subscription established. Method 25127 inputs in order — email String, authCode String, imei String, token String. HttpResponse data type — UserInfo. No matching selection established by the indexed response reads.",
+    "evidence": "experimental/beta14_audit/workflow_register.json#/api/1, direct_sites.py no direct interface invocation, ApiStores annotation directory 8536920 decimal, VENDOR_WORKFLOWS.md api-1 (1b2fac, classes2.dex 176b0c/177160/1766d0/177050, shared observer 1b2bb4/1b2c08/1b2c54), PHASE_3.md contract table and payload readers, vendor_contract_probe.py",
     "ha_equivalent": "Vendor service not reproduced; local functional adaptation where applicable",
     "implementation_gaps": "No observed direct behavior to reproduce in HA.",
-    "acceptance": "Link an application caller to the selected emailLogin Method, receiver and concrete response/error callbacks.",
+    "acceptance": "Bind the trigger and receiver to method 25127, check the argument order, then follow subscription, response, failure and any local writes. Link an application caller to the selected emailLogin Method, receiver and concrete response/error callbacks.",
     "status": "partial",
     "uncertainties": "The shared dispatch trace cannot identify a login caller, its subscription, fallback or retry behavior.",
-    "blocked_on_evidence": "Application call site or captured indirect invocation selecting emailLogin on an ApiStores receiver and identifying its subscriber."
+    "blocked_on_evidence": "Application call site or captured indirect invocation selecting emailLogin on an ApiStores receiver and identifying its subscriber.",
+    "phase3_group": "identity"
   },
   {
     "id": "api-2",
@@ -940,14 +941,15 @@
     "dependencies": [
       "SOURCE"
     ],
-    "verified_behaviour": "Declared. No direct invoke-interface in either DEX. Declared POST. The matched email inputs lead to feedback and addShow. The log-mail match leads to upload. No mail-code recipient was identified.",
-    "evidence": "experimental/beta14_audit/workflow_register.json#/api/2, direct_sites.py no direct interface invocation, ApiStores annotation directory 8536920 decimal, VENDOR_WORKFLOWS.md api-2 (41c7a4:0047, 1b89fc:00d8/01ed, 247838:0091/014d, 415694/41573c), shared dispatch under api-1",
+    "verified_behaviour": "Declared. No direct invoke-interface in either DEX. Declared POST. The matched email inputs lead to feedback and addShow. The log-mail match leads to upload. No mail-code recipient was identified. Method 25144 inputs in order — email String, imei String. HttpResponse data type — raw. No matching selection established by the indexed response reads.",
+    "evidence": "experimental/beta14_audit/workflow_register.json#/api/2, direct_sites.py no direct interface invocation, ApiStores annotation directory 8536920 decimal, VENDOR_WORKFLOWS.md api-2 (41c7a4:0047, 1b89fc:00d8/01ed, 247838:0091/014d, 415694/41573c), shared dispatch under api-1, PHASE_3.md contract table and payload readers, vendor_contract_probe.py",
     "ha_equivalent": "Vendor service not reproduced; local functional adaptation where applicable",
     "implementation_gaps": "No observed direct behavior to reproduce in HA.",
-    "acceptance": "Trace callers and error fallback",
+    "acceptance": "Bind the trigger and receiver to method 25144, check the argument order, then follow subscription, response, failure and any local writes. Trace callers and error fallback",
     "status": "partial",
     "uncertainties": "Request trigger, result destination, retry timing and failure UI remain unbound.",
-    "blocked_on_evidence": "Event handler selecting sendLoginAuthCodeMail and its response subscriber or continuation."
+    "blocked_on_evidence": "Event handler selecting sendLoginAuthCodeMail and its response subscriber or continuation.",
+    "phase3_group": "identity"
   },
   {
     "id": "api-3",
@@ -955,14 +957,15 @@
     "dependencies": [
       "SOURCE"
     ],
-    "verified_behaviour": "Declared. No direct invoke-interface in either DEX. Declared POST. The matched grant methods access fields. The matched sign-in overloads dispatch analytics. No third-party login subscription was established.",
-    "evidence": "experimental/beta14_audit/workflow_register.json#/api/3, direct_sites.py no direct interface invocation, ApiStores annotation directory 8536920 decimal, VENDOR_WORKFLOWS.md api-3 (4156ac/415754, 4156f4/4157b4, 41588c/4158bc, 57ef54/57ef70), shared dispatch under api-1",
+    "verified_behaviour": "Declared. No direct invoke-interface in either DEX. Declared POST. The matched grant methods access fields. The matched sign-in overloads dispatch analytics. No third-party login subscription was established. Method 25145 inputs in order — userKey String, idToken String, grantType String, tokenSecret String, name String, token String. HttpResponse data type — UserInfo. No matching selection established by the indexed response reads.",
+    "evidence": "experimental/beta14_audit/workflow_register.json#/api/3, direct_sites.py no direct interface invocation, ApiStores annotation directory 8536920 decimal, VENDOR_WORKFLOWS.md api-3 (4156ac/415754, 4156f4/4157b4, 41588c/4158bc, 57ef54/57ef70), shared dispatch under api-1, PHASE_3.md contract table and payload readers, vendor_contract_probe.py",
     "ha_equivalent": "Vendor service not reproduced; local functional adaptation where applicable",
     "implementation_gaps": "No observed direct behavior to reproduce in HA.",
-    "acceptance": "Trace callers and error fallback",
+    "acceptance": "Bind the trigger and receiver to method 25145, check the argument order, then follow subscription, response, failure and any local writes. Trace callers and error fallback",
     "status": "partial",
     "uncertainties": "Provider trigger, account state changes and failure handling remain unbound.",
-    "blocked_on_evidence": "Provider result handler selecting signInThird and its concrete response consumer."
+    "blocked_on_evidence": "Provider result handler selecting signInThird and its concrete response consumer.",
+    "phase3_group": "identity"
   },
   {
     "id": "api-4",
@@ -970,14 +973,15 @@
     "dependencies": [
       "SOURCE"
     ],
-    "verified_behaviour": "Declared. No direct invoke-interface in either DEX. Declared GET. The associated local UI uses the DAO, not a demonstrated vendor call. 1f7430, 1f41c4 selector 1, 1bb030 selector 5 and 1c2680.",
-    "evidence": "experimental/beta14_audit/workflow_register.json#/api/4, direct_sites.py no direct interface invocation, ApiStores annotation directory 8536920 decimal, VENDOR_WORKFLOWS.md Local device list and removal alternatives",
+    "verified_behaviour": "Declared. No direct invoke-interface in either DEX. Declared GET. The associated local UI uses the DAO, not a demonstrated vendor call. 1f7430, 1f41c4 selector 1, 1bb030 selector 5 and 1c2680. Method 25140 inputs in order — none. HttpResponse data type — List<BatteryInfo>. No matching selection established by the indexed response reads.",
+    "evidence": "experimental/beta14_audit/workflow_register.json#/api/4, direct_sites.py no direct interface invocation, ApiStores annotation directory 8536920 decimal, VENDOR_WORKFLOWS.md Local device list and removal alternatives, PHASE_3.md contract table and payload readers, vendor_contract_probe.py",
     "ha_equivalent": "Local configuration entries and explicit per-entry removal. Remote relevance unresolved.",
     "implementation_gaps": "No observed direct behavior to reproduce in HA.",
-    "acceptance": "Trace callers and error fallback",
+    "acceptance": "Bind the trigger and receiver to method 25140, check the argument order, then follow subscription, response, failure and any local writes. Trace callers and error fallback",
     "status": "partial",
     "uncertainties": "Need a caller selecting listDevice on an ApiStores receiver plus subscriber and error path. Local list and deletion traces do not bind this method.",
-    "blocked_on_evidence": "Need a caller selecting listDevice on an ApiStores receiver plus subscriber and error path. Local list and deletion traces do not bind this method."
+    "blocked_on_evidence": "Need a caller selecting listDevice on an ApiStores receiver plus subscriber and error path. Local list and deletion traces do not bind this method.",
+    "phase3_group": "devices"
   },
   {
     "id": "api-5",
@@ -1031,14 +1035,15 @@
     "dependencies": [
       "SOURCE"
     ],
-    "verified_behaviour": "Declared. No direct invoke-interface in either DEX. Declared POST. The associated local UI uses the DAO, not a demonstrated vendor call. 1f7430, 1f41c4 selector 1, 1bb030 selector 5 and 1c2680.",
-    "evidence": "experimental/beta14_audit/workflow_register.json#/api/7, direct_sites.py no direct interface invocation, ApiStores annotation directory 8536920 decimal, VENDOR_WORKFLOWS.md Local device list and removal alternatives",
+    "verified_behaviour": "Declared. No direct invoke-interface in either DEX. Declared POST. The associated local UI uses the DAO, not a demonstrated vendor call. 1f7430, 1f41c4 selector 1, 1bb030 selector 5 and 1c2680. Method 25142 inputs in order — Body RequestParam. HttpResponse data type — raw. No matching selection established by the indexed response reads.",
+    "evidence": "experimental/beta14_audit/workflow_register.json#/api/7, direct_sites.py no direct interface invocation, ApiStores annotation directory 8536920 decimal, VENDOR_WORKFLOWS.md Local device list and removal alternatives, PHASE_3.md contract table and payload readers, vendor_contract_probe.py",
     "ha_equivalent": "Local configuration entries and explicit per-entry removal. Remote relevance unresolved.",
     "implementation_gaps": "No observed direct behavior to reproduce in HA.",
-    "acceptance": "Trace callers and error fallback",
+    "acceptance": "Bind the trigger and receiver to method 25142, check the argument order, then follow subscription, response, failure and any local writes. Trace callers and error fallback",
     "status": "partial",
     "uncertainties": "Need a caller selecting remove on an ApiStores receiver plus subscriber and error path. Local list and deletion traces do not bind this method.",
-    "blocked_on_evidence": "Need a caller selecting remove on an ApiStores receiver plus subscriber and error path. Local list and deletion traces do not bind this method."
+    "blocked_on_evidence": "Need a caller selecting remove on an ApiStores receiver plus subscriber and error path. Local list and deletion traces do not bind this method.",
+    "phase3_group": "devices"
   },
   {
     "id": "api-8",
@@ -1066,14 +1071,15 @@
     "dependencies": [
       "SOURCE"
     ],
-    "verified_behaviour": "Declared. No direct invoke-interface in either DEX. Declared POST.",
-    "evidence": "experimental/beta14_audit/workflow_register.json#/api/9, direct_sites.py no direct interface invocation, ApiStores annotation directory 8536920 decimal, VENDOR_WORKFLOWS.md Display slot changes",
+    "verified_behaviour": "Declared. No direct invoke-interface in either DEX. Declared POST. Method 25136 inputs in order — mac String. HttpResponse data type — ShowBean. No matching selection established by the indexed response reads.",
+    "evidence": "experimental/beta14_audit/workflow_register.json#/api/9, direct_sites.py no direct interface invocation, ApiStores annotation directory 8536920 decimal, VENDOR_WORKFLOWS.md Display slot changes, PHASE_3.md contract table and payload readers, vendor_contract_probe.py",
     "ha_equivalent": "Vendor service not reproduced; local functional adaptation where applicable",
     "implementation_gaps": "No observed direct behavior to reproduce in HA.",
-    "acceptance": "Trace callers and error fallback",
+    "acceptance": "Bind the trigger and receiver to method 25136, check the argument order, then follow subscription, response, failure and any local writes. Trace callers and error fallback",
     "status": "partial",
     "uncertainties": "Need application receiver, indirect getShow method selection, subscriber and error branch. 1b989c and 1bf808 read the local battery DAO. 1b89fc, 1bacec and 21c820 dispatch other methods.",
-    "blocked_on_evidence": "Need application receiver, indirect getShow method selection, subscriber and error branch. 1b989c and 1bf808 read the local battery DAO. 1b89fc, 1bacec and 21c820 dispatch other methods."
+    "blocked_on_evidence": "Need application receiver, indirect getShow method selection, subscriber and error branch. 1b989c and 1bf808 read the local battery DAO. 1b89fc, 1bacec and 21c820 dispatch other methods.",
+    "phase3_group": "devices"
   },
   {
     "id": "api-10",
@@ -1081,14 +1087,15 @@
     "dependencies": [
       "SOURCE"
     ],
-    "verified_behaviour": "Declared. No direct invoke-interface in either DEX. Declared GET.",
-    "evidence": "experimental/beta14_audit/workflow_register.json#/api/10, direct_sites.py no direct interface invocation, ApiStores annotation directory 8536920 decimal, VENDOR_WORKFLOWS.md Display slot changes",
+    "verified_behaviour": "Declared. No direct invoke-interface in either DEX. Declared GET. Method 25141 inputs in order — none. HttpResponse data type — List<BatteryInfo>. No matching selection established by the indexed response reads.",
+    "evidence": "experimental/beta14_audit/workflow_register.json#/api/10, direct_sites.py no direct interface invocation, ApiStores annotation directory 8536920 decimal, VENDOR_WORKFLOWS.md Display slot changes, PHASE_3.md contract table and payload readers, vendor_contract_probe.py",
     "ha_equivalent": "Vendor service not reproduced; local functional adaptation where applicable",
     "implementation_gaps": "No observed direct behavior to reproduce in HA.",
-    "acceptance": "Trace callers and error fallback",
+    "acceptance": "Bind the trigger and receiver to method 25141, check the argument order, then follow subscription, response, failure and any local writes. Trace callers and error fallback",
     "status": "partial",
     "uncertainties": "Need application receiver, indirect listShow method selection, subscriber and error branch. 1b989c and 1bf808 read the local battery DAO. 1b89fc, 1bacec and 21c820 dispatch other methods.",
-    "blocked_on_evidence": "Need application receiver, indirect listShow method selection, subscriber and error branch. 1b989c and 1bf808 read the local battery DAO. 1b89fc, 1bacec and 21c820 dispatch other methods."
+    "blocked_on_evidence": "Need application receiver, indirect listShow method selection, subscriber and error branch. 1b989c and 1bf808 read the local battery DAO. 1b89fc, 1bacec and 21c820 dispatch other methods.",
+    "phase3_group": "devices"
   },
   {
     "id": "api-11",
@@ -1136,14 +1143,15 @@
     "dependencies": [
       "SOURCE"
     ],
-    "verified_behaviour": "Declared. No direct invoke-interface in either DEX. Declared POST.",
-    "evidence": "experimental/beta14_audit/workflow_register.json#/api/13, direct_sites.py no direct interface invocation, ApiStores annotation directory 8536920 decimal, VENDOR_WORKFLOWS.md Firmware offer and device information",
+    "verified_behaviour": "Declared. No direct invoke-interface in either DEX. Declared POST. Method 25139 inputs in order — serialNo String. HttpResponse data type — VersionNet. No matching selection established by the indexed response reads.",
+    "evidence": "experimental/beta14_audit/workflow_register.json#/api/13, direct_sites.py no direct interface invocation, ApiStores annotation directory 8536920 decimal, VENDOR_WORKFLOWS.md Firmware offer and device information, PHASE_3.md contract table and payload readers, vendor_contract_probe.py",
     "ha_equivalent": "Vendor service not reproduced; local functional adaptation where applicable",
     "implementation_gaps": "No observed direct behavior to reproduce in HA.",
-    "acceptance": "Trace callers and error fallback",
+    "acceptance": "Bind the trigger and receiver to method 25139, check the argument order, then follow subscription, response, failure and any local writes. Trace callers and error fallback",
     "status": "partial",
     "uncertainties": "Need a serialNo-bound getVersion caller, indirect dispatch and response/error consumer. All three traced offer requests dispatch checkUpgrade.",
-    "blocked_on_evidence": "Need a serialNo-bound getVersion caller, indirect dispatch and response/error consumer. All three traced offer requests dispatch checkUpgrade."
+    "blocked_on_evidence": "Need a serialNo-bound getVersion caller, indirect dispatch and response/error consumer. All three traced offer requests dispatch checkUpgrade.",
+    "phase3_group": "firmware"
   },
   {
     "id": "api-14",
@@ -1191,14 +1199,15 @@
     "dependencies": [
       "SOURCE"
     ],
-    "verified_behaviour": "Declared. No direct invoke-interface in either DEX. Declared POST.",
-    "evidence": "experimental/beta14_audit/workflow_register.json#/api/16, direct_sites.py no direct interface invocation, ApiStores annotation directory 8536920 decimal, VENDOR_WORKFLOWS.md History and real-time synchronization",
+    "verified_behaviour": "Declared. No direct invoke-interface in either DEX. Declared POST. Method 25129 inputs in order — mac String, startTimestamp long, endTimestamp long. HttpResponse data type — ShareData. No matching selection established by the indexed response reads.",
+    "evidence": "experimental/beta14_audit/workflow_register.json#/api/16, direct_sites.py no direct interface invocation, ApiStores annotation directory 8536920 decimal, VENDOR_WORKFLOWS.md History and real-time synchronization, PHASE_3.md contract table and payload readers, vendor_contract_probe.py",
     "ha_equivalent": "Local history and event archives. Remote relevance still unresolved.",
     "implementation_gaps": "No observed direct behavior to reproduce in HA.",
-    "acceptance": "Trace callers and error fallback",
+    "acceptance": "Bind the trigger and receiver to method 25129, check the argument order, then follow subscription, response, failure and any local writes. Trace callers and error fallback",
     "status": "partial",
     "uncertainties": "Missing selected ApiStores.getAllData receiver, subscription and result/error handling. 1c5d78 and the upload queues use local DAOs and other calls.",
-    "blocked_on_evidence": "Missing selected ApiStores.getAllData receiver, subscription and result/error handling. 1c5d78 and the upload queues use local DAOs and other calls."
+    "blocked_on_evidence": "Missing selected ApiStores.getAllData receiver, subscription and result/error handling. 1c5d78 and the upload queues use local DAOs and other calls.",
+    "phase3_group": "records"
   },
   {
     "id": "api-17",
@@ -1206,14 +1215,15 @@
     "dependencies": [
       "SOURCE"
     ],
-    "verified_behaviour": "Declared. No direct invoke-interface in either DEX. Declared POST.",
-    "evidence": "experimental/beta14_audit/workflow_register.json#/api/17, direct_sites.py no direct interface invocation, ApiStores annotation directory 8536920 decimal, VENDOR_WORKFLOWS.md History and real-time synchronization",
+    "verified_behaviour": "Declared. No direct invoke-interface in either DEX. Declared POST. Method 25133 inputs in order — mac String, startTimestamp long, endTimestamp long, dataflag int. HttpResponse data type — HashMap<String,List<HistoryBeanNet>>. No matching selection established by the indexed response reads.",
+    "evidence": "experimental/beta14_audit/workflow_register.json#/api/17, direct_sites.py no direct interface invocation, ApiStores annotation directory 8536920 decimal, VENDOR_WORKFLOWS.md History and real-time synchronization, PHASE_3.md contract table and payload readers, vendor_contract_probe.py",
     "ha_equivalent": "Local history and event archives. Remote relevance still unresolved.",
     "implementation_gaps": "No observed direct behavior to reproduce in HA.",
-    "acceptance": "Trace callers and error fallback",
+    "acceptance": "Bind the trigger and receiver to method 25133, check the argument order, then follow subscription, response, failure and any local writes. Trace callers and error fallback",
     "status": "partial",
     "uncertainties": "Missing selected ApiStores.getMoreHistory receiver, subscription and result/error handling. 1c5d78 and the upload queues use local DAOs and other calls.",
-    "blocked_on_evidence": "Missing selected ApiStores.getMoreHistory receiver, subscription and result/error handling. 1c5d78 and the upload queues use local DAOs and other calls."
+    "blocked_on_evidence": "Missing selected ApiStores.getMoreHistory receiver, subscription and result/error handling. 1c5d78 and the upload queues use local DAOs and other calls.",
+    "phase3_group": "records"
   },
   {
     "id": "api-18",
@@ -1221,14 +1231,15 @@
     "dependencies": [
       "SOURCE"
     ],
-    "verified_behaviour": "Declared. No direct invoke-interface in either DEX. Declared POST.",
-    "evidence": "experimental/beta14_audit/workflow_register.json#/api/18, direct_sites.py no direct interface invocation, ApiStores annotation directory 8536920 decimal, VENDOR_WORKFLOWS.md History and real-time synchronization",
+    "verified_behaviour": "Declared. No direct invoke-interface in either DEX. Declared POST. Method 25137 inputs in order — mac String. HttpResponse data type — HistorySyncTime. No matching selection established by the indexed response reads.",
+    "evidence": "experimental/beta14_audit/workflow_register.json#/api/18, direct_sites.py no direct interface invocation, ApiStores annotation directory 8536920 decimal, VENDOR_WORKFLOWS.md History and real-time synchronization, PHASE_3.md contract table and payload readers, vendor_contract_probe.py",
     "ha_equivalent": "Local history and event archives. Remote relevance still unresolved.",
     "implementation_gaps": "No observed direct behavior to reproduce in HA.",
-    "acceptance": "Trace callers and error fallback",
+    "acceptance": "Bind the trigger and receiver to method 25137, check the argument order, then follow subscription, response, failure and any local writes. Trace callers and error fallback",
     "status": "partial",
     "uncertainties": "Missing selected ApiStores.getSyncTimestamp receiver, subscription and result/error handling. 414744 returns a stored long.",
-    "blocked_on_evidence": "Missing selected ApiStores.getSyncTimestamp receiver, subscription and result/error handling. 414744 returns a stored long."
+    "blocked_on_evidence": "Missing selected ApiStores.getSyncTimestamp receiver, subscription and result/error handling. 414744 returns a stored long.",
+    "phase3_group": "records"
   },
   {
     "id": "api-19",
@@ -1276,14 +1287,15 @@
     "dependencies": [
       "SOURCE"
     ],
-    "verified_behaviour": "Declared. No direct invoke-interface in either DEX. Declared POST.",
-    "evidence": "experimental/beta14_audit/workflow_register.json#/api/21, direct_sites.py no direct interface invocation, ApiStores annotation directory 8536920 decimal, VENDOR_WORKFLOWS.md History and real-time synchronization",
+    "verified_behaviour": "Declared. No direct invoke-interface in either DEX. Declared POST. Method 25130 inputs in order — mac String, startTimestamp long, endTimestamp long, dataflag int. HttpResponse data type — HashMap<String,List<DayItemStatus>>. No matching selection established by the indexed response reads.",
+    "evidence": "experimental/beta14_audit/workflow_register.json#/api/21, direct_sites.py no direct interface invocation, ApiStores annotation directory 8536920 decimal, VENDOR_WORKFLOWS.md History and real-time synchronization, PHASE_3.md contract table and payload readers, vendor_contract_probe.py",
     "ha_equivalent": "Local history and event archives. Remote relevance still unresolved.",
     "implementation_gaps": "No observed direct behavior to reproduce in HA.",
-    "acceptance": "Trace callers and error fallback",
+    "acceptance": "Bind the trigger and receiver to method 25130, check the argument order, then follow subscription, response, failure and any local writes. Trace callers and error fallback",
     "status": "partial",
     "uncertainties": "Missing selected ApiStores.getBatchStatus receiver, subscription and result/error handling. 1c5d78 and the upload queues use local DAOs and other calls.",
-    "blocked_on_evidence": "Missing selected ApiStores.getBatchStatus receiver, subscription and result/error handling. 1c5d78 and the upload queues use local DAOs and other calls."
+    "blocked_on_evidence": "Missing selected ApiStores.getBatchStatus receiver, subscription and result/error handling. 1c5d78 and the upload queues use local DAOs and other calls.",
+    "phase3_group": "records"
   },
   {
     "id": "api-22",
@@ -1291,14 +1303,15 @@
     "dependencies": [
       "SOURCE"
     ],
-    "verified_behaviour": "Declared. No direct invoke-interface in either DEX. Declared POST.",
-    "evidence": "experimental/beta14_audit/workflow_register.json#/api/22, direct_sites.py no direct interface invocation, ApiStores annotation directory 8536920 decimal, VENDOR_WORKFLOWS.md History and real-time synchronization",
+    "verified_behaviour": "Declared. No direct invoke-interface in either DEX. Declared POST. Method 25132 inputs in order — mac String. HttpResponse data type — CrankVoltBean. No matching selection established by the indexed response reads.",
+    "evidence": "experimental/beta14_audit/workflow_register.json#/api/22, direct_sites.py no direct interface invocation, ApiStores annotation directory 8536920 decimal, VENDOR_WORKFLOWS.md History and real-time synchronization, PHASE_3.md contract table and payload readers, vendor_contract_probe.py",
     "ha_equivalent": "Local history and event archives. Remote relevance still unresolved.",
     "implementation_gaps": "No observed direct behavior to reproduce in HA.",
-    "acceptance": "Trace callers and error fallback",
+    "acceptance": "Bind the trigger and receiver to method 25132, check the argument order, then follow subscription, response, failure and any local writes. Trace callers and error fallback",
     "status": "partial",
     "uncertainties": "Missing selected ApiStores.getLastCrank receiver, subscription and result/error handling. 1e7e68 reads a local DAO.",
-    "blocked_on_evidence": "Missing selected ApiStores.getLastCrank receiver, subscription and result/error handling. 1e7e68 reads a local DAO."
+    "blocked_on_evidence": "Missing selected ApiStores.getLastCrank receiver, subscription and result/error handling. 1e7e68 reads a local DAO.",
+    "phase3_group": "records"
   },
   {
     "id": "api-23",
@@ -1306,14 +1319,15 @@
     "dependencies": [
       "SOURCE"
     ],
-    "verified_behaviour": "Declared. No direct invoke-interface in either DEX. Declared POST.",
-    "evidence": "experimental/beta14_audit/workflow_register.json#/api/23, direct_sites.py no direct interface invocation, ApiStores annotation directory 8536920 decimal, VENDOR_WORKFLOWS.md History and real-time synchronization",
+    "verified_behaviour": "Declared. No direct invoke-interface in either DEX. Declared POST. Method 25131 inputs in order — mac String. HttpResponse data type — ChargeBean. No matching selection established by the indexed response reads.",
+    "evidence": "experimental/beta14_audit/workflow_register.json#/api/23, direct_sites.py no direct interface invocation, ApiStores annotation directory 8536920 decimal, VENDOR_WORKFLOWS.md History and real-time synchronization, PHASE_3.md contract table and payload readers, vendor_contract_probe.py",
     "ha_equivalent": "Local history and event archives. Remote relevance still unresolved.",
     "implementation_gaps": "No observed direct behavior to reproduce in HA.",
-    "acceptance": "Trace callers and error fallback",
+    "acceptance": "Bind the trigger and receiver to method 25131, check the argument order, then follow subscription, response, failure and any local writes. Trace callers and error fallback",
     "status": "partial",
     "uncertainties": "Missing selected ApiStores.getLastCharge receiver, subscription and result/error handling. 1e7e68 reads a local DAO.",
-    "blocked_on_evidence": "Missing selected ApiStores.getLastCharge receiver, subscription and result/error handling. 1e7e68 reads a local DAO."
+    "blocked_on_evidence": "Missing selected ApiStores.getLastCharge receiver, subscription and result/error handling. 1e7e68 reads a local DAO.",
+    "phase3_group": "records"
   },
   {
     "id": "api-24",
@@ -1361,14 +1375,15 @@
     "dependencies": [
       "SOURCE"
     ],
-    "verified_behaviour": "Declared. No direct invoke-interface in either DEX. Declared POST.",
-    "evidence": "experimental/beta14_audit/workflow_register.json#/api/26, direct_sites.py no direct interface invocation, ApiStores annotation directory 8536920 decimal, VENDOR_WORKFLOWS.md Journey synchronization and parking alternatives",
+    "verified_behaviour": "Declared. No direct invoke-interface in either DEX. Declared POST. Method 25122 inputs in order — mac String, year String. HttpResponse data type — List<MonthItemStatus>. No matching selection established by the indexed response reads.",
+    "evidence": "experimental/beta14_audit/workflow_register.json#/api/26, direct_sites.py no direct interface invocation, ApiStores annotation directory 8536920 decimal, VENDOR_WORKFLOWS.md Journey synchronization and parking alternatives, PHASE_3.md contract table and payload readers, vendor_contract_probe.py",
     "ha_equivalent": "No decision until request and result consumers are traced.",
     "implementation_gaps": "No observed direct behavior to reproduce in HA.",
-    "acceptance": "Trace callers and error fallback",
+    "acceptance": "Bind the trigger and receiver to method 25122, check the argument order, then follow subscription, response, failure and any local writes. Trace callers and error fallback",
     "status": "partial",
     "uncertainties": "Missing ApiStores.calTrip binding, dispatch trigger and result/error subscriber. Local trip pages and detail handlers lack this link.",
-    "blocked_on_evidence": "Missing ApiStores.calTrip binding, dispatch trigger and result/error subscriber. Local trip pages and detail handlers lack this link."
+    "blocked_on_evidence": "Missing ApiStores.calTrip binding, dispatch trigger and result/error subscriber. Local trip pages and detail handlers lack this link.",
+    "phase3_group": "journeys"
   },
   {
     "id": "api-27",
@@ -1376,14 +1391,15 @@
     "dependencies": [
       "SOURCE"
     ],
-    "verified_behaviour": "Declared. No direct invoke-interface in either DEX. Declared POST.",
-    "evidence": "experimental/beta14_audit/workflow_register.json#/api/27, direct_sites.py no direct interface invocation, ApiStores annotation directory 8536920 decimal, VENDOR_WORKFLOWS.md Journey synchronization and parking alternatives",
+    "verified_behaviour": "Declared. No direct invoke-interface in either DEX. Declared POST. Method 25138 inputs in order — tripId String. HttpResponse data type — TravelBean. No matching selection established by the indexed response reads.",
+    "evidence": "experimental/beta14_audit/workflow_register.json#/api/27, direct_sites.py no direct interface invocation, ApiStores annotation directory 8536920 decimal, VENDOR_WORKFLOWS.md Journey synchronization and parking alternatives, PHASE_3.md contract table and payload readers, vendor_contract_probe.py",
     "ha_equivalent": "No decision until request and result consumers are traced.",
     "implementation_gaps": "No observed direct behavior to reproduce in HA.",
-    "acceptance": "Trace callers and error fallback",
+    "acceptance": "Bind the trigger and receiver to method 25138, check the argument order, then follow subscription, response, failure and any local writes. Trace callers and error fallback",
     "status": "partial",
     "uncertainties": "Missing ApiStores.getTrip binding, dispatch trigger and result/error subscriber. Local trip pages and detail handlers lack this link.",
-    "blocked_on_evidence": "Missing ApiStores.getTrip binding, dispatch trigger and result/error subscriber. Local trip pages and detail handlers lack this link."
+    "blocked_on_evidence": "Missing ApiStores.getTrip binding, dispatch trigger and result/error subscriber. Local trip pages and detail handlers lack this link.",
+    "phase3_group": "journeys"
   },
   {
     "id": "api-28",
@@ -1391,14 +1407,15 @@
     "dependencies": [
       "SOURCE"
     ],
-    "verified_behaviour": "Declared. No direct invoke-interface in either DEX. Declared POST.",
-    "evidence": "experimental/beta14_audit/workflow_register.json#/api/28, direct_sites.py no direct interface invocation, ApiStores annotation directory 8536920 decimal, VENDOR_WORKFLOWS.md Journey synchronization and parking alternatives",
+    "verified_behaviour": "Declared. No direct invoke-interface in either DEX. Declared POST. Method 25134 inputs in order — mac String, startTimestamp long, endTimestamp long, nodeTimestamp long, tripType String, pageSize String. HttpResponse data type — TripPageBean. No matching selection established by the indexed response reads.",
+    "evidence": "experimental/beta14_audit/workflow_register.json#/api/28, direct_sites.py no direct interface invocation, ApiStores annotation directory 8536920 decimal, VENDOR_WORKFLOWS.md Journey synchronization and parking alternatives, PHASE_3.md contract table and payload readers, vendor_contract_probe.py",
     "ha_equivalent": "No decision until request and result consumers are traced.",
     "implementation_gaps": "No observed direct behavior to reproduce in HA.",
-    "acceptance": "Trace callers and error fallback",
+    "acceptance": "Bind the trigger and receiver to method 25134, check the argument order, then follow subscription, response, failure and any local writes. Trace callers and error fallback",
     "status": "partial",
     "uncertainties": "Missing ApiStores.getPage binding, dispatch trigger and result/error subscriber. Local trip pages and detail handlers lack this link.",
-    "blocked_on_evidence": "Missing ApiStores.getPage binding, dispatch trigger and result/error subscriber. Local trip pages and detail handlers lack this link."
+    "blocked_on_evidence": "Missing ApiStores.getPage binding, dispatch trigger and result/error subscriber. Local trip pages and detail handlers lack this link.",
+    "phase3_group": "journeys"
   },
   {
     "id": "api-29",
@@ -1426,14 +1443,15 @@
     "dependencies": [
       "SOURCE"
     ],
-    "verified_behaviour": "Declared. No direct invoke-interface in either DEX. Declared POST.",
-    "evidence": "experimental/beta14_audit/workflow_register.json#/api/30, direct_sites.py no direct interface invocation, ApiStores annotation directory 8536920 decimal, VENDOR_WORKFLOWS.md Journey synchronization and parking alternatives",
+    "verified_behaviour": "Declared. No direct invoke-interface in either DEX. Declared POST. Method 25135 inputs in order — mac String. HttpResponse data type — ParkBean. No matching selection established by the indexed response reads.",
+    "evidence": "experimental/beta14_audit/workflow_register.json#/api/30, direct_sites.py no direct interface invocation, ApiStores annotation directory 8536920 decimal, VENDOR_WORKFLOWS.md Journey synchronization and parking alternatives, PHASE_3.md contract table and payload readers, vendor_contract_probe.py",
     "ha_equivalent": "No decision until request and result consumers are traced.",
     "implementation_gaps": "No observed direct behavior to reproduce in HA.",
-    "acceptance": "Trace callers and error fallback",
+    "acceptance": "Bind the trigger and receiver to method 25135, check the argument order, then follow subscription, response, failure and any local writes. Trace callers and error fallback",
     "status": "partial",
     "uncertainties": "Missing ApiStores.getParkByMac binding, dispatch trigger and result/error subscriber. ParkBean construction and uploadParkClock do not select this operation.",
-    "blocked_on_evidence": "Missing ApiStores.getParkByMac binding, dispatch trigger and result/error subscriber. ParkBean construction and uploadParkClock do not select this operation."
+    "blocked_on_evidence": "Missing ApiStores.getParkByMac binding, dispatch trigger and result/error subscriber. ParkBean construction and uploadParkClock do not select this operation.",
+    "phase3_group": "parking"
   },
   {
     "id": "api-31",
@@ -1441,14 +1459,15 @@
     "dependencies": [
       "SOURCE"
     ],
-    "verified_behaviour": "Declared. No direct invoke-interface in either DEX. Declared POST.",
-    "evidence": "experimental/beta14_audit/workflow_register.json#/api/31, direct_sites.py no direct interface invocation, ApiStores annotation directory 8536920 decimal, VENDOR_WORKFLOWS.md Journey synchronization and parking alternatives",
+    "verified_behaviour": "Declared. No direct invoke-interface in either DEX. Declared POST. Method 25151 inputs in order — mac String, longitude double, latitude double, parkTimestamp long. HttpResponse data type — raw. No matching selection established by the indexed response reads.",
+    "evidence": "experimental/beta14_audit/workflow_register.json#/api/31, direct_sites.py no direct interface invocation, ApiStores annotation directory 8536920 decimal, VENDOR_WORKFLOWS.md Journey synchronization and parking alternatives, PHASE_3.md contract table and payload readers, vendor_contract_probe.py",
     "ha_equivalent": "No decision until request and result consumers are traced.",
     "implementation_gaps": "No observed direct behavior to reproduce in HA.",
-    "acceptance": "Trace callers and error fallback",
+    "acceptance": "Bind the trigger and receiver to method 25151, check the argument order, then follow subscription, response, failure and any local writes. Trace callers and error fallback",
     "status": "partial",
     "uncertainties": "Missing ApiStores.uploadPark binding, dispatch trigger and result/error subscriber. ParkBean construction and uploadParkClock do not select this operation.",
-    "blocked_on_evidence": "Missing ApiStores.uploadPark binding, dispatch trigger and result/error subscriber. ParkBean construction and uploadParkClock do not select this operation."
+    "blocked_on_evidence": "Missing ApiStores.uploadPark binding, dispatch trigger and result/error subscriber. ParkBean construction and uploadParkClock do not select this operation.",
+    "phase3_group": "parking"
   },
   {
     "id": "api-32",
@@ -1470,14 +1489,15 @@
     "dependencies": [
       "SOURCE"
     ],
-    "verified_behaviour": "Declared. No direct invoke-interface in either DEX. Declared POST multipart.",
-    "evidence": "experimental/beta14_audit/workflow_register.json#/api/33, direct_sites.py no direct interface invocation, ApiStores annotation directory 8536920 decimal, VENDOR_WORKFLOWS.md Journey synchronization and parking alternatives",
+    "verified_behaviour": "Declared. No direct invoke-interface in either DEX. Declared POST multipart. Method 25153 inputs in order — Part parkId RequestBody, Part MultipartBody$Part. HttpResponse data type — raw. No matching selection established by the indexed response reads.",
+    "evidence": "experimental/beta14_audit/workflow_register.json#/api/33, direct_sites.py no direct interface invocation, ApiStores annotation directory 8536920 decimal, VENDOR_WORKFLOWS.md Journey synchronization and parking alternatives, PHASE_3.md contract table and payload readers, vendor_contract_probe.py",
     "ha_equivalent": "No decision until request and result consumers are traced.",
     "implementation_gaps": "No observed direct behavior to reproduce in HA.",
-    "acceptance": "Trace callers and error fallback",
+    "acceptance": "Bind the trigger and receiver to method 25153, check the argument order, then follow subscription, response, failure and any local writes. Trace callers and error fallback",
     "status": "partial",
     "uncertainties": "Missing ApiStores.uploadParkImg binding, dispatch trigger and result/error subscriber. ParkBean construction and uploadParkClock do not select this operation.",
-    "blocked_on_evidence": "Missing ApiStores.uploadParkImg binding, dispatch trigger and result/error subscriber. ParkBean construction and uploadParkClock do not select this operation."
+    "blocked_on_evidence": "Missing ApiStores.uploadParkImg binding, dispatch trigger and result/error subscriber. ParkBean construction and uploadParkClock do not select this operation.",
+    "phase3_group": "parking"
   },
   {
     "id": "api-34",
