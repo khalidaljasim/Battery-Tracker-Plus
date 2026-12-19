@@ -14,7 +14,7 @@ from typing import TYPE_CHECKING, Any
 import fnmatch
 import json
 import logging
-import math
+from sys import float_info
 from .app_options import AppOptionsMixin
 import voluptuous as vol
 
@@ -84,10 +84,11 @@ class ConfigPage(Enum):
     CUSTOM_VOLTAGE = "custom_voltage"
 
 
-def finite_voltage_or_offset(value):
-    if not math.isfinite(value):
-        raise vol.Invalid("Expected a finite number")
-    return value
+# HA must serialize every form validator. Keep the full finite float domain
+# without imposing new calibration limits on existing installations.
+_FINITE_NUMBER = vol.All(
+    vol.Coerce(float), vol.Range(min=-float_info.max, max=float_info.max)
+)
 
 
 async def build_schema(
@@ -122,13 +123,13 @@ async def build_schema(
                 vol.Required(
                     CONF_VOLTAGE_OFFSET,
                     default=data.get(CONF_VOLTAGE_OFFSET, DEFAULT_VOLTAGE_OFFSET),
-                ): vol.All(vol.Coerce(float), finite_voltage_or_offset),
+                ): _FINITE_NUMBER,
                 vol.Required(
                     CONF_TEMPERATURE_OFFSET,
                     default=data.get(
                         CONF_TEMPERATURE_OFFSET, DEFAULT_TEMPERATURE_OFFSET
                     ),
-                ): vol.All(vol.Coerce(float), finite_voltage_or_offset),
+                ): _FINITE_NUMBER,
                 vol.Required(
                     CONF_TEMPERATURE_UNIT,
                     default=data.get(CONF_TEMPERATURE_UNIT, DEFAULT_TEMPERATURE_UNIT),
@@ -181,35 +182,35 @@ async def build_schema(
                 vol.Required(
                     CONF_CUSTOM_DVR_MIN,
                     default=data.get(CONF_CUSTOM_DVR_MIN, default_range.dvr.min),
-                ): vol.All(vol.Coerce(float), finite_voltage_or_offset),
+                ): _FINITE_NUMBER,
                 vol.Required(
                     CONF_CUSTOM_DVR_MAX,
                     default=data.get(CONF_CUSTOM_DVR_MAX, default_range.dvr.max),
-                ): vol.All(vol.Coerce(float), finite_voltage_or_offset),
+                ): _FINITE_NUMBER,
                 vol.Required(
                     CONF_CUSTOM_CVR_MIN,
                     default=data.get(CONF_CUSTOM_CVR_MIN, default_range.cvr.min),
-                ): vol.All(vol.Coerce(float), finite_voltage_or_offset),
+                ): _FINITE_NUMBER,
                 vol.Required(
                     CONF_CUSTOM_CVR_MAX,
                     default=data.get(CONF_CUSTOM_CVR_MAX, default_range.cvr.max),
-                ): vol.All(vol.Coerce(float), finite_voltage_or_offset),
+                ): _FINITE_NUMBER,
                 vol.Required(
                     CONF_CUSTOM_SOD_MIN,
                     default=data.get(CONF_CUSTOM_SOD_MIN, default_range.sod.min),
-                ): vol.All(vol.Coerce(float), finite_voltage_or_offset),
+                ): _FINITE_NUMBER,
                 vol.Required(
                     CONF_CUSTOM_SOD_MAX,
                     default=data.get(CONF_CUSTOM_SOD_MAX, default_range.sod.max),
-                ): vol.All(vol.Coerce(float), finite_voltage_or_offset),
+                ): _FINITE_NUMBER,
                 vol.Required(
                     CONF_CUSTOM_SOC_MIN,
                     default=data.get(CONF_CUSTOM_SOC_MIN, default_range.soc.min),
-                ): vol.All(vol.Coerce(float), finite_voltage_or_offset),
+                ): _FINITE_NUMBER,
                 vol.Required(
                     CONF_CUSTOM_SOC_MAX,
                     default=data.get(CONF_CUSTOM_SOC_MAX, default_range.soc.max),
-                ): vol.All(vol.Coerce(float), finite_voltage_or_offset),
+                ): _FINITE_NUMBER,
             }
         )
     return vol.Schema(schema_fields)

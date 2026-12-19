@@ -241,6 +241,32 @@ class Component(unittest.IsolatedAsyncioTestCase):
         )
         self.assertFalse(self.client.sent)
 
+    async def test_monitoring_http_forms(self):
+        import json
+
+        import voluptuous as vol
+        from homeassistant.helpers.data_entry_flow import _BaseFlowManagerView
+
+        view = _BaseFlowManagerView(MagicMock())
+        flow = config_flow.BM7OptionsFlow(self.a)
+        flow.hass = self.hass
+        monitoring = await flow.async_step_monitoring()
+        for step in config_flow.ConfigPage:
+            for options in (True, False):
+                with self.subTest(step=step, options=options):
+                    schema = await config_flow.build_schema(
+                        self.hass, self.a.data, {"a": "Tracker"}, options, step
+                    )
+                    page = dict(monitoring, data_schema=schema)
+                    fields = view._prepare_result_json(page)["data_schema"]
+                    json.dumps(fields, allow_nan=False)
+                    self.assertEqual(len(fields), len(schema.schema))
+                    if step == config_flow.ConfigPage.CUSTOM_VOLTAGE:
+                        for key in schema.schema:
+                            for invalid in ("nan", "inf", "-inf"):
+                                with self.assertRaises(vol.Invalid):
+                                    schema({str(key): invalid})
+
     async def test_monitoring_upgrade(self):
         flow = config_flow.BM7OptionsFlow(self.a)
         flow.hass = self.hass
