@@ -28,6 +28,27 @@ def git(*args):
     return subprocess.check_output(["git", *args], cwd=ROOT, text=True)
 
 
+def upgrade(config):
+    component = config / "custom_components" / "bm7"
+    candidate = config.parent / "candidate"
+    component.rename(candidate)
+    shutil.copytree(
+        ROOT / "experimental" / "beta13_consolidated" / "custom_components" / "bm7",
+        component,
+        ignore=shutil.ignore_patterns("__pycache__"),
+    )
+    probe = "ha_upgrade_probe.py"
+    for name in (probe, "ha_storage_probe.py"):
+        shutil.copyfile(ROOT / "audit" / name, config / name)
+    for original in (True, False):
+        subprocess.run(
+            [sys.executable, "-I", "-B", "-c", RUN, probe], cwd=config, check=True
+        )
+        if original:
+            component.rename(config.parent / "old")
+            candidate.rename(component)
+
+
 def main():
     git("diff", "--quiet", "HEAD", "--", "custom_components/bm7", "hacs.json")
     hacs = json.loads((ROOT / "hacs.json").read_text())
@@ -74,6 +95,7 @@ def main():
                 cwd=config,
                 check=True,
             )
+        upgrade(config)
         print(
             f"Verified {len(tracked)} packaged files at {git('rev-parse', '--short', 'HEAD').strip()}"
         )

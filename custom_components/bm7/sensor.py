@@ -12,6 +12,7 @@ from homeassistant.components.sensor import (
     SensorDeviceClass,
     SensorStateClass,
 )
+from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.entity import DeviceInfo, EntityCategory
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
@@ -59,7 +60,7 @@ from .const import (
 )
 from .bm7_connect import BM7RealTimeState
 from .battery import Battery, BatteryState
-from .advanced_sensor import archive_sensors
+from .advanced_sensor import archive_sensors, registered_beta13_sensors
 
 if TYPE_CHECKING:
     from . import BM7ConfigEntry
@@ -77,6 +78,7 @@ async def async_setup_entry(
     coordinator = config_entry.runtime_data.coordinator
     await coordinator.async_refresh()
 
+    current = archive_sensors(coordinator)
     entities = [
         BM7VoltageSensor(coordinator),
         BM7TemperatureSensor(coordinator),
@@ -90,7 +92,8 @@ async def async_setup_entry(
         BM7BluetoothScannerSensor(coordinator),
         BM7LastSuccessfulPollSensor(coordinator),
         BM7PollOutcomeSensor(coordinator),
-        *archive_sensors(coordinator),
+        *current,
+        *registered_beta13_sensors(coordinator, er.async_get(hass), config_entry.entry_id, current),
     ]
     async_add_entities(entities)
 

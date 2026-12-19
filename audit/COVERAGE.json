@@ -206,7 +206,7 @@
   "local_release": {
     "ready": false,
     "scope": "APK_HA_MATRIX.md#approved-comprehensive-local-release",
-    "next_task": "ENTITY-01 — rehearse a real Beta 13 registry upgrade and check the TG2 client dependencies. Keep live replacement on hold.",
+    "next_task": "Compare TG2 action contracts against the handover and verify the packaged upgrade before any installation.",
     "protocol-0": "Read action, per-entry retention and diagnostic sensor linked.",
     "existing_configuration_catalog-40": "U06 excluded from local release. Full APK review partial.",
     "protocol-8": "LIVE-01/02 passed offline. Physical timing and motion units pending.",
@@ -323,11 +323,10 @@
       "history"
     ],
     "open_defects": [
-      "TG2-01",
-      "ENTITY-01"
+      "TG2-01"
     ],
     "hardware": "0/10 candidate checks, two trackers",
-    "acceptance": "test_beta13_preferences failed on missing menu before the fix and passed after it, including reload, two-entry isolation and rollback on failed storage. No physical test.",
+    "acceptance": "Reproduced 19 orphaned diagnostics with the Beta 13 fixture. After correction 40/40 existing registrations per entry retained IDs and disabled settings. Three new IDs per entry. 35/35 component tests passed.",
     "automated_suites": {
       "repository": [
         27,
@@ -338,8 +337,8 @@
         12
       ],
       "component": [
-        34,
-        34
+        35,
+        35
       ],
       "staged_08": [
         84,

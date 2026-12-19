@@ -1,12 +1,12 @@
 # Battery Tracker Plus checkpoint
 
-## PREF-01 — restore native local preferences
+## ENTITY-01 — registry continuity in the archived Beta 13 fixture
 
-**Next local task** — ENTITY-01 — rehearse a real Beta 13 registry upgrade and check the TG2 client dependencies. Keep live replacement on hold.
+**Next local task** — Compare TG2 action contracts against the handover and verify the packaged upgrade before any installation.
 
-The pre-install report confirms 11 Beta 13 preference fields on both entries. Restored the menu, validated entry-local settings and confirmation before changing the cost basis. GPS is a preference only. TG2 services are separate. The installed build was unchanged.
+Use the existing registry and owner config entry to reattach 19 retired diagnostic IDs without creating them on clean installations. Event projections use replayed archives and retain conflict handling. An archived two-entry rehearsal is evidence for the reference build only. Live registry identities remain unverified.
 
-test_beta13_preferences failed on missing menu before the fix and passed after it, including reload, two-entry isolation and rollback on failed storage. No physical test.
+Reproduced 19 orphaned diagnostics with the Beta 13 fixture. After correction 40/40 existing registrations per entry retained IDs and disabled settings. Three new IDs per entry. 35/35 component tests passed.
 
 Run `python -B audit/local_status.py` for counts and `python -B audit/next_task.py` for the separate Android queue. Local reconciliation and component acceptance count the fixed groups in COVERAGE.json independently. Hardware, live HA and RC validation remain open. No physical writes or deployment. Use PYTHONPATH=/tmp/agdeps if needed.
 

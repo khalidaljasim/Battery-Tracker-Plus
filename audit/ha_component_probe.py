@@ -962,7 +962,10 @@ class Component(unittest.IsolatedAsyncioTestCase):
             c = entry.runtime_data.coordinator
             c.async_refresh = AsyncMock()
             entities = []
-            await sensor.async_setup_entry(self.hass, entry, entities.extend)
+            registry = MagicMock()
+            registry.async_get_entity_id.return_value = None
+            with patch.object(sensor.er, "async_get", return_value=registry):
+                await sensor.async_setup_entry(self.hass, entry, entities.extend)
             c.async_refresh.assert_awaited_once()
             by_id = {e.unique_id: e for e in entities}
             self.assertEqual(len(entities), len(by_id))

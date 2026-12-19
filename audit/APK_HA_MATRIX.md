@@ -256,3 +256,7 @@ Hold installation of 492d0f2. The preflight reported Beta 13 with TG2 and no rep
 ### PREF-01 — restore native local preferences
 
 The pre-install report confirms 11 Beta 13 preference fields on both entries. Restored the menu, validated entry-local settings and confirmation before changing the cost basis. GPS is a preference only. TG2 services are separate. The installed build was unchanged.
+
+### ENTITY-01 — registry continuity in the archived Beta 13 fixture
+
+Use the existing registry and owner config entry to reattach 19 retired diagnostic IDs without creating them on clean installations. Event projections use replayed archives and retain conflict handling. An archived two-entry rehearsal is evidence for the reference build only. Live registry identities remain unverified.

@@ -250,3 +250,7 @@ Reproduce with the archived TG2 contracts, detail page and Beta 13 settings. Che
 ### PREF-01 — restore native local preferences
 
 test_beta13_preferences failed on missing menu before the fix and passed after it, including reload, two-entry isolation and rollback on failed storage. No physical test.
+
+### ENTITY-01 — registry continuity in the archived Beta 13 fixture
+
+Reproduced 19 orphaned diagnostics with the Beta 13 fixture. After correction 40/40 existing registrations per entry retained IDs and disabled settings. Three new IDs per entry. 35/35 component tests passed.

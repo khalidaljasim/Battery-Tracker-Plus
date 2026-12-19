@@ -4,7 +4,14 @@ from homeassistant.components.sensor import SensorDeviceClass, SensorEntity
 from homeassistant.const import UnitOfElectricPotential, UnitOfTime
 from homeassistant.helpers.entity import DeviceInfo, EntityCategory
 
-from .advanced_toolkit.metrics import metric
+from .advanced_toolkit.metrics import (
+    ARCHIVE_METRICS,
+    EVIDENCE_METRICS,
+    LOCAL_CONFIG_METRICS,
+    METRICS,
+    metric,
+    metric_attributes,
+)
 from .advanced_toolkit.result_archive import stamp
 from .const import DOMAIN
 
@@ -16,6 +23,20 @@ EVENTS = {
     "charging_load_voltage": ("charging_stage_3", "load_v"),
     "charging_ripple_raw": ("charging_stage_3", "ripple_raw"),
     "charging_status": ("charging_stage_3", "status_label_candidate"),
+}
+
+
+EVENT_FIELDS = {
+    **EVENTS,
+    **{
+        k: METRICS[k]
+        for k in (
+            "cranking_duration_ms",
+            "cranking_curve_min_voltage",
+            "cranking_curve_max_voltage",
+            "charging_ripple_mv",
+        )
+    },
 }
 
 
@@ -36,15 +57,15 @@ class ArchiveSensor(SensorEntity):
             identifiers={(DOMAIN, coordinator.device_address)}
         )
         # Retain prior unique IDs. The APK renders these words without scaling.
-        if key == "cranking_duration_raw":
+        if key in ("cranking_duration_raw", "cranking_duration_ms"):
             self._attr_name = "Cranking duration"
             self._attr_device_class = SensorDeviceClass.DURATION
             self._attr_native_unit_of_measurement = UnitOfTime.MILLISECONDS
-        elif key == "charging_ripple_raw":
+        elif key in ("charging_ripple_raw", "charging_ripple_mv"):
             self._attr_name = "Charging ripple"
             self._attr_device_class = SensorDeviceClass.VOLTAGE
             self._attr_native_unit_of_measurement = UnitOfElectricPotential.MILLIVOLT
-        elif key.endswith("_voltage"):
+        elif key.endswith("_voltage") or key == "observed_nominal_voltage_candidate":
             self._attr_device_class = SensorDeviceClass.VOLTAGE
             self._attr_native_unit_of_measurement = UnitOfElectricPotential.VOLT
 
@@ -53,7 +74,7 @@ class ArchiveSensor(SensorEntity):
         self.async_on_remove(self.manager.subscribe(self.async_write_ha_state))
 
     def _event(self):
-        kind, _ = EVENTS[self.key]
+        kind, _ = EVENT_FIELDS[self.key]
         rows = [
             row for row in self.manager.test_archive.values() if row["kind"] == kind
         ]
@@ -86,11 +107,11 @@ class ArchiveSensor(SensorEntity):
 
     @property
     def native_value(self):
-        if self.key in EVENTS:
+        if self.key in EVENT_FIELDS:
             row, _, _ = self._event()
             if row is None:
                 return None
-            field = EVENTS[self.key][1]
+            field = EVENT_FIELDS[self.key][1]
             return (
                 row[field]
                 if field == "status_label_candidate"
@@ -102,7 +123,7 @@ class ArchiveSensor(SensorEntity):
 
     @property
     def extra_state_attributes(self):
-        if self.key in EVENTS:
+        if self.key in EVENT_FIELDS:
             row, basis, conflict = self._event()
             row = row or {}
             return {
@@ -126,7 +147,13 @@ class ArchiveSensor(SensorEntity):
             }
         if self.key == "pending_history_count":
             return dict(self.manager.history_progress)
-        return {}
+        if (
+            self.key in ARCHIVE_METRICS
+            or self.key in EVIDENCE_METRICS
+            or self.key in LOCAL_CONFIG_METRICS
+        ):
+            return metric_attributes(self.manager, self.key)
+        return {"hardware_validated": False}
 
 
 def archive_sensors(coordinator):
@@ -141,3 +168,16 @@ def archive_sensors(coordinator):
             *EVENTS,
         )
     ]
+
+
+def registered_beta13_sensors(coordinator, registry, entry_id, current):
+    """Reattach only existing diagnostics owned by this entry, preserving HA overrides."""
+    active = {sensor.key for sensor in current}
+    for key in METRICS:
+        if key in active:
+            continue
+        entity = ArchiveSensor(coordinator, key)
+        eid = registry.async_get_entity_id("sensor", DOMAIN, entity.unique_id)
+        if eid and registry.async_get(eid).config_entry_id == entry_id:
+            entity._attr_entity_registry_enabled_default = False
+            yield entity
