@@ -12,37 +12,31 @@ jobs:
     permissions:
       contents: write
       id-token: write
-    env:
-      BM7_ROOT_DIR: "${{ github.workspace }}/custom_components/bm7"
     steps:
       - name: "Checkout the repository"
         uses: "actions/checkout@v4.2.1"
 
-      - name: "Adjust version number"
-        shell: bash
-        run: |
-          version="${{ github.event.release.tag_name }}"
-          version="${version,,}"
-          version="${version#v}"
-          # update const.py
-          sed -i \
-            "/^VERSION.*=./c\VERSION = \"${version}\"" \
-            "${{ env.BM7_ROOT_DIR }}/const.py"
-          # update manifest.json
-          jq ".version = \"${version}\"" "${{ env.BM7_ROOT_DIR }}/manifest.json" > "${{ env.BM7_ROOT_DIR }}/manifest.json.tmp"
-          mv "${{ env.BM7_ROOT_DIR }}/manifest.json.tmp" "${{ env.BM7_ROOT_DIR }}/manifest.json"
-
-      - name: "Zip the integration directory"
-        run: |
-          cd "${{ env.BM7_ROOT_DIR }}"
-          zip bm7.zip -r ./
-
-      - name: "Sign release package"
+      - name: Verify tag and build both packages from the release commit
+        env:
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
+        run: python3 audit/build_pair.py --output dist --tag "$RELEASE_TAG"
+      - name: Check release bytes
+        working-directory: dist
+        run: sha256sum -c SHA256SUMS
+      - name: Sign the release packages and inventory
         uses: sigstore/gh-action-sigstore-python@v3.0.0
         with:
-          inputs: "${{ env.BM7_ROOT_DIR }}/bm7.zip"
-
-      - name: "Upload the ZIP file to the release"
+          inputs: >-
+            dist/bm7.zip
+            dist/bm7-console.zip
+            dist/inventory.json
+            dist/SHA256SUMS
+      - name: Attach paired release files
         uses: softprops/action-gh-release@v2.2.1
         with:
-          files: ${{ env.BM7_ROOT_DIR }}/bm7.zip
+          fail_on_unmatched_files: true
+          files: |
+            dist/bm7.zip
+            dist/bm7-console.zip
+            dist/inventory.json
+            dist/SHA256SUMS

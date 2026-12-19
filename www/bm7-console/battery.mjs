@@ -1,4 +1,11 @@
-import { groupSensors, loaded, request } from "./session.mjs";
+import {
+  groupSensors,
+  loaded,
+  request,
+  identity,
+  navigate,
+  viewPath,
+} from "./session.mjs?v=618874a17fa588c9";
 const $ = (id) => document.getElementById(id);
 const query = new URLSearchParams(location.search);
 const detail = document.body.dataset.page === "detail";
@@ -140,23 +147,25 @@ function link(root, text, path) {
   root.append(a);
   return a;
 }
-function card(entry, sensors) {
+function card({ name, path }, sensors) {
   const box = el("article"),
     heading = el("header"),
     badge = el("span", null, "badge");
-  heading.append(el("h2", entry.title), badge);
+  heading.append(el("h2", name), badge);
   const body = el("div"),
     nav = el("nav");
   box.append(heading, body, nav);
   $("cards").append(box);
-  const anchor = sensors.get("poll_outcome") || sensors.get("voltage");
-  if (!detail && anchor)
-    link(
+  const route = detail ? viewPath : path;
+  if (route) {
+    const a = link(
       nav,
-      "Tracker details  ›",
-      "./detail.html?entity=" + encodeURIComponent(anchor),
+      detail ? "‹  All trackers" : "Tracker details  ›",
+      route,
     );
-  if (detail) link(nav, "‹  All trackers", "./index.html");
+    a.target = "_top";
+    a.addEventListener("click", (e) => navigate(e, route));
+  }
   const settings = link(
     nav,
     "Settings",
@@ -685,16 +694,36 @@ async function boot() {
     if (!hass?.user?.is_admin)
       throw Error("An administrator session is required.");
     if (hass.connected === false) throw Error("Home Assistant is offline.");
-    const groups = groupSensors(
-      await hass.callWS({ type: "config/entity_registry/list" }),
-    );
+    const rows = await hass.callWS({ type: "config/entity_registry/list" });
+    const groups = groupSensors(rows);
+    const devices = await hass
+      .callWS({ type: "config/device_registry/list" })
+      .catch(() => []);
     const anchor = query.get("entity");
     for (const [id, sensors] of groups) {
       if ((detail || anchor) && ![...sensors.values()].includes(anchor))
         continue;
       try {
-        const entry = await loaded(hass, id);
-        card(entry, sensors);
+        await loaded(hass, id);
+        const deviceId = rows.find(
+          (row) =>
+            row.entity_id === sensors.get("poll_outcome") &&
+            row.config_entry_id === id,
+        )?.device_id;
+        const info = identity(
+          sensors,
+          hass.states,
+          devices.filter((d) => deviceId && d.id === deviceId),
+        );
+        if (
+          detail &&
+          parent.location.pathname.startsWith(
+            "/testing-ground-2/battery-motorcycle-",
+          ) &&
+          info.path !== parent.location.pathname
+        )
+          throw Error("Tracker view mismatch.");
+        card(info, sensors);
         if (detail) selected = id;
       } catch {
         note(

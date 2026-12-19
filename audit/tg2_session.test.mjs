@@ -61,3 +61,39 @@ test("fail closed before dispatch", async () => {
   assert.equal(sent, 0);
   assert.equal(Object.keys(contracts).length, 7);
 });
+
+test("TG2 names and routes never depend on address titles or registry order", async () => {
+  const { identity, viewPath } = await import("../www/bm7-console/session.mjs");
+  for (const [slug, name, route] of [
+    ["ducati_panigale_v4_speciale", "Ducati Panigale V4 Speciale", "ducati"],
+    ["honda_cbr600rr", "Honda CBR600RR", "honda"],
+  ]) {
+    const sensors = new Map([
+      ["poll_outcome", "sensor." + slug + "_poll_outcome"],
+    ]);
+    assert.deepEqual(identity(sensors, {}, []), {
+      name,
+      path: "/testing-ground-2/battery-motorcycle-" + route,
+    });
+  }
+  const sensors = new Map([["poll_outcome", "sensor.custom"]]);
+  const states = {
+    "sensor.custom": {
+      attributes: { friendly_name: "Sport bike Poll outcome" },
+    },
+  };
+  assert.equal(identity(sensors, states, []).name, "Sport bike");
+  assert.equal(
+    identity(sensors, states, [{ name_by_user: "Tourer" }]).name,
+    "Tourer",
+  );
+  assert.equal(
+    identity(sensors, {}, [{ name: "BM7 AA:BB:CC:DD:EE:FF" }]).name,
+    "Battery tracker",
+  );
+  assert.equal(
+    identity(sensors, {}, [{ name: "BM7 AABBCCDDEEFF" }]).path,
+    null,
+  );
+  assert.equal(viewPath, "/testing-ground-2/battery-tracker-plus");
+});

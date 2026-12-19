@@ -4,21 +4,26 @@ import json
 import sys
 from pathlib import Path
 from shutil import which
+from urllib.parse import parse_qs, urlsplit
 
 import yaml
+from build_pair import ASSETS, identity
 from playwright.sync_api import sync_playwright
 
 ROOT = Path(__file__).resolve().parents[1]
 UI = ROOT / "www/bm7-console"
 SCHEMAS = yaml.safe_load((ROOT / "custom_components/bm7/services.yaml").read_text())
+BUILD = identity({n: (UI / n).read_bytes() for n in ASSETS})
+seen = set()
 HOST = """<meta charset="utf-8"><home-assistant></home-assistant>
 <script>
 window.calls=[];
 const rows=[], states={};
 for(const id of ["A","B"]){
   for(const [key,state] of Object.entries({poll_outcome:id==="A"?"success":"failed",voltage:"13.26",percentage:"78",temperature:"22",state:"battery_ok"})){
-    const entity_id="sensor.renamed_"+id.toLowerCase()+"_"+key;
-    rows.push({platform:"bm7",config_entry_id:id,unique_id:"bm7_"+key+"_"+id,entity_id});
+    const model=id==="A"?"ducati_panigale_v4_speciale":"honda_cbr600rr";
+    const entity_id="sensor."+model+"_"+key;
+    rows.push({device_id:"device"+id,platform:"bm7",config_entry_id:id,unique_id:"bm7_"+key+"_"+id,entity_id});
     states[entity_id]={state,attributes:{last_success:"2025-01-05T09:01:00Z",unit_of_measurement:{voltage:"V",temperature:"°C"}[key]}};
   }
 }
@@ -28,7 +33,8 @@ window.hass=document.querySelector("home-assistant").hass={
   connected:true, user:{is_admin:true},config:{time_zone:"UTC"}, states,
   async callWS(q){
     if(q.type==="config/entity_registry/list")return rows;
-    if(q.type==="config_entries/get_single")return {config_entry:{domain:"bm7",state:"loaded",entry_id:q.entry_id,title:q.entry_id==="A"?"Track bike":"Road bike"}};
+    if(q.type==="config/device_registry/list")return [{id:"deviceB",name_by_user:"Honda CBR600RR"},{id:"deviceA",name_by_user:"Ducati Panigale V4 Speciale"}];
+    if(q.type==="config_entries/get_single")return {config_entry:{domain:"bm7",state:"loaded",entry_id:q.entry_id,title:q.entry_id==="A"?"BM7 AA:BB:CC:00:00:01":"BM7 AABBCC000002"}};
     if(q.type==="get_services")return {bm7:schemas};
     if(q.type!=="call_service" || q.domain!=="bm7" || !q.return_response)throw Error("Invalid request");
     calls.push(q);
@@ -46,14 +52,32 @@ window.hass=document.querySelector("home-assistant").hass={
   }
 }
 </script>
-<iframe style="width:100%;border:0" src="/index.html"></iframe>"""
+<iframe style="width:100%;border:0" sandbox="allow-same-origin allow-scripts allow-forms allow-top-navigation-by-user-activation"></iframe>
+<script>
+const workspace="/testing-ground-2/battery-tracker-plus";
+history.replaceState(null,"",workspace);
+function navigate(){
+ const name=location.pathname.split("/").at(-1);
+ const bike={"battery-motorcycle-ducati":"ducati_panigale_v4_speciale","battery-motorcycle-honda":"honda_cbr600rr"}[name];
+ if(!bike && location.pathname!==workspace) throw Error("Invalid view");
+ const old=document.querySelector("iframe"), frame=old.cloneNode(false);
+ frame.src="/local/bm7-console/"+(bike?"detail.html?v=BUILD&entity=sensor."+bike+"_poll_outcome":"index.html?v=BUILD");
+ old.replaceWith(frame);
+}
+addEventListener("location-changed",navigate);
+addEventListener("popstate",navigate);
+navigate();
+</script>"""
 
 
 def route(req):
-    name = req.request.url.split("?")[0].removeprefix("https://ha.invalid/")
+    url = urlsplit(req.request.url)
+    assert url.netloc == "ha.invalid"
+    name = url.path.removeprefix("/local/bm7-console/").removeprefix("/")
     if name == "host":
         req.fulfill(
-            content_type="text/html", body=HOST.replace("SCHEMAS", json.dumps(SCHEMAS))
+            content_type="text/html",
+            body=HOST.replace("SCHEMAS", json.dumps(SCHEMAS)).replace("BUILD", BUILD),
         )
     elif name in {
         "index.html",
@@ -62,7 +86,13 @@ def route(req):
         "battery.mjs",
         "session.mjs",
     }:
+        assert parse_qs(url.query)["v"] == [BUILD]
+        seen.add(name)
         req.fulfill(
+            headers={
+                "Cache-Control": "public, max-age=2678400",
+                "X-Frame-Options": "SAMEORIGIN",
+            },
             path=UI / name,
             content_type="text/javascript"
             if name.endswith(".mjs")
@@ -81,18 +111,33 @@ with sync_playwright() as pw:
     page.on("pageerror", lambda e: errors.append(str(e)))
     page.goto("https://ha.invalid/host")
     f = page.frame_locator("iframe")
-    f.get_by_text("Track bike").wait_for()
+    f.get_by_text("Ducati Panigale V4 Speciale").wait_for()
     cards = f.locator("article")
     assert cards.count() == 2 and "13.26" in cards.first.inner_text()
     assert "22 °C" in cards.first.inner_text()
     assert "13.26" not in cards.last.inner_text()
     assert not page.evaluate("calls.length")
+    for width in (360, 1024):
+        for dark in (True, False):
+            page.set_viewport_size({"width": width, "height": 890})
+            page.evaluate("value=>hass.themes={darkMode:value}", dark)
+            f.get_by_text("Refresh", exact=True).click()
+            f.get_by_text("Ducati Panigale V4 Speciale").wait_for()
+            assert f.locator("body").evaluate("e=>e.scrollWidth<=innerWidth")
+            assert f.locator(".badge").first.evaluate(
+                "e=>parseFloat(getComputedStyle(e).fontSize)>=0.8*parseFloat(getComputedStyle(document.documentElement).fontSize)"
+            )
+            assert "AA:BB" not in f.locator("body").inner_text()
+    page.set_viewport_size({"width": 390, "height": 890})
     if len(sys.argv) > 1:
         page.screenshot(path=sys.argv[1])
     cards.first.get_by_text("Tracker details", exact=False).click()
     f.get_by_text("Battery history", exact=False).first.wait_for()
     assert not page.evaluate("calls.length")
     assert f.locator("body").evaluate("e=>e.scrollWidth<=innerWidth")
+
+    assert page.url.endswith("/battery-motorcycle-ducati")
+    assert seen == ASSETS
 
     def click(label):
         f.get_by_role("button", name=label, exact=True).click()
@@ -126,6 +171,8 @@ with sync_playwright() as pw:
     expand(3)
     n = page.evaluate("calls.length")
     click("Request from tracker")
+    assert "Ducati Panigale V4 Speciale" in f.locator(".confirm").inner_text()
+    assert "AA:BB" not in f.locator(".confirm").inner_text()
     click("Cancel")
     assert page.evaluate("calls.length") == n
     click("Request from tracker")
@@ -152,8 +199,9 @@ with sync_playwright() as pw:
     page.set_viewport_size({"width": 980, "height": 800})
     page.evaluate("hass.themes={darkMode:true}")
     f.get_by_text("All trackers", exact=False).click()
-    cards.last.get_by_text("Road bike").wait_for()
+    cards.nth(1).get_by_text("Honda CBR600RR").wait_for()
     assert cards.count() == 2
+    assert page.url.endswith("/battery-tracker-plus")
     assert f.locator("body").evaluate("e=>e.scrollWidth<=innerWidth")
     cards.last.get_by_text("Tracker details", exact=False).click()
     f.get_by_text("Battery history", exact=False).first.wait_for()
@@ -161,6 +209,10 @@ with sync_playwright() as pw:
     expand(0)
     click("Show day")
     assert page.evaluate("calls.at(-1).service_data.entry_id") == "B"
+    assert page.url.endswith("/battery-motorcycle-honda")
+    page.evaluate("history.back()")
+    cards.nth(1).get_by_text("Honda CBR600RR").wait_for()
+    assert page.url.endswith("/battery-tracker-plus")
     page.evaluate("hass.user.is_admin=false")
     click("Refresh")
     assert not cards.count()

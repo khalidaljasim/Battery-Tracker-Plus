@@ -8,6 +8,9 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from zipfile import ZipFile
 
+from awesomeversion import AwesomeVersion
+from build_pair import build
+
 ROOT = Path(__file__).resolve().parents[1]
 TREE = "HEAD:custom_components/bm7"
 RUN = """
@@ -66,7 +69,9 @@ def main():
     tracked = set(git("ls-tree", "-r", "--name-only", TREE).splitlines())
     with TemporaryDirectory() as tmp:
         archive = Path(tmp) / "bm7.zip"
-        # Rehearse the release workflow on a clean tree at the existing version.
+        metadata = build(Path(tmp))
+        assert AwesomeVersion("1.0.4-beta.13") < AwesomeVersion(metadata["version"])
+        # Compare the exact release bytes with the checked-out component.
         stage = Path(tmp) / "stage"
         stage.mkdir()
         for name in sorted(tracked):
@@ -83,8 +88,7 @@ def main():
         assert (stage / "const.py").read_text().splitlines().count(
             f'VERSION = "{version}"'
         ) == 1
-        subprocess.run(["zip", "-q", "bm7.zip", "-r", "./"], cwd=stage, check=True)
-        (stage / "bm7.zip").rename(archive)
+
         config = Path(tmp) / "config"
         with ZipFile(archive) as z:
             assert z.testzip() is None

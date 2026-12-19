@@ -86,3 +86,64 @@ export async function request(hass, id, service, data = {}) {
     throw Error("Missing HA response.");
   return result.response;
 }
+
+// Only the verified poll anchors have dedicated TG2 views. Names never target actions.
+export const viewPath = "/testing-ground-2/battery-tracker-plus";
+const targets = new Map([
+  [
+    "sensor.ducati_panigale_v4_speciale_poll_outcome",
+    {
+      name: "Ducati Panigale V4 Speciale",
+      path: "/testing-ground-2/battery-motorcycle-ducati",
+    },
+  ],
+  [
+    "sensor.honda_cbr600rr_poll_outcome",
+    {
+      name: "Honda CBR600RR",
+      path: "/testing-ground-2/battery-motorcycle-honda",
+    },
+  ],
+]);
+export function identity(sensors, states, devices) {
+  const anchor = sensors.get("poll_outcome");
+  const target = targets.get(anchor);
+  const choices = [
+    ...devices.map((d) => d.name_by_user),
+    target?.name,
+    ...devices.map((d) => d.name),
+    states[anchor]?.attributes?.friendly_name?.replace(/\s+poll outcome$/i, ""),
+  ];
+  const safe = choices.find(
+    (v) =>
+      typeof v === "string" &&
+      v.trim() &&
+      !/^bm7\b/i.test(v.trim()) &&
+      !/(?:[a-f\d]{2}[:\s_.-]?){6}/i.test(v),
+  );
+  return {
+    name: safe?.trim() || "Battery tracker",
+    path: target?.path ?? null,
+  };
+}
+
+export function navigate(event, path) {
+  if (
+    !event.isTrusted ||
+    event.defaultPrevented ||
+    event.button !== 0 ||
+    event.ctrlKey ||
+    event.metaKey ||
+    event.shiftKey ||
+    event.altKey
+  )
+    return;
+  if (path !== viewPath && ![...targets.values()].some((t) => t.path === path))
+    return;
+  // Match HA's navigate() convention in the signed-in, same-origin shell.
+  parent.history.pushState(null, "", path);
+  event.preventDefault();
+  parent.dispatchEvent(
+    new parent.CustomEvent("location-changed", { detail: { replace: false } }),
+  );
+}
