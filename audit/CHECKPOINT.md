@@ -1,12 +1,12 @@
 # Battery Tracker Plus checkpoint
 
-## EVENT-03 — receipt conflicts and archive filters
+## Offline package verification
 
-**Next local task** — Check the clean packaged component and upgrade in disposable HA with radio disabled.
+**Next local task** — Verify HA startup and config-entry upgrade through the HA loader in a disposable runtime with simulated adapters. No real Bluetooth, active tests or production changes.
 
-HA adaptation for charging history. The newest tied receipt previously produced 13.2 V by arbitrary record ID. Both results now remain visible with conflicting_event_candidate and latest sensors return unknown until a newer unique receipt. This does not establish device event order. Dated cranking events still use device time.
+At 1d12c31 the tracked component packaged at the bm7.zip root passed CRC, 69-file inventory, import origin and manifest/version checks. The isolated interpreter imported the extracted component with disposable configuration. This tests the tracked layout, not the published workflow artifact, HACS installation or a full HA boot.
 
-HA component 33/33 passed including offset-equivalent conflicts, recovery and tracker isolation. Offline gauge probe passed 39,612 voltage and 65,536 ripple comparisons. No active test or hardware claim.
+Run ../ha-test/bin/python -B audit/package_probe.py from the clean repository. Packaged HA 33/33 and file-backed upgrade, reload and entry removal passed with simulated Bluetooth. Repository unit 27/27 and simulated live 12/12 passed separately. Previous legacy comparison remains 77/87 with five distinct conflicts. No release or physical validation.
 
 Run `python -B audit/local_status.py` for counts and `python -B audit/next_task.py` for the separate Android queue. Local reconciliation and component acceptance count the fixed groups in COVERAGE.json independently. Hardware, live HA and RC validation remain open. No physical writes or deployment. Use PYTHONPATH=/tmp/agdeps if needed.
 

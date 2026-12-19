@@ -230,3 +230,7 @@ Expanded HA storage rehearsal passed with radio forbidden. Verified distinct 10 
 ### EVENT-03 — receipt conflicts and archive filters
 
 HA component 33/33 passed including offset-equivalent conflicts, recovery and tracker isolation. Offline gauge probe passed 39,612 voltage and 65,536 ripple comparisons. No active test or hardware claim.
+
+### Offline package verification
+
+Run ../ha-test/bin/python -B audit/package_probe.py from the clean repository. Packaged HA 33/33 and file-backed upgrade, reload and entry removal passed with simulated Bluetooth. Repository unit 27/27 and simulated live 12/12 passed separately. Previous legacy comparison remains 77/87 with five distinct conflicts. No release or physical validation.

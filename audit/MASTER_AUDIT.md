@@ -67,3 +67,7 @@ The local gate permits verified fixes and documented native adaptations in paral
 ## Phase 3 — vendor evidence limits
 
 [Contracts, receiver provenance and response consumers](PHASE_3.md) narrow all twenty outstanding vendor rows. The register contains six groups with explicit per-operation evidence blockers. No newly bound workflow, permanent exclusion or change to release readiness. See the checkpoint for the evidence needed to reopen these rows.
+
+### Offline package verification
+
+At 1d12c31 the tracked component packaged at the bm7.zip root passed CRC, 69-file inventory, import origin and manifest/version checks. The isolated interpreter imported the extracted component with disposable configuration. This tests the tracked layout, not the published workflow artifact, HACS installation or a full HA boot. Run ../ha-test/bin/python -B audit/package_probe.py from the clean repository. Packaged HA 33/33 and file-backed upgrade, reload and entry removal passed with simulated Bluetooth. Repository unit 27/27 and simulated live 12/12 passed separately. Previous legacy comparison remains 77/87 with five distinct conflicts. No release or physical validation.

@@ -54,3 +54,7 @@ If diagnostics show configuration_requires_review, a legacy change was interrupt
 ### Browsing test history
 
 Use bm7.test_history with optional offset-aware ISO 8601 start (inclusive) and end (exclusive) on receipt time. Limit is 1–50 records, default 25. Keep filters and revision unchanged while paging. The filters apply to detail requests too. HA adaptation for charging history. The newest tied receipt previously produced 13.2 V by arbitrary record ID. Both results now remain visible with conflicting_event_candidate and latest sensors return unknown until a newer unique receipt. This does not establish device event order. Dated cranking events still use device time.
+
+### Offline package verification
+
+At 1d12c31 the tracked component packaged at the bm7.zip root passed CRC, 69-file inventory, import origin and manifest/version checks. The isolated interpreter imported the extracted component with disposable configuration. This tests the tracked layout, not the published workflow artifact, HACS installation or a full HA boot. Run ../ha-test/bin/python -B audit/package_probe.py from the clean repository. Packaged HA 33/33 and file-backed upgrade, reload and entry removal passed with simulated Bluetooth. Repository unit 27/27 and simulated live 12/12 passed separately. Previous legacy comparison remains 77/87 with five distinct conflicts. No release or physical validation.
