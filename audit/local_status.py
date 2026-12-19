@@ -1,6 +1,7 @@
 """Count approved acceptance groups separately from the Android audit."""
 
 import json
+import subprocess
 from collections import Counter
 from pathlib import Path
 
@@ -41,8 +42,17 @@ print(
 )
 
 phase = local["phase_5"]
+if (root.parent / ".git").exists():
+    tree = subprocess.check_output(
+        ["git", "rev-parse", "HEAD:custom_components/bm7"], cwd=root.parent, text=True
+    ).strip()
+    if tree != phase["tested_component_tree"]:
+        print("Component changed since the last Phase 5 rehearsal")
+        assert not local["ready"]
 remaining = set(groups) - set(local["implemented"])
 assert set(phase["blocked_groups"]) == remaining
 if remaining or local["open_defects"] or phase["candidate"] == "held":
     assert not local["ready"]
-print("Phase 5 offline review", phase["offline_review"], "candidate", phase["candidate"])
+print(
+    "Phase 5 offline review", phase["offline_review"], "candidate", phase["candidate"]
+)
