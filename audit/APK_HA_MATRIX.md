@@ -317,3 +317,7 @@ Frontend a90b1f9 replaces duplicate motorcycle sections with one summary, record
 ### Monitoring HTTP form repair
 
 OpenCode reported successful c7c70ef frontend cutover and authenticated mobile and tablet screenshots for both bikes. RC1 backend unchanged on site. MONITOR-01 reproduced on both HA versions in setup and options for MAIN and CUSTOM_VOLTAGE. b6aeca9 uses standard finite float bounds so HA can serialize these forms without changing stored values. No frontend or version change. Pin by commit.
+
+### RC2 backend package
+
+RC2 carries MONITOR-01. Only configuration form validation and version fields changed from the deployed RC1 baseline. The frontend build remains e163f5e4157c60ef. Owner approved the backend upgrade through the live session.

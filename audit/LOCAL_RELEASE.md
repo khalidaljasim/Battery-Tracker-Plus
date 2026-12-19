@@ -1,6 +1,10 @@
 # Local integration development notes
 
-## Existing RC1 frontend update
+## RC2 backend only
+
+Follow RC2_DEPLOY.md for the authorized upgrade from RC1. Keep the deployed frontend unchanged. Rehearse with python -B audit/rc2_upgrade_probe.py in the HA test environments with the deployed RC1 commit available.
+
+## Historical RC1 frontend update
 
 Use TG2_DEPLOY.md for the two motorcycle detail replacements and workspace cache key. The backend is unchanged from bf53232. Do not install the component again. Verify the live version before proceeding.
 

@@ -1,12 +1,12 @@
 # Battery Tracker Plus checkpoint
 
-## Monitoring HTTP form repair
+## RC2 backend package
 
-**Next local task** — Obtain separate authorization before applying the backend fix to live RC1. Verify Monitoring and custom voltage forms without saving. Check TG2 Back, workspace links, expanded-section clearance, dark mode and warm-cache Safari on device. Hardware gates remain separate.
+**Next local task** — Execute audit/RC2_DEPLOY.md via the live OpenCode session. Check both Monitoring and custom voltage forms, device mappings and settings. Leave TG2 unchanged. Interactive tablet checks and hardware remain pending.
 
-OpenCode reported successful c7c70ef frontend cutover and authenticated mobile and tablet screenshots for both bikes. RC1 backend unchanged on site. MONITOR-01 reproduced on both HA versions in setup and options for MAIN and CUSTOM_VOLTAGE. b6aeca9 uses standard finite float bounds so HA can serialize these forms without changing stored values. No frontend or version change. Pin by commit.
+RC2 carries MONITOR-01. Only configuration form validation and version fields changed from the deployed RC1 baseline. The frontend build remains e163f5e4157c60ef. Owner approved the backend upgrade through the live session.
 
-HA 2025.1.4 and 2026.12.2 each failed four serialization cases before the fix. Packaged component 37/37 on each after, including strict JSON, nonfinite rejection and saved offsets. Storage, loader and Beta 13 upgrade probes passed. Source-only downgrade remains unsafe.
+HA 2025.1.4 and 2026.12.2 passed rc2_upgrade_probe.py from c7c70ef to packaged RC2 with all 48 synthetic identities retained, including renamed and disabled sensors. Each package probe passed 37/37 plus storage, loader and Beta 13 upgrade checks. No live or physical validation here.
 
 Run `python -B audit/local_status.py` for counts and `python -B audit/next_task.py` for the separate Android queue. Local reconciliation and component acceptance count the fixed groups in COVERAGE.json independently. Hardware, live HA and RC validation remain open. No physical writes or deployment. Use PYTHONPATH=/tmp/agdeps if needed.
 
