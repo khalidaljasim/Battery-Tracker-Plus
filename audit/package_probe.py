@@ -47,6 +47,16 @@ def upgrade(config):
         if original:
             component.rename(config.parent / "old")
             candidate.rename(component)
+    rollback = config.parent / "rollback"
+    shutil.copytree(
+        config, rollback, ignore=shutil.ignore_patterns("custom_components")
+    )
+    (rollback / "custom_components").mkdir()
+    (config.parent / "old").rename(rollback / "custom_components" / "bm7")
+    (rollback / "downgrade.json").write_text("true")
+    subprocess.run(
+        [sys.executable, "-I", "-B", "-c", RUN, probe], cwd=rollback, check=True
+    )
 
 
 def main():

@@ -20,6 +20,7 @@ async def rehearse():
     root = Path.cwd()
     baseline = root / "expected.json"
     old = not baseline.exists()
+    downgrade = (root / "downgrade.json").exists()
     hass = HomeAssistant(str(root))
     loader.async_setup(hass)
     hass.config.skip_pip = True
@@ -49,6 +50,27 @@ async def rehearse():
         try:
             assert await entries.async_setup(keys[0])
             await hass.async_block_till_done()
+            if downgrade:
+                # This storage is a disposable copy. Never downgrade a real installation this way.
+                saved = Store(hass, 1, "bm7.advanced." + keys[0])
+                before = await saved.async_load()
+                assert before["persistent_alerts"] is True
+                manager = entries.async_get_entry(
+                    keys[0]
+                ).runtime_data.coordinator.advanced_manager
+                await manager.save_local_preferences(
+                    device_name="Downgrade", commit=True
+                )
+                after = await Store(hass, 1, "bm7.advanced." + keys[0]).async_load()
+                lost = set(before) - set(after)
+                assert {
+                    "persistent_alerts",
+                    "pending_history",
+                    "version_legacy_review",
+                    "test_archive",
+                } <= lost
+                print("Unsafe downgrade reproduced", sorted(lost))
+                return
             if old:
                 for key in keys:
                     assert len(snapshot(key)) == 40, len(snapshot(key))
@@ -90,6 +112,10 @@ async def rehearse():
                     )
                     assert not m.history_schedule_status()["running"]
                     assert not m.test_archive
+                    assert not m.persistent_alerts
+                    if key == keys[0]:
+                        m.persistent_alerts = True
+                        await m._save()
             print(
                 "Beta 13 source" if old else "Upgraded",
                 [len(snapshot(k)) for k in keys],

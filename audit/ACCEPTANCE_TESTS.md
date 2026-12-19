@@ -254,3 +254,7 @@ test_beta13_preferences failed on missing menu before the fix and passed after i
 ### ENTITY-01 — registry continuity in the archived Beta 13 fixture
 
 Reproduced 19 orphaned diagnostics with the Beta 13 fixture. After correction 40/40 existing registrations per entry retained IDs and disabled settings. Three new IDs per entry. 35/35 component tests passed.
+
+### Beta 13 handover — TG2-01 remains open
+
+Package at e5b28b9 passed 36/36 component checks, storage, two starts, two-entry reference upgrade and malformed archive isolation. A disposable source-only downgrade reproduced loss of four newer keys after save. Use only matching full backup recovery with separate consent. No physical checks.

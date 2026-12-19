@@ -260,3 +260,40 @@ The pre-install report confirms 11 Beta 13 preference fields on both entries. Re
 ### ENTITY-01 — registry continuity in the archived Beta 13 fixture
 
 Use the existing registry and owner config entry to reattach 19 retired diagnostic IDs without creating them on clean installations. Event projections use replayed archives and retain conflict handling. An archived two-entry rehearsal is evidence for the reference build only. Live registry identities remain unverified.
+
+## TG2-01 — Beta 13 compatibility decision
+
+The handover reports a completed backup job and an unchanged installation. A restore has not been proven. Do not replace the live component. The archived core and detail action tables matched the redacted dependency map, including defaults. Run `node audit/tg2_contracts.mjs <private-snapshot.json>` to repeat the comparison locally. Omit the argument for the archived contract checks alone. The 20 core and 19 detail operations reference 22 distinct services. This establishes declared calls only. The component still has seven different actions.
+
+### Proposed compatibility path for separate approval
+
+Keep the installed TG2 clients and the seven current HA actions. Implement an explicit, authenticated, per-entry adapter for the 22 dependencies below. All names in these tables omit the experimental_ prefix. No blanket forwarding or fallback to old commands.
+
+| TG2 dependencies | Required adaptation and acceptance |
+|---|---|
+| capture_summary, read_capture | Preserve the distinction between latest outcome and retained candidate. Do not open a Bluetooth connection. Test empty, invalid and stale captures and prevent cross-entry disclosure. |
+| history_schedule, battery_notifications, soc_alarms | Accept status only. Verify schedule state, alert preferences and notification destinations stay unchanged. Never route status to the new schedule mutation. |
+| history_coverage, history_archive, plan_history, journey_summary | Validate times, pagination and gaps against explicitly attributed records. A plan cannot start acquisition. No new timestamp attribution. |
+| app_profile_status, app_preferences_status, app_configuration_catalog, configuration_status, offset_review | Use saved evidence with freshness and source labels. Never report installed configuration or chemistry from a candidate. |
+| assessment_preview, named_app_profile, app_preferences | Enforce preview only. Compare response fields, settings and state before and after. Verify no persistence or communication. |
+| app_history_card, app_export | Produce local card descriptions and bounded results with explicit dates, timezone and paging. No dashboard changes or external transfer. |
+| parking_timer, journey_metadata, edit_soc_point | Detail allows previews only. Core can request explicit local commits. A scope decision is needed for deferred parking and journey edits. Validate explicit commit, per-entry isolation, cost basis and save rollback. Never treat a failed save as success. |
+
+### Other 18 contracts
+
+These are outside the reported client dependency set. Preserve the inventory for separate evaluation of other consumers. No automatic reactivation.
+
+| Beta 13 names | Current treatment |
+|---|---|
+| capture, capture_history_range, observe_history_offset, inspect_scanner_profile, read_profile | No direct aliases. Current read_tracker is limited to history, stored cranking and version. |
+| analyze_history, app_offset_preview, app_range_plan, reconcile_history, reconcile_offset, rebuild_journeys | Preserve explicit attribution, pending ID and mixed-capture review. No implicit import. |
+| app_profile_settings, dashboard_card, preview_configuration, profile_status | Native settings and diagnostic projections are partial alternatives. Verify additional callers separately. |
+| apply_saved_profile, guided_charging, write_configuration | Prohibited physical operations remain disabled. |
+
+### Candidate checks
+
+Require mandatory HA responses, validated field selectors, authenticated administrators and loaded entries for every service. Exercise both clients with mocked WebSocket traffic, including response shape, transaction lock, timeout without retry and rejection of override fields. Compare local state and transport calls for every preview. Rehearse from the reference registry again after the adapter. Verify the installed HA version and dependencies separately from the 2025.1.4 harness. Resolve the version downgrade from the installed Beta 13 build and verify update ownership before approving a package. No version bump is authorized here.
+
+### Beta 13 handover — TG2-01 remains open
+
+Reference upgrade retained the 40 existing registrations on both simulated entries and added three each. Native preferences restored. Archived TG2 core and detail match the handover. All 40 names mapped in APK_HA_MATRIX.md. The 22 client dependencies still lack compatible services. Keep live installation held.

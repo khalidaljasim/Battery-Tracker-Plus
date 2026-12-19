@@ -53,6 +53,20 @@ class Client:
 
 
 class Component(unittest.IsolatedAsyncioTestCase):
+    async def test_beta13_store_failure_keeps_evidence(self):
+        key = "bm7.advanced.b"
+        original = {
+            "app_device_settings": {"device_name": "Keep"},
+            "history_candidate": {"bad": None},
+        }
+        self.hass.stores[key] = deepcopy(original)
+        with self.assertRaises(advanced.ConfigEntryNotReady):
+            await self.setup_entry("b")
+        self.assertEqual(self.hass.stores[key], original)
+        self.assertNotIn("b", self.hass.data["bm7"])
+        self.assertFalse(self.client.sent)
+        self.assertFalse(self.a.runtime_data.coordinator.advanced_manager._closed)
+
     async def test_beta13_preferences(self):
         original = deepcopy((self.a.data, self.a.options))
         other = await self.setup_entry("b")

@@ -206,7 +206,7 @@
   "local_release": {
     "ready": false,
     "scope": "APK_HA_MATRIX.md#approved-comprehensive-local-release",
-    "next_task": "Compare TG2 action contracts against the handover and verify the packaged upgrade before any installation.",
+    "next_task": "Resolve the TG2-01 adapter scope in APK_HA_MATRIX.md, especially explicit core parking and journey commits. Verify field schemas and mandatory responses with both clients before reconsidering installation. Check HA runtime, dependencies, ownership and version ordering separately.",
     "protocol-0": "Read action, per-entry retention and diagnostic sensor linked.",
     "existing_configuration_catalog-40": "U06 excluded from local release. Full APK review partial.",
     "protocol-8": "LIVE-01/02 passed offline. Physical timing and motion units pending.",
@@ -326,7 +326,7 @@
       "TG2-01"
     ],
     "hardware": "0/10 candidate checks, two trackers",
-    "acceptance": "Reproduced 19 orphaned diagnostics with the Beta 13 fixture. After correction 40/40 existing registrations per entry retained IDs and disabled settings. Three new IDs per entry. 35/35 component tests passed.",
+    "acceptance": "Package at e5b28b9 passed 36/36 component checks, storage, two starts, two-entry reference upgrade and malformed archive isolation. A disposable source-only downgrade reproduced loss of four newer keys after save. Use only matching full backup recovery with separate consent. No physical checks.",
     "automated_suites": {
       "repository": [
         27,
@@ -337,8 +337,8 @@
         12
       ],
       "component": [
-        35,
-        35
+        36,
+        36
       ],
       "staged_08": [
         84,
@@ -375,6 +375,10 @@
       "ha_loader": [
         1,
         1
+      ],
+      "beta13_upgrade": [
+        1,
+        1
       ]
     },
     "release_blockers": [
@@ -384,13 +388,13 @@
       "Validate mixed count units, extension alignment and timestamp attribution on both trackers. See HIST-MIX."
     ],
     "phase_5": {
-      "tested_component_tree": "c11907df1c6717f277eb2fc8376d71ff7149b22b",
+      "tested_component_tree": "9e8d981413b58584ae6400ae3cd18d0fa5d5edfd",
       "legacy_conflicts_reviewed": 5,
       "blocked_groups": [
         "charging",
         "controls"
       ],
-      "offline_review": "reopened for Beta 13 upgrade",
+      "offline_review": "TG2-01 open, native preferences and reference registry verified",
       "candidate": "held"
     }
   },

@@ -1,12 +1,12 @@
 # Battery Tracker Plus checkpoint
 
-## ENTITY-01 — registry continuity in the archived Beta 13 fixture
+## Beta 13 handover — TG2-01 remains open
 
-**Next local task** — Compare TG2 action contracts against the handover and verify the packaged upgrade before any installation.
+**Next local task** — Resolve the TG2-01 adapter scope in APK_HA_MATRIX.md, especially explicit core parking and journey commits. Verify field schemas and mandatory responses with both clients before reconsidering installation. Check HA runtime, dependencies, ownership and version ordering separately.
 
-Use the existing registry and owner config entry to reattach 19 retired diagnostic IDs without creating them on clean installations. Event projections use replayed archives and retain conflict handling. An archived two-entry rehearsal is evidence for the reference build only. Live registry identities remain unverified.
+Reference upgrade retained the 40 existing registrations on both simulated entries and added three each. Native preferences restored. Archived TG2 core and detail match the handover. All 40 names mapped in APK_HA_MATRIX.md. The 22 client dependencies still lack compatible services. Keep live installation held.
 
-Reproduced 19 orphaned diagnostics with the Beta 13 fixture. After correction 40/40 existing registrations per entry retained IDs and disabled settings. Three new IDs per entry. 35/35 component tests passed.
+Package at e5b28b9 passed 36/36 component checks, storage, two starts, two-entry reference upgrade and malformed archive isolation. A disposable source-only downgrade reproduced loss of four newer keys after save. Use only matching full backup recovery with separate consent. No physical checks.
 
 Run `python -B audit/local_status.py` for counts and `python -B audit/next_task.py` for the separate Android queue. Local reconciliation and component acceptance count the fixed groups in COVERAGE.json independently. Hardware, live HA and RC validation remain open. No physical writes or deployment. Use PYTHONPATH=/tmp/agdeps if needed.
 

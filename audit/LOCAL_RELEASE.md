@@ -74,3 +74,9 @@ Packaged HA loader rehearsal at acf4a6e used two synthetic saved v1 entries, rea
 Hold publication. The tested component remains version 1.0.3 at 295dba0. No release tag, signed artifact or HACS installation was produced. The package check requires git, zip and the isolated interpreter with audit/requirements-component.txt installed. Run python -B audit/package_probe.py from a clean checkout. It stages only tracked files, runs the release ZIP command without retagging, checks each member and executes the three probes from the extracted package. The second HA instance loads the same disposable storage without reseeding the registry. Bluetooth and device tracker dependencies are simulated.
 
 The five legacy contract conflicts have documented dispositions. The current component cannot conduct an active charging sequence or establish an applied tracker profile. Retain both limitations in any release review. Physical validation and independent release approval remain open.
+
+### Upgrade rehearsal after the compatibility hold
+
+The reference upgrade now retains all 40 original registrations per entry and adds three, including when previous diagnostics were enabled. The restored native preferences menu is independent of TG2. See TG2-01 in APK_HA_MATRIX.md for the remaining client blocker. The fixture uses HA 2025.1.4 with mocked transport and skipped dependency installation. Neither the live registry nor the installed HA runtime has been verified with this package.
+
+**Do not roll back by replacing only the component.** On an isolated copy, a Beta 13 settings save after downgrade omitted pending_history, persistent_alerts, test_archive and version_legacy_review. Use the matching full pre-upgrade backup with explicit restore authorization. Backup job completion does not establish restorability.
