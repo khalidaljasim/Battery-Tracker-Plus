@@ -1,0 +1,61 @@
+"""Exercise the deployed RC1 and packaged RC2 successively on disposable HA stores."""
+
+import json
+from pathlib import Path
+import shutil
+import subprocess
+import sys
+from tempfile import TemporaryDirectory
+from zipfile import ZipFile
+
+from awesomeversion import AwesomeVersion
+from package_probe import ROOT, build, git
+
+BASE = "c7c70ef19391f4a2fad1747a6c922243076c2817"
+CHECK = """
+import asyncio, json, sys
+from pathlib import Path
+root = Path.cwd()
+sys.path.insert(0, str(root))
+from custom_components.bm7.const import VERSION
+from ha_loader_probe import check
+assert VERSION == sys.argv[1]
+saved = root / 'identities.json'
+previous = tuple(json.loads(saved.read_text())) if saved.exists() else None
+ids = asyncio.run(check(str(root), previous))
+if previous is None:
+    saved.write_text(json.dumps(ids))
+else:
+    assert ids == previous
+print(VERSION, 'verified')
+"""
+
+
+def main():
+    assert not git("diff", "--name-only", BASE, "HEAD", "--", "www/bm7-console")
+    with TemporaryDirectory() as directory:
+        root = Path(directory)
+        package = root / "custom_components" / "bm7"
+        for name in ("ha_loader_probe.py", "ha_storage_probe.py"):
+            shutil.copyfile(ROOT / "audit" / name, root / name)
+        subprocess.run(
+            ["git", "archive", "--format=tar", BASE, "custom_components/bm7",
+             "-o", str(root / "rc1.tar")], cwd=ROOT, check=True,
+        )
+        shutil.unpack_archive(root / "rc1.tar", root)
+        original = json.loads((package / "manifest.json").read_text())["version"]
+        candidate = build(root)["version"]
+        assert original == "1.0.5-rc.1" and candidate == "1.0.5-rc.2"
+        assert AwesomeVersion(original) < AwesomeVersion(candidate)
+        for version in (original, candidate):
+            if version == candidate:
+                package.rename(root / "rc1")
+                with ZipFile(root / "bm7.zip") as archive:
+                    archive.extractall(package)
+            subprocess.run(
+                [sys.executable, "-I", "-B", "-c", CHECK, version], cwd=root, check=True
+            )
+
+
+if __name__ == "__main__":
+    main()
