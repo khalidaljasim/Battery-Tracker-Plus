@@ -206,7 +206,7 @@
   "local_release": {
     "ready": false,
     "scope": "APK_HA_MATRIX.md#approved-comprehensive-local-release",
-    "next_task": "Phase 5 — build a Beta 13 to current upgrade fixture using the archived TG2 detail extension. Compare installed client and service schemas with the archive, restore safe preferences and compatible UI paths, then rerun package verification before any live replacement.",
+    "next_task": "ENTITY-01 — rehearse a real Beta 13 registry upgrade and check the TG2 client dependencies. Keep live replacement on hold.",
     "protocol-0": "Read action, per-entry retention and diagnostic sensor linked.",
     "existing_configuration_catalog-40": "U06 excluded from local release. Full APK review partial.",
     "protocol-8": "LIVE-01/02 passed offline. Physical timing and motion units pending.",
@@ -324,10 +324,10 @@
     ],
     "open_defects": [
       "TG2-01",
-      "PREF-01"
+      "ENTITY-01"
     ],
     "hardware": "0/10 candidate checks, two trackers",
-    "acceptance": "Reproduce with the archived TG2 contracts, detail page and Beta 13 settings. Check installed client calls against the HA service registry, payloads, response keys, admin restrictions and error handling. Verify safe reads and previews, native preferences editing, unrelated fields, entity identities, archive and schedule persistence across two starts. Unsafe operations must remain blocked and visibly unavailable. Prior 34 component passes did not exercise these client contracts.",
+    "acceptance": "test_beta13_preferences failed on missing menu before the fix and passed after it, including reload, two-entry isolation and rollback on failed storage. No physical test.",
     "automated_suites": {
       "repository": [
         27,

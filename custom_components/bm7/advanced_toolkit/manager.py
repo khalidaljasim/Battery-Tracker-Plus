@@ -1187,6 +1187,46 @@ class AdvancedManager:
                 "timestamps_hardware_validated": False,
             }
 
+    def local_preferences(self):
+        from .preferences import device_settings
+
+        return {
+            "settings": device_settings(None, **self.app_device_settings),
+            "scope": "per_entry_HA_adaptation",
+            "gps_collection_active": False,
+            "language_source": "HA_frontend",
+            "temperature_source": "existing_HA_entity_settings",
+            "tracker_write_performed": False,
+            "notification_settings": self.notification_status(),
+            "soc_alarm_settings": self.alarm_status(),
+        }
+
+    async def save_local_preferences(self, *, commit=False, **options):
+        from .preferences import device_settings
+
+        if type(commit) is not bool:
+            raise ValueError("Explicit commit flag required")
+        async with self.lock:
+            if self._closed:
+                raise RuntimeError("Capture manager is closed")
+            previous = self.app_device_settings
+            updated = device_settings(previous, **options)
+            if commit:
+                self.app_device_settings = updated
+                try:
+                    await self._save()
+                except BaseException:
+                    self.app_device_settings = previous
+                    raise
+                self.notify()
+            return {
+                "settings": updated,
+                "persisted_locally": commit,
+                "tracker_write_performed": False,
+                "gps_collection_active": False,
+                "scope": "per_entry_HA_adaptation",
+            }
+
     def app_profile_status(self):
         from .app_profile import profile_status
 

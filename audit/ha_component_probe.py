@@ -53,6 +53,46 @@ class Client:
 
 
 class Component(unittest.IsolatedAsyncioTestCase):
+    async def test_beta13_preferences(self):
+        original = deepcopy((self.a.data, self.a.options))
+        other = await self.setup_entry("b")
+        m = self.a.runtime_data.coordinator.advanced_manager
+        m.app_device_settings = {"fuel_price": "1.23", "chart_days": 3}
+        flow = config_flow.BM7OptionsFlow(self.a)
+        flow.hass = self.hass
+        self.assertIn("app_preferences", (await flow.async_step_init())["menu_options"])
+        page = await flow.async_step_app_preferences()
+        fields = page["data_schema"]({})
+        self.assertEqual(len(fields), 11)
+        self.assertEqual(fields["chart_days"], "3")
+        fields.update(currency="EUR", gps_preference=True, device_name="Local")
+        result = await flow.async_step_app_preferences(fields)
+        self.assertEqual(result["errors"]["base"], "app_confirm_cost_basis")
+        self.assertNotIn("currency", m.app_device_settings)
+        fields["confirm_cost_basis"] = True
+        self.assertEqual(
+            (await flow.async_step_app_preferences(fields))["reason"], "app_local_saved"
+        )
+        reloaded = (
+            await self.setup_entry("a")
+        ).runtime_data.coordinator.advanced_manager
+        status = reloaded.local_preferences()
+        self.assertEqual(status["settings"]["currency"], "EUR")
+        self.assertEqual(status["settings"]["device_name"], "Local")
+        self.assertTrue(status["settings"]["gps_preference"])
+        self.assertFalse(status["gps_collection_active"])
+        self.assertFalse(
+            other.runtime_data.coordinator.advanced_manager.app_device_settings
+        )
+        self.assertEqual(original, (self.a.data, self.a.options))
+        with (
+            patch.object(reloaded, "_save", side_effect=OSError),
+            self.assertRaises(OSError),
+        ):
+            await reloaded.save_local_preferences(device_name="Failed", commit=True)
+        self.assertEqual(reloaded.local_preferences(), status)
+        self.assertFalse(self.client.sent)
+
     async def asyncSetUp(self):
         self.hass = MagicMock()
         self.hass.data = {}

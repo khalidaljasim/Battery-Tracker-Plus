@@ -246,3 +246,7 @@ The 69-file ZIP passed byte comparison, 34/34 HA component checks, file-backed u
 ### Phase 5 reopened — Beta 13 upgrade hold
 
 Reproduce with the archived TG2 contracts, detail page and Beta 13 settings. Check installed client calls against the HA service registry, payloads, response keys, admin restrictions and error handling. Verify safe reads and previews, native preferences editing, unrelated fields, entity identities, archive and schedule persistence across two starts. Unsafe operations must remain blocked and visibly unavailable. Prior 34 component passes did not exercise these client contracts.
+
+### PREF-01 — restore native local preferences
+
+test_beta13_preferences failed on missing menu before the fix and passed after it, including reload, two-entry isolation and rollback on failed storage. No physical test.

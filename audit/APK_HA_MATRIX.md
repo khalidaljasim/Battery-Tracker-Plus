@@ -252,3 +252,7 @@ Offline verification complete for the 1.0.3 component at 295dba0. Candidate held
 ### Phase 5 reopened — Beta 13 upgrade hold
 
 Hold installation of 492d0f2. The preflight reported Beta 13 with TG2 and no replacement or restart. Repository comparison confirms two upgrade blockers. TG2-01 — all 40 Beta 13 services.yaml names match the archived TG2 contracts.json keys. None overlap the seven target actions. The ACTIONS table in experimental/beta13_tg2_detail_extension/www/bm7-console/detail-core.mjs uses 18 distinct legacy services across 19 operations. PREF-01 — experimental/beta13_consolidated/custom_components/bm7/config_flow.py:493 exposes app_preferences backed by app_options.py:118. The target menu omits that step. Both versions use the same per-entry advanced store. The target retains app_device_settings but that alone does not establish menu or archive compatibility.
+
+### PREF-01 — restore native local preferences
+
+The pre-install report confirms 11 Beta 13 preference fields on both entries. Restored the menu, validated entry-local settings and confirmation before changing the cost basis. GPS is a preference only. TG2 services are separate. The installed build was unchanged.

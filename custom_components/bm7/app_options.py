@@ -4,15 +4,16 @@ No page writes the tracker or restarts/reloads Core. Device changes are unavaila
 retain their pre-existing config-entry update behavior.
 """
 
-from homeassistant.helpers import selector
 import voluptuous as vol
+from homeassistant.helpers import selector
 
 from .advanced_toolkit.app_catalog import (
+    CURRENCIES,
+    CURVE_DEFAULTS,
+    CURVE_LIMITS,
     PROFILES,
     SCENES,
     SCENES_BY_VOLTAGE,
-    CURVE_DEFAULTS,
-    CURVE_LIMITS,
 )
 from .advanced_toolkit.notifications import INTERVALS
 
@@ -181,6 +182,93 @@ class AppOptionsMixin:
                 "profile_hex": settings["expected_profile_hex"],
                 "curve": ", ".join(f"{v:.2f}" for v in settings["effective_curve_v"]),
             },
+        )
+
+    async def async_step_app_preferences(self, user_input=None):
+        try:
+            manager = self._app_manager()
+            current = manager.local_preferences()["settings"]
+        except RuntimeError:
+            return self.async_abort(reason="app_entry_unavailable")
+        except (TypeError, ValueError):
+            return self.async_abort(reason="app_preferences_invalid")
+        errors = {}
+        if user_input is not None:
+            options = dict(user_input)
+            confirmed = options.pop("confirm_cost_basis")
+            options["chart_days"] = int(options["chart_days"])
+            options["mpg_convention"] = (
+                None
+                if options["mpg_convention"] == "unset"
+                else options["mpg_convention"]
+            )
+            if options["fuel_unit"] != "MPG":
+                options["mpg_convention"] = None
+            try:
+                basis_changed = any(
+                    options[k] != current[k]
+                    for k in ("currency", "fuel_unit", "mpg_convention")
+                )
+                if (
+                    basis_changed
+                    and not confirmed
+                    and any(
+                        current[k] is not None
+                        for k in ("fuel_price", "fuel_consumption")
+                    )
+                ):
+                    errors["base"] = "app_confirm_cost_basis"
+                else:
+                    await manager.save_local_preferences(**options, commit=True)
+                    return self._local_saved()
+            except (ValueError, RuntimeError, TypeError, OSError):
+                errors["base"] = "app_invalid_settings"
+        values = {**current, **(user_input or {})}
+        schema = {
+            vol.Required("device_name", default=values["device_name"]): str,
+            vol.Required("distance_unit", default=values["distance_unit"]): _choice(
+                (x, x) for x in ("km", "mi")
+            ),
+            vol.Required("fuel_unit", default=values["fuel_unit"]): _choice(
+                (x, x) for x in ("L/100KM", "MPG")
+            ),
+            vol.Required("currency", default=values["currency"]): _choice(
+                (x, x) for x in CURRENCIES
+            ),
+            vol.Required("fuel_price", default=str(values["fuel_price"] or "")): str,
+            vol.Required(
+                "fuel_consumption", default=str(values["fuel_consumption"] or "")
+            ): str,
+            vol.Required(
+                "mpg_convention", default=values["mpg_convention"] or "unset"
+            ): _choice(
+                (
+                    ("unset", "Not selected"),
+                    ("US", "US gallon"),
+                    ("Imperial", "Imperial gallon"),
+                )
+            ),
+            vol.Required("gps_preference", default=values["gps_preference"]): bool,
+            vol.Required("chart_days", default=str(values["chart_days"])): _choice(
+                (v, f"{v} day(s)") for v in (1, 3, 5)
+            ),
+            vol.Required(
+                "chart_series", default=list(values["chart_series"])
+            ): selector.SelectSelector(
+                selector.SelectSelectorConfig(
+                    options=[
+                        {"value": "voltage", "label": "Voltage"},
+                        {"value": "soc", "label": "State of charge"},
+                        {"value": "temperature", "label": "Temperature"},
+                    ],
+                    multiple=True,
+                    mode=selector.SelectSelectorMode.DROPDOWN,
+                )
+            ),
+            vol.Required("confirm_cost_basis", default=False): bool,
+        }
+        return self.async_show_form(
+            step_id="app_preferences", data_schema=vol.Schema(schema), errors=errors
         )
 
     async def async_step_app_alerts(self, user_input=None):
