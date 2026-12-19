@@ -88,7 +88,7 @@ async def rehearse(directory):
         )
         is None
     )
-    await action(
+    first = await action(
         a.entry_id,
         "import_charge",
         encrypted_frame=protocol.encrypt_command(
@@ -97,6 +97,31 @@ async def rehearse(directory):
         received_at="2025-01-01T00:01:00+00:00",
     )
     assert (await action(b.entry_id, "test_history"))["total"] == 0
+    second = await action(
+        b.entry_id,
+        "import_charge",
+        encrypted_frame=protocol.encrypt_command(
+            bytes.fromhex("d1550403030528053c00c9")
+        ).hex(),
+        received_at="2025-01-01T00:01:00+00:00",
+    )
+    assert first["id"] != second["id"]
+    await b.runtime_data.coordinator.advanced_manager.save_named_profile(
+        nominal_voltage=12, profile="agm", scene=1, commit=True
+    )
+    review = await action(
+        b.entry_id,
+        "test_history",
+        record_id=second["id"],
+        nominal_voltage=12,
+        battery_type=1,
+        profile_source="fixture",
+    )
+    assert review["record"]["assessment"]["charging"]["ripple_mv"] == 201
+    assert await bm7.async_unload_entry(hass, b)
+    key = b.entry_id
+    b = entries[key] = entry(key)
+    assert await bm7.async_setup_entry(hass, b)
     assert await bm7.async_unload_entry(hass, a)
     assert a.options["retain"] is True
     key = a.entry_id
@@ -117,6 +142,18 @@ async def rehearse(directory):
         )
         == "2.1"
     )
+    for candidate, event, ripple in ((a, first, 10), (b, second, 201)):
+        page = await action(candidate.entry_id, "test_history")
+        assert page["total"] == 1 and page["records"][0]["id"] == event["id"]
+        detail = (
+            await action(candidate.entry_id, "test_history", record_id=event["id"])
+        )["record"]
+        assert detail["decoded"]["ripple_mv"] == ripple
+        assert detail["profile_context"] is None and detail["assessment"] is None
+        assert "review_context" not in detail and "capture" not in detail
+        assert (
+            detail["source"] == "imported_response" and not detail["hardware_validated"]
+        )
     for item in entries.values():
         assert await bm7.async_unload_entry(hass, item)
     await bm7.async_remove_entry(hass, a)
@@ -127,6 +164,9 @@ async def rehearse(directory):
         and "bm7.poll_stats.fixture_a" not in files
     )
     assert "bm7.poll_stats.fixture_b" in files
+    remaining = await Store(hass, 1, "bm7.advanced.fixture_b").async_load()
+    assert set(remaining["test_archive"]) == {second["id"]}
+    assert remaining["app_profile_settings"]["profile_id"] == "agm"
     hass.import_executor.shutdown(wait=True)
 
 

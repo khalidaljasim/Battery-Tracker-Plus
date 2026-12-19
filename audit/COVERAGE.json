@@ -206,7 +206,7 @@
   "local_release": {
     "ready": false,
     "scope": "APK_HA_MATRIX.md#approved-comprehensive-local-release",
-    "next_task": "G14-03 charging and controls — verify offline final-frame import, review status and test-time profile retention across reload for both entries. Continue to reject active stage requests and profile writes. Do not repeat the retired manager API checks without a contract change.",
+    "next_task": "Independent release verification — check the packaged integration and upgrade path in a disposable HA configuration with Bluetooth simulated. Keep the candidate unreleased. Physical validation, active charging and control requirements remain separate.",
     "protocol-0": "Read action, per-entry retention and diagnostic sensor linked.",
     "existing_configuration_catalog-40": "U06 excluded from local release. Full APK review partial.",
     "protocol-8": "LIVE-01/02 passed offline. Physical timing and motion units pending.",
@@ -324,7 +324,7 @@
     ],
     "open_defects": [],
     "hardware": "0/10 candidate checks, two trackers",
-    "acceptance": "Legacy comparison 63/87 to 77/87 with unchanged tests. Ten failures represent five incompatible legacy contracts run twice. Current repository 27/27, HA component 32/32, simulated live 12/12 and isolated storage rehearsal 1/1 passed. test_interrupted_profile_upgrade reproduced a stale verified flag before correction. Hardware remains 0/10.",
+    "acceptance": "Expanded HA storage rehearsal passed with radio forbidden. Verified distinct 10 and 201 mV fixtures, one-time assessment, candidate status, removal and profile retention. Current unit 27/27, simulated live 12/12 and HA component 32/32 passed on the unchanged component. Legacy overlay 77/87 with five distinct documented conflicts.",
     "automated_suites": {
       "repository": [
         27,

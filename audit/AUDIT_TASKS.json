@@ -2790,7 +2790,7 @@
       "SOURCE"
     ],
     "verified_behaviour": "Guided timers advance on zero without observing device acknowledgement. Only stage 3 parses a result. Status, duration, ripple, chart treatment and gauges traced from fields to presentation.",
-    "evidence": "experimental/beta14_audit/APK_FUNCTIONAL_GAP_CLOSURE.md, PROTOCOL_SPECIFICATION.md, ha_component_probe.py, gauge_probe.py, ALGORITHM_REFERENCE.md Charge guidance and event units, result_clock_probe.py, chart_probe.py",
+    "evidence": "experimental/beta14_audit/APK_FUNCTIONAL_GAP_CLOSURE.md, PROTOCOL_SPECIFICATION.md, ha_component_probe.py, gauge_probe.py, ALGORITHM_REFERENCE.md Charge guidance and event units, result_clock_probe.py, chart_probe.py, audit/ha_storage_probe.py two-entry charging review and removal",
     "ha_equivalent": "HA event sensors, archived comparisons and offline final charge import. No active initiation.",
     "implementation_gaps": "Active guided acquisition remains blocked. Offline review supports independently sourced final frames and historical profile context.",
     "acceptance": "Status labels, first-zero curve treatment, raw preservation, exact gauge operation order, guided three-stage workflow / 01/02; positive hardware validation separate",

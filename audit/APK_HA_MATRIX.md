@@ -228,3 +228,7 @@ Restored the staged manager summary. Nonzero offsets expose diagnostic framing o
 ### Legacy compatibility — explicit point review and interrupted configuration
 
 Seven of twelve distinct legacy scenarios restored. See DEVELOPMENT_GAPS.md for the five remaining conflicts. Legacy point review stays offline and isolated from the HA calendar. An interrupted configuration record can no longer retain a contradictory verified flag. No device command added.
+
+### G14-03 — isolated charging archive upgrade
+
+Two saved final responses at the same receipt time remain separate across reload. A later profile and a temporary review context do not become a test-time snapshot. Removing one entry preserves the other archive and profile. Active acquisition and physical validation remain open. See DEVELOPMENT_GAPS.md for legacy compatibility dispositions.

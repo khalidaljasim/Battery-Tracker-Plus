@@ -1,12 +1,12 @@
 # Battery Tracker Plus checkpoint
 
-## Legacy compatibility — explicit point review and interrupted configuration
+## G14-03 — isolated charging archive upgrade
 
-**Next local task** — G14-03 charging and controls — verify offline final-frame import, review status and test-time profile retention across reload for both entries. Continue to reject active stage requests and profile writes. Do not repeat the retired manager API checks without a contract change.
+**Next local task** — Independent release verification — check the packaged integration and upgrade path in a disposable HA configuration with Bluetooth simulated. Keep the candidate unreleased. Physical validation, active charging and control requirements remain separate.
 
-Seven of twelve distinct legacy scenarios restored. See DEVELOPMENT_GAPS.md for the five remaining conflicts. Legacy point review stays offline and isolated from the HA calendar. An interrupted configuration record can no longer retain a contradictory verified flag. No device command added.
+Two saved final responses at the same receipt time remain separate across reload. A later profile and a temporary review context do not become a test-time snapshot. Removing one entry preserves the other archive and profile. Active acquisition and physical validation remain open. See DEVELOPMENT_GAPS.md for legacy compatibility dispositions.
 
-Legacy comparison 63/87 to 77/87 with unchanged tests. Ten failures represent five incompatible legacy contracts run twice. Current repository 27/27, HA component 32/32, simulated live 12/12 and isolated storage rehearsal 1/1 passed. test_interrupted_profile_upgrade reproduced a stale verified flag before correction. Hardware remains 0/10.
+Expanded HA storage rehearsal passed with radio forbidden. Verified distinct 10 and 201 mV fixtures, one-time assessment, candidate status, removal and profile retention. Current unit 27/27, simulated live 12/12 and HA component 32/32 passed on the unchanged component. Legacy overlay 77/87 with five distinct documented conflicts.
 
 Run `python -B audit/local_status.py` for counts and `python -B audit/next_task.py` for the separate Android queue. Local reconciliation and component acceptance count the fixed groups in COVERAGE.json independently. Hardware, live HA and RC validation remain open. No physical writes or deployment. Use PYTHONPATH=/tmp/agdeps if needed.
 
