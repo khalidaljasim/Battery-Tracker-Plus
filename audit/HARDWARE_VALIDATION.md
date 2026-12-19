@@ -31,3 +31,14 @@ Compare marker order, count versus extension words, gap epochs, stop A/B, sample
 ### HIST-MIX verification, pending on both trackers
 
 Use an independently timed, naturally occurring mixed transfer from each device. Check whether the header counts four-byte words or time slots, stop extension alignment across notifications, start and stop timestamps, live notification order and overlap with a separate ordinary capture. Compare exported ordinary readings and omitted event slots against UTC references. Check that gaps remain held. Record firmware and outcomes independently. No group has passed from synthetic fixtures or replay.
+
+### Phase 5 handoff to physical validation
+
+No attributable passive captures or applied-profile readback were identified in the handover. A and B are private fixture labels for the two trackers. Maintain the mapping outside git. These are evidence requirements within the existing ten checks.
+
+| Tracker | Charging | Configuration |
+|---|---|---|
+| A | Pending final FFF4 stage 3 response and independent measurements | Pending independently observed applied profile and calibration |
+| B | Pending final FFF4 stage 3 response and independent measurements | Pending independently observed applied profile and calibration |
+
+Use only already available observations. Record the build, tracker alias, firmware, receipt time with offset, source and independently observed load conditions. Compare unloaded and loaded voltage, ripple in mV and status using the profile in effect at the time. Repeat the offline import to check deduplication and confirm the other archive is unchanged. Keep raw captures private. Leave unobserved values unknown. An app selection, acknowledgement or HA setting cannot demonstrate applied calibration. No active tests, configuration submission or device writes are part of this handoff. Passive replay alone cannot close the active acquisition gap.

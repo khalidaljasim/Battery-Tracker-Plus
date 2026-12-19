@@ -1088,6 +1088,32 @@ class Component(unittest.IsolatedAsyncioTestCase):
         )
         self.assertFalse(manager.history_candidate)
 
+    async def test_legacy_requests_stop_before_transport(self):
+        import voluptuous as vol
+
+        from custom_components.bm7 import actions
+
+        manager = self.a.runtime_data.coordinator.advanced_manager
+        self.assertNotIn("configure_tracker", actions.ACTIONS)
+        with patch.object(advanced, "connect") as radio:
+            for stage in range(1, 4):
+                kind = f"charging_stage_{stage}"
+                with self.subTest(kind=kind):
+                    with self.assertRaises(vol.Invalid):
+                        await self.action("read_tracker", kind=kind)
+                    with self.assertRaises(PermissionError):
+                        await manager.run(
+                            kind, enable=True, allow_active_test=True, guided=True
+                        )
+            with self.assertRaises(vol.Invalid):
+                await self.action("read_tracker", kind="configure_tracker")
+            with self.assertRaises(vol.Invalid):
+                await self.action(
+                    "read_tracker", kind="history", allow_active_test=True
+                )
+            radio.assert_not_called()
+        self.assertFalse(self.client.sent)
+
     async def test_active_guard(self):
         m = self.a.runtime_data.coordinator.advanced_manager
         for stage in range(1, 4):

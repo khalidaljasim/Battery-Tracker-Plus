@@ -238,3 +238,7 @@ Run ../ha-test/bin/python -B audit/package_probe.py from the clean repository. P
 ### Two-entry HA loader rehearsal
 
 Offline package_probe.py passed. HA component 33/33 plus file-backed storage and loader checks. Verified 24 distinct registrations per entry, saved settings, a renamed unavailable voltage entity, user-disabled temperature, reload and isolated unload. Unit 27/27, simulated live 12/12. Prior legacy comparison 77/87 remains separate.
+
+### Phase 5 — offline verification and candidate hold
+
+The 69-file ZIP passed byte comparison, 34/34 HA component checks, file-backed upgrade and two HA starts against the same disposable registries. Both entries retained 24 unique sensor IDs each. Renamed voltage stayed unavailable offline and disabled temperature stayed disabled. Legacy comparison 77/87 reproduced exactly five conflicts twice. All five reviewed in DEVELOPMENT_GAPS.md. Existing unit 27/27 and simulated live 12/12 apply to the unchanged component.

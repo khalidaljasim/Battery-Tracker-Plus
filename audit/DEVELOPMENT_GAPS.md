@@ -120,3 +120,11 @@ Legacy point analysis requires a complete matching payload, explicit aware ancho
 ### EVENT-03 — corrected offline
 
 HA adaptation for charging history. The newest tied receipt previously produced 13.2 V by arbitrary record ID. Both results now remain visible with conflicting_event_candidate and latest sensors return unknown until a newer unique receipt. This does not establish device event order. Dated cranking events still use device time.
+
+### Phase 5 compatibility decision
+
+Replayed the unchanged five-file legacy comparison against the production toolkit at 295dba0. Both ManagerTests and Fixture produced the same five failures each. The 77 passing cases and 10 failures remain individually visible in the comparison. No legacy expectation was removed.
+
+- Automatic import and implicit selection conflict with independently anchored, explicitly selected history. Retain both safeguards. See test_manual_selection_required and test_history_inbox_and_calendar.
+- The legacy configuration API is absent. test_interrupted_profile_upgrade preserves the intent and marks interrupted state unknown. Never replay the submission on startup.
+- The two guided sequence tests require active charging. test_legacy_requests_stop_before_transport covers all three guided commands, invalid HA requests and legacy opt-in rejection with zero connection attempts. test_active_guard checks capture-level rejection. These tests verify refusal only. Guided acquisition and physical profile application remain unresolved.

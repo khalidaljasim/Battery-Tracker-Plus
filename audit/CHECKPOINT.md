@@ -1,12 +1,12 @@
 # Battery Tracker Plus checkpoint
 
-## Two-entry HA loader rehearsal
+## Phase 5 — offline verification and candidate hold
 
-**Next local task** — Check charging and controls against passive tracker captures if available. Record acquisition and readback gaps per tracker without initiating tests or writes. Keep active operations disabled pending separate authorization.
+**Next local task** — Phase 6 evidence intake — compare existing, independently attributed final charging results and applied-profile observations for A and B. Active acquisition and configuration writes remain prohibited. Keep release held.
 
-Packaged HA loader rehearsal at acf4a6e used two synthetic saved v1 entries, real HA registries, sensor forwarding and startup in temporary storage. The test pre-marked bluetooth_adapters and device_tracker as loaded and substituted unavailable polls. No HACS install, real dependency startup or physical evidence.
+Offline verification complete for the 1.0.3 component at 295dba0. Candidate held. G14-03 charging acquisition and controls remain partial. APK handlers 19a258 and 1c3e68 support final-result interpretation. Neither a timer nor a configuration acknowledgement establishes physical success. Saved choices remain local. See HARDWARE_VALIDATION.md for missing evidence on each tracker.
 
-Offline package_probe.py passed. HA component 33/33 plus file-backed storage and loader checks. Verified 24 distinct registrations per entry, saved settings, a renamed unavailable voltage entity, user-disabled temperature, reload and isolated unload. Unit 27/27, simulated live 12/12. Prior legacy comparison 77/87 remains separate.
+The 69-file ZIP passed byte comparison, 34/34 HA component checks, file-backed upgrade and two HA starts against the same disposable registries. Both entries retained 24 unique sensor IDs each. Renamed voltage stayed unavailable offline and disabled temperature stayed disabled. Legacy comparison 77/87 reproduced exactly five conflicts twice. All five reviewed in DEVELOPMENT_GAPS.md. Existing unit 27/27 and simulated live 12/12 apply to the unchanged component.
 
 Run `python -B audit/local_status.py` for counts and `python -B audit/next_task.py` for the separate Android queue. Local reconciliation and component acceptance count the fixed groups in COVERAGE.json independently. Hardware, live HA and RC validation remain open. No physical writes or deployment. Use PYTHONPATH=/tmp/agdeps if needed.
 

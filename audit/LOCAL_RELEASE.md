@@ -1,6 +1,6 @@
 # Local integration development notes
 
-This branch is undergoing validation. There is no new tagged release. Hardware checks and an independent installation rehearsal are still required. Earlier runtime reports describe different builds.
+This branch is undergoing validation. There is no new tagged release. Offline package rehearsal passed. Physical checks and a real installation rehearsal remain open. Earlier runtime reports describe different builds.
 
 ## Changes to review on upgrade
 
@@ -62,3 +62,9 @@ At 1d12c31 the tracked component packaged at the bm7.zip root passed CRC, 69-fil
 ### Saved entry rehearsal
 
 Packaged HA loader rehearsal at acf4a6e used two synthetic saved v1 entries, real HA registries, sensor forwarding and startup in temporary storage. The test pre-marked bluetooth_adapters and device_tracker as loaded and substituted unavailable polls. No HACS install, real dependency startup or physical evidence. Offline package_probe.py passed. HA component 33/33 plus file-backed storage and loader checks. Verified 24 distinct registrations per entry, saved settings, a renamed unavailable voltage entity, user-disabled temperature, reload and isolated unload. Unit 27/27, simulated live 12/12. Prior legacy comparison 77/87 remains separate.
+
+### Phase 5 candidate decision
+
+Hold publication. The tested component remains version 1.0.3 at 295dba0. No release tag, signed artifact or HACS installation was produced. The package check requires git, zip and the isolated interpreter with audit/requirements-component.txt installed. Run python -B audit/package_probe.py from a clean checkout. It stages only tracked files, runs the release ZIP command without retagging, checks each member and executes the three probes from the extracted package. The second HA instance loads the same disposable storage without reseeding the registry. Bluetooth and device tracker dependencies are simulated.
+
+The five legacy contract conflicts have documented dispositions. The current component cannot conduct an active charging sequence or establish an applied tracker profile. Retain both limitations in any release review. Physical validation and independent release approval remain open.

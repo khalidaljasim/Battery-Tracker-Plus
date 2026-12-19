@@ -244,3 +244,7 @@ At 1d12c31 the tracked component packaged at the bm7.zip root passed CRC, 69-fil
 ### Two-entry HA loader rehearsal
 
 Packaged HA loader rehearsal at acf4a6e used two synthetic saved v1 entries, real HA registries, sensor forwarding and startup in temporary storage. The test pre-marked bluetooth_adapters and device_tracker as loaded and substituted unavailable polls. No HACS install, real dependency startup or physical evidence.
+
+### Phase 5 — offline verification and candidate hold
+
+Offline verification complete for the 1.0.3 component at 295dba0. Candidate held. G14-03 charging acquisition and controls remain partial. APK handlers 19a258 and 1c3e68 support final-result interpretation. Neither a timer nor a configuration acknowledgement establishes physical success. Saved choices remain local. See HARDWARE_VALIDATION.md for missing evidence on each tracker.

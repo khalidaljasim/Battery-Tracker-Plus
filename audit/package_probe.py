@@ -35,16 +35,33 @@ def main():
     tracked = set(git("ls-tree", "-r", "--name-only", TREE).splitlines())
     with TemporaryDirectory() as tmp:
         archive = Path(tmp) / "bm7.zip"
-        git("archive", "--format=zip", f"--output={archive}", TREE)
+        # Rehearse the release workflow on a clean tree at the existing version.
+        stage = Path(tmp) / "stage"
+        stage.mkdir()
+        for name in sorted(tracked):
+            path = Path(name)
+            assert not path.is_absolute() and ".." not in path.parts
+            assert path.suffix in {".py", ".json", ".yaml", ".png"}
+            src = ROOT / "custom_components" / "bm7" / path
+            assert src.is_file() and not src.is_symlink()
+            (stage / path).parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(src, stage / path)
+        manifest = stage / "manifest.json"
+        original = json.loads(manifest.read_text())
+        version = original["version"]
+        assert (stage / "const.py").read_text().splitlines().count(
+            f'VERSION = "{version}"'
+        ) == 1
+        subprocess.run(["zip", "-q", "bm7.zip", "-r", "./"], cwd=stage, check=True)
+        (stage / "bm7.zip").rename(archive)
         config = Path(tmp) / "config"
         with ZipFile(archive) as z:
             assert z.testzip() is None
             names = [i.filename for i in z.infolist() if not i.is_dir()]
             assert len(names) == len(tracked) and set(names) == tracked
             for name in names:
-                path = Path(name)
-                assert not path.is_absolute() and ".." not in path.parts
-                assert path.suffix in {".py", ".json", ".yaml", ".png"}
+                assert z.read(name) == (stage / name).read_bytes(), name
+            assert json.loads(z.read("manifest.json"))["version"] == version
             z.extractall(config / "custom_components" / "bm7", members=names)
         for probe in (
             "ha_component_probe.py",

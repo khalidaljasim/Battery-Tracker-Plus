@@ -39,3 +39,10 @@ print(
     len(tasks),
     "workflow rows, method total unknown",
 )
+
+phase = local["phase_5"]
+remaining = set(groups) - set(local["implemented"])
+assert set(phase["blocked_groups"]) == remaining
+if remaining or local["open_defects"] or phase["candidate"] == "held":
+    assert not local["ready"]
+print("Phase 5 offline review", phase["offline_review"], "candidate", phase["candidate"])

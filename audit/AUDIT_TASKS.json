@@ -1924,7 +1924,7 @@
       "SOURCE"
     ],
     "verified_behaviour": "6, 12 or 24 V selects a scene list. Empty scene selects the first 12 V item. Other voltages initially select page 1.",
-    "evidence": "experimental/beta14_audit/workflow_register.json#/existing_configuration_catalog/2, WORKFLOWS.md 4174e8 19256c, WORKFLOWS.md 4174e8, 1934c0, 19256c, CONFIGURATION_REFERENCE.md 418a4c, 4120bc, 40b5c8 and ha_component_probe.py",
+    "evidence": "experimental/beta14_audit/workflow_register.json#/existing_configuration_catalog/2, WORKFLOWS.md 4174e8 19256c, WORKFLOWS.md 4174e8, 1934c0, 19256c, CONFIGURATION_REFERENCE.md 418a4c, 4120bc, 40b5c8 and ha_component_probe.py, audit/ha_component_probe.py test_interrupted_profile_upgrade and test_legacy_requests_stop_before_transport",
     "ha_equivalent": "app_options.py, app_catalog.py, app_profile.py and manager.load for local persistence and review.",
     "implementation_gaps": "No open static gap in this row. See hardware and release registers.",
     "acceptance": "Verify defaults, bounds, persistence and migration",
@@ -2790,7 +2790,7 @@
       "SOURCE"
     ],
     "verified_behaviour": "Guided timers advance on zero without observing device acknowledgement. Only stage 3 parses a result. Status, duration, ripple, chart treatment and gauges traced from fields to presentation.",
-    "evidence": "experimental/beta14_audit/APK_FUNCTIONAL_GAP_CLOSURE.md, PROTOCOL_SPECIFICATION.md, ha_component_probe.py, gauge_probe.py, ALGORITHM_REFERENCE.md Charge guidance and event units, result_clock_probe.py, chart_probe.py, audit/ha_storage_probe.py two-entry charging review and removal, EVENT-03 ha_component_probe.test_charging_receipt_conflicts",
+    "evidence": "experimental/beta14_audit/APK_FUNCTIONAL_GAP_CLOSURE.md, PROTOCOL_SPECIFICATION.md, ha_component_probe.py, gauge_probe.py, ALGORITHM_REFERENCE.md Charge guidance and event units, result_clock_probe.py, chart_probe.py, audit/ha_storage_probe.py two-entry charging review and removal, EVENT-03 ha_component_probe.test_charging_receipt_conflicts, audit/ha_component_probe.py test_legacy_requests_stop_before_transport and audit/ha_loader_probe.py persisted two-entry rehearsal",
     "ha_equivalent": "HA event sensors, archived comparisons and offline final charge import. No active initiation. Tied newest charging receipts remain ambiguous in HA.",
     "implementation_gaps": "Active guided acquisition remains blocked. Offline review supports independently sourced final frames and historical profile context.",
     "acceptance": "Status labels, first-zero curve treatment, raw preservation, exact gauge operation order, guided three-stage workflow / 01/02; positive hardware validation separate",

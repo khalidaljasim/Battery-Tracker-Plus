@@ -206,7 +206,7 @@
   "local_release": {
     "ready": false,
     "scope": "APK_HA_MATRIX.md#approved-comprehensive-local-release",
-    "next_task": "Check charging and controls against passive tracker captures if available. Record acquisition and readback gaps per tracker without initiating tests or writes. Keep active operations disabled pending separate authorization.",
+    "next_task": "Phase 6 evidence intake — compare existing, independently attributed final charging results and applied-profile observations for A and B. Active acquisition and configuration writes remain prohibited. Keep release held.",
     "protocol-0": "Read action, per-entry retention and diagnostic sensor linked.",
     "existing_configuration_catalog-40": "U06 excluded from local release. Full APK review partial.",
     "protocol-8": "LIVE-01/02 passed offline. Physical timing and motion units pending.",
@@ -324,7 +324,7 @@
     ],
     "open_defects": [],
     "hardware": "0/10 candidate checks, two trackers",
-    "acceptance": "Offline package_probe.py passed. HA component 33/33 plus file-backed storage and loader checks. Verified 24 distinct registrations per entry, saved settings, a renamed unavailable voltage entity, user-disabled temperature, reload and isolated unload. Unit 27/27, simulated live 12/12. Prior legacy comparison 77/87 remains separate.",
+    "acceptance": "The 69-file ZIP passed byte comparison, 34/34 HA component checks, file-backed upgrade and two HA starts against the same disposable registries. Both entries retained 24 unique sensor IDs each. Renamed voltage stayed unavailable offline and disabled temperature stayed disabled. Legacy comparison 77/87 reproduced exactly five conflicts twice. All five reviewed in DEVELOPMENT_GAPS.md. Existing unit 27/27 and simulated live 12/12 apply to the unchanged component.",
     "automated_suites": {
       "repository": [
         27,
@@ -335,8 +335,8 @@
         12
       ],
       "component": [
-        33,
-        33
+        34,
+        34
       ],
       "staged_08": [
         84,
@@ -380,7 +380,17 @@
       "Hardware validation for both trackers including timestamp anchors, profiles, firmware and event results.",
       "Full HA startup and upgrade validation, independent candidate review and release packaging.",
       "Validate mixed count units, extension alignment and timestamp attribution on both trackers. See HIST-MIX."
-    ]
+    ],
+    "phase_5": {
+      "tested_component_tree": "c11907df1c6717f277eb2fc8376d71ff7149b22b",
+      "legacy_conflicts_reviewed": 5,
+      "blocked_groups": [
+        "charging",
+        "controls"
+      ],
+      "offline_review": "complete",
+      "candidate": "held"
+    }
   },
   "phase3": {
     "groups": {
