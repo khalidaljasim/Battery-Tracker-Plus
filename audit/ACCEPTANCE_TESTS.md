@@ -234,3 +234,7 @@ HA component 33/33 passed including offset-equivalent conflicts, recovery and tr
 ### Offline package verification
 
 Run ../ha-test/bin/python -B audit/package_probe.py from the clean repository. Packaged HA 33/33 and file-backed upgrade, reload and entry removal passed with simulated Bluetooth. Repository unit 27/27 and simulated live 12/12 passed separately. Previous legacy comparison remains 77/87 with five distinct conflicts. No release or physical validation.
+
+### Two-entry HA loader rehearsal
+
+Offline package_probe.py passed. HA component 33/33 plus file-backed storage and loader checks. Verified 24 distinct registrations per entry, saved settings, a renamed unavailable voltage entity, user-disabled temperature, reload and isolated unload. Unit 27/27, simulated live 12/12. Prior legacy comparison 77/87 remains separate.

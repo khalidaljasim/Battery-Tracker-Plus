@@ -206,7 +206,7 @@
   "local_release": {
     "ready": false,
     "scope": "APK_HA_MATRIX.md#approved-comprehensive-local-release",
-    "next_task": "Verify HA startup and config-entry upgrade through the HA loader in a disposable runtime with simulated adapters. No real Bluetooth, active tests or production changes.",
+    "next_task": "Check charging and controls against passive tracker captures if available. Record acquisition and readback gaps per tracker without initiating tests or writes. Keep active operations disabled pending separate authorization.",
     "protocol-0": "Read action, per-entry retention and diagnostic sensor linked.",
     "existing_configuration_catalog-40": "U06 excluded from local release. Full APK review partial.",
     "protocol-8": "LIVE-01/02 passed offline. Physical timing and motion units pending.",
@@ -324,7 +324,7 @@
     ],
     "open_defects": [],
     "hardware": "0/10 candidate checks, two trackers",
-    "acceptance": "Run ../ha-test/bin/python -B audit/package_probe.py from the clean repository. Packaged HA 33/33 and file-backed upgrade, reload and entry removal passed with simulated Bluetooth. Repository unit 27/27 and simulated live 12/12 passed separately. Previous legacy comparison remains 77/87 with five distinct conflicts. No release or physical validation.",
+    "acceptance": "Offline package_probe.py passed. HA component 33/33 plus file-backed storage and loader checks. Verified 24 distinct registrations per entry, saved settings, a renamed unavailable voltage entity, user-disabled temperature, reload and isolated unload. Unit 27/27, simulated live 12/12. Prior legacy comparison 77/87 remains separate.",
     "automated_suites": {
       "repository": [
         27,
@@ -367,6 +367,10 @@
         87
       ],
       "package_rehearsal": [
+        1,
+        1
+      ],
+      "ha_loader": [
         1,
         1
       ]

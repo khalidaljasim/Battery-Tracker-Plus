@@ -46,7 +46,11 @@ def main():
                 assert not path.is_absolute() and ".." not in path.parts
                 assert path.suffix in {".py", ".json", ".yaml", ".png"}
             z.extractall(config / "custom_components" / "bm7", members=names)
-        for probe in ("ha_component_probe.py", "ha_storage_probe.py"):
+        for probe in (
+            "ha_component_probe.py",
+            "ha_storage_probe.py",
+            "ha_loader_probe.py",
+        ):
             shutil.copyfile(ROOT / "audit" / probe, config / probe)
             subprocess.run(
                 [sys.executable, "-I", "-B", "-c", RUN, probe],
