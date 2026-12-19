@@ -1,12 +1,12 @@
 # Battery Tracker Plus checkpoint
 
-## Phase 5 — offline verification and candidate hold
+## Phase 5 reopened — Beta 13 upgrade hold
 
-**Next local task** — Phase 6 evidence intake — compare existing, independently attributed final charging results and applied-profile observations for A and B. Active acquisition and configuration writes remain prohibited. Keep release held.
+**Next local task** — Phase 5 — build a Beta 13 to current upgrade fixture using the archived TG2 detail extension. Compare installed client and service schemas with the archive, restore safe preferences and compatible UI paths, then rerun package verification before any live replacement.
 
-Offline verification complete for the 1.0.3 component at 295dba0. Candidate held. G14-03 charging acquisition and controls remain partial. APK handlers 19a258 and 1c3e68 support final-result interpretation. Neither a timer nor a configuration acknowledgement establishes physical success. Saved choices remain local. See HARDWARE_VALIDATION.md for missing evidence on each tracker.
+Hold installation of 492d0f2. The preflight reported Beta 13 with TG2 and no replacement or restart. Repository comparison confirms two upgrade blockers. TG2-01 — all 40 Beta 13 services.yaml names match the archived TG2 contracts.json keys. None overlap the seven target actions. The ACTIONS table in experimental/beta13_tg2_detail_extension/www/bm7-console/detail-core.mjs uses 18 distinct legacy services across 19 operations. PREF-01 — experimental/beta13_consolidated/custom_components/bm7/config_flow.py:493 exposes app_preferences backed by app_options.py:118. The target menu omits that step. Both versions use the same per-entry advanced store. The target retains app_device_settings but that alone does not establish menu or archive compatibility.
 
-The 69-file ZIP passed byte comparison, 34/34 HA component checks, file-backed upgrade and two HA starts against the same disposable registries. Both entries retained 24 unique sensor IDs each. Renamed voltage stayed unavailable offline and disabled temperature stayed disabled. Legacy comparison 77/87 reproduced exactly five conflicts twice. All five reviewed in DEVELOPMENT_GAPS.md. Existing unit 27/27 and simulated live 12/12 apply to the unchanged component.
+Reproduce with the archived TG2 contracts, detail page and Beta 13 settings. Check installed client calls against the HA service registry, payloads, response keys, admin restrictions and error handling. Verify safe reads and previews, native preferences editing, unrelated fields, entity identities, archive and schedule persistence across two starts. Unsafe operations must remain blocked and visibly unavailable. Prior 34 component passes did not exercise these client contracts.
 
 Run `python -B audit/local_status.py` for counts and `python -B audit/next_task.py` for the separate Android queue. Local reconciliation and component acceptance count the fixed groups in COVERAGE.json independently. Hardware, live HA and RC validation remain open. No physical writes or deployment. Use PYTHONPATH=/tmp/agdeps if needed.
 

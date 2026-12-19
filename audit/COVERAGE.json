@@ -206,7 +206,7 @@
   "local_release": {
     "ready": false,
     "scope": "APK_HA_MATRIX.md#approved-comprehensive-local-release",
-    "next_task": "Phase 6 evidence intake — compare existing, independently attributed final charging results and applied-profile observations for A and B. Active acquisition and configuration writes remain prohibited. Keep release held.",
+    "next_task": "Phase 5 — build a Beta 13 to current upgrade fixture using the archived TG2 detail extension. Compare installed client and service schemas with the archive, restore safe preferences and compatible UI paths, then rerun package verification before any live replacement.",
     "protocol-0": "Read action, per-entry retention and diagnostic sensor linked.",
     "existing_configuration_catalog-40": "U06 excluded from local release. Full APK review partial.",
     "protocol-8": "LIVE-01/02 passed offline. Physical timing and motion units pending.",
@@ -322,9 +322,12 @@
       "recovery",
       "history"
     ],
-    "open_defects": [],
+    "open_defects": [
+      "TG2-01",
+      "PREF-01"
+    ],
     "hardware": "0/10 candidate checks, two trackers",
-    "acceptance": "The 69-file ZIP passed byte comparison, 34/34 HA component checks, file-backed upgrade and two HA starts against the same disposable registries. Both entries retained 24 unique sensor IDs each. Renamed voltage stayed unavailable offline and disabled temperature stayed disabled. Legacy comparison 77/87 reproduced exactly five conflicts twice. All five reviewed in DEVELOPMENT_GAPS.md. Existing unit 27/27 and simulated live 12/12 apply to the unchanged component.",
+    "acceptance": "Reproduce with the archived TG2 contracts, detail page and Beta 13 settings. Check installed client calls against the HA service registry, payloads, response keys, admin restrictions and error handling. Verify safe reads and previews, native preferences editing, unrelated fields, entity identities, archive and schedule persistence across two starts. Unsafe operations must remain blocked and visibly unavailable. Prior 34 component passes did not exercise these client contracts.",
     "automated_suites": {
       "repository": [
         27,
@@ -388,7 +391,7 @@
         "charging",
         "controls"
       ],
-      "offline_review": "complete",
+      "offline_review": "reopened for Beta 13 upgrade",
       "candidate": "held"
     }
   },

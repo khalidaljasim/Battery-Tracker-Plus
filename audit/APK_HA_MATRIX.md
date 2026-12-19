@@ -248,3 +248,7 @@ Packaged HA loader rehearsal at acf4a6e used two synthetic saved v1 entries, rea
 ### Phase 5 — offline verification and candidate hold
 
 Offline verification complete for the 1.0.3 component at 295dba0. Candidate held. G14-03 charging acquisition and controls remain partial. APK handlers 19a258 and 1c3e68 support final-result interpretation. Neither a timer nor a configuration acknowledgement establishes physical success. Saved choices remain local. See HARDWARE_VALIDATION.md for missing evidence on each tracker.
+
+### Phase 5 reopened — Beta 13 upgrade hold
+
+Hold installation of 492d0f2. The preflight reported Beta 13 with TG2 and no replacement or restart. Repository comparison confirms two upgrade blockers. TG2-01 — all 40 Beta 13 services.yaml names match the archived TG2 contracts.json keys. None overlap the seven target actions. The ACTIONS table in experimental/beta13_tg2_detail_extension/www/bm7-console/detail-core.mjs uses 18 distinct legacy services across 19 operations. PREF-01 — experimental/beta13_consolidated/custom_components/bm7/config_flow.py:493 exposes app_preferences backed by app_options.py:118. The target menu omits that step. Both versions use the same per-entry advanced store. The target retains app_device_settings but that alone does not establish menu or archive compatibility.
