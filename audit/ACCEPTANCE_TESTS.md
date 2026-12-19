@@ -266,3 +266,7 @@ Chromium simulated HA probe passed for all seven actions, two trackers, mobile a
 ### TEST-01 and REL-01 — current Core and candidate metadata
 
 Current Core passed 36 component tests, file storage, two simulated starts, Beta 13 migration and source-only downgrade risk rehearsal with the corrected fixture on the prior payload. AwesomeVersion places the proposed RC above Beta 13 and below 1.0.5. Retest paired files before use.
+
+### Revised Phase 6 preflight — paired 1.0.5-rc.1 candidate
+
+HA 2025.1.4 and 2026.12.2 each passed 36/36 component tests plus storage, loader and Beta 13 upgrade checks. Both reproduced the downgrade hazard on copies. Node 3/3, Chromium sandbox with seven actions, both routes, Back, confirmation names, four layout/theme cases and warm-cache byte/MIME checks passed. No real Safari, live UI or hardware pass.

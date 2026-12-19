@@ -1,12 +1,12 @@
 # Battery Tracker Plus checkpoint
 
-## TEST-01 and REL-01 — current Core and candidate metadata
+## Revised Phase 6 preflight — paired 1.0.5-rc.1 candidate
 
-**Next local task** — Validate TG2 names, parent navigation, cache and paired delivery. Run both package matrices at the candidate commit.
+**Next local task** — Obtain separate controlled-installation authorization before changing live HA. Verify current registry, matching backup and three scoped URLs, then actual HA/Safari rendering and paired package integrity. Keep physical checks separate.
 
-Reproduced missing subentries_data on HA 2026.12.2 / Python 3.14.10. Test-only keyword selection supports both Core constructors. Added a dual CI matrix. Set both version sources to 1.0.5-rc.1 in development. No tag or release.
+REL-01, DELIVERY-01, UI-01/02/03, CACHE-01 and TEST-01 corrected in development. Both payload trees at 8ebc27b were tested together. See LOCAL_RELEASE.md and TG2.md for matched delivery, battery-only URLs and limits. No HACS ownership assumed.
 
-Current Core passed 36 component tests, file storage, two simulated starts, Beta 13 migration and source-only downgrade risk rehearsal with the corrected fixture on the prior payload. AwesomeVersion places the proposed RC above Beta 13 and below 1.0.5. Retest paired files before use.
+HA 2025.1.4 and 2026.12.2 each passed 36/36 component tests plus storage, loader and Beta 13 upgrade checks. Both reproduced the downgrade hazard on copies. Node 3/3, Chromium sandbox with seven actions, both routes, Back, confirmation names, four layout/theme cases and warm-cache byte/MIME checks passed. No real Safari, live UI or hardware pass.
 
 Run `python -B audit/local_status.py` for counts and `python -B audit/next_task.py` for the separate Android queue. Local reconciliation and component acceptance count the fixed groups in COVERAGE.json independently. Hardware, live HA and RC validation remain open. No physical writes or deployment. Use PYTHONPATH=/tmp/agdeps if needed.
 

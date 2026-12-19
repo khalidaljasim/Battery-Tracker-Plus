@@ -305,3 +305,7 @@ TG2-01 superseded by owner-approved battery-only replacement. Use www/bm7-consol
 ### TEST-01 and REL-01 — current Core and candidate metadata
 
 Reproduced missing subentries_data on HA 2026.12.2 / Python 3.14.10. Test-only keyword selection supports both Core constructors. Added a dual CI matrix. Set both version sources to 1.0.5-rc.1 in development. No tag or release.
+
+### Revised Phase 6 preflight — paired 1.0.5-rc.1 candidate
+
+REL-01, DELIVERY-01, UI-01/02/03, CACHE-01 and TEST-01 corrected in development. Both payload trees at 8ebc27b were tested together. See LOCAL_RELEASE.md and TG2.md for matched delivery, battery-only URLs and limits. No HACS ownership assumed.

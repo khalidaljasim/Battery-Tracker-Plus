@@ -206,7 +206,7 @@
   "local_release": {
     "ready": false,
     "scope": "APK_HA_MATRIX.md#approved-comprehensive-local-release",
-    "next_task": "Validate TG2 names, parent navigation, cache and paired delivery. Run both package matrices at the candidate commit.",
+    "next_task": "Obtain separate controlled-installation authorization before changing live HA. Verify current registry, matching backup and three scoped URLs, then actual HA/Safari rendering and paired package integrity. Keep physical checks separate.",
     "protocol-0": "Read action, per-entry retention and diagnostic sensor linked.",
     "existing_configuration_catalog-40": "U06 excluded from local release. Full APK review partial.",
     "protocol-8": "LIVE-01/02 passed offline. Physical timing and motion units pending.",
@@ -324,7 +324,7 @@
     ],
     "open_defects": [],
     "hardware": "0/10 candidate checks, two trackers",
-    "acceptance": "Current Core passed 36 component tests, file storage, two simulated starts, Beta 13 migration and source-only downgrade risk rehearsal with the corrected fixture on the prior payload. AwesomeVersion places the proposed RC above Beta 13 and below 1.0.5. Retest paired files before use.",
+    "acceptance": "HA 2025.1.4 and 2026.12.2 each passed 36/36 component tests plus storage, loader and Beta 13 upgrade checks. Both reproduced the downgrade hazard on copies. Node 3/3, Chromium sandbox with seven actions, both routes, Back, confirmation names, four layout/theme cases and warm-cache byte/MIME checks passed. No real Safari, live UI or hardware pass.",
     "automated_suites": {
       "repository": [
         27,
@@ -383,8 +383,16 @@
         1
       ],
       "tg2_session": [
-        2,
-        2
+        3,
+        3
+      ],
+      "tg2_cache": [
+        1,
+        1
+      ],
+      "current_component": [
+        36,
+        36
       ]
     },
     "release_blockers": [
@@ -394,14 +402,16 @@
       "Validate mixed count units, extension alignment and timestamp attribution on both trackers. See HIST-MIX."
     ],
     "phase_5": {
-      "tested_component_tree": "9e8d981413b58584ae6400ae3cd18d0fa5d5edfd",
+      "tested_component_tree": "7e3eb9ee8cd12ac5eb394306cbd323815b2f8d33",
       "legacy_conflicts_reviewed": 5,
       "blocked_groups": [
         "charging",
         "controls"
       ],
-      "offline_review": "Current Core fixture corrected. Release payload and frontend checks pending.",
-      "candidate": "held"
+      "offline_review": "Revised candidate passed isolated verification. Live UI and physical validation pending.",
+      "candidate": "held",
+      "tested_frontend_tree": "7b3e058da39a2fbd6aa4233dda9942ac0d380300",
+      "version": "1.0.5-rc.1"
     }
   },
   "phase3": {

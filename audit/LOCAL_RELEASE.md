@@ -1,5 +1,15 @@
 # Local integration development notes
 
+## 1.0.5-rc.1 · controlled candidate, not installed
+
+The tested component and frontend trees are pinned together at 8ebc27b. Later documentation and test-only commits may have the same payload. Always take both archives from a single revision and match inventory.json to its full commit ID. This is a manual pair. The repository has no verified managed upgrade path on the reported instance.
+
+1. On a clean checkout of the chosen commit run `python audit/build_pair.py --output dist --tag v1.0.5-rc.1` or obtain the paired artifact from that revision's successful development CI. The builder reads committed Git objects. Future release tags must match the manifest. No release was published.
+2. From the artifact directory run `sha256sum -c SHA256SUMS`. Review inventory.json for source revision, 70 component files, five frontend files, individual hashes, frontend build and three iframe URLs. Checksums verify integrity only. Verify provenance against the chosen repository commit.
+3. Hold for separate approval before any changes. Obtain a fresh full backup and before-state comparison including overrides, saved archives and dashboard revision. When authorized, use bm7.zip for custom_components/bm7 and bm7-console.zip for www/bm7-console. Each ZIP is rooted at the contents of its destination. Never overlay the old directories. Scope URL changes to the three existing battery cards described in TG2.md. Diff the entire dashboard and reject any unrelated change.
+4. Verify the actual served files, MIME, nested cache keys, HA parent navigation, Back, Safari and both tracker names. Compare all prior registry entries, local settings and retained data. Leave physical acquisition and writes disabled pending separate authorization. Rollback requires matched component, frontend, dashboard and storage recovery. Do not save newer stores with Beta 13.
+
+
 ## Current TG2 scope
 
 TG2-01 superseded by owner-approved battery-only replacement. Use www/bm7-console and audit/TG2.md. The legacy 22-service adapter proposal is withdrawn. Seven supported HA actions replace the experimental client dependencies. No change to unrelated TG2 surfaces or physical operations. The local candidate remains held.
