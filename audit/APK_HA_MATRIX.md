@@ -309,3 +309,7 @@ Reproduced missing subentries_data on HA 2026.12.2 / Python 3.14.10. Test-only k
 ### Revised Phase 6 preflight — paired 1.0.5-rc.1 candidate
 
 REL-01, DELIVERY-01, UI-01/02/03, CACHE-01 and TEST-01 corrected in development. Both payload trees at 8ebc27b were tested together. See LOCAL_RELEASE.md and TG2.md for matched delivery, battery-only URLs and limits. No HACS ownership assumed.
+
+### TG2 unified motorcycle details
+
+Frontend a90b1f9 replaces duplicate motorcycle sections with one summary, recorder charts and grouped controls per bike. Only the workspace retains URL-only scope. Main Batteries and RC1 backend unchanged. See TG2_DEPLOY.md.

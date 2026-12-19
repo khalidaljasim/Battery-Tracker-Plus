@@ -1,6 +1,10 @@
 # Local integration development notes
 
-## 1.0.5-rc.1 · controlled candidate, not installed
+## Existing RC1 frontend update
+
+Use TG2_DEPLOY.md for the two motorcycle detail replacements and workspace cache key. The backend is unchanged from bf53232. Do not install the component again. Verify the live version before proceeding.
+
+## Original 1.0.5-rc.1 paired installation procedure
 
 The tested component and frontend trees are pinned together at 8ebc27b. Later documentation and test-only commits may have the same payload. Always take both archives from a single revision and match inventory.json to its full commit ID. This is a manual pair. The repository has no verified managed upgrade path on the reported instance.
 

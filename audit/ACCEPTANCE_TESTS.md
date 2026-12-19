@@ -270,3 +270,7 @@ Current Core passed 36 component tests, file storage, two simulated starts, Beta
 ### Revised Phase 6 preflight — paired 1.0.5-rc.1 candidate
 
 HA 2025.1.4 and 2026.12.2 each passed 36/36 component tests plus storage, loader and Beta 13 upgrade checks. Both reproduced the downgrade hazard on copies. Node 3/3, Chromium sandbox with seven actions, both routes, Back, confirmation names, four layout/theme cases and warm-cache byte/MIME checks passed. No real Safari, live UI or hardware pass.
+
+### TG2 unified motorcycle details
+
+Node 4/4. Synthetic Chromium checked both bikes, seven simulated actions, incomplete chart intervals, navigation and mobile layout. Loopback warm-cache, MIME, byte and package checksum checks passed. Live dashboard, Safari and hardware pending.

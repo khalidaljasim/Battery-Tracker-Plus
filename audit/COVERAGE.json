@@ -206,7 +206,7 @@
   "local_release": {
     "ready": false,
     "scope": "APK_HA_MATRIX.md#approved-comprehensive-local-release",
-    "next_task": "Obtain separate controlled-installation authorization before changing live HA. Verify current registry, matching backup and three scoped URLs, then actual HA/Safari rendering and paired package integrity. Keep physical checks separate.",
+    "next_task": "Use audit/TG2_DEPLOY.md in the authorized HA session for the frontend-only cutover. Verify both views, navigation clearance and served files.",
     "protocol-0": "Read action, per-entry retention and diagnostic sensor linked.",
     "existing_configuration_catalog-40": "U06 excluded from local release. Full APK review partial.",
     "protocol-8": "LIVE-01/02 passed offline. Physical timing and motion units pending.",
@@ -324,7 +324,7 @@
     ],
     "open_defects": [],
     "hardware": "0/10 candidate checks, two trackers",
-    "acceptance": "HA 2025.1.4 and 2026.12.2 each passed 36/36 component tests plus storage, loader and Beta 13 upgrade checks. Both reproduced the downgrade hazard on copies. Node 3/3, Chromium sandbox with seven actions, both routes, Back, confirmation names, four layout/theme cases and warm-cache byte/MIME checks passed. No real Safari, live UI or hardware pass.",
+    "acceptance": "Node 4/4. Synthetic Chromium checked both bikes, seven simulated actions, incomplete chart intervals, navigation and mobile layout. Loopback warm-cache, MIME, byte and package checksum checks passed. Live dashboard, Safari and hardware pending.",
     "automated_suites": {
       "repository": [
         27,
@@ -383,8 +383,8 @@
         1
       ],
       "tg2_session": [
-        3,
-        3
+        4,
+        4
       ],
       "tg2_cache": [
         1,
@@ -408,9 +408,9 @@
         "charging",
         "controls"
       ],
-      "offline_review": "Revised candidate passed isolated verification. Live UI and physical validation pending.",
+      "offline_review": "Unified motorcycle panels passed simulation. HA layout cutover pending.",
       "candidate": "held",
-      "tested_frontend_tree": "7b3e058da39a2fbd6aa4233dda9942ac0d380300",
+      "tested_frontend_tree": "b94da02816584bf713ffefe6e8bef038215002dc",
       "version": "1.0.5-rc.1"
     }
   },

@@ -1,12 +1,12 @@
 # Battery Tracker Plus checkpoint
 
-## Revised Phase 6 preflight — paired 1.0.5-rc.1 candidate
+## TG2 unified motorcycle details
 
-**Next local task** — Obtain separate controlled-installation authorization before changing live HA. Verify current registry, matching backup and three scoped URLs, then actual HA/Safari rendering and paired package integrity. Keep physical checks separate.
+**Next local task** — Use audit/TG2_DEPLOY.md in the authorized HA session for the frontend-only cutover. Verify both views, navigation clearance and served files.
 
-REL-01, DELIVERY-01, UI-01/02/03, CACHE-01 and TEST-01 corrected in development. Both payload trees at 8ebc27b were tested together. See LOCAL_RELEASE.md and TG2.md for matched delivery, battery-only URLs and limits. No HACS ownership assumed.
+Frontend a90b1f9 replaces duplicate motorcycle sections with one summary, recorder charts and grouped controls per bike. Only the workspace retains URL-only scope. Main Batteries and RC1 backend unchanged. See TG2_DEPLOY.md.
 
-HA 2025.1.4 and 2026.12.2 each passed 36/36 component tests plus storage, loader and Beta 13 upgrade checks. Both reproduced the downgrade hazard on copies. Node 3/3, Chromium sandbox with seven actions, both routes, Back, confirmation names, four layout/theme cases and warm-cache byte/MIME checks passed. No real Safari, live UI or hardware pass.
+Node 4/4. Synthetic Chromium checked both bikes, seven simulated actions, incomplete chart intervals, navigation and mobile layout. Loopback warm-cache, MIME, byte and package checksum checks passed. Live dashboard, Safari and hardware pending.
 
 Run `python -B audit/local_status.py` for counts and `python -B audit/next_task.py` for the separate Android queue. Local reconciliation and component acceptance count the fixed groups in COVERAGE.json independently. Hardware, live HA and RC validation remain open. No physical writes or deployment. Use PYTHONPATH=/tmp/agdeps if needed.
 

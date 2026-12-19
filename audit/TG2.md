@@ -10,15 +10,15 @@ Start with AGENTS.md and audit/CHECKPOINT.md on feature/antigravity-support. The
 
 The separate frontend source is www/bm7-console. The five files must stay together. They are outside the component ZIP. A future authorized installation must pin both to the same revision and verify the old files and iframe URLs before changing them. Do not install or delete anything from these instructions alone.
 
-### Candidate URLs for review only
+### Unified motorcycle layout
 
-Use the three values from inventory.json. Match views by their existing paths under testing-ground-2 and check the current card URLs before any future separately authorized patch. Replace URL values only. Preserve all wrapper options and surrounding cards.
+Use the three values from inventory.json. Match views by their existing paths under testing-ground-2 and check the current card URLs before any future separately authorized patch. For RC1 follow TG2_DEPLOY.md. Replace both motorcycle detail bodies with one iframe each. Only the workspace retains its surrounding cards and receives a URL-only change. Preserve shared navigation and the main Batteries page.
 
 | View | Iframe URL |
 |---|---|
-| battery-tracker-plus | /local/bm7-console/index.html?v=618874a17fa588c9 |
-| battery-motorcycle-ducati | /local/bm7-console/detail.html?v=618874a17fa588c9&entity=sensor.ducati_panigale_v4_speciale_poll_outcome |
-| battery-motorcycle-honda | /local/bm7-console/detail.html?v=618874a17fa588c9&entity=sensor.honda_cbr600rr_poll_outcome |
+| battery-tracker-plus | /local/bm7-console/index.html?v=e163f5e4157c60ef |
+| battery-motorcycle-ducati | /local/bm7-console/detail.html?v=e163f5e4157c60ef&entity=sensor.ducati_panigale_v4_speciale_poll_outcome |
+| battery-motorcycle-honda | /local/bm7-console/detail.html?v=e163f5e4157c60ef&entity=sensor.honda_cbr600rr_poll_outcome |
 
 The workspace maps only these two known poll anchors to parent views. Other entries do not get guessed routes. A mismatched motorcycle view is rejected. Navigation uses parent history and the HA location-changed event. Screen and confirmation labels use registry names or safe fallbacks, never config entry titles. Service calls still target the loaded entry ID. The old open=sync query is retired. After editing assets run `python audit/build_pair.py --stamp` and refresh the reviewed URLs from the new inventory.
 
