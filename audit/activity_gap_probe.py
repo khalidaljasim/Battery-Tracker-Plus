@@ -32,9 +32,7 @@ def trace(source):
             assert ins(item, duration, "Hh")[1] == 1000
             op, distance = ins(item, guard, "Hh")
             assert op & 255 == 0x3D and guard + distance == skip
-    print(
-        "DEX time windows, motion threshold, GPS bypass and duration branches passed"
-    )
+    print("DEX time windows, motion threshold, GPS bypass and duration branches passed")
 
 
 def capture(payload):
