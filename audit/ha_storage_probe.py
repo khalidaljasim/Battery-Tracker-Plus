@@ -4,6 +4,7 @@ Uses disposable config directories only. No HA startup, scanner, radio, or accou
 """
 
 import asyncio
+from inspect import signature
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from types import MappingProxyType, SimpleNamespace
@@ -19,7 +20,14 @@ from custom_components.bm7.advanced_toolkit import metrics, protocol
 
 
 def entry(key):
+    # Core 2026 requires this keyword. It is absent in the 2025 baseline.
+    extra = (
+        {"subentries_data": []}
+        if "subentries_data" in signature(ConfigEntry).parameters
+        else {}
+    )
     return ConfigEntry(
+        **extra,
         domain="bm7",
         version=1,
         minor_version=1,

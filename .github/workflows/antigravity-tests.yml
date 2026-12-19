@@ -22,15 +22,23 @@ jobs:
       - run: node --test audit/tg2_session.test.mjs
   component:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - python: '3.13'
+            requirements: audit/requirements-component.txt
+          - python: '3.14'
+            requirements: audit/requirements-current.txt
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
-          python-version: '3.13'
+          python-version: ${{ matrix.python }}
           cache: pip
-          cache-dependency-path: audit/requirements-component.txt
-      - run: python -m pip install -r audit/requirements-component.txt
+          cache-dependency-path: ${{ matrix.requirements }}
+      - run: python -m pip install -r ${{ matrix.requirements }}
       - run: python -m pip check
       - name: Verify packaged HA entities, actions, storage and two-entry startup
         run: python -B audit/package_probe.py

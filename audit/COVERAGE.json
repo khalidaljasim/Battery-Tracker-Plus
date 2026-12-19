@@ -206,7 +206,7 @@
   "local_release": {
     "ready": false,
     "scope": "APK_HA_MATRIX.md#approved-comprehensive-local-release",
-    "next_task": "Validate the replacement with real HA frontend contracts in isolation. Resolve version ordering, dependency compatibility and update ownership before any authorized deployment. See audit/TG2.md. Keep live HA and unrelated dashboards unchanged.",
+    "next_task": "Validate TG2 names, parent navigation, cache and paired delivery. Run both package matrices at the candidate commit.",
     "protocol-0": "Read action, per-entry retention and diagnostic sensor linked.",
     "existing_configuration_catalog-40": "U06 excluded from local release. Full APK review partial.",
     "protocol-8": "LIVE-01/02 passed offline. Physical timing and motion units pending.",
@@ -324,7 +324,7 @@
     ],
     "open_defects": [],
     "hardware": "0/10 candidate checks, two trackers",
-    "acceptance": "Chromium simulated HA probe passed for all seven actions, two trackers, mobile and desktop layouts, confirmation cancellation, preview invalidation, access control and response metadata. Node session checks passed 2/2. Prior HA component 36/36 and reference upgrade remain applicable to unchanged component tree. No real frontend or physical test.",
+    "acceptance": "Current Core passed 36 component tests, file storage, two simulated starts, Beta 13 migration and source-only downgrade risk rehearsal with the corrected fixture on the prior payload. AwesomeVersion places the proposed RC above Beta 13 and below 1.0.5. Retest paired files before use.",
     "automated_suites": {
       "repository": [
         27,
@@ -400,7 +400,7 @@
         "charging",
         "controls"
       ],
-      "offline_review": "Battery-only TG2 replacement verified in simulated browser. Real HA frontend and packaging gates pending.",
+      "offline_review": "Current Core fixture corrected. Release payload and frontend checks pending.",
       "candidate": "held"
     }
   },

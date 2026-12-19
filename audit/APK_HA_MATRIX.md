@@ -301,3 +301,7 @@ Reference upgrade retained the 40 existing registrations on both simulated entri
 ### TG2-01 — battery workspace and detail replacement
 
 TG2-01 superseded by owner-approved battery-only replacement. Use www/bm7-console and audit/TG2.md. The legacy 22-service adapter proposal is withdrawn. Seven supported HA actions replace the experimental client dependencies. No change to unrelated TG2 surfaces or physical operations. The local candidate remains held.
+
+### TEST-01 and REL-01 — current Core and candidate metadata
+
+Reproduced missing subentries_data on HA 2026.12.2 / Python 3.14.10. Test-only keyword selection supports both Core constructors. Added a dual CI matrix. Set both version sources to 1.0.5-rc.1 in development. No tag or release.

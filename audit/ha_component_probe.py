@@ -987,7 +987,10 @@ class Component(unittest.IsolatedAsyncioTestCase):
             seen.update(by_id)
             for e in entities:
                 self.assertEqual(
-                    e.device_info["identifiers"], {("bm7", entry.entry_id)}
+                    e.device_info.identifiers
+                    if hasattr(e.device_info, "identifiers")
+                    else e.device_info["identifiers"],
+                    {("bm7", entry.entry_id)},
                 )
             c.last_update_success = False
             self.assertFalse(by_id[f"bm7_voltage_{entry.entry_id}"].available)

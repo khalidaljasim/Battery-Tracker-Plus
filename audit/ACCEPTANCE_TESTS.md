@@ -262,3 +262,7 @@ Package at e5b28b9 passed 36/36 component checks, storage, two starts, two-entry
 ### TG2-01 — battery workspace and detail replacement
 
 Chromium simulated HA probe passed for all seven actions, two trackers, mobile and desktop layouts, confirmation cancellation, preview invalidation, access control and response metadata. Node session checks passed 2/2. Prior HA component 36/36 and reference upgrade remain applicable to unchanged component tree. No real frontend or physical test.
+
+### TEST-01 and REL-01 — current Core and candidate metadata
+
+Current Core passed 36 component tests, file storage, two simulated starts, Beta 13 migration and source-only downgrade risk rehearsal with the corrected fixture on the prior payload. AwesomeVersion places the proposed RC above Beta 13 and below 1.0.5. Retest paired files before use.

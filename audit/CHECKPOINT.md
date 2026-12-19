@@ -1,12 +1,12 @@
 # Battery Tracker Plus checkpoint
 
-## TG2-01 — battery workspace and detail replacement
+## TEST-01 and REL-01 — current Core and candidate metadata
 
-**Next local task** — Validate the replacement with real HA frontend contracts in isolation. Resolve version ordering, dependency compatibility and update ownership before any authorized deployment. See audit/TG2.md. Keep live HA and unrelated dashboards unchanged.
+**Next local task** — Validate TG2 names, parent navigation, cache and paired delivery. Run both package matrices at the candidate commit.
 
-TG2-01 superseded by owner-approved battery-only replacement. Use www/bm7-console and audit/TG2.md. The legacy 22-service adapter proposal is withdrawn. Seven supported HA actions replace the experimental client dependencies. No change to unrelated TG2 surfaces or physical operations. The local candidate remains held.
+Reproduced missing subentries_data on HA 2026.12.2 / Python 3.14.10. Test-only keyword selection supports both Core constructors. Added a dual CI matrix. Set both version sources to 1.0.5-rc.1 in development. No tag or release.
 
-Chromium simulated HA probe passed for all seven actions, two trackers, mobile and desktop layouts, confirmation cancellation, preview invalidation, access control and response metadata. Node session checks passed 2/2. Prior HA component 36/36 and reference upgrade remain applicable to unchanged component tree. No real frontend or physical test.
+Current Core passed 36 component tests, file storage, two simulated starts, Beta 13 migration and source-only downgrade risk rehearsal with the corrected fixture on the prior payload. AwesomeVersion places the proposed RC above Beta 13 and below 1.0.5. Retest paired files before use.
 
 Run `python -B audit/local_status.py` for counts and `python -B audit/next_task.py` for the separate Android queue. Local reconciliation and component acceptance count the fixed groups in COVERAGE.json independently. Hardware, live HA and RC validation remain open. No physical writes or deployment. Use PYTHONPATH=/tmp/agdeps if needed.
 
