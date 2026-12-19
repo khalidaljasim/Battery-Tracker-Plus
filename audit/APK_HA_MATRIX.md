@@ -313,3 +313,7 @@ REL-01, DELIVERY-01, UI-01/02/03, CACHE-01 and TEST-01 corrected in development.
 ### TG2 unified motorcycle details
 
 Frontend a90b1f9 replaces duplicate motorcycle sections with one summary, recorder charts and grouped controls per bike. Only the workspace retains URL-only scope. Main Batteries and RC1 backend unchanged. See TG2_DEPLOY.md.
+
+### Monitoring HTTP form repair
+
+OpenCode reported successful c7c70ef frontend cutover and authenticated mobile and tablet screenshots for both bikes. RC1 backend unchanged on site. MONITOR-01 reproduced on both HA versions in setup and options for MAIN and CUSTOM_VOLTAGE. b6aeca9 uses standard finite float bounds so HA can serialize these forms without changing stored values. No frontend or version change. Pin by commit.

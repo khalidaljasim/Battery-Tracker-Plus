@@ -206,7 +206,7 @@
   "local_release": {
     "ready": false,
     "scope": "APK_HA_MATRIX.md#approved-comprehensive-local-release",
-    "next_task": "Use audit/TG2_DEPLOY.md in the authorized HA session for the frontend-only cutover. Verify both views, navigation clearance and served files.",
+    "next_task": "Obtain separate authorization before applying the backend fix to live RC1. Verify Monitoring and custom voltage forms without saving. Check TG2 Back, workspace links, expanded-section clearance, dark mode and warm-cache Safari on device. Hardware gates remain separate.",
     "protocol-0": "Read action, per-entry retention and diagnostic sensor linked.",
     "existing_configuration_catalog-40": "U06 excluded from local release. Full APK review partial.",
     "protocol-8": "LIVE-01/02 passed offline. Physical timing and motion units pending.",
@@ -324,7 +324,7 @@
     ],
     "open_defects": [],
     "hardware": "0/10 candidate checks, two trackers",
-    "acceptance": "Node 4/4. Synthetic Chromium checked both bikes, seven simulated actions, incomplete chart intervals, navigation and mobile layout. Loopback warm-cache, MIME, byte and package checksum checks passed. Live dashboard, Safari and hardware pending.",
+    "acceptance": "HA 2025.1.4 and 2026.12.2 each failed four serialization cases before the fix. Packaged component 37/37 on each after, including strict JSON, nonfinite rejection and saved offsets. Storage, loader and Beta 13 upgrade probes passed. Source-only downgrade remains unsafe.",
     "automated_suites": {
       "repository": [
         27,
@@ -335,8 +335,8 @@
         12
       ],
       "component": [
-        36,
-        36
+        37,
+        37
       ],
       "staged_08": [
         84,
@@ -391,8 +391,8 @@
         1
       ],
       "current_component": [
-        36,
-        36
+        37,
+        37
       ]
     },
     "release_blockers": [
@@ -402,13 +402,13 @@
       "Validate mixed count units, extension alignment and timestamp attribution on both trackers. See HIST-MIX."
     ],
     "phase_5": {
-      "tested_component_tree": "7e3eb9ee8cd12ac5eb394306cbd323815b2f8d33",
+      "tested_component_tree": "dff24e804043a6b8db0710e9ad6c7777d4bb1d6e",
       "legacy_conflicts_reviewed": 5,
       "blocked_groups": [
         "charging",
         "controls"
       ],
-      "offline_review": "Unified motorcycle panels passed simulation. HA layout cutover pending.",
+      "offline_review": "Monitoring serialization regression passed both HA packages. Deployment pending.",
       "candidate": "held",
       "tested_frontend_tree": "b94da02816584bf713ffefe6e8bef038215002dc",
       "version": "1.0.5-rc.1"

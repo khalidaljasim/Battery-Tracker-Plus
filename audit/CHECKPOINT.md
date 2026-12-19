@@ -1,12 +1,12 @@
 # Battery Tracker Plus checkpoint
 
-## TG2 unified motorcycle details
+## Monitoring HTTP form repair
 
-**Next local task** — Use audit/TG2_DEPLOY.md in the authorized HA session for the frontend-only cutover. Verify both views, navigation clearance and served files.
+**Next local task** — Obtain separate authorization before applying the backend fix to live RC1. Verify Monitoring and custom voltage forms without saving. Check TG2 Back, workspace links, expanded-section clearance, dark mode and warm-cache Safari on device. Hardware gates remain separate.
 
-Frontend a90b1f9 replaces duplicate motorcycle sections with one summary, recorder charts and grouped controls per bike. Only the workspace retains URL-only scope. Main Batteries and RC1 backend unchanged. See TG2_DEPLOY.md.
+OpenCode reported successful c7c70ef frontend cutover and authenticated mobile and tablet screenshots for both bikes. RC1 backend unchanged on site. MONITOR-01 reproduced on both HA versions in setup and options for MAIN and CUSTOM_VOLTAGE. b6aeca9 uses standard finite float bounds so HA can serialize these forms without changing stored values. No frontend or version change. Pin by commit.
 
-Node 4/4. Synthetic Chromium checked both bikes, seven simulated actions, incomplete chart intervals, navigation and mobile layout. Loopback warm-cache, MIME, byte and package checksum checks passed. Live dashboard, Safari and hardware pending.
+HA 2025.1.4 and 2026.12.2 each failed four serialization cases before the fix. Packaged component 37/37 on each after, including strict JSON, nonfinite rejection and saved offsets. Storage, loader and Beta 13 upgrade probes passed. Source-only downgrade remains unsafe.
 
 Run `python -B audit/local_status.py` for counts and `python -B audit/next_task.py` for the separate Android queue. Local reconciliation and component acceptance count the fixed groups in COVERAGE.json independently. Hardware, live HA and RC validation remain open. No physical writes or deployment. Use PYTHONPATH=/tmp/agdeps if needed.
 

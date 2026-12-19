@@ -274,3 +274,7 @@ HA 2025.1.4 and 2026.12.2 each passed 36/36 component tests plus storage, loader
 ### TG2 unified motorcycle details
 
 Node 4/4. Synthetic Chromium checked both bikes, seven simulated actions, incomplete chart intervals, navigation and mobile layout. Loopback warm-cache, MIME, byte and package checksum checks passed. Live dashboard, Safari and hardware pending.
+
+### Monitoring HTTP form repair
+
+HA 2025.1.4 and 2026.12.2 each failed four serialization cases before the fix. Packaged component 37/37 on each after, including strict JSON, nonfinite rejection and saved offsets. Storage, loader and Beta 13 upgrade probes passed. Source-only downgrade remains unsafe.
