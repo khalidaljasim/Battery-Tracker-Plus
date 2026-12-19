@@ -105,3 +105,51 @@ Android charts calculate extrema for a single visible line and derive a display 
 **Acceptance** — Verify gap display, constant series, exclusions, equal extrema, DST, selected timestamp, entry isolation, preference retention, no additional BLE traffic or recorder backfill.
 
 **Unverified** — No native HA frontend rendering or Android interaction tested. Hardware timestamp accuracy remains open.
+
+## C. Location, device visibility and support
+
+* There are two distinct local location stores. N08 gates trip enrichment by tracker, while 408e48 tests whether any listed tracker enables GPS. In 4095cc the app skips null and zero-axis fixes, records the serialized address list, phone epoch seconds and coordinates, then truncates speed × 3.6. The inclusive range reader 40ce6c uses substring containment on the list. A shared fix cannot establish physical presence of an individual motorcycle. The ten deletion predicates in removal_probe.py leave the shared GPS record. See STORAGE.md.
+* Luf.onLocationChanged is a multiplexed callback. On the branch at 1c2924:01b3–0239, the counter increments before the coordinate checks. Exactly 40 unregisters and returns. Otherwise a missing fix or either zero coordinate skips the write. A valid fix unregisters, looks up a battery by address and skips a missing row. It sets phone wall time rounded down to a whole second in milliseconds, copies Android Location values, calls replace and posts event 17 without checking the return value. This is the pin write, distinct from the shared GPS history and from other callback arms. The map query and renderer apply different filters (WORKFLOWS.md, 40bc58 and 41be60). Do not adopt a zero-axis sentinel, since those coordinates can be genuine.
+* HA comparisons below use the repository component. The older stage08 diagnostics redacts selected keys on broader dictionaries. The current callback constructs a limited payload instead. In the offline HA installation, helpers/http.py defaults views to authentication. components/diagnostics/__init__.py checks admin for its websocket metadata handlers. DownloadDiagnosticsView.get dispatches separately and adds HA context and identifiers including a device name in the device filename. The component probe covers only the returned integration dictionary. Treat a downloaded file and its filename as private until separately reviewed.
+
+### G14-12
+
+The app persists an address-specific phone location with a phone timestamp. The parking view reads it with optional trip metadata. No battery row yields no parking record. A separate GPS series may cover several addresses.
+
+**Evidence** — 1c2924:01b3–0239, 4095cc, 40ce6c, 288330:0008–0071, 2874a8, 287ba8, N08, support_gap_probe.py and removal_probe.py.
+
+**HA recommendation (defer)** — Retain prior options. Stage08 app_records.gps_preference is a boolean. manager.py retains parking_timer and app_trip_metadata. A future manual pin or explicitly authorized HA location source must identify the tracker, origin, time and accuracy.
+
+**Gap** — Neither a timer nor a ride interval establishes location. No attributed coordinate source or pin UI. Battery monitoring and marker pairing work without this input. Defer the map.
+
+**Acceptance** — Test missing, stale, equator and prime-meridian fixes, consent withdrawal, deletion and isolation across two entries. Never copy shared phone coordinates to both automatically.
+
+**Unverified** — Physical tracker location capability and disconnected retention remain unproven. No phone or map session exercised.
+
+### G14-16
+
+Show assigns sequence 2 or the selected slot to a checked inactive row. Hide persists zero and promotes a sole remaining positive slot to one. The app posts change events and requests remote synchronization after local updates. Sequence 1–4 controls connection membership in input order.
+
+**Evidence** — 1b89fc:015c–01ed, 1bacec:00a8–0137, 21c820:0015–00f2, 411b64, 1f7a44, D12, VENDOR_WORKFLOWS.md addShow/removeShow and support_gap_probe.py.
+
+**HA recommendation (adapt)** — Keep stable per-entry identity. Prefer HA entity visibility and view ordering. __init__.py separates unloading from explicit store removal. Leave presentation changes independent of both.
+
+**Gap** — No integration-specific slot order. Do not translate hidden into disabled, removed or disconnected. A four-slot cap would discard eligible trackers.
+
+**Acceptance** — Hide, reorder and restore two trackers across reload. Check IDs, archive, alarms and polling continuity. Verify explicit disable and remove separately and ensure refused unload preserves scheduling.
+
+**Unverified** — No live frontend round trip, remote sync outcome or physical connection behavior verified.
+
+### G14-17
+
+Three rapid copyright taps expose crash and log choices. The app reverses the directory listing, collects checked indices and shares existing files through an Android chooser with read permission. Empty directory, no selection and no surviving files produce messages. This action is separate from remote log workflows.
+
+**Evidence** — 41c158, 41c248:0090–00c5, 186850:008e–00b0, 41c3ec:0005–006a, 1869f0, 186a54:0004–0099, 263734 and support_gap_probe.py.
+
+**HA recommendation (adapt)** — Use native per-entry and device diagnostics. diagnostics.py selects counters, error class and review states. manager.py and advanced.py supply schedule and delivery outcomes. See LOCAL_RELEASE.md for safe support instructions.
+
+**Gap** — No raw log chooser required. HA supplies download authorization and wrapping. The component privacy test cannot establish safety of the entire download.
+
+**Acceptance** — Check anonymous, non-admin and admin access separately and cross-entry paths. Inspect attachment metadata and body with synthetic names, errors, credentials, scanner labels, coordinates and raw packets. Confirm no vendor submission.
+
+**Unverified** — HA component canary passed. HTTP access, full response and Android chooser delivery were not exercised.

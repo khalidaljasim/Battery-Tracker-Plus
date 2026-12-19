@@ -2957,13 +2957,20 @@
     "dependencies": [
       "SOURCE"
     ],
-    "verified_behaviour": null,
-    "evidence": "experimental/beta14_audit/APK_FUNCTIONAL_GAP_CLOSURE.md",
-    "ha_equivalent": "Beta13 + both staged patches",
-    "implementation_gaps": "Explicit per-device attributed location/parking pin and local map; no automatic GPS or cloud",
-    "acceptance": "Explicit per-device attributed location/parking pin and local map; no automatic GPS or cloud / authorized location source or manual pin",
-    "status": "pending",
-    "uncertainties": "Pending direct DEX review of reachable branches and HA reconciliation"
+    "verified_behaviour": "The app persists an address-specific phone location with a phone timestamp. The parking view reads it with optional trip metadata. No battery row yields no parking record. A separate GPS series may cover several addresses.",
+    "evidence": "experimental/beta14_audit/APK_FUNCTIONAL_GAP_CLOSURE.md, PHASE_2.md G14-12, 1c2924:01b3–0239, 4095cc, 40ce6c, 288330:0008–0071, 2874a8, 287ba8, N08, support_gap_probe.py and removal_probe.py.",
+    "ha_equivalent": "Retain prior options. Stage08 app_records.gps_preference is a boolean. manager.py retains parking_timer and app_trip_metadata. A future manual pin or explicitly authorized HA location source must identify the tracker, origin, time and accuracy.",
+    "implementation_gaps": "Neither a timer nor a ride interval establishes location. No attributed coordinate source or pin UI. Battery monitoring and marker pairing work without this input. Defer the map.",
+    "acceptance": "Test missing, stale, equator and prime-meridian fixes, consent withdrawal, deletion and isolation across two entries. Never copy shared phone coordinates to both automatically.",
+    "status": "verified",
+    "uncertainties": "Physical tracker location capability and disconnected retention remain unproven. No phone or map session exercised.",
+    "assessment_scope": "Static behavior and HA gap assessed. Release acceptance tracked separately.",
+    "relevance": {
+      "reviewed": true,
+      "decision": "defer",
+      "io": "The app persists an address-specific phone location with a phone timestamp. The parking view reads it with optional trip metadata. No battery row yields no parking record. A separate GPS series may cover several addresses.",
+      "value": "Retain prior options. Stage08 app_records.gps_preference is a boolean. manager.py retains parking_timer and app_trip_metadata. A future manual pin or explicitly authorized HA location source must identify the tracker, origin, time and accuracy. Neither a timer nor a ride interval establishes location. No attributed coordinate source or pin UI. Battery monitoring and marker pairing work without this input. Defer the map."
+    }
   },
   {
     "id": "G14-13",
@@ -3038,29 +3045,45 @@
     "id": "G14-16",
     "apk_reference": "APK_FUNCTIONAL_GAP_CLOSURE.md G14-16",
     "dependencies": [
-      "SOURCE"
+      "SOURCE",
+      "G14-05"
     ],
-    "verified_behaviour": null,
-    "evidence": "experimental/beta14_audit/APK_FUNCTIONAL_GAP_CLOSURE.md",
-    "ha_equivalent": "Beta13 + both staged patches",
-    "implementation_gaps": "Hide/show/reorder without deletion or data loss",
-    "acceptance": "Hide/show/reorder without deletion or data loss / 05 separate lifecycle",
-    "status": "pending",
-    "uncertainties": "Pending direct DEX review of reachable branches and HA reconciliation"
+    "verified_behaviour": "Show assigns sequence 2 or the selected slot to a checked inactive row. Hide persists zero and promotes a sole remaining positive slot to one. The app posts change events and requests remote synchronization after local updates. Sequence 1–4 controls connection membership in input order.",
+    "evidence": "experimental/beta14_audit/APK_FUNCTIONAL_GAP_CLOSURE.md, PHASE_2.md G14-16, 1b89fc:015c–01ed, 1bacec:00a8–0137, 21c820:0015–00f2, 411b64, 1f7a44, D12, VENDOR_WORKFLOWS.md addShow/removeShow and support_gap_probe.py.",
+    "ha_equivalent": "Keep stable per-entry identity. Prefer HA entity visibility and view ordering. __init__.py separates unloading from explicit store removal. Leave presentation changes independent of both.",
+    "implementation_gaps": "No integration-specific slot order. Do not translate hidden into disabled, removed or disconnected. A four-slot cap would discard eligible trackers.",
+    "acceptance": "Hide, reorder and restore two trackers across reload. Check IDs, archive, alarms and polling continuity. Verify explicit disable and remove separately and ensure refused unload preserves scheduling.",
+    "status": "verified",
+    "uncertainties": "No live frontend round trip, remote sync outcome or physical connection behavior verified.",
+    "assessment_scope": "Static behavior and HA gap assessed. Release acceptance tracked separately.",
+    "relevance": {
+      "reviewed": true,
+      "decision": "adapt",
+      "io": "Show assigns sequence 2 or the selected slot to a checked inactive row. Hide persists zero and promotes a sole remaining positive slot to one. The app posts change events and requests remote synchronization after local updates. Sequence 1–4 controls connection membership in input order.",
+      "value": "Keep stable per-entry identity. Prefer HA entity visibility and view ordering. __init__.py separates unloading from explicit store removal. Leave presentation changes independent of both. No integration-specific slot order. Do not translate hidden into disabled, removed or disconnected. A four-slot cap would discard eligible trackers."
+    }
   },
   {
     "id": "G14-17",
     "apk_reference": "APK_FUNCTIONAL_GAP_CLOSURE.md G14-17",
     "dependencies": [
-      "SOURCE"
+      "SOURCE",
+      "G14-05"
     ],
-    "verified_behaviour": null,
-    "evidence": "experimental/beta14_audit/APK_FUNCTIONAL_GAP_CLOSURE.md",
-    "ha_equivalent": "Beta13 + both staged patches",
-    "implementation_gaps": "Redacted local support download and documentation, no cloud submission",
-    "acceptance": "Redacted local support download and documentation, no cloud submission / authorization and redaction tests",
-    "status": "pending",
-    "uncertainties": "Pending direct DEX review of reachable branches and HA reconciliation"
+    "verified_behaviour": "Three rapid copyright taps expose crash and log choices. The app reverses the directory listing, collects checked indices and shares existing files through an Android chooser with read permission. Empty directory, no selection and no surviving files produce messages. This action is separate from remote log workflows.",
+    "evidence": "experimental/beta14_audit/APK_FUNCTIONAL_GAP_CLOSURE.md, PHASE_2.md G14-17, 41c158, 41c248:0090–00c5, 186850:008e–00b0, 41c3ec:0005–006a, 1869f0, 186a54:0004–0099, 263734 and support_gap_probe.py.",
+    "ha_equivalent": "Use native per-entry and device diagnostics. diagnostics.py selects counters, error class and review states. manager.py and advanced.py supply schedule and delivery outcomes. See LOCAL_RELEASE.md for safe support instructions.",
+    "implementation_gaps": "No raw log chooser required. HA supplies download authorization and wrapping. The component privacy test cannot establish safety of the entire download.",
+    "acceptance": "Check anonymous, non-admin and admin access separately and cross-entry paths. Inspect attachment metadata and body with synthetic names, errors, credentials, scanner labels, coordinates and raw packets. Confirm no vendor submission.",
+    "status": "verified",
+    "uncertainties": "HA component canary passed. HTTP access, full response and Android chooser delivery were not exercised.",
+    "assessment_scope": "Static behavior and HA gap assessed. Release acceptance tracked separately.",
+    "relevance": {
+      "reviewed": true,
+      "decision": "adapt",
+      "io": "Three rapid copyright taps expose crash and log choices. The app reverses the directory listing, collects checked indices and shares existing files through an Android chooser with read permission. Empty directory, no selection and no surviving files produce messages. This action is separate from remote log workflows.",
+      "value": "Use native per-entry and device diagnostics. diagnostics.py selects counters, error class and review states. manager.py and advanced.py supply schedule and delivery outcomes. See LOCAL_RELEASE.md for safe support instructions. No raw log chooser required. HA supplies download authorization and wrapping. The component privacy test cannot establish safety of the entire download."
+    }
   },
   {
     "id": "G14-18",

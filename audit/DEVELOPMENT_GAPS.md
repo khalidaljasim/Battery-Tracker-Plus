@@ -92,3 +92,6 @@ EVENT-02 resolved offline. A late 9.01 V result could mask a newer 9.12 V cranki
 * G14-07/15 — Defer dedicated calendar and cost features. Preserve metadata. Do not import category, distance or expense assumptions into battery metrics.
 * G14-09 — Stage offset export can repeat rows as data changes. Require a stable snapshot or invalidate paging before enabling battery exports. Keep notes and location out of default downloads.
 * G14-10 — Production exposes local-day data through an action. Saved multi-day chart controls and a dedicated interactive view are absent. Preserve accurate anchored instants and ordinary recorder graphs. No new dashboard authorized.
+* G14-12 — No attributed pin source in the integration. Preserve old preferences without starting phone tracking. Keep the map deferred.
+* G14-16 — Preserve independent tracking when changing presentation. Android slot membership affects connections. Validate HA hide/show and ordering separately from disable and removal.
+* G14-17 — Component diagnostics passed a synthetic privacy check. Verify actual HA access policy, attachment metadata, filename and contents before sharing. See [support boundaries](PHASE_2.md).

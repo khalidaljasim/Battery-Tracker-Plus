@@ -204,3 +204,7 @@ G14-04/08/07/15 assessed. See [PHASE_2.md](PHASE_2.md). Android can store a pair
 ### Phase 2B — data export and chart assessment
 
 G14-09 and G14-10 assessed. [Phase 2](PHASE_2.md) distinguishes Android workbook, staged text response and production actions. Keep real observation times separate from the Android chart midpoint.
+
+### Phase 2C — location, visibility and support
+
+G14-12, G14-16 and G14-17 assessed. [Phase 2](PHASE_2.md) covers all nine comparisons from this phase. Keep phone fixes distinct from tracker events, appearance independent of BLE membership and the HA download separate from the component payload. All 18 G14 rows have static assessments. Charging, controls, mixed-history behavior, candidate review and hardware gates remain open.

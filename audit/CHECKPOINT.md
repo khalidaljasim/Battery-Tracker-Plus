@@ -1,18 +1,18 @@
 # Battery Tracker Plus checkpoint
 
-## Phase 2B — data export and chart assessment
+## Phase 2C — location, visibility and support
 
-**Next local task** — Phase 2C — G14-12, G14-16 and G14-17. Trace location, ordering and support boundaries.
+**Next local task** — Phase 3 — check for new evidence binding api-1 emailLogin to a receiver and subscriber. If absent, keep it partial and group remaining vendor blockers by missing evidence. Do not repeat prior caller searches. Track mixed-history validation independently.
 
-G14-09 and G14-10 assessed. [Phase 2](PHASE_2.md) distinguishes Android workbook, staged text response and production actions. Keep real observation times separate from the Android chart midpoint.
+G14-12, G14-16 and G14-17 assessed. [Phase 2](PHASE_2.md) covers all nine comparisons from this phase. Keep phone fixes distinct from tracker events, appearance independent of BLE membership and the HA download separate from the component payload. All 18 G14 rows have static assessments. Charging, controls, mixed-history behavior, candidate review and hardware gates remain open.
 
-chart_probe.py against root passed three SQLite ranges, two inverted resets, chart operands and all three series on 690/720/750-sample days. Shared HA subset 9/9 includes history, events, permissions, diagnostics, rollback and removal. Stage08 export reproduced a duplicate between mutable pages. These checks are not frontend validation.
+Run support_gap_probe.py and removal_probe.py with the private evidence root. Location, visibility and share operands passed. Ten device deletion predicates isolated the selected entry and retained shared GPS. Shared Phase 2 HA subset 9/9, including diagnostics, rollback and removal, counted once. HTTP authorization, UI and physical behavior remain untested.
 
 Run `python -B audit/local_status.py` for counts and `python -B audit/next_task.py` for the separate Android queue. Local reconciliation and component acceptance count the fixed groups in COVERAGE.json independently. Hardware, live HA and RC validation remain open. No physical writes or deployment. Use PYTHONPATH=/tmp/agdeps if needed.
 
 ## Separate full APK queue
 
-Dependency selector result — **G14-12**. See [Phase 2](PHASE_2.md) for the static findings, unresolved acceptance criteria and hardware limits.
+Dependency selector result — **No ready tasks. Review evidence blockers and audit gate.**. See [Phase 2](PHASE_2.md) for the static findings, unresolved acceptance criteria and hardware limits.
 
 **api-2 and api-3 remain partial.** Each targeted lookup in the saved evidence returned unrelated or insufficient matches. See VENDOR_WORKFLOWS.md for the exact offsets. Resume api-2 with a mail-code event handler and response subscriber, api-3 with a provider result handler and sign-in consumer. No new link to api-1. api-4 and api-7 also need concrete caller evidence. api-9 and api-10 have similar evidence blockers. api-13 needs a serialNo-bound caller. api-16–18 and api-21–23 lack a request binding. api-26–28, api-30–31 and api-33 lack bound subscribers. These 20 vendor rows still count against FINAL.
 

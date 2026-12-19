@@ -198,3 +198,7 @@ activity_gap_probe.py passed targeted DEX checks and four synthetic word pairs o
 ### Phase 2B — data export and chart assessment
 
 chart_probe.py against root passed three SQLite ranges, two inverted resets, chart operands and all three series on 690/720/750-sample days. Shared HA subset 9/9 includes history, events, permissions, diagnostics, rollback and removal. Stage08 export reproduced a duplicate between mutable pages. These checks are not frontend validation.
+
+### Phase 2C — location, visibility and support
+
+Run support_gap_probe.py and removal_probe.py with the private evidence root. Location, visibility and share operands passed. Ten device deletion predicates isolated the selected entry and retained shared GPS. Shared Phase 2 HA subset 9/9, including diagnostics, rollback and removal, counted once. HTTP authorization, UI and physical behavior remain untested.

@@ -36,3 +36,7 @@ Compare entity IDs, saved options, firmware evidence, archive counts, notificati
 > Validate the pinned bm7 build only in the approved test instance. Preserve the backup and entry identities. Compare saved settings, entity IDs, fresh and failed poll behavior, firmware persistence, archives and schedule recovery against the baseline. Return redacted pass, fail and pending results by entry. Keep physical operations, production deployment and restarts outside this validation unless separately authorized.
 
 See [acceptance results](ACCEPTANCE_TESTS.md), [device checks](HARDWARE_VALIDATION.md) and [current blockers](CHECKPOINT.md).
+
+### Local support
+
+In Home Assistant, go to Settings → Devices & services, find Battery Tracker Plus and use the entry menu to download diagnostics if available. Pick the affected tracker. Check the last update, error class, history schedule, pending count and review flags. The component does not submit a support request. Keep the file private. Review the filename, identifiers, system information and any additional HA sections before sharing a minimal redacted excerpt. Never include credentials, device addresses, location, raw packets or a full log.

@@ -173,9 +173,12 @@
     "G14-09",
     "G14-10",
     "G14-11",
+    "G14-12",
     "G14-13",
     "G14-14",
     "G14-15",
+    "G14-16",
+    "G14-17",
     "G14-18"
   ],
   "partial_tasks": [
@@ -203,7 +206,7 @@
   "local_release": {
     "ready": false,
     "scope": "APK_HA_MATRIX.md#approved-comprehensive-local-release",
-    "next_task": "Phase 2C — G14-12, G14-16 and G14-17. Trace location, ordering and support boundaries.",
+    "next_task": "Phase 3 — check for new evidence binding api-1 emailLogin to a receiver and subscriber. If absent, keep it partial and group remaining vendor blockers by missing evidence. Do not repeat prior caller searches. Track mixed-history validation independently.",
     "protocol-0": "Read action, per-entry retention and diagnostic sensor linked.",
     "existing_configuration_catalog-40": "U06 excluded from local release. Full APK review partial.",
     "protocol-8": "LIVE-01/02 passed offline. Physical timing and motion units pending.",
@@ -321,7 +324,7 @@
     ],
     "open_defects": [],
     "hardware": "0/10 candidate checks, two trackers",
-    "acceptance": "chart_probe.py against root passed three SQLite ranges, two inverted resets, chart operands and all three series on 690/720/750-sample days. Shared HA subset 9/9 includes history, events, permissions, diagnostics, rollback and removal. Stage08 export reproduced a duplicate between mutable pages. These checks are not frontend validation.",
+    "acceptance": "Run support_gap_probe.py and removal_probe.py with the private evidence root. Location, visibility and share operands passed. Ten device deletion predicates isolated the selected entry and retained shared GPS. Shared Phase 2 HA subset 9/9, including diagnostics, rollback and removal, counted once. HTTP authorization, UI and physical behavior remain untested.",
     "automated_suites": {
       "repository": [
         17,
@@ -363,7 +366,8 @@
     "release_blockers": [
       "Active guided charging acquisition is disabled. Only previously recorded final frames can be imported.",
       "Hardware validation for both trackers including timestamp anchors, profiles, firmware and event results.",
-      "Full HA startup and upgrade validation, independent candidate review and release packaging."
+      "Full HA startup and upgrade validation, independent candidate review and release packaging.",
+      "Establish whether mixed event captures withhold ordinary battery history on either tracker. See PHASE_2.md G14-04/08."
     ]
   }
 }

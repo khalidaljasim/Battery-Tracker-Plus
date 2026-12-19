@@ -59,3 +59,7 @@ At disconnect 03fd–0427 the device is removed from Lyh0.b and both power alarm
 ## Execution amendment
 
 The local gate permits verified fixes and documented native adaptations in parallel with continued function-level tracing. All historical exclusion labels describe provisional scheduling decisions. For untraced functions keep the relevance decision pending even when no HA caller exists. Preserve the source reference and evidence for each function within its workflow. Track inputs, transformations, dependencies, consequences and HA value before a disposition. Local status counts only documented complete workflow decisions and never implies a percentage of methods assessed. Full closure still requires function-level accounting.
+
+## Phase 2 development gaps
+
+[Phase 2](PHASE_2.md) completes the nine remaining static comparisons. All 18 G14 rows now have assessments. Implementation and device validation are tracked separately in [development gaps](DEVELOPMENT_GAPS.md) and [hardware validation](HARDWARE_VALIDATION.md). The vendor evidence blockers and final reconciliation remain open.
