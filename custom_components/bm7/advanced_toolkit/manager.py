@@ -1,7 +1,9 @@
 """Per-device experimental capture orchestration; independent of HA imports."""
 
 import asyncio
+import json
 import logging
+from copy import deepcopy
 from datetime import UTC, datetime, timedelta
 from itertools import pairwise
 
@@ -143,13 +145,16 @@ class AdvancedManager:
                 self.notification_settings = dict(DEFAULTS)
                 self.notification_state = {}
             attempt = data.get("configuration_attempt")
-            if isinstance(attempt, dict):
-                self.configuration_attempt = attempt
-                if attempt.get("outcome") == "in_progress":
-                    self.configuration_attempt = {
-                        **attempt,
-                        "outcome": "interrupted_state_unknown",
-                    }
+            self.configuration_attempt = attempt if isinstance(attempt, dict) else None
+            if self.configuration_attempt and attempt.get("outcome") in (
+                "in_progress",
+                "interrupted_state_unknown",
+            ):
+                self.configuration_attempt = {
+                    **attempt,
+                    "outcome": "interrupted_state_unknown",
+                    "configuration_verified": False,
+                }
             barriers = data.get("journey_barriers", {})
             self.journey_barriers = (
                 {
@@ -860,6 +865,121 @@ class AdvancedManager:
 
     def read(self, kind, *, candidate=False):
         return (self.last_candidate if candidate else self.latest).get(kind)
+
+    async def analyze_history(
+        self, payload, *, first_timestamp=None, newest_first=True
+    ):
+        """Legacy offline candidate analysis only. Never import calendar samples."""
+        if (
+            not isinstance(payload, bytes)
+            or not payload
+            or type(newest_first) is not bool
+        ):
+            raise ValueError("Explicit history bytes and direction required")
+        if (
+            not isinstance(first_timestamp, datetime)
+            or first_timestamp.utcoffset() is None
+        ):
+            raise ValueError("Independent timezone-aware point anchor required")
+        async with self.lock:
+            if self._closed:
+                raise RuntimeError("Capture manager is closed")
+            record = self.last_candidate.get("history")
+            if not record or record.get("session_error") or record.get("decode_error"):
+                raise ValueError("No usable history candidate")
+            result, points, journeys = await asyncio.to_thread(
+                _analyze_points,
+                record,
+                payload,
+                first_timestamp,
+                newest_first,
+                self.journey_points,
+                self.journey_barriers,
+                self.journey_candidate,
+            )
+            old = (
+                self.latest,
+                self.last_candidate,
+                self.journey_points,
+                self.journey_candidate,
+            )
+            updated = {**record, "report": result}
+            if self.latest.get("history") == record:
+                self.latest = {**self.latest, "history": updated}
+            self.last_candidate = {**self.last_candidate, "history": updated}
+            self.journey_points, self.journey_candidate = points, journeys
+            try:
+                await self._save()
+            except BaseException:
+                (
+                    self.latest,
+                    self.last_candidate,
+                    self.journey_points,
+                    self.journey_candidate,
+                ) = old
+                raise
+            self.notify()
+            return deepcopy(result)
+
+    async def journey_summary(self):
+        """Read previously attributed candidate intervals without contacting a device."""
+        async with self.lock:
+            if self._closed:
+                raise RuntimeError("Capture manager is closed")
+            record = self.last_candidate.get("history") or {}
+            decoded = (record.get("report") or {}).get("decoded") or {}
+            if (
+                not self.journey_points
+                and not self.journey_candidate
+                and decoded.get("anchor_source") != "caller_supplied"
+            ):
+                return {
+                    "available": False,
+                    "reason": "explicit_timestamp_anchor_required",
+                    "timestamps_hardware_validated": False,
+                }
+            trips = sorted(
+                self.journey_candidate.values(), key=lambda t: t.get("start", "")
+            )
+            # Existing beta 10 analyses can still be viewed before re-analysis.
+            source = "persistent_candidate_archive"
+            if not trips and not self.journey_points:
+                trips = decoded.get("trips", [])
+                source = "single_candidate_capture"
+            journeys = []
+            for trip in trips[-100:]:
+                # Legacy summaries may have only a duration. Never invent an ID.
+                start, end = trip.get("start"), trip.get("end")
+                key = (
+                    start + "/" + end
+                    if isinstance(start, str) and start and isinstance(end, str) and end
+                    else None
+                )
+                journeys.append(
+                    {
+                        **trip,
+                        "journey_id": key,
+                        "metadata": deepcopy(self.app_trip_metadata.get(key))
+                        if key
+                        else None,
+                    }
+                )
+            return {
+                "available": True,
+                "capture_received_at": record.get("received_at"),
+                "journey_count_candidate": len(trips),
+                "total_duration_seconds_candidate": sum(
+                    t["duration_seconds"] for t in trips
+                ),
+                "journeys": journeys,
+                "truncated": len(trips) > 100,
+                "source": source,
+                "unresolved_discontinuities": deepcopy(
+                    list(self.journey_barriers.values())[-100:]
+                ),
+                "unresolved_discontinuity_count": len(self.journey_barriers),
+                "timestamps_hardware_validated": False,
+            }
 
     def summary(self):
         return {
@@ -1595,3 +1715,104 @@ class AdvancedManager:
                 "coverage_guaranteed": False,
                 "timestamps_hardware_validated": False,
             }
+
+
+def _analyze_points(record, payload, anchor, newest_first, prior, barriers, journeys):
+    """Rebuild only from explicit points. Reject ambiguous or destructive merges."""
+    from .history import (
+        CRANK_CURVE_START,
+        EMPTY,
+        END,
+        HISTORY_HEADER,
+        Record,
+        reconstruct_trips,
+    )
+    from .protocol import decrypt_notification
+
+    cap = record["capture"]
+    if (
+        cap.get("kind") != "history"
+        or cap.get("history_start_offset")
+        or cap.get("raw_offset_probe")
+        or cap.get("outcome") != "end_marker_candidate"
+        or cap.get("rejected_notification_bytes")
+        or len(payload) > MAX_HISTORY_RECORDS * 8
+        or any(marker in payload for marker in (END, EMPTY, CRANK_CURVE_START))
+        or any(payload.startswith(b"\xd1\x55", i) for i in range(0, len(payload), 4))
+    ):
+        raise ValueError("Ambiguous candidate framing")
+    result = replay(
+        cap, history_payload=payload, first_timestamp=anchor, newest_first=newest_first
+    )
+    decoded = result["decoded"]
+    if not decoded or not decoded.get("records"):
+        raise ValueError("No complete point capture")
+    rows = decoded["records"]
+    # Legacy explicit payload fixtures count logical rows. Require that exact
+    # convention here. Never use it to relax the ordinary calendar guard.
+    header = next(
+        (
+            f
+            for f in (decrypt_notification(bytes.fromhex(h)) for h in cap["frames_hex"])
+            if f.startswith(HISTORY_HEADER)
+        ),
+        b"",
+    )
+    if (
+        len(header) != 16
+        or int.from_bytes(header[3:5], "big") != len(rows)
+        or len(rows) > cap["requested_records"]
+    ):
+        raise ValueError("Point count mismatch")
+    received = stamp(record["received_at"])
+    for row in rows:
+        if (
+            row["kind"] not in ("measurement", "engine_start", "engine_stop")
+            or row["voltage_v"] < 3
+            or row["timestamp"] is None
+            or row["timestamp"] > received
+        ):
+            raise ValueError("Unresolved point or time boundary")
+    result = json.loads(json.dumps(result, default=datetime.isoformat))
+    rows = result["decoded"]["records"]
+    previous = (record.get("report") or {}).get("decoded") or {}
+    if (
+        previous.get("anchor_source") == "caller_supplied"
+        and previous.get("records") != rows
+    ):
+        raise ValueError("Existing point attribution requires review")
+    points = dict(prior)
+    for row in rows:
+        key = row["timestamp"]
+        if key in points and points[key].get("raw_hex") != row["raw_hex"]:
+            raise ValueError("Conflicting journey candidate timestamp")
+        points.setdefault(key, row)
+    if len(points) > MAX_HISTORY_RECORDS:
+        raise ValueError("Journey archive capacity exceeded")
+    ordered = []
+    for key, row in sorted(points.items()):
+        when = stamp(key)
+        if when.isoformat() != key or row.get("timestamp") != key:
+            raise ValueError("Legacy point timestamp requires review")
+        if key + "/before" in barriers:
+            ordered.append(Record(-1, "", "unresolved_discontinuity"))
+        ordered.append(Record(**{**row, "timestamp": when}))
+        if key + "/after" in barriers:
+            ordered.append(Record(-1, "", "unresolved_discontinuity"))
+    rebuilt = {}
+    for trip in reconstruct_trips(tuple(ordered)):
+        start, end = trip.start.isoformat(), trip.end.isoformat()
+        key = start + "/" + end
+        rebuilt[key] = journeys.get(
+            key,
+            {
+                "start": start,
+                "end": end,
+                "duration_seconds": trip.duration_seconds,
+                "source_capture": record["received_at"],
+                "timestamps_hardware_validated": False,
+            },
+        )
+    if not journeys.keys() <= rebuilt.keys():
+        raise ValueError("Existing journey evidence requires review")
+    return result, points, rebuilt

@@ -206,7 +206,7 @@
   "local_release": {
     "ready": false,
     "scope": "APK_HA_MATRIX.md#approved-comprehensive-local-release",
-    "next_task": "Check explicitly anchored legacy journey archive compatibility using saved captures only. Preserve conflict handling and barriers.",
+    "next_task": "G14-03 charging and controls — verify offline final-frame import, review status and test-time profile retention across reload for both entries. Continue to reject active stage requests and profile writes. Do not repeat the retired manager API checks without a contract change.",
     "protocol-0": "Read action, per-entry retention and diagnostic sensor linked.",
     "existing_configuration_catalog-40": "U06 excluded from local release. Full APK review partial.",
     "protocol-8": "LIVE-01/02 passed offline. Physical timing and motion units pending.",
@@ -324,19 +324,19 @@
     ],
     "open_defects": [],
     "hardware": "0/10 candidate checks, two trackers",
-    "acceptance": "Two offline review tests passed. The same 87-case legacy manager comparison improved from 63 to 69 passes. Summary, nonzero offset review and legacy anchor review pass in both classes.",
+    "acceptance": "Legacy comparison 63/87 to 77/87 with unchanged tests. Ten failures represent five incompatible legacy contracts run twice. Current repository 27/27, HA component 32/32, simulated live 12/12 and isolated storage rehearsal 1/1 passed. test_interrupted_profile_upgrade reproduced a stale verified flag before correction. Hardware remains 0/10.",
     "automated_suites": {
       "repository": [
-        23,
-        23
+        27,
+        27
       ],
       "live": [
         12,
         12
       ],
       "component": [
-        30,
-        30
+        32,
+        32
       ],
       "staged_08": [
         84,
@@ -363,7 +363,7 @@
         9
       ],
       "legacy_manager_comparison": [
-        69,
+        77,
         87
       ]
     },

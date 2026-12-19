@@ -218,3 +218,7 @@ The original HA mixed review and trailing notification regressions failed before
 ### Legacy capture and offset review
 
 Two offline review tests passed. The same 87-case legacy manager comparison improved from 63 to 69 passes. Summary, nonzero offset review and legacy anchor review pass in both classes.
+
+### Legacy compatibility — explicit point review and interrupted configuration
+
+Legacy comparison 63/87 to 77/87 with unchanged tests. Ten failures represent five incompatible legacy contracts run twice. Current repository 27/27, HA component 32/32, simulated live 12/12 and isolated storage rehearsal 1/1 passed. test_interrupted_profile_upgrade reproduced a stale verified flag before correction. Hardware remains 0/10.

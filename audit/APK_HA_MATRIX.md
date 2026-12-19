@@ -224,3 +224,7 @@ The inbox now offers sample-only review for complete mixed transfers. An indepen
 ### Legacy capture and offset review
 
 Restored the staged manager summary. Nonzero offsets expose diagnostic framing only and never enter the ordinary inbox. Scheduled reads distinguish held legacy anchors and acquisition failures from newly pending samples. No automatic import.
+
+### Legacy compatibility — explicit point review and interrupted configuration
+
+Seven of twelve distinct legacy scenarios restored. See DEVELOPMENT_GAPS.md for the five remaining conflicts. Legacy point review stays offline and isolated from the HA calendar. An interrupted configuration record can no longer retain a contradictory verified flag. No device command added.

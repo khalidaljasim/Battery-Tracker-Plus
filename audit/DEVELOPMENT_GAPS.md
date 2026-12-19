@@ -101,3 +101,18 @@ EVENT-02 resolved offline. A late 9.01 V result could mask a newer 9.12 V cranki
 [Vendor comparison](PHASE_3.md). The Android object equality checks omit dimensions needed for local archive identity. Keep device and measured time in HA. An account error must never erase HA records. Empty remote firmware text supplies no installed reading. Neither server sync metadata nor a page summary is a verified source for tracker timestamps or event totals. No new component change is justified by the twenty unbound contracts alone.
 
 HIST-MIX resolved offline for explicitly anchored ordinary measurements around unambiguous start/stop markers. Original evidence stays in the inbox until discard. No automatic ride, charging event or gap reconstruction. Hardware counting and clock attribution remain outstanding. Review legacy manager differences separately before release.
+
+## Legacy manager comparison against ff2a758
+
+The temporary comparison runs each manager scenario in ManagerTests and the inherited Fixture. Legacy tests and fixture inputs remain unchanged. Compare against the production component separately from the previous stage08 build.
+
+| Legacy scenarios | Production disposition |
+|---|---|
+| capture_persistence, offset_capture_requires_explicit_anchor, legacy_scheduled_anchor_requires_review | Passed twice each. Summary omits packet contents. Nonzero offset metadata cannot enter ordinary history. Old schedule estimates require independent review. |
+| history_analysis_with_explicit_anchor, journey_summary_requires_anchor, journey_archive_survives_capture_and_reload, journey_across_two_captures | Passed twice each. Restored offline compatibility for explicitly attributed points and duration-only summaries. No new HA service or background collection. |
+| automatic_candidate_import_is_bounded_and_deduplicated | Two failures retained. Scheduling does not establish sample time. Require independent attribution. |
+| persistent_candidate_archive | Two failures retained. The old API implicitly selected the last transfer. The inbox requires a pending ID and consumes it on ordinary import. Explicit persistence and duplicate handling are covered by test_history_inbox_and_calendar. |
+| configuration_attempt_persisted_and_interrupted_recovery | Two failures retained. The component explicitly forbids configure_tracker. The supported migration path preserves the prior attempt, clears contradictory verification on interruption and exposes a review flag without contacting the tracker. |
+| guided_charging_sequence, guided_failure_resets | Four failures retained. An active sequence is disabled even with the legacy opt-in. Verify offline final-frame analysis independently. Revisit acquisition only under a separately authorized hardware scope. |
+
+Legacy point analysis requires a complete matching payload, explicit aware anchor and direction, a count matching logical rows, and contiguous two-minute points for pairing. The mixed measurement importer independently requires a word count. Neither path retries with the other convention. The legacy API cannot overwrite conflicting points, reanchor a previously attributed report, drop an existing interval, merge across a saved barrier or insert into HA measurement history. Both conventions still require physical evidence.

@@ -18,6 +18,8 @@ async def async_get_config_entry_diagnostics(hass, entry: BM7ConfigEntry) -> dic
         "update_interval_seconds": c.update_interval.total_seconds(),
         "firmware_candidate_present": bool(m.read("version", candidate=True)),
         "firmware_requires_review": m.version_legacy_review is not None,
+        "configuration_requires_review": (m.configuration_attempt or {}).get("outcome")
+        == "interrupted_state_unknown",
         "profile_requires_review": m.app_profile_legacy_review is not None,
         "history_records": len(m.history_candidate),
         "pending_captures": len(m.pending_history),

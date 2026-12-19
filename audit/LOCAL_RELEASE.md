@@ -46,3 +46,7 @@ In Home Assistant, go to Settings → Devices & services, find Battery Tracker P
 Use bm7.pending_history for one tracker. When samples_only is true, anchor_word_index is the zero-based four-byte word of the newest eligible ordinary measurement. Use bm7.review_history with preview and an independent time for that measurement. Check the recovered count, held event count and any conflicts. Choose import_samples only if the reference is supported. Ordinary import still rejects event captures. Check mixed_capture on calendar points.
 
 After import the inbox keeps the original event evidence under retained_pending_id with samples_imported true. It cannot be imported again. The item still occupies one of eight slots. Use discard on that new ID only when the original evidence is no longer needed. Discard leaves calendar readings intact. Ambiguous captures should remain pending.
+
+### Interrupted profile changes
+
+If diagnostics show configuration_requires_review, a legacy change was interrupted. The integration preserves its local record and treats the resulting device configuration as unknown. Compare the existing device profile independently before relying on it. Loading the entry never retries the write.

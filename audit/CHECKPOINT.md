@@ -1,12 +1,12 @@
 # Battery Tracker Plus checkpoint
 
-## Legacy capture and offset review
+## Legacy compatibility — explicit point review and interrupted configuration
 
-**Next local task** — Check explicitly anchored legacy journey archive compatibility using saved captures only. Preserve conflict handling and barriers.
+**Next local task** — G14-03 charging and controls — verify offline final-frame import, review status and test-time profile retention across reload for both entries. Continue to reject active stage requests and profile writes. Do not repeat the retired manager API checks without a contract change.
 
-Restored the staged manager summary. Nonzero offsets expose diagnostic framing only and never enter the ordinary inbox. Scheduled reads distinguish held legacy anchors and acquisition failures from newly pending samples. No automatic import.
+Seven of twelve distinct legacy scenarios restored. See DEVELOPMENT_GAPS.md for the five remaining conflicts. Legacy point review stays offline and isolated from the HA calendar. An interrupted configuration record can no longer retain a contradictory verified flag. No device command added.
 
-Two offline review tests passed. The same 87-case legacy manager comparison improved from 63 to 69 passes. Summary, nonzero offset review and legacy anchor review pass in both classes.
+Legacy comparison 63/87 to 77/87 with unchanged tests. Ten failures represent five incompatible legacy contracts run twice. Current repository 27/27, HA component 32/32, simulated live 12/12 and isolated storage rehearsal 1/1 passed. test_interrupted_profile_upgrade reproduced a stale verified flag before correction. Hardware remains 0/10.
 
 Run `python -B audit/local_status.py` for counts and `python -B audit/next_task.py` for the separate Android queue. Local reconciliation and component acceptance count the fixed groups in COVERAGE.json independently. Hardware, live HA and RC validation remain open. No physical writes or deployment. Use PYTHONPATH=/tmp/agdeps if needed.
 

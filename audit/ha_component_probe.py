@@ -981,6 +981,52 @@ class Component(unittest.IsolatedAsyncioTestCase):
         )
         self.assertEqual(len(self.client.sent), 1)
 
+    async def test_interrupted_profile_upgrade(self):
+        from custom_components.bm7 import diagnostics
+
+        key = "bm7.advanced.b"
+        attempt = {
+            "outcome": "in_progress",
+            "target_profile": 33,
+            "configuration_verified": True,
+        }
+        self.hass.stores[key] = {"configuration_attempt": attempt}
+        entry = await self.setup_entry("b")
+        manager = entry.runtime_data.coordinator.advanced_manager
+        self.assertEqual(
+            manager.configuration_attempt["outcome"], "interrupted_state_unknown"
+        )
+        self.assertFalse(manager.configuration_attempt["configuration_verified"])
+        await manager._save()
+        self.assertEqual(
+            self.hass.stores[key]["configuration_attempt"]["target_profile"], 33
+        )
+        for candidate, expected in [(entry, True), (self.a, False)]:
+            status = await diagnostics.async_get_config_entry_diagnostics(
+                self.hass, candidate
+            )
+            self.assertEqual(status["configuration_requires_review"], expected)
+            self.assertNotIn("target_profile", status)
+        self.assertFalse(self.client.sent)
+
+    async def test_manual_selection_required(self):
+        manager = self.a.runtime_data.coordinator.advanced_manager
+        first = await self.acquire(manager)
+        second = await self.acquire(manager, "500326504b032140")
+        self.assertEqual(
+            await manager._import_scheduled_record(first), "anchor_required"
+        )
+        with self.assertRaises(TypeError):
+            await manager.reconcile_history(
+                datetime.fromisoformat("2025-01-01T00:01:00+00:00"),
+                reference_source="fixture",
+                commit=True,
+            )
+        self.assertEqual(
+            set(manager.pending_history), {first["pending_id"], second["pending_id"]}
+        )
+        self.assertFalse(manager.history_candidate)
+
     async def test_active_guard(self):
         m = self.a.runtime_data.coordinator.advanced_manager
         for stage in range(1, 4):
