@@ -182,6 +182,9 @@ ACTIONS = {
         {
             vol.Optional("kind"): vol.In(("cranking", "charging_stage_3")),
             vol.Optional("record_id"): str,
+            vol.Optional("start"): str,
+            vol.Optional("end"): str,
+            vol.Optional("limit"): vol.All(vol.Coerce(int), vol.Range(min=1, max=50)),
             vol.Optional("nominal_voltage"): _choice(12, 24),
             vol.Optional("battery_type"): _choice(1, 2),
             vol.Optional("profile_source"): str,

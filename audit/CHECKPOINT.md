@@ -1,12 +1,12 @@
 # Battery Tracker Plus checkpoint
 
-## G14-03 — isolated charging archive upgrade
+## EVENT-03 — receipt conflicts and archive filters
 
-**Next local task** — Independent release verification — check the packaged integration and upgrade path in a disposable HA configuration with Bluetooth simulated. Keep the candidate unreleased. Physical validation, active charging and control requirements remain separate.
+**Next local task** — Check the clean packaged component and upgrade in disposable HA with radio disabled.
 
-Two saved final responses at the same receipt time remain separate across reload. A later profile and a temporary review context do not become a test-time snapshot. Removing one entry preserves the other archive and profile. Active acquisition and physical validation remain open. See DEVELOPMENT_GAPS.md for legacy compatibility dispositions.
+HA adaptation for charging history. The newest tied receipt previously produced 13.2 V by arbitrary record ID. Both results now remain visible with conflicting_event_candidate and latest sensors return unknown until a newer unique receipt. This does not establish device event order. Dated cranking events still use device time.
 
-Expanded HA storage rehearsal passed with radio forbidden. Verified distinct 10 and 201 mV fixtures, one-time assessment, candidate status, removal and profile retention. Current unit 27/27, simulated live 12/12 and HA component 32/32 passed on the unchanged component. Legacy overlay 77/87 with five distinct documented conflicts.
+HA component 33/33 passed including offset-equivalent conflicts, recovery and tracker isolation. Offline gauge probe passed 39,612 voltage and 65,536 ripple comparisons. No active test or hardware claim.
 
 Run `python -B audit/local_status.py` for counts and `python -B audit/next_task.py` for the separate Android queue. Local reconciliation and component acceptance count the fixed groups in COVERAGE.json independently. Hardware, live HA and RC validation remain open. No physical writes or deployment. Use PYTHONPATH=/tmp/agdeps if needed.
 

@@ -77,11 +77,12 @@ class ArchiveSensor(SensorEntity):
                 rows = [row for row in dated if row["device_timestamp_raw"] == newest]
                 if len(rows) > 1:
                     return None, basis, True
-        return (
-            max(rows, key=lambda row: (stamp(row["received_at"]), row["id"])),
-            basis,
-            False,
-        )
+        if basis == "received_at":
+            latest = max(stamp(row["received_at"]) for row in rows)
+            rows = [row for row in rows if stamp(row["received_at"]) == latest]
+            if len(rows) > 1:
+                return None, basis, True
+        return rows[0], basis, False
 
     @property
     def native_value(self):

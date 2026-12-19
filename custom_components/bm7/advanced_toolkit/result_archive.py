@@ -2,6 +2,7 @@
 
 import hashlib
 import json
+from collections import Counter
 from copy import deepcopy
 from datetime import UTC, datetime
 
@@ -220,6 +221,20 @@ def page(
     if (offset and revision is None) or (revision is not None and revision != rev):
         raise ValueError("Archive revision changed; restart browsing")
 
+    def matches(row):
+        return (
+            (kind is None or row["kind"] == kind)
+            and (lo is None or stamp(row["received_at"]) >= lo)
+            and (hi is None or stamp(row["received_at"]) < hi)
+        )
+
+    def event_key(row):
+        if row["kind"] == "cranking" and row.get("device_timestamp_raw"):
+            return row["kind"], row["device_timestamp_raw"]
+        return row["kind"], stamp(row["received_at"])
+
+    frequencies = Counter(event_key(row) for row in rows.values())
+
     def summary(row):
         out = {
             k: deepcopy(v) for k, v in row.items() if k not in ("capture", "decoded")
@@ -228,23 +243,13 @@ def page(
         out["decoded_summary"] = {
             k: v for k, v in d.items() if not isinstance(v, (list, dict))
         }
-        ts = row.get("device_timestamp_raw")
-        out["conflicting_event_candidate"] = bool(
-            row["kind"] == "cranking"
-            and ts
-            and any(
-                other["id"] != row["id"]
-                and other["kind"] == "cranking"
-                and other.get("device_timestamp_raw") == ts
-                for other in rows.values()
-            )
-        )
+        out["conflicting_event_candidate"] = frequencies[event_key(row)] > 1
         return out
 
     if record_id is not None:
         row = rows.get(record_id)
-        if row is None or (kind is not None and row["kind"] != kind):
-            raise ValueError("Unknown archived test for this event type")
+        if row is None or not matches(row):
+            raise ValueError("Unknown archived test for this selection")
         result = {**deepcopy(row), **summary(row), "assessment": None}
         ctx = row.get("profile_context")
         p = (ctx or {}).get("settings") or {}
@@ -265,14 +270,8 @@ def page(
                 ),
             )
         return {"record": result, "hardware_validated": False}
-    selected = [
-        r
-        for r in rows.values()
-        if (kind is None or r["kind"] == kind)
-        and (lo is None or stamp(r["received_at"]) >= lo)
-        and (hi is None or stamp(r["received_at"]) < hi)
-    ]
-    selected.sort(key=lambda r: (r["received_at"], r["id"]), reverse=True)
+    selected = [r for r in rows.values() if matches(r)]
+    selected.sort(key=lambda r: (stamp(r["received_at"]), r["id"]), reverse=True)
     return {
         "records": [summary(r) for r in selected[offset : offset + limit]],
         "total": len(selected),

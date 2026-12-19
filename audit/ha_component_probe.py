@@ -609,6 +609,67 @@ class Component(unittest.IsolatedAsyncioTestCase):
             await other.read_test_archive(record_id=key)
         self.assertFalse(self.client.sent)
 
+    async def test_charging_receipt_conflicts(self):
+        from homeassistant.exceptions import HomeAssistantError
+
+        sensors = {
+            e.key: e for e in sensor.archive_sensors(self.a.runtime_data.coordinator)
+        }
+
+        async def add(status, when):
+            raw = protocol.encrypt_command(
+                bytes.fromhex("d1550403" + status + "0528053c000a")
+            )
+            return await self.action(
+                "import_charge", encrypted_frame=raw.hex(), received_at=when
+            )
+
+        first = await add("01", "2025-01-01T00:00:00Z")
+        second = await add("03", "2025-01-01T01:00:00+01:00")
+        self.assertNotEqual(first["id"], second["id"])
+        for key, entity in sensors.items():
+            if key.startswith("charging_"):
+                self.assertIsNone(entity.native_value)
+                self.assertTrue(
+                    entity.extra_state_attributes["conflicting_event_candidate"]
+                )
+        later = await add("02", "2025-01-01T00:01:00+00:00")
+        self.assertEqual(sensors["charging_status"].native_value, "voltage_high")
+        self.assertFalse(
+            sensors["charging_status"].extra_state_attributes[
+                "conflicting_event_candidate"
+            ]
+        )
+        options = {
+            "kind": "charging_stage_3",
+            "start": "2025-01-01T00:00:00Z",
+            "end": "2025-01-01T00:01:00Z",
+            "limit": 1,
+        }
+        page = await self.action("test_history", **options)
+        self.assertEqual(page["total"], 2)
+        self.assertEqual(page["next_offset"], 1)
+        more = await self.action(
+            "test_history", offset=1, revision=page["revision"], **options
+        )
+        rows = page["records"] + more["records"]
+        self.assertEqual({r["id"] for r in rows}, {first["id"], second["id"]})
+        self.assertTrue(all(r["conflicting_event_candidate"] for r in rows))
+        with self.assertRaises(HomeAssistantError):
+            await self.action("test_history", record_id=later["id"], **options)
+        with self.assertRaises(HomeAssistantError):
+            await self.action(
+                "test_history", start=options["end"], end=options["start"]
+            )
+        with self.assertRaises(HomeAssistantError):
+            await self.action(
+                "test_history",
+                offset=1,
+                revision=page["revision"],
+                kind="charging_stage_3",
+            )
+        self.assertFalse(self.client.sent)
+
     async def test_archives(self):
         from homeassistant.exceptions import HomeAssistantError
 

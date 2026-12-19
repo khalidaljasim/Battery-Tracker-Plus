@@ -116,3 +116,7 @@ The temporary comparison runs each manager scenario in ManagerTests and the inhe
 | guided_charging_sequence, guided_failure_resets | Four failures retained. An active sequence is disabled even with the legacy opt-in. Verify offline final-frame analysis independently. Revisit acquisition only under a separately authorized hardware scope. |
 
 Legacy point analysis requires a complete matching payload, explicit aware anchor and direction, a count matching logical rows, and contiguous two-minute points for pairing. The mixed measurement importer independently requires a word count. Neither path retries with the other convention. The legacy API cannot overwrite conflicting points, reanchor a previously attributed report, drop an existing interval, merge across a saved barrier or insert into HA measurement history. Both conventions still require physical evidence.
+
+### EVENT-03 — corrected offline
+
+HA adaptation for charging history. The newest tied receipt previously produced 13.2 V by arbitrary record ID. Both results now remain visible with conflicting_event_candidate and latest sensors return unknown until a newer unique receipt. This does not establish device event order. Dated cranking events still use device time.

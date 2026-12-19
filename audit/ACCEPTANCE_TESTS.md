@@ -226,3 +226,7 @@ Legacy comparison 63/87 to 77/87 with unchanged tests. Ten failures represent fi
 ### G14-03 — isolated charging archive upgrade
 
 Expanded HA storage rehearsal passed with radio forbidden. Verified distinct 10 and 201 mV fixtures, one-time assessment, candidate status, removal and profile retention. Current unit 27/27, simulated live 12/12 and HA component 32/32 passed on the unchanged component. Legacy overlay 77/87 with five distinct documented conflicts.
+
+### EVENT-03 — receipt conflicts and archive filters
+
+HA component 33/33 passed including offset-equivalent conflicts, recovery and tracker isolation. Offline gauge probe passed 39,612 voltage and 65,536 ripple comparisons. No active test or hardware claim.

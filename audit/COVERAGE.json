@@ -206,7 +206,7 @@
   "local_release": {
     "ready": false,
     "scope": "APK_HA_MATRIX.md#approved-comprehensive-local-release",
-    "next_task": "Independent release verification — check the packaged integration and upgrade path in a disposable HA configuration with Bluetooth simulated. Keep the candidate unreleased. Physical validation, active charging and control requirements remain separate.",
+    "next_task": "Check the clean packaged component and upgrade in disposable HA with radio disabled.",
     "protocol-0": "Read action, per-entry retention and diagnostic sensor linked.",
     "existing_configuration_catalog-40": "U06 excluded from local release. Full APK review partial.",
     "protocol-8": "LIVE-01/02 passed offline. Physical timing and motion units pending.",
@@ -324,7 +324,7 @@
     ],
     "open_defects": [],
     "hardware": "0/10 candidate checks, two trackers",
-    "acceptance": "Expanded HA storage rehearsal passed with radio forbidden. Verified distinct 10 and 201 mV fixtures, one-time assessment, candidate status, removal and profile retention. Current unit 27/27, simulated live 12/12 and HA component 32/32 passed on the unchanged component. Legacy overlay 77/87 with five distinct documented conflicts.",
+    "acceptance": "HA component 33/33 passed including offset-equivalent conflicts, recovery and tracker isolation. Offline gauge probe passed 39,612 voltage and 65,536 ripple comparisons. No active test or hardware claim.",
     "automated_suites": {
       "repository": [
         27,
@@ -335,8 +335,8 @@
         12
       ],
       "component": [
-        32,
-        32
+        33,
+        33
       ],
       "staged_08": [
         84,

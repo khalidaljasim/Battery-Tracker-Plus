@@ -232,3 +232,7 @@ Seven of twelve distinct legacy scenarios restored. See DEVELOPMENT_GAPS.md for 
 ### G14-03 — isolated charging archive upgrade
 
 Two saved final responses at the same receipt time remain separate across reload. A later profile and a temporary review context do not become a test-time snapshot. Removing one entry preserves the other archive and profile. Active acquisition and physical validation remain open. See DEVELOPMENT_GAPS.md for legacy compatibility dispositions.
+
+### EVENT-03 — receipt conflicts and archive filters
+
+HA adaptation for charging history. The newest tied receipt previously produced 13.2 V by arbitrary record ID. Both results now remain visible with conflicting_event_candidate and latest sensors return unknown until a newer unique receipt. This does not establish device event order. Dated cranking events still use device time.

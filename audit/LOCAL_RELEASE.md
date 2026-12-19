@@ -50,3 +50,7 @@ After import the inbox keeps the original event evidence under retained_pending_
 ### Interrupted profile changes
 
 If diagnostics show configuration_requires_review, a legacy change was interrupted. The integration preserves its local record and treats the resulting device configuration as unknown. Compare the existing device profile independently before relying on it. Loading the entry never retries the write.
+
+### Browsing test history
+
+Use bm7.test_history with optional offset-aware ISO 8601 start (inclusive) and end (exclusive) on receipt time. Limit is 1–50 records, default 25. Keep filters and revision unchanged while paging. The filters apply to detail requests too. HA adaptation for charging history. The newest tied receipt previously produced 13.2 V by arbitrary record ID. Both results now remain visible with conflicting_event_candidate and latest sensors return unknown until a newer unique receipt. This does not establish device event order. Dated cranking events still use device time.
