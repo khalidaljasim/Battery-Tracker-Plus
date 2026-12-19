@@ -90,3 +90,5 @@ EVENT-02 resolved offline. A late 9.01 V result could mask a newer 9.12 V cranki
 
 * G14-04/08 — Mixed event captures are ineligible for the root ordinary calendar. Validate the impact on disconnected battery history before release. Keep provenance, barriers and both motion words separate from inferred activity. The private stage also detaches notes on a corrected interval. Do not promote that rebuild without conflict review.
 * G14-07/15 — Defer dedicated calendar and cost features. Preserve metadata. Do not import category, distance or expense assumptions into battery metrics.
+* G14-09 — Stage offset export can repeat rows as data changes. Require a stable snapshot or invalidate paging before enabling battery exports. Keep notes and location out of default downloads.
+* G14-10 — Production exposes local-day data through an action. Saved multi-day chart controls and a dedicated interactive view are absent. Preserve accurate anchored instants and ordinary recorder graphs. No new dashboard authorized.

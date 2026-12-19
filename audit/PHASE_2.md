@@ -68,3 +68,40 @@ Android counts all three local types while summing distance and fees for the act
 **Acceptance** — Verify whole-set totals across pagination, independent currency buckets, unit conventions, unknown versus explicit zero, metadata edits, category filters and per-entry isolation.
 
 **Unverified** — Source of any remote maximum is unresolved under api-26–28. No automatic distance or currency inferred.
+
+## B. Exports and tracker charts
+
+### Source trace
+
+* ShareActivity 41cff8:0044–00ac skips unchecked devices and stops after subscribing once. 1b81a8 selector 12 calls 1b6d34:000b–002e with one calendar and one address. Four separate queries retrieve history, crank, charge and trip rows. History 40d43c walks calendar days and adds only nonempty lists. The others use stored month keys (40c82c, 40c084, 40f084). No shared revision or transaction is apparent around those sequential reads. Do not guarantee a consistent workbook if the database changes.
+* 1b6d34 opens an output stream at :0219. At :0579–05bd it consumes temperature, power, voltage and time, at :063c–0687 crank status/duration/voltage/time, and at :06e8–0761 charge status/ripple/load/no-load/time. :07eb onward includes trip, expense, location and text fields. :09c4–09de finalizes and emits the path or wraps a caught error. 28b20c checks existence and shares a stream URI with read access through the chooser, or reports a missing file. This is not evidence of an automatically uploaded support file. No actual sharing performed.
+* Stage08 advanced.py experimental_app_export converts inclusive local dates into a half-open interval ending at next midnight. app_records.report accepts history or journeys only, returns JSON or CSV with an offset and limit ≤500 and creates no file. The TG2 detail page displays and selects returned text. Its query signature guards user filter changes, not new records. An earlier insertion between two limit-one history pages repeated the first result. Its CSV quoting did neutralize the synthetic formula. The staged test archive and root test_history have separate revision checks. Root history_calendar uses a before cursor. There is no common four-category snapshot.
+* See STORAGE.md Chart range endpoints and CONFIGURATION_REFERENCE.md U03–04. 421444:01fe–0221 gates extrema on the display flag and exactly one enabled line. It selects the corresponding array and at :0242–028a skips −1001, updates on strict comparisons, keeps first ties and suppresses a second label at the same index. 420580 uses down/move X relative to origin divided by slot width, checks the four enabled arrays and invokes 422010 when there is a non-placeholder at the index. 421bcc:0004–0015 displays calendar base + index × 120 seconds + 60 seconds. This is the center of a display slot. It cannot establish a device clock or justify moving a sample by a minute.
+
+### G14-09
+
+One checked address and month drive four separate database reads, workbook generation and user-directed sharing. Neither the Android calls nor staged offset paging establish snapshot consistency.
+
+**Evidence** — 41cff8, 1b6d34, 28b20c, WORKFLOWS.md Month export, Stage08 advanced.py and app_records.report, staged_gap_probe.py, root actions.py and result_archive.py.
+
+**HA recommendation (adapt)** — Prefer explicit, authenticated, per-entry exports of measurements and attributed battery events. Preserve units, clock source and unknowns. Defer the full trip workbook and location content.
+
+**Gap** — Production actions expose separate calendar and event pages only. Stage CSV/JSON omits the two battery test groups and duplicates a row under concurrent insertion. A consistent cross-category export requires a frozen revision and explicit dates.
+
+**Acceptance** — Test both local date boundaries, DST, two entries, concurrent mutation, empty groups, formula-like text, unit and timestamp fidelity and denial for non-admins. Do not expose raw captures, notes or identifiers by default.
+
+**Unverified** — No Android workbook file or chooser was executed. A complete device archive has not been demonstrated.
+
+### G14-10
+
+Android charts calculate extrema for a single visible line and derive a display clock from two-minute slots. Touch selection skips missing values. Chart rendering does not establish measurement time.
+
+**Evidence** — 420580, 421444, 421bcc, 422010, 424954, 425930, 40d5a8, chart_probe.py, root history_view.view and actions.py, Stage08 app_records.device_settings and TG2 detail.mjs.
+
+**HA recommendation (adapt)** — Use local-day calendar data and measured extrema per tracker and series. Keep recorder graphs separate and expose original anchored timestamps.
+
+**Gap** — Root has paged values for three series with daily extrema and provenance, but no dedicated point inspector or saved period selection. Stage saves 1/3/5 and series preferences without proving a production chart. Avoid implicit polling on browse.
+
+**Acceptance** — Verify gap display, constant series, exclusions, equal extrema, DST, selected timestamp, entry isolation, preference retention, no additional BLE traffic or recorder backfill.
+
+**Unverified** — No native HA frontend rendering or Android interaction tested. Hardware timestamp accuracy remains open.

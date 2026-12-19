@@ -103,3 +103,14 @@ for date, count in [("2025-03-09", 690), ("2025-11-02", 750), ("2025-01-02", 720
                 break
         assert seen == sorted(rows, reverse=True)[1:-1]
     print(date, count, "points per series, all pages and extrema passed")
+
+# Android draws a single visible line's extrema and labels a touched slot at
+# its midpoint. Neither this presentation timestamp nor the sentinel is data.
+assert operand(0x421444, 0x21F, "<Hh") == (0xB132, 4)
+assert operand(0x421444, 0x255, "<Hf")[1] == -1001
+assert operand(0x420580, 0x31, "<Hf")[1] == -1001
+assert operand(0x421BCC, 0x7F, "<Hf")[1] == -1001
+assert operand(0x421BCC, 10, "<4B")[-1] == 120
+assert operand(0x421BCC, 13, "<Hh")[1] == 1000
+assert operand(0x421BCC, 17, "<Hi")[1] == 60000
+print("Android chart extrema gate, sentinel and midpoint operands confirmed")

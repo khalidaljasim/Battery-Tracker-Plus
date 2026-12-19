@@ -200,3 +200,7 @@ U07, U08 and G06 reconciled. Use host Bluetooth discovery and entry lifecycle. P
 ### Phase 2A — activity evidence and journey integrity
 
 G14-04/08/07/15 assessed. See [PHASE_2.md](PHASE_2.md). Android can store a paired event without GPS. Automatic HA history skips mixed captures. Prioritize measurement recovery and safe attribution. Defer trip calendars and expense tools. No production edits.
+
+### Phase 2B — data export and chart assessment
+
+G14-09 and G14-10 assessed. [Phase 2](PHASE_2.md) distinguishes Android workbook, staged text response and production actions. Keep real observation times separate from the Android chart midpoint.

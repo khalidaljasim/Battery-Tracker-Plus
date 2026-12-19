@@ -170,6 +170,8 @@
     "G14-06",
     "G14-07",
     "G14-08",
+    "G14-09",
+    "G14-10",
     "G14-11",
     "G14-13",
     "G14-14",
@@ -201,7 +203,7 @@
   "local_release": {
     "ready": false,
     "scope": "APK_HA_MATRIX.md#approved-comprehensive-local-release",
-    "next_task": "Phase 2B — G14-09 and G14-10. Verify export completeness and historical chart controls.",
+    "next_task": "Phase 2C — G14-12, G14-16 and G14-17. Trace location, ordering and support boundaries.",
     "protocol-0": "Read action, per-entry retention and diagnostic sensor linked.",
     "existing_configuration_catalog-40": "U06 excluded from local release. Full APK review partial.",
     "protocol-8": "LIVE-01/02 passed offline. Physical timing and motion units pending.",
@@ -319,7 +321,7 @@
     ],
     "open_defects": [],
     "hardware": "0/10 candidate checks, two trackers",
-    "acceptance": "activity_gap_probe.py passed targeted DEX checks and four synthetic word pairs on root. trip_marker_probe.py against root passed 5 SQLite and 16 flag-5 cases. Stage08 trip_page_probe.py, journey_summary_probe.py and 13 journey-view tests passed. staged_gap_probe.py reproduced a detached annotation after reanchoring and an export duplicate. These are open staged limitations, not release passes.",
+    "acceptance": "chart_probe.py against root passed three SQLite ranges, two inverted resets, chart operands and all three series on 690/720/750-sample days. Shared HA subset 9/9 includes history, events, permissions, diagnostics, rollback and removal. Stage08 export reproduced a duplicate between mutable pages. These checks are not frontend validation.",
     "automated_suites": {
       "repository": [
         17,
@@ -352,6 +354,10 @@
       "phase1_ha_subset": [
         7,
         7
+      ],
+      "phase2_ha_subset": [
+        9,
+        9
       ]
     },
     "release_blockers": [
