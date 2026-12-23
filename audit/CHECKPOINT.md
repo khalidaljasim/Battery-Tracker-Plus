@@ -1,6 +1,12 @@
 # Battery Tracker Plus checkpoint
 
-## Active checkpoint · Phase 4 test page reconciliation
+## Active checkpoint · Phase 4 upload identity
+
+**Phase 4 — account for method, resource, dynamic and native references using the saved indexes. Resolve the ninth native class at ordinal 6066. RC3 frozen.**
+
+[Phase 4 upload identity](UPLOAD_IDENTITY.md) traces captured-bean replacement and missing-owner cleanup. No new remote retrieval binding. 155/176 verified, 20 partial, FINAL pending. EVENT-04 and hardware validation remain open.
+
+## Previous checkpoint · Phase 4 test page reconciliation
 
 **Phase 4 — follow the D15503 positive result from 1c4080 into CrankDao.replace (40ca88) and its upload acknowledgement. Trace duplicate timestamps, failed saves and pending retry ownership against HA event storage. RC3 frozen.** Reuse P2-02 and PATH-PROFILE-GATE. Focus on record identity across retries and replacement. Do not repeat the parser or pager inventory.
 

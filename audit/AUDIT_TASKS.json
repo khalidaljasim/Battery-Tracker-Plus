@@ -3331,6 +3331,22 @@
     ],
     "verified_behaviour": null,
     "evidence": "Prior checkpoint and BLUETOOTH_DEPENDENCIES.md",
+    "upload_identity_checks": [
+      {
+        "id": "PATH-ACK",
+        "apk_reference": "40ca88, 40c2c0, 1c3978, 1c3308, 40a360, 40a1b8",
+        "dependencies": [
+          "SOURCE"
+        ],
+        "verified_behaviour": "Upload success replaces the captured object by address and timestamp",
+        "evidence": "UPLOAD_IDENTITY.md and upload_identity_probe.py",
+        "ha_equivalent": "result_archive.py",
+        "implementation_gaps": "Preserve conflicting payloads independently",
+        "acceptance": "Replay both families and delayed writes",
+        "status": "verified_static",
+        "uncertainties": "Runtime callback order and tracker retention"
+      }
+    ],
     "event_page_checks": [
       {
         "id": "PATH-PAGER",

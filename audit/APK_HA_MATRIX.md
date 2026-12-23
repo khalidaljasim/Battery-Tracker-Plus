@@ -1,5 +1,9 @@
 # APK and Home Assistant reconciliation
 
+## [Phase 4 upload identity](UPLOAD_IDENTITY.md)
+
+Preserve RC3 payload conflicts and local per-entry archives. Android upload success may replace a later payload. An owner lookup failure must not erase HA results.
+
 ## Phase 4 · [Test page identity](EVENT_PAGES.md)
 
 Android clamps a missing selection to the first eligible page and uses positional saved state. Preserve HA entry identity and reject stale responses. No Android race reproduced or RC3 change made.
