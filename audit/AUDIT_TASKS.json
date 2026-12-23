@@ -3331,6 +3331,45 @@
     ],
     "verified_behaviour": null,
     "evidence": "Prior checkpoint and BLUETOOTH_DEPENDENCIES.md",
+    "recovery_checks": [
+      {
+        "id": "PATH-CLEAR",
+        "apk_reference": "1b2c54, 1f796c, 1c1f78, 40ac14, eight DAO items in RECOVERY_PATHS.md",
+        "dependencies": [
+          "SOURCE"
+        ],
+        "verified_behaviour": "Disconnect requests precede eight unfiltered table deletes whose results are ignored",
+        "evidence": "RECOVERY_PATHS.md and recovery_path_probe.py",
+        "ha_equivalent": "Per-entry manager storage and lifecycle",
+        "implementation_gaps": "Preserve archives across errors and distinguish failed reads",
+        "acceptance": "Verify exception handlers and replay two addresses with one injected failure",
+        "status": "verified_static",
+        "uncertainties": "Concurrent writes and actual phone outcomes",
+        "compared_api_rows": []
+      },
+      {
+        "id": "PATH-RECOVER",
+        "apk_reference": "2892d0, 2969d0, 2969f8, 40967c, 41175c, 411b2c",
+        "dependencies": [
+          "SOURCE"
+        ],
+        "verified_behaviour": "Display refresh and conditional scanning occur without a demonstrated archive restore",
+        "evidence": "RECOVERY_PATHS.md and recovery_path_probe.py",
+        "ha_equivalent": "Per-entry manager storage and lifecycle",
+        "implementation_gaps": "Preserve archives across errors and distinguish failed reads",
+        "acceptance": "Follow events 12, 32 and 37 and session preference reads",
+        "status": "verified_static",
+        "uncertainties": "Event 13 consumer and other recovery paths",
+        "compared_api_rows": [
+          "api-1",
+          "api-2",
+          "api-3",
+          "api-4",
+          "api-9",
+          "api-10"
+        ]
+      }
+    ],
     "history_picker_checks": [
       {
         "id": "PATH-DATE",

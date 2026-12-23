@@ -1,6 +1,12 @@
 # Battery Tracker Plus checkpoint
 
-## Active checkpoint · Phase 4 history reconciliation
+## Active checkpoint · Phase 4 recovery reconciliation
+
+**Phase 4 — trace same-address re-enrollment after removal. Compare 1e7e68 selector 6 with the 401 delete set and follow retained Record_Table and Version_Table rows through first display and replacement. RC3 frozen.** Reuse STORAGE.md and PATH-CLEAR. Test for stale flags or firmware after re-add using only synthetic SQLite fixtures. Preserve provenance and do not infer runtime retention.
+
+[Recovery](RECOVERY_PATHS.md) traces phone deletion, partial failure, UI and scanner callbacks. No automatic restore or cloud binding established. Four probe groups passed. History checkpoint 880a9f4 remains valid. 155/176 verified, 20 partial, FINAL pending. EVENT-04, native and dynamic coverage, and hardware sign-off remain open.
+
+## Previous checkpoint · Phase 4 history reconciliation
 
 **Phase 4 — trace application-code 401 recovery from 1b2c54 through its UI and lifecycle consumers. Check whether identity or battery rows are restored and reconcile api-1/2/3/4/9/10. RC3 frozen.** Reuse PATH-IDENTITY for cleanup and startup guards. Follow downstream actions only. Keep unbound vendor declarations partial.
 

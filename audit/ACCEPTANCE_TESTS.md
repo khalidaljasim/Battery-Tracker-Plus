@@ -1,5 +1,7 @@
 # Offline baseline
 
+Run `python -B audit/recovery_path_probe.py "$SOURCE"` offline. Four groups passed covering cleanup instructions, two-address SQLite success, injected crank deletion failure and event/session routes. Synthetic database only. HA acceptance remains that failure for one entry leaves both saved archives intact.
+
 Phase 4 history from repository root with the private evidence directory as SOURCE. `python -B audit/history_picker_probe.py "$SOURCE"` passed four static groups. `python -B audit/chart_probe.py "$SOURCE" .` passed inclusive SQL bounds, inversion, extrema and all synthetic RC3 pages for 690, 750 and 720 points per series. No hardware clock, late Android callback or live export validation.
 
 Run `python -B audit/action_path_probe.py /path/to/recovery/files` against the pinned private evidence. Four offline groups passed for test navigation and readiness, profile and registration callbacks, identity and error cleanup, and managed native targets. Two AVIF callers remain unresolved. This does not test hardware, BLE retention, Android runtime or iOS.

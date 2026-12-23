@@ -206,7 +206,7 @@
   "local_release": {
     "ready": false,
     "scope": "APK_HA_MATRIX.md#approved-comprehensive-local-release",
-    "next_task": "Phase 4 — trace application-code 401 recovery from 1b2c54 through its UI and lifecycle consumers. Check whether identity or battery rows are restored and reconcile api-1/2/3/4/9/10. RC3 frozen.",
+    "next_task": "Phase 4 — trace same-address re-enrollment after removal. Compare 1e7e68 selector 6 with the 401 delete set and follow retained Record_Table and Version_Table rows through first display and replacement. RC3 frozen.",
     "protocol-0": "Read action, per-entry retention and diagnostic sensor linked.",
     "existing_configuration_catalog-40": "U06 excluded from local release. Full APK review partial.",
     "protocol-8": "LIVE-01/02 passed offline. Physical timing and motion units pending.",
@@ -487,6 +487,16 @@
     "model_assets": 3,
     "barhopper_managed_paths": 5,
     "evidence": "ENROLLMENT.md"
+  },
+  "recovery_paths": {
+    "evidence": "RECOVERY_PATHS.md",
+    "static_groups": [
+      "PATH-CLEAR",
+      "PATH-RECOVER"
+    ],
+    "probe_groups_passed": 4,
+    "sqlite_targets": 8,
+    "sqlite_tables": 11
   },
   "history_picker": {
     "evidence": "HISTORY_PICKER.md",

@@ -1,5 +1,9 @@
 # APK and Home Assistant reconciliation
 
+## Phase 4 · [Application error recovery](RECOVERY_PATHS.md)
+
+Android can clear test records for every address and refresh UI and scan state on an application error. Do not implement this destructive account policy in HA. Keep per-entry manager archives across failures, separate an empty archive from a failed read and remove data only on explicit scoped removal. EVENT-04 remains open. No RC3 behavior changed.
+
 ## Phase 4 · [History picker](HISTORY_PICKER.md)
 
 | Android action | RC3 | Disposition |

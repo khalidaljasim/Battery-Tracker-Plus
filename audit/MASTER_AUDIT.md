@@ -1,5 +1,7 @@
 # Primary-source audit in progress
 
+[Recovery](RECOVERY_PATHS.md) adds two static checks under FINAL, including the eight deletion targets and the distinction between a scan opportunity and database restoration.
+
 [Phase 4 history](HISTORY_PICKER.md) adds three static checks under FINAL. Date selection, monthly indicators and BLE preflight follow distinct paths. No change to the workflow denominator.
 
 [Phase 4 action reconciliation](ACTION_PATHS.md) covers test screens, profile return and save, registration and identity cleanup. [Managed native calls](NATIVE_BINDINGS.md) account for 35/37 declared targets. These are supplementary checks under FINAL. No vendor row advanced.
