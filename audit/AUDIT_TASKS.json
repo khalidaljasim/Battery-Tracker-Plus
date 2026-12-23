@@ -3331,6 +3331,60 @@
     ],
     "verified_behaviour": null,
     "evidence": "Prior checkpoint and BLUETOOTH_DEPENDENCIES.md",
+    "history_picker_checks": [
+      {
+        "id": "PATH-DATE",
+        "apk_reference": "28cca4, 424f4c, 1ec1d0, 190e3c, 42517c",
+        "dependencies": [
+          "SOURCE"
+        ],
+        "verified_behaviour": "Endpoint taps select opposite signed calendar offsets before a local query",
+        "evidence": "HISTORY_PICKER.md and history_picker_probe.py",
+        "ha_equivalent": "history_calendar",
+        "implementation_gaps": "Single-day view, separate export",
+        "acceptance": "Verify tags, zero placeholder and both endpoints",
+        "status": "verified_static",
+        "uncertainties": "Parent tap when label disabled",
+        "compared_api_rows": [
+          "api-16",
+          "api-17"
+        ]
+      },
+      {
+        "id": "PATH-MONTH",
+        "apk_reference": "1ec004, 22d418, 22d378, 40e454, 1bb030",
+        "dependencies": [
+          "SOURCE"
+        ],
+        "verified_behaviour": "Month navigation loads local indicators filtered by address",
+        "evidence": "HISTORY_PICKER.md and history_picker_probe.py",
+        "ha_equivalent": "history_view.py",
+        "implementation_gaps": "Preserve missing flags",
+        "acceptance": "Check month guard, selectors, membership and dialog delivery",
+        "status": "verified_static",
+        "uncertainties": "Late completion order",
+        "compared_api_rows": [
+          "api-21"
+        ]
+      },
+      {
+        "id": "PATH-PREFLIGHT",
+        "apk_reference": "4250d4, 4252fc, 1c5754, 19a258, 1c5b84",
+        "dependencies": [
+          "SOURCE"
+        ],
+        "verified_behaviour": "Four indexed direct preflight callers assign mode one",
+        "evidence": "HISTORY_PICKER.md and history_picker_probe.py",
+        "ha_equivalent": "Separate explicit acquisition",
+        "implementation_gaps": "No proven picker range trigger",
+        "acceptance": "Confirm assignments and mode two branch operands",
+        "status": "verified_static",
+        "uncertainties": "Other flag writers and hardware response",
+        "compared_api_rows": [
+          "api-18"
+        ]
+      }
+    ],
     "action_checks": [
       {
         "id": "PATH-TEST",

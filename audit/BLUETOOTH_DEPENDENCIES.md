@@ -66,7 +66,7 @@ or cross-device corruption is established.
    copying any later suppression flag. With positive count and j, it clears
    j and sets k. FFFEFE at 0199 clears k. Mode 1 at 01d7–01db enters
    1c5d78, which when idle copies e to v (0010) and sends (00a0).
-   Mode 2 at 01d2 enters date-range 1c5b84, setting v (006b, send 00e2).
+   Mode 2 at 01d2 enters date-range 1c5b84, setting v (00e2, send 00ed). See [caller operands](HISTORY_PICKER.md).
    Ordinary positive history sets i (0593) and finishes via 02a6–02c3
    into 1c4378. Both empty body (002c) and normal completion (08e2)
    can call Lbg.k. Positive historical samples are therefore unnecessary

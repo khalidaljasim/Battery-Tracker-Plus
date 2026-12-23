@@ -1,5 +1,7 @@
 # Primary-source audit in progress
 
+[Phase 4 history](HISTORY_PICKER.md) adds three static checks under FINAL. Date selection, monthly indicators and BLE preflight follow distinct paths. No change to the workflow denominator.
+
 [Phase 4 action reconciliation](ACTION_PATHS.md) covers test screens, profile return and save, registration and identity cleanup. [Managed native calls](NATIVE_BINDINGS.md) account for 35/37 declared targets. These are supplementary checks under FINAL. No vendor row advanced.
 
 [Phase 4 enrollment](ENROLLMENT.md) connects the scanner to the serial field, traces the service cache and accounts for the bundled recognition entry points. Supplementary evidence under FINAL, no increase to the workflow denominator.

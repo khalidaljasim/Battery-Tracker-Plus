@@ -1,5 +1,7 @@
 # Offline baseline
 
+Phase 4 history from repository root with the private evidence directory as SOURCE. `python -B audit/history_picker_probe.py "$SOURCE"` passed four static groups. `python -B audit/chart_probe.py "$SOURCE" .` passed inclusive SQL bounds, inversion, extrema and all synthetic RC3 pages for 690, 750 and 720 points per series. No hardware clock, late Android callback or live export validation.
+
 Run `python -B audit/action_path_probe.py /path/to/recovery/files` against the pinned private evidence. Four offline groups passed for test navigation and readiness, profile and registration callbacks, identity and error cleanup, and managed native targets. Two AVIF callers remain unresolved. This does not test hardware, BLE retention, Android runtime or iOS.
 
 Phase 4 enrollment static probe passed with `python -B audit/enrollment_probe.py HANDOVER_ROOT`. Verified 37 resource IDs, three packaged model assets, handoff and timing branches, Binder targets and five JNI call paths. Ruff passed. Actual module choice, scanner behavior on Android and HA hardware discovery were not exercised.

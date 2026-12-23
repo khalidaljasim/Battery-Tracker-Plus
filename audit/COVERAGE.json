@@ -206,7 +206,7 @@
   "local_release": {
     "ready": false,
     "scope": "APK_HA_MATRIX.md#approved-comprehensive-local-release",
-    "next_task": "Phase 4 — follow HistoryActivity from 1b989c:02a8–02fd through date selection, range, export and timestamp handling. Reconcile local and remote data sources against api-16/17/18/21. RC3 frozen.",
+    "next_task": "Phase 4 — trace application-code 401 recovery from 1b2c54 through its UI and lifecycle consumers. Check whether identity or battery rows are restored and reconcile api-1/2/3/4/9/10. RC3 frozen.",
     "protocol-0": "Read action, per-entry retention and diagnostic sensor linked.",
     "existing_configuration_catalog-40": "U06 excluded from local release. Full APK review partial.",
     "protocol-8": "LIVE-01/02 passed offline. Physical timing and motion units pending.",
@@ -487,6 +487,26 @@
     "model_assets": 3,
     "barhopper_managed_paths": 5,
     "evidence": "ENROLLMENT.md"
+  },
+  "history_picker": {
+    "evidence": "HISTORY_PICKER.md",
+    "static_groups": [
+      "PATH-DATE",
+      "PATH-MONTH",
+      "PATH-PREFLIGHT"
+    ],
+    "probe_groups_passed": 4,
+    "chart_fixture_points_per_series": [
+      690,
+      750,
+      720
+    ],
+    "retained_partial": [
+      "api-16",
+      "api-17",
+      "api-18",
+      "api-21"
+    ]
   },
   "action_paths": {
     "evidence": "ACTION_PATHS.md",

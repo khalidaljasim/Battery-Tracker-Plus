@@ -1,6 +1,12 @@
 # Battery Tracker Plus checkpoint
 
-## Active checkpoint · Phase 4 action reconciliation
+## Active checkpoint · Phase 4 history reconciliation
+
+**Phase 4 — trace application-code 401 recovery from 1b2c54 through its UI and lifecycle consumers. Check whether identity or battery rows are restored and reconcile api-1/2/3/4/9/10. RC3 frozen.** Reuse PATH-IDENTITY for cleanup and startup guards. Follow downstream actions only. Keep unbound vendor declarations partial.
+
+[History evidence](HISTORY_PICKER.md) joins date selection, local indicators, export and preflight. Four probe groups and three chart fixtures passed. No new remote bindings. The mode 2 trigger and runtime month ordering remain unconfirmed. 155/176 verified, 20 partial, FINAL pending. EVENT-04 and hardware sign-off remain open.
+
+## Previous checkpoint · Phase 4 action reconciliation
 
 **Phase 4 — follow HistoryActivity from 1b989c:02a8–02fd through date selection, range, export and timestamp handling. Reconcile local and remote data sources against api-16/17/18/21. RC3 frozen.** Reuse established anchors and upload traces. Identify actual consumers before assigning a remote dependency.
 

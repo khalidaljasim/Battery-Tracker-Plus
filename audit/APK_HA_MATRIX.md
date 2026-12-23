@@ -1,5 +1,13 @@
 # APK and Home Assistant reconciliation
 
+## Phase 4 · [History picker](HISTORY_PICKER.md)
+
+| Android action | RC3 | Disposition |
+|---|---|---|
+| Select start, end or span | history_calendar, one day per entry | Partial. Keep HA timezone and UTC pagination. Avoid fixed day length and inverted resets. |
+| Browse month flags | history_view.py groups candidate samples | Adapt per tracker. Preserve separate flags and missing evidence. |
+| Chart preflight | Explicit acquisition separate from browsing | Keep separation. No demonstrated picker-driven BLE range or required vendor query. EXPORT-01 remains open. |
+
 ## Phase 4 · [Action evidence](ACTION_PATHS.md)
 
 | Android action | RC3 correspondence | Decision and limits |

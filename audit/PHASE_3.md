@@ -1,5 +1,7 @@
 # Phase 3 — vendor workflow evidence
 
+[History action comparison](HISTORY_PICKER.md) identifies local sources for chart samples, month flags and export. api-16/17/18/21 still need bound callers and result consumers.
+
 [Phase 4 comparison](ACTION_PATHS.md) reconciles the 20 outstanding declarations with observed actions. Local identity seeding, list refresh and test display do not establish vendor method invocation. All remain partial.
 
 ## Follow-up after the event trace
