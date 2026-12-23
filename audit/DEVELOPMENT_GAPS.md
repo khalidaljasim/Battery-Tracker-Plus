@@ -1,5 +1,9 @@
 # Development Gaps
 
+## EVENT-04 · open · high priority for diagnostics
+
+RC3 collapses FF, silence, partial records and disconnect into not_positive_candidate. Preserve the capture outcome and archive disposition separately in manager.py, including restored state in advanced.py and display in battery.mjs. No automatic retries. See [reproduction](EVENT_DEPENDENCIES.md). Defer correction to Phase 8.
+
 ## Current TG2 scope
 
 TG2-01 superseded by owner-approved battery-only replacement. Use www/bm7-console and audit/TG2.md. The legacy 22-service adapter proposal is withdrawn. Seven supported HA actions replace the experimental client dependencies. No change to unrelated TG2 surfaces or physical operations. The local candidate remains held.

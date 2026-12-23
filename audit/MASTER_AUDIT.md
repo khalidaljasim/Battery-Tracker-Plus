@@ -1,5 +1,7 @@
 # Primary-source audit in progress
 
+[Phase 2](EVENT_DEPENDENCIES.md) verified Android local result retrieval and compared HA capture, persistence and query paths. Firmware retention remains open. See FINAL.event_checks.
+
 [Phase 1 Bluetooth dependencies](BLUETOOTH_DEPENDENCIES.md) records readiness, dispatch, conditional history follow-ups and phone persistence at the response boundary. The four static checks belong to FINAL and do not close that gate. See CHECKPOINT.md for the current sequence.
 
 Private AG_Tracker_Plus_Project_Handover.zip (30,594,472 bytes, SHA-256 bed57e334ed4f7d8fd32b0e38fdb5a16d675a3b223dd9bf31c50aa3731a7c97a) reconstructed after verifying sizes and SHA-256 for parts 001 and 002. Whole archive hash verified before extraction. ZIP CRC, 176 internal hashes, nine nested artifact ZIPs, split APK hashes and base/native CRCs passed. Embedded DEX, manifest and resources equal extracted files. Java and Smali trees were not bundled. Targeted DEX decoding uses Androguard 4.1.3 and manual checks of branch opcodes and switch payloads. No full structural rescan.

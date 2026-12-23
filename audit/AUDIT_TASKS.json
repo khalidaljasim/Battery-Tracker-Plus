@@ -3331,6 +3331,64 @@
     ],
     "verified_behaviour": null,
     "evidence": "Prior checkpoint and BLUETOOTH_DEPENDENCIES.md",
+    "event_checks": [
+      {
+        "id": "P2-01",
+        "apk_reference": "297e8c, 2975e8, 1e7e68, 297f38, 2976fc",
+        "dependencies": [
+          "P1-04"
+        ],
+        "verified_behaviour": "Last-result screens can render local phone data",
+        "evidence": "EVENT_DEPENDENCIES.md",
+        "ha_equivalent": "actions.py test_history",
+        "implementation_gaps": "Different clocks",
+        "acceptance": "Follow each success consumer to render",
+        "status": "verified_offline",
+        "uncertainties": "iOS implementation"
+      },
+      {
+        "id": "P2-02",
+        "apk_reference": "40ca88, 40c2c0, 1c3308, 1c3978",
+        "dependencies": [
+          "P2-01"
+        ],
+        "verified_behaviour": "Upload success replaces phone row",
+        "evidence": "EVENT_DEPENDENCIES.md",
+        "ha_equivalent": "result_archive.py",
+        "implementation_gaps": "No vendor mirror",
+        "acceptance": "Separate queue removal from SQLite deletion",
+        "status": "verified_offline",
+        "uncertainties": "Tracker retention and remote retrieval"
+      },
+      {
+        "id": "P2-03",
+        "apk_reference": "1c4080, 1c3e68",
+        "dependencies": [
+          "P2-02"
+        ],
+        "verified_behaviour": "Local HA archive lookup does not acquire data",
+        "evidence": "EVENT_DEPENDENCIES.md",
+        "ha_equivalent": "manager.py read_test_archive",
+        "implementation_gaps": "Charge import only",
+        "acceptance": "Replay, isolate, restore and query without client",
+        "status": "verified_offline",
+        "uncertainties": "Physical event availability"
+      },
+      {
+        "id": "P2-04",
+        "apk_reference": "19a258:046f\u201304c6",
+        "dependencies": [
+          "P2-03"
+        ],
+        "verified_behaviour": "FF differs from timeout but RC3 reports the same label",
+        "evidence": "EVENT_DEPENDENCIES.md",
+        "ha_equivalent": "manager.py crank_outcome",
+        "implementation_gaps": "EVENT-04",
+        "acceptance": "Compare capture and radio fields for seven mock attempts",
+        "status": "verified_offline",
+        "uncertainties": "Actual installed outcome"
+      }
+    ],
     "bluetooth_checks": [
       {
         "id": "P1-01",

@@ -1,5 +1,14 @@
 # APK and Home Assistant reconciliation
 
+## Phase 2 · [Event evidence](EVENT_DEPENDENCIES.md)
+
+| Trace | HA equivalent and decision |
+|---|---|
+| P2-01 | Local display adapted via test_history. Receipt time differs from Android event time. |
+| P2-02 | Keep per-entry conflict retention. Do not mirror remote upload or delete on missing owner. No permanent exclusion of remote retrieval. |
+| P2-03 | Partial. Manual and conditional scheduled cranking, recorded final charge import only. No confirmed tracker charging archive. |
+| P2-04 | Incorrect status reporting in advanced_toolkit/manager.py. EVENT-04 stays open until development and regression testing. |
+
 ## Phase 1 · Bluetooth dependency review at 1503bb5
 
 [Android control flow and limits](BLUETOOTH_DEPENDENCIES.md). Paths below are relative to custom_components/bm7.

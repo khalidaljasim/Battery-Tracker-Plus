@@ -1,8 +1,14 @@
 # Battery Tracker Plus checkpoint
 
+## Phase 2 event trace complete · active checkpoint
+
+**Phase 3 — review the 20 partial workflows against PHASE_3.md evidence gates, beginning with api-1. RC3 frozen.** Check for new offline receiver and subscriber evidence before repeating any search. Prioritize shared record paths api-22/23 if new evidence exists. Phone DAO reads do not close vendor rows. Retain exact blockers and proceed to independent accounting if no additional evidence exists.
+
+[Event trace](EVENT_DEPENDENCIES.md) documents four supplementary checks, open EVENT-04 and missing physical evidence. Event and clock probes passed as characterization. RC3 still conflates negative outcomes. APK 155/176, relevance 80/176, component 11/13, hardware 0/10. No deployment.
+
 ## Android audit restart point · Phase 1 static trace complete
 
-**Next task — Phase 2**. Start at CrankDao.replace (1c4080:00b9), trace phone storage to the displayed event and compare HA capture → archive → query. Follow the separate charging parser at 19a258:052f and synchronization paths. Distinguish skipped, failed, FF, incomplete and stored outcomes before attributing an empty list to the tracker. Use [Phase 1](BLUETOOTH_DEPENDENCIES.md) and existing traces. No scan, writes or live calls.
+**Historical Phase 2 scope**. Start at CrankDao.replace (1c4080:00b9), trace phone storage to the displayed event and compare HA capture → archive → query. Follow the separate charging parser at 19a258:052f and synchronization paths. Distinguish skipped, failed, FF, incomplete and stored outcomes before attributing an empty list to the tracker. Use [Phase 1](BLUETOOTH_DEPENDENCIES.md) and existing traces. No scan, writes or live calls.
 
 RC3 frozen. Sequence after Phase 2 is the 20 partial workflows, method/resource/native accounting, relevance, reconciliation, hardware limits, then development in Phase 8. Prior numbered release milestones below are separate. TG2 frontend deployment was reported, installed backend unconfirmed. No deployment task is active.
 

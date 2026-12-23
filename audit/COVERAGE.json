@@ -206,7 +206,7 @@
   "local_release": {
     "ready": false,
     "scope": "APK_HA_MATRIX.md#approved-comprehensive-local-release",
-    "next_task": "Phase 2 offline event storage and synchronization. RC3 frozen. See CHECKPOINT.md.",
+    "next_task": "Phase 3 — review the 20 partial workflows against PHASE_3.md evidence gates, beginning with api-1. RC3 frozen.",
     "protocol-0": "Read action, per-entry retention and diagnostic sensor linked.",
     "existing_configuration_catalog-40": "U06 excluded from local release. Full APK review partial.",
     "protocol-8": "LIVE-01/02 passed offline. Physical timing and motion units pending.",
@@ -322,7 +322,7 @@
       "recovery",
       "history"
     ],
-    "open_defects": [],
+    "open_defects": ["EVENT-04"],
     "hardware": "0/10 candidate checks, two trackers",
     "acceptance": "RC2 → RC3 retained 48 sensor identities on each HA version. Packaged HA 2025.1.4 and 2026.12.2 each passed 40/40, loader, storage and Beta 13 upgrade probes. Protocol 27/27, synthetic live 12/12, Node 6/6, warm cache and mocked Chromium including dropped and delayed replies, stale callbacks, independent controls, waveform gaps and both bike routes passed. No new hardware sign-off.",
     "automated_suites": {
@@ -467,5 +467,10 @@
     "register": "FINAL.bluetooth_checks",
     "verified_static": 4,
     "evidence": "BLUETOOTH_DEPENDENCIES.md"
+  },
+  "event_dependencies": {
+    "register": "FINAL.event_checks",
+    "verified_offline": 4,
+    "evidence": "EVENT_DEPENDENCIES.md"
   }
 }

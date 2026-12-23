@@ -1,5 +1,9 @@
 # Offline baseline
 
+Phase 2 passed offline characterization with `PYTHONPATH=/tmp/agdeps python -B audit/event_dependency_probe.py HANDOVER_ROOT` and `PYTHONPATH=/tmp/agdeps python -B audit/result_clock_probe.py HANDOVER_ROOT .` against current RC3. No physical evidence.
+
+EVENT-04 acceptance remains open. Require distinct empty reply, silent timeout, partial timeout and remote disconnect in reported and restored state. Preserve capture and archive outcomes, duplicates, saved results after failed reads and per-entry isolation. Queries and recorded charge import must never initiate Bluetooth.
+
 Phase 1 static audit passed with `python -B audit/bluetooth_dependency_probe.py HANDOVER_ROOT` (directory containing apk-audit), local_status.py and next_task.py. Both pinned hashes, six command fields, 17 call sites, count branch, skip precedence and upload switch checked. Static evidence only. No new HA, browser or device result.
 
 Python 3.12 with pytest 9.2 and pycryptodome 3.21. Run python -m pytest -q tests separately at root (17 passed) and experimental/advanced_candidate (170 passed). Copy beta13_consolidated into a temporary directory, copy beta13_tg2_detail_extension into its tg2 subdirectory and test_gap_corrections.py into tests. Apply both patches there in MASTER_AUDIT order via git apply using absolute patch paths.

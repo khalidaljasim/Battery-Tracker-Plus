@@ -1,5 +1,7 @@
 # Pending on both trackers independently
 
+See [Phase 2](EVENT_DEPENDENCIES.md) for the minimum sanitized attempt evidence needed before interpreting an empty archive. Compare event time with receipt time independently. No new sign-off.
+
 Phase 1 adds detail to existing connection and event checks. Pending separately per tracker, no operations authorized. Seek existing sanitized traces first. Record whether any client was connected during a known start, connection boundaries, prior history, first reader, reply type, markers and subsequent reads. Compare uninterrupted versus reconnected sessions with matched independent events and alternate first reader to control for possible consumption. Separate device reply from offline phone visibility and HA persistence. A failed request, missing capture or UI screenshot cannot settle retention. Preserve unique records before any separately authorized experiments.
 
 - Record anonymized firmware and GATT properties. Verify discovery, write mode, notifications and disconnect with no duplicate subscriptions.
