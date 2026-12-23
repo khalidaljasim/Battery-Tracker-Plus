@@ -9,7 +9,14 @@
     "implementation_gaps": "None for transfer",
     "acceptance": "Match hashes and bind index to DEX offsets",
     "status": "verified",
-    "uncertainties": "No independent replay of parser error count"
+    "uncertainties": "No independent replay of parser error count",
+    "relevance": {
+      "reviewed": true,
+      "decision": "evidence_only",
+      "io": "Split hashes, embedded files, saved index counts and owner links match.",
+      "value": "Use pinned source identity for reproducible offline checks. Package hashes and file inventories supply no device reading or HA runtime setting.",
+      "related": []
+    }
   },
   {
     "id": "START",
@@ -23,7 +30,17 @@
     "implementation_gaps": "Use HA entry lifecycle",
     "acceptance": "Resolve owner and trace branches, invokes, exceptions and side effects",
     "status": "verified",
-    "uncertainties": "Android process timing not transferable"
+    "uncertainties": "Android process timing not transferable",
+    "relevance": {
+      "reviewed": true,
+      "decision": "adapt",
+      "io": "407024 resolves external paths, queues worker and starts iBeacon monitoring and ranging.",
+      "value": "Set up entry-owned workers and Bluetooth discovery through HA lifecycle hooks. The app starts beacon ranging independently of its worker, so its scan period cannot establish telemetry freshness.",
+      "related": [
+        "INIT",
+        "BLE"
+      ]
+    }
   },
   {
     "id": "INIT",
@@ -37,7 +54,18 @@
     "implementation_gaps": "No Android analytics or identity required",
     "acceptance": "Resolve initialization order, callbacks and native loads",
     "status": "verified",
-    "uncertainties": "App startup dependencies only. Vendor flows reviewed separately."
+    "uncertainties": "App startup dependencies only. Vendor flows reviewed separately.",
+    "relevance": {
+      "reviewed": true,
+      "decision": "adapt",
+      "io": "Executor case zero gates identity initialization. Region entry with user_ssid activates service or event 35.",
+      "value": "Route sightings to an existing configured entry and guard startup against duplicate work. Android session and region predicates govern its service launch. Preserve them as evidence without introducing a vendor identity requirement in HA.",
+      "related": [
+        "START",
+        "BLE",
+        "api-0"
+      ]
+    }
   },
   {
     "id": "BLE",
@@ -56,7 +84,19 @@
       "live",
       "recovery",
       "diagnostics"
-    ]
+    ],
+    "relevance": {
+      "reviewed": true,
+      "decision": "adapt",
+      "io": "Service entry and teardown, adapter receiver, all 14 dispatcher cases and watchdogs mapped.",
+      "value": "Separate discovery, connection, usable characteristics and successful decoding in the coordinator. Scope disconnect, callback invalidation, watchdog cleanup and recovery to the affected entry. Android readiness can precede descriptor acknowledgement.",
+      "related": [
+        "INIT",
+        "TX",
+        "protocol-8",
+        "protocol-9"
+      ]
+    }
   },
   {
     "id": "TX",
@@ -74,7 +114,18 @@
     "local_groups": [
       "live",
       "recovery"
-    ]
+    ],
+    "relevance": {
+      "reviewed": true,
+      "decision": "adapt",
+      "io": "Independent FFF4 response and FEE1 write flags. Recursive retry does not propagate success.",
+      "value": "Serialize each tracker’s requests, bound retries and surface the final result. Write acceptance, a response and a complete record are separate facts. Discard delayed responses from retired sessions.",
+      "related": [
+        "BLE",
+        "protocol-2",
+        "protocol-6"
+      ]
+    }
   },
   {
     "id": "HIST",
@@ -91,7 +142,19 @@
     "uncertainties": "Event extensions, gap and sentinel cases separate",
     "local_groups": [
       "history"
-    ]
+    ],
+    "relevance": {
+      "reviewed": true,
+      "decision": "adapt",
+      "io": "Plain ordinary voltage >=3.00 accepted. Smaller samples skip day and time index increment.",
+      "value": "Retain a per-entry pending capture until independently anchored. Advance ordinary sample time only for accepted samples. Preserve mixed markers and gaps for review instead of deriving event time from receipt.",
+      "related": [
+        "TX",
+        "protocol-6",
+        "protocol-7",
+        "G14-14"
+      ]
+    }
   },
   {
     "id": "activities-0",
@@ -105,7 +168,16 @@
     "implementation_gaps": "Android UI not applicable. Retain user-facing connectivity help in documentation without analytics.",
     "acceptance": "Trace lifecycle and input validation",
     "status": "verified",
-    "uncertainties": "No open Android control question within this scope"
+    "uncertainties": "No open Android control question within this scope",
+    "relevance": {
+      "reviewed": true,
+      "decision": "adapt",
+      "io": "Binds five illustrated help items. Question opens localized help through WebActivity.p, service click records ServiceLine analytics.",
+      "value": "Use integration troubleshooting help for connection failures. Android illustration paging and ServiceLine analytics add no connection evidence.",
+      "related": [
+        "BLE"
+      ]
+    }
   },
   {
     "id": "activities-1",
@@ -119,7 +191,16 @@
     "implementation_gaps": "HA owns language selection. Coverage of translations remains separate.",
     "acceptance": "Trace lifecycle and input validation",
     "status": "verified",
-    "uncertainties": "No open Android control question within this scope"
+    "uncertainties": "No open Android control question within this scope",
+    "relevance": {
+      "reviewed": true,
+      "decision": "adapt",
+      "io": "Reads language labels, codes and descriptions. Current selection is a no-op. Otherwise clears previous selection, marks new one, persists language_code, applies Lqe0.O, updates notification and reopens Main after finishing activities.",
+      "value": "Use HA translations and the user locale for labels. Saving an Android language code and reopening screens would duplicate host preferences.",
+      "related": [
+        "existing_configuration_catalog-25"
+      ]
+    }
   },
   {
     "id": "activities-2",
@@ -133,7 +214,17 @@
     "implementation_gaps": "Partial. config_flow.py 296–320 and 353–388 uses discovered address, case-folded name matching and unique ID rejection. No vendor validation claim.",
     "acceptance": "Trace lifecycle and input validation",
     "status": "verified",
-    "uncertainties": "Scope is local input, lifecycle and delivered callbacks. HTTP routing remains with api-0."
+    "uncertainties": "Scope is local input, lifecycle and delivered callbacks. HTTP routing remains with api-0.",
+    "relevance": {
+      "reviewed": true,
+      "decision": "adapt",
+      "io": "Scanner requests camera permission. Request 111 type 1 uppercases text and bounds cursor to 12. Manual entry trims, uppercases, requires length 12, formats with Llv1.h 2afff4, matches six colon-separated hex octets, rejects DAO duplicate before checkMac. Resume/pause post 39 true/false. Refresh checks 6000 ms, adapter, location and scan permissions then posts 41. Delivered valid string 0 blocks, other fields and error callback proceed.",
+      "value": "Normalize and validate the address before unique-ID checks in config flow. Use Bluetooth discovery for sightings. A failed vendor lookup cannot establish ownership or reachability.",
+      "related": [
+        "api-0",
+        "existing_configuration_catalog-0"
+      ]
+    }
   },
   {
     "id": "activities-3",
@@ -147,7 +238,17 @@
     "implementation_gaps": "Require explicit valid scene on unmatched input.",
     "acceptance": "Trace lifecycle and input validation",
     "status": "verified",
-    "uncertainties": "Direct UI and callbacks resolved. Runtime HA behavior remains separate."
+    "uncertainties": "Direct UI and callbacks resolved. Runtime HA behavior remains separate.",
+    "relevance": {
+      "reviewed": true,
+      "decision": "adapt",
+      "io": "Loads serialized info. New flag and saved scene and voltage affect selection, with 6,12,24 represented separately. Empty scene chooses first 12 V entry. Edits return info, new devices launch AddNo3. Initial registration does not replay selection. Null q preserves saved fields on Next.",
+      "value": "Require compatible voltage and application in options. Preserve saved combinations on edit. An empty app selection default is no evidence of actual voltage.",
+      "related": [
+        "existing_configuration_catalog-2",
+        "existing_configuration_catalog-3"
+      ]
+    }
   },
   {
     "id": "activities-4",
@@ -161,7 +262,17 @@
     "implementation_gaps": "CURVE-01 confirmed by curve_transition_probe.py",
     "acceptance": "Trace lifecycle and input validation",
     "status": "verified",
-    "uncertainties": "No open static UI question. Device profile support requires hardware evidence."
+    "uncertainties": "No open static UI question. Device profile support requires hardware evidence.",
+    "relevance": {
+      "reviewed": true,
+      "decision": "adapt",
+      "io": "Selector q changes visibility and selection for chemistry and custom modes. Next writes type, lead type, SOC type and serialized custom table into BatteryInfo. New device opens AddBattery. Editing returns info via result and finishes. New defaults 1,1,1. Only custom selections serialize a curve. Radio selection after listener registration determines displayed chemistry.",
+      "value": "Expose chemistry, mode and curve together in per-entry options. Validate the resulting tuple and show the local effect before save.",
+      "related": [
+        "existing_configuration_catalog-5",
+        "existing_configuration_catalog-7"
+      ]
+    }
   },
   {
     "id": "activities-5",
@@ -175,7 +286,17 @@
     "implementation_gaps": "EXPORT-01 missing test families.",
     "acceptance": "Trace lifecycle and input validation",
     "status": "verified",
-    "uncertainties": "Direct UI and callbacks resolved. Runtime HA behavior remains separate."
+    "uncertainties": "Direct UI and callbacks resolved. Runtime HA behavior remains separate.",
+    "relevance": {
+      "reviewed": true,
+      "decision": "adapt",
+      "io": "Initializes day 1 at hour/minute/second zero, preselects sequence 1, disables export when no devices. Export iterates checked addresses and dispatches IO observable with main-thread results. Dismisses showing dialog on destruction. Exports history, crank, charge and travel by address and calendar month.",
+      "value": "Allow explicit device and calendar range queries with empty-selection handling. Keep exports local and user initiated to avoid mixing devices or disclosing files.",
+      "related": [
+        "G14-09",
+        "database-5"
+      ]
+    }
   },
   {
     "id": "activities-6",
@@ -189,7 +310,17 @@
     "implementation_gaps": "Keep offered versions distinct from device readback. No automated firmware writes.",
     "acceptance": "Trace lifecycle and input validation",
     "status": "verified",
-    "uncertainties": "Physical outcomes unverified. Separate vendor API scope remains open."
+    "uncertainties": "Physical outcomes unverified. Separate vendor API scope remains open.",
+    "relevance": {
+      "reviewed": true,
+      "decision": "adapt",
+      "io": "Single upgrade reads mac and saved version, subscribes to version/connection updates. Requires non-null Lnf with d true before calling e. Destroy clears work, calls cancellation and unregisters. Offer path requires cached version at least 2.2 and active connection. Busy consumes touch. Single success updates version cache, both terminal callbacks schedule maintenance and release busy state.",
+      "value": "Show observed version and source in diagnostics. A connected upgrade check or available offer cannot identify installed firmware. Defer flashing and cancel work on unload.",
+      "related": [
+        "protocol-0",
+        "database-8"
+      ]
+    }
   },
   {
     "id": "activities-7",
@@ -203,7 +334,17 @@
     "implementation_gaps": "Keep offered versions distinct from device readback. No automated firmware writes.",
     "acceptance": "Trace lifecycle and input validation",
     "status": "verified",
-    "uncertainties": "Physical outcomes unverified. Separate vendor API scope remains open."
+    "uncertainties": "Physical outcomes unverified. Separate vendor API scope remains open.",
+    "relevance": {
+      "reviewed": true,
+      "decision": "adapt",
+      "io": "Multi-device upgrade populates slots from battery sequence. Matches version and connection events to addresses and selects among four layouts. Unregisters on destroy. Four slots use sequence minus one, active address set controls back navigation through success and failure.",
+      "value": "Match firmware updates to entry identity even after device reordering. Slot arithmetic and parallel upgrade layouts provide no durable identity. Defer upgrade execution.",
+      "related": [
+        "activities-6",
+        "G14-16"
+      ]
+    }
   },
   {
     "id": "activities-8",
@@ -217,7 +358,17 @@
     "implementation_gaps": "No automatic outbound transfer. Keep configuration and diagnostics local.",
     "acceptance": "Trace lifecycle and input validation",
     "status": "verified",
-    "uncertainties": "No open static question within the stated scope. Remote behavior not tested."
+    "uncertainties": "No open static question within the stated scope. Remote behavior not tested.",
+    "relevance": {
+      "reviewed": true,
+      "decision": "adapt",
+      "io": "Submission checks trimmed content and email, handles categories and diagnosis prompt. Result handler takes images. Scan callback checks CONNECT, deduplicates devices and collects name/address/RSSI. Teardown removes callbacks and checks SCAN before stopping. Category 2 can offer a diagnostic report. Feedback accepts optional photos. Success posts 29 and finishes.",
+      "value": "Expose redacted connection diagnostics on demand. Feedback photos, nearby addresses and email collection are unnecessary for local troubleshooting.",
+      "related": [
+        "api-35",
+        "G14-17"
+      ]
+    }
   },
   {
     "id": "activities-9",
@@ -231,7 +382,16 @@
     "implementation_gaps": "Android display policy not applicable.",
     "acceptance": "Trace lifecycle and input validation",
     "status": "verified",
-    "uncertainties": "Activity behavior only. Linked controls and resources tracked separately."
+    "uncertainties": "Activity behavior only. Linked controls and resources tracked separately.",
+    "relevance": {
+      "reviewed": true,
+      "decision": "adapt",
+      "io": "History help binds his_des and white background. Below 600 dp requests orientation 0, otherwise −1.",
+      "value": "Explain historical gaps and date selection in HA help. The orientation change affects layout only.",
+      "related": [
+        "HIST"
+      ]
+    }
   },
   {
     "id": "activities-10",
@@ -245,7 +405,16 @@
     "implementation_gaps": "Android help shell not applicable. Evaluate instructions separately from test actions.",
     "acceptance": "Trace lifecycle and input validation",
     "status": "verified",
-    "uncertainties": "Activity behavior only. Linked controls and resources tracked separately."
+    "uncertainties": "Activity behavior only. Linked controls and resources tracked separately.",
+    "relevance": {
+      "reviewed": true,
+      "decision": "adapt",
+      "io": "Inflates activity_charge_des and sets charge test title. No command in either method.",
+      "value": "Use contextual help to explain charging stages and stored results. Opening help must never start acquisition.",
+      "related": [
+        "fragments-13"
+      ]
+    }
   },
   {
     "id": "activities-11",
@@ -259,7 +428,16 @@
     "implementation_gaps": "Android help shell not applicable.",
     "acceptance": "Trace lifecycle and input validation",
     "status": "verified",
-    "uncertainties": "Activity behavior only. Linked controls and resources tracked separately."
+    "uncertainties": "Activity behavior only. Linked controls and resources tracked separately.",
+    "relevance": {
+      "reviewed": true,
+      "decision": "adapt",
+      "io": "Binds activity_crank_des and cranking test title. No acquisition in these methods.",
+      "value": "Explain the distinction between an archived crank and a fresh read in HA help. The title and description perform no read.",
+      "related": [
+        "fragments-14"
+      ]
+    }
   },
   {
     "id": "activities-12",
@@ -273,7 +451,17 @@
     "implementation_gaps": "Android browser handling inapplicable.",
     "acceptance": "Trace lifecycle and input validation",
     "status": "verified",
-    "uncertainties": "No open static question within the stated scope. Remote behavior not tested."
+    "uncertainties": "No open static question within the stated scope. Remote behavior not tested.",
+    "relevance": {
+      "reviewed": true,
+      "decision": "defer",
+      "io": "Starts with title and URL extras, loads URL, installs client callbacks and enables JavaScript and DOM storage. New intent reruns l. Removes views and destroys WebView at teardown. Updates progress, back availability and title when no original title. Null URL returns false. Double-slash weixin, alipays, mailto, tel and dianping prefixes or play.app.goo.gl substring use VIEW. Otherwise loads in WebView. 41fbf0 reruns setup without explicit setIntent.",
+      "value": "Defer embedded browsing. Rendering supplied URLs with script and persistent browser storage provides no battery measurement. Link documentation directly.",
+      "related": [
+        "activities-0",
+        "activities-21"
+      ]
+    }
   },
   {
     "id": "activities-13",
@@ -287,7 +475,17 @@
     "implementation_gaps": "Staged app_records.py covers distance, fuel and currency. Use HA display units for temperature.",
     "acceptance": "Trace lifecycle and input validation",
     "status": "verified",
-    "uncertainties": "No open static question within the stated scope. Remote behavior not tested."
+    "uncertainties": "No open static question within the stated scope. Remote behavior not tested.",
+    "relevance": {
+      "reviewed": true,
+      "decision": "adapt",
+      "io": "Reads four integer preferences defaulting to zero. Writes distance km/miles, temperature C/F and consumption per 100/MPG as 0/1. Currency choices 0–13, then event 23. Reads unit_distance, unit_temp, unit_oil and money with zero fallback. Writes G01–G04 in documented order and emits 23. Listener also adjusts scroll.",
+      "value": "Expose temperature with HA units and a single conversion boundary. Keep distance, currency and fuel display preferences separate from sensor scaling.",
+      "related": [
+        "existing_configuration_catalog-22",
+        "existing_configuration_catalog-23"
+      ]
+    }
   },
   {
     "id": "activities-14",
@@ -301,7 +499,16 @@
     "implementation_gaps": "HA device entry supplies identity. No Android header needed.",
     "acceptance": "Trace lifecycle and input validation",
     "status": "verified",
-    "uncertainties": "No open static question within the stated scope. Remote behavior not tested."
+    "uncertainties": "No open static question within the stated scope. Remote behavior not tested.",
+    "relevance": {
+      "reviewed": true,
+      "decision": "adapt",
+      "io": "Passes serialized info and isDetail true into Lre. Reads isDetail and info. Detail renders supplied battery, hides shared header and shows back image. Dismisses visible dialog and unregisters.",
+      "value": "Open device details by stable entry ID. Binding a supplied record can populate a view while disconnected, so expose its age.",
+      "related": [
+        "fragments-3"
+      ]
+    }
   },
   {
     "id": "activities-15",
@@ -315,7 +522,17 @@
     "implementation_gaps": "No phone GPS acquisition. Preserve missing location explicitly.",
     "acceptance": "Trace lifecycle and input validation",
     "status": "verified",
-    "uncertainties": "No open static question within the stated scope. Remote behavior not tested."
+    "uncertainties": "No open static question within the stated scope. Remote behavior not tested.",
+    "relevance": {
+      "reviewed": true,
+      "decision": "defer",
+      "io": "Passes info and lat/lng doubles defaulting to zero to Lug1. Reads coordinates, disables location button, compass, rotation and my-location layer. Map load selects battery. Parking state uses local battery coordinates and GPS timestamp with optional latest trip image, ID, OS and region. Missing battery takes null path. Releases listeners, dialog and map.",
+      "value": "Defer map centering and parking controls. Supplied or fallback coordinates do not measure tracker presence or radio range.",
+      "related": [
+        "fragments-6",
+        "fragments-15"
+      ]
+    }
   },
   {
     "id": "activities-16",
@@ -329,7 +546,17 @@
     "implementation_gaps": "Compare app_records.py costs and metadata. No location upload.",
     "acceptance": "Trace lifecycle and input validation",
     "status": "verified",
-    "uncertainties": "No open static question within the stated scope. Remote behavior not tested."
+    "uncertainties": "No open static question within the stated scope. Remote behavior not tested.",
+    "relevance": {
+      "reviewed": true,
+      "decision": "defer",
+      "io": "Parses nonempty parking and toll floats, uses zero for blanks. Stores remarks and formats total including fuel to one decimal. Requires a classification, stores type 0/1/2, handles purpose, replaces local trip and prepares upload. Loads by MAC and start time. Selects one purpose by index, saves first checked purpose or leaves prior value. Both trip ID branches save locally, null GPS data during JSON serialization and restore before request. Map fits route points. Disposes live subscription.",
+      "value": "Preserve existing annotations without adding a cost editor. Editing classification and fees changes trip metadata with no measured battery output.",
+      "related": [
+        "G14-15",
+        "database-6"
+      ]
+    }
   },
   {
     "id": "activities-17",
@@ -343,7 +570,18 @@
     "implementation_gaps": "Preserve per-entry isolation. Orientation inapplicable.",
     "acceptance": "Trace lifecycle and input validation",
     "status": "verified",
-    "uncertainties": "No open static question within the stated scope. Remote behavior not tested."
+    "uncertainties": "No open static question within the stated scope. Remote behavior not tested.",
+    "relevance": {
+      "reviewed": true,
+      "decision": "adapt",
+      "io": "Initializes chart with extrema enabled and supplies BatteryInfo on start. Orientation policy uses 600 dp break like history help. Requests landscape below 600 dp, unspecified otherwise. Supplied battery checks slot zero. Otherwise positive sequences index slots one lower and mark 1–4 checked. Extrema selection delegated to child chart.",
+      "value": "Render extrema for the selected tracker and range. Let HA handle responsive layout independently of the Android orientation rule.",
+      "related": [
+        "fragments-8",
+        "fragments-17",
+        "fragments-19"
+      ]
+    }
   },
   {
     "id": "activities-18",
@@ -357,7 +595,18 @@
     "implementation_gaps": "Timer progression and acquisition are distinct, see PROTOCOL_SPECIFICATION.md.",
     "acceptance": "Trace lifecycle and input validation",
     "status": "verified",
-    "uncertainties": "No open static question within the stated scope. Remote behavior not tested."
+    "uncertainties": "No open static question within the stated scope. Remote behavior not tested.",
+    "relevance": {
+      "reviewed": true,
+      "decision": "adapt",
+      "io": "Three pages, offscreen limit 3, user swiping disabled, reads mac extra. Creates Lql1, Lrl1 and Lsl1 in order. Adapter uses collection size and indexed access.",
+      "value": "Expose the three stages as context for a received charging result. Page order cannot prove stage success or authorize active commands.",
+      "related": [
+        "fragments-9",
+        "fragments-10",
+        "fragments-11"
+      ]
+    }
   },
   {
     "id": "activities-19",
@@ -371,7 +620,17 @@
     "implementation_gaps": "Enforce device eligibility before exposing charge controls.",
     "acceptance": "Trace lifecycle and input validation",
     "status": "verified",
-    "uncertainties": "No open static question within the stated scope. Remote behavior not tested."
+    "uncertainties": "No open static question within the stated scope. Remote behavior not tested.",
+    "relevance": {
+      "reviewed": true,
+      "decision": "adapt",
+      "io": "Both device lists skip parsed StoredEnergy and nominal string 6. Event 6 sets selected status for matching MAC when data equals 100. Popup selection via 41a5c0/41ac4c, event unregister via 41a770/41ae00. Chooser dismisses and switches page on changed object. Binds name, voltage, identity, scene icon and Lnf.d. Only event 6 for matching address ignoring case updates selection, true at 100. Unregisters.",
+      "value": "Gate a new charging session by the selected device, supported application and voltage. Keep archived results accessible independently of connection events.",
+      "related": [
+        "fragments-13",
+        "protocol-5"
+      ]
+    }
   },
   {
     "id": "activities-20",
@@ -385,7 +644,17 @@
     "implementation_gaps": "Enforce device eligibility before exposing crank controls.",
     "acceptance": "Trace lifecycle and input validation",
     "status": "verified",
-    "uncertainties": "No open static question within the stated scope. Remote behavior not tested."
+    "uncertainties": "No open static question within the stated scope. Remote behavior not tested.",
+    "relevance": {
+      "reviewed": true,
+      "decision": "adapt",
+      "io": "Both device lists skip parsed StoredEnergy and nominal string 6. Event 6 sets selected status for matching MAC when data equals 100. Popup selection via 41a5c0/41ac4c, event unregister via 41a770/41ae00. Crank selection uses the same identity, connection and event 6 rules as charge. Unregisters.",
+      "value": "Filter cranking eligibility by saved voltage and application. Match ready events by address and distinguish a disconnected archive from a new read.",
+      "related": [
+        "fragments-14",
+        "protocol-2"
+      ]
+    }
   },
   {
     "id": "activities-21",
@@ -399,7 +668,16 @@
     "implementation_gaps": "No HA sharing equivalent. Redact local diagnostics.",
     "acceptance": "Trace lifecycle and input validation",
     "status": "verified",
-    "uncertainties": "No open static question within the stated scope. Remote behavior not tested."
+    "uncertainties": "No open static question within the stated scope. Remote behavior not tested.",
+    "relevance": {
+      "reviewed": true,
+      "decision": "adapt",
+      "io": "Opens privacy, terms, questions or feedback. Three uptime slots and a 1000 ms comparison on copyright expose crash/log file chooser. Shows app version and code. Lists chosen directory, handles empty list and toggles selection. Requires selected files, skips missing files and uses SEND_MULTIPLE for usable URIs.",
+      "value": "Use integration version and opt-in redacted diagnostics. Defer hidden crash-file browsing and remote submission to avoid exposing private logs.",
+      "related": [
+        "G14-17"
+      ]
+    }
   },
   {
     "id": "activities-22",
@@ -413,7 +691,16 @@
     "implementation_gaps": "Camera not applicable. Test local identity normalization separately.",
     "acceptance": "Trace lifecycle and input validation",
     "status": "verified",
-    "uncertainties": "Activity behavior only. Linked controls and resources tracked separately."
+    "uncertainties": "Activity behavior only. Linked controls and resources tracked separately.",
+    "relevance": {
+      "reviewed": true,
+      "decision": "adapt",
+      "io": "Enables beep and vibration. Uses first scan display value, rejects empty input, requires twelve hexadecimal characters by full Matcher.matches. Stops analysis and returns type 1 and original string via result −1.",
+      "value": "Apply full twelve-hex-digit validation to compact manual identifiers. Discovery and manual entry supply identity without camera, beep or vibration.",
+      "related": [
+        "activities-2"
+      ]
+    }
   },
   {
     "id": "activities-23",
@@ -427,7 +714,18 @@
     "implementation_gaps": "Keep HA configuration local and retain settings on failure.",
     "acceptance": "Trace lifecycle and input validation",
     "status": "verified",
-    "uncertainties": "No open static question within the stated scope. Remote behavior not tested."
+    "uncertainties": "No open static question within the stated scope. Remote behavior not tested.",
+    "relevance": {
+      "reviewed": true,
+      "decision": "adapt",
+      "io": "Reads form and info. Save trims device name, resets sequence above four to zero and applies nonempty fuel fields. New-device branch reverses the curve list before serialization. Add and edit call different vendor methods. Local add and edit writes can survive vendor failure. See VENDOR_WORKFLOWS.md and device form in CONFIGURATION_REFERENCE.md.",
+      "value": "Keep registry names and saved curve orientation stable across creation and editing. Test round trips because Android reverses new curves. Keep fuel fields outside battery math.",
+      "related": [
+        "activities-4",
+        "api-5",
+        "api-6"
+      ]
+    }
   },
   {
     "id": "activities-24",
@@ -441,7 +739,16 @@
     "implementation_gaps": "Exclude Android consent and service UI. Avoid vendor initialization.",
     "acceptance": "Trace lifecycle and input validation",
     "status": "verified",
-    "uncertainties": "No open static question within the stated scope. Remote behavior not tested."
+    "uncertainties": "No open static question within the stated scope. Remote behavior not tested.",
+    "relevance": {
+      "reviewed": true,
+      "decision": "defer",
+      "io": "Duplicate launcher intent outside task root finishes. Existing privacy flag opens Main. Otherwise shows noncancelable dialog. Decline dismisses and finishes. Accept sets flag, starts Main, launches background identity and analytics init, finishes. Key dispatch consumes inputs. Terms and privacy clicks check connectivity. Destroy dismisses the dialog.",
+      "value": "Defer launcher task deduplication and privacy-dialog navigation. The saved consent gates opening Android Main. It grants no HA diagnostic upload permission.",
+      "related": [
+        "INIT"
+      ]
+    }
   },
   {
     "id": "activities-25",
@@ -455,7 +762,17 @@
     "implementation_gaps": "Exclude Android consent and service UI. Avoid vendor initialization.",
     "acceptance": "Trace lifecycle and input validation",
     "status": "verified",
-    "uncertainties": "No open static question within the stated scope. Remote behavior not tested."
+    "uncertainties": "No open static question within the stated scope. Remote behavior not tested.",
+    "relevance": {
+      "reviewed": true,
+      "decision": "adapt",
+      "io": "Sets four-page offscreen limit and disables user swiping. Calls Llv1.v directly and registers event subscriber. Resume evaluates Android permissions and manages prompt. Five pages, permission prompts, event-based device refresh and service stop on destroy.",
+      "value": "Use entry setup, Bluetooth availability diagnostics and teardown rather than tying polling to a visible dashboard or the Android permission dialog.",
+      "related": [
+        "BLE",
+        "START"
+      ]
+    }
   },
   {
     "id": "activities-26",
@@ -469,7 +786,16 @@
     "implementation_gaps": "Container inapplicable. See map scope below.",
     "acceptance": "Trace lifecycle and input validation",
     "status": "verified",
-    "uncertainties": "No open static question within the stated scope. Remote behavior not tested."
+    "uncertainties": "No open static question within the stated scope. Remote behavior not tested.",
+    "relevance": {
+      "reviewed": true,
+      "decision": "defer",
+      "io": "Activity binds content and invokes base display setup. Binds the fragment container and calls base setup. Main also instantiates the seek fragment.",
+      "value": "Defer the seek container. It hosts the map fragment and contributes no independent measurement.",
+      "related": [
+        "fragments-15"
+      ]
+    }
   },
   {
     "id": "fragments-0",
@@ -483,7 +809,16 @@
     "implementation_gaps": "Grid styling inapplicable.",
     "acceptance": "Separate choice identity from persistent device identity.",
     "status": "verified",
-    "uncertainties": "Scoped to direct UI dispatch. Hardware and indirect consumers tracked separately."
+    "uncertainties": "Scoped to direct UI dispatch. Hardware and indirect consumers tracked separately.",
+    "relevance": {
+      "reviewed": true,
+      "decision": "adapt",
+      "io": "Lo4 registers on start and unregisters on stop. Event 38 refreshes a non-null adapter. Choice stores the clicked object and posts 38.",
+      "value": "Store the chosen application in the current options flow and refresh dependent fields locally. Event 38 redraws the adapter without establishing a device change.",
+      "related": [
+        "activities-3"
+      ]
+    }
   },
   {
     "id": "fragments-1",
@@ -497,7 +832,17 @@
     "implementation_gaps": "PARK-01 advance reminder only.",
     "acceptance": "Resolve listeners and backing state",
     "status": "verified",
-    "uncertainties": "No open static question within the stated scope. Remote behavior not tested."
+    "uncertainties": "No open static question within the stated scope. Remote behavior not tested.",
+    "relevance": {
+      "reviewed": true,
+      "decision": "defer",
+      "io": "Two-column grid offers 1800 (selected), 2700, 3600, 7200, 10800, 14400, 21600 and 28800 seconds. Minimum 600 seconds. Success schedules expiry at the unchanged end timestamp. Cancellation uses switch and timestamp zero.",
+      "value": "Defer preset parking reminders. The minimum duration and expiry govern a separate parking timer and must never throttle battery notifications.",
+      "related": [
+        "api-32",
+        "existing_configuration_catalog-39"
+      ]
+    }
   },
   {
     "id": "fragments-2",
@@ -511,7 +856,16 @@
     "implementation_gaps": "PARK-01 advance reminder only.",
     "acceptance": "Resolve listeners and backing state",
     "status": "verified",
-    "uncertainties": "No open static question within the stated scope. Remote behavior not tested."
+    "uncertainties": "No open static question within the stated scope. Remote behavior not tested.",
+    "relevance": {
+      "reviewed": true,
+      "decision": "defer",
+      "io": "Clock wheels use padded hours 00–23 and minutes 00–59 with listeners. Minimum 600 seconds. Success schedules expiry at the unchanged end timestamp. Cancellation uses switch and timestamp zero.",
+      "value": "Defer manual parking time selection. Wheel values feed the same expiry and cancellation contract as presets, independent of SOC limits.",
+      "related": [
+        "fragments-1"
+      ]
+    }
   },
   {
     "id": "fragments-3",
@@ -525,7 +879,18 @@
     "implementation_gaps": "No Android styling required. Keep presentation independent of daily alerts.",
     "acceptance": "Check firmware boundaries, gaps and status fallback.",
     "status": "verified",
-    "uncertainties": "Scoped to direct UI dispatch. Hardware and indirect consumers tracked separately."
+    "uncertainties": "Scoped to direct UI dispatch. Hardware and indirect consumers tracked separately.",
+    "relevance": {
+      "reviewed": true,
+      "decision": "adapt",
+      "io": "Status, power selection, chart sentinel and raw temperature rules recorded in ALGORITHM_REFERENCE.md and WORKFLOWS.md.",
+      "value": "Publish per-device state, selected power source, freshness and version provenance. Keep missing chart samples distinct from zero and stale snapshots distinct from live readings.",
+      "related": [
+        "protocol-8",
+        "database-2",
+        "database-8"
+      ]
+    }
   },
   {
     "id": "fragments-4",
@@ -539,7 +904,17 @@
     "implementation_gaps": "G14-10 verify common window and masks.",
     "acceptance": "Cover staggered starts, unchecked and hidden slots and preserved indices.",
     "status": "verified",
-    "uncertainties": "UI dispatch verified. Hardware behavior and HA differences remain separate."
+    "uncertainties": "UI dispatch verified. Hardware behavior and HA differences remain separate.",
+    "relevance": {
+      "reviewed": true,
+      "decision": "adapt",
+      "io": "Four device slots evaluate individual voltage cutoffs. Four draw flags request redraw. Raw temperature above 60 clears selection. Max first timestamp among checked series, then filter by time and sentinel before applying visibility.",
+      "value": "Filter validity and align timestamps per tracker before chart comparison. UI draw flags and clearing a series are display choices, never justification to delete archived data.",
+      "related": [
+        "fragments-3",
+        "G14-10"
+      ]
+    }
   },
   {
     "id": "fragments-5",
@@ -553,7 +928,17 @@
     "implementation_gaps": "Production lacks equivalent store cleanup. Preserve HA recorder.",
     "acceptance": "Isolate deletion from reload and other devices.",
     "status": "verified",
-    "uncertainties": "Scoped to direct UI dispatch. Hardware and indirect consumers tracked separately."
+    "uncertainties": "Scoped to direct UI dispatch. Hardware and indirect consumers tracked separately.",
+    "relevance": {
+      "reviewed": true,
+      "decision": "adapt",
+      "io": "Collect checked addresses for deletion confirmation or choose add. Refresh clears checks. Confirmed local removal uses ten MAC predicates, eight preference keys and conditional promotion.",
+      "value": "Use explicit HA entry removal for cleanup. Unload, failed reconnect or refresh must preserve archives, peer options and registry identity.",
+      "related": [
+        "G14-05",
+        "database-3"
+      ]
+    }
   },
   {
     "id": "fragments-6",
@@ -567,7 +952,17 @@
     "implementation_gaps": "G14-12 explicit location only.",
     "acceptance": "Check missing coordinates and teardown before map readiness.",
     "status": "verified",
-    "uncertainties": "Static control scope only. HA acceptance tracked separately."
+    "uncertainties": "Static control scope only. HA acceptance tracked separately.",
+    "relevance": {
+      "reviewed": true,
+      "decision": "defer",
+      "io": "Active clock requires open switch and future timestamp. GPS lock tip exists. Local trip and battery information populate parking state. Fine permission and both providers for registration. Phone sensors rotate marker.",
+      "value": "Defer phone position and sensor tracking for parking. A future reminder and a GPS fix are independent of BLE readiness.",
+      "related": [
+        "database-7",
+        "G14-12"
+      ]
+    }
   },
   {
     "id": "fragments-7",
@@ -581,7 +976,17 @@
     "implementation_gaps": "G14-11 zero SOC, spacing, cooldowns and suppression.",
     "acceptance": "Check per-address toggles, intervals and settings_probe.py.",
     "status": "verified",
-    "uncertainties": "Static control scope only. HA acceptance tracked separately."
+    "uncertainties": "Static control scope only. HA acceptance tracked separately.",
+    "relevance": {
+      "reviewed": true,
+      "decision": "adapt",
+      "io": "Per-address daily, abnormal, power and GPS switches default on. GPS posts 44. Power defaults 0.6/0.8 within 0–1. Range widget rejects span ≤0 or gap outside [0,span). Tab address is colon-delimited. Indices map to hours. Minimum interval is 0.2.",
+      "value": "Validate per-entry threshold ranges and switches in options and expose opt-in local events. Isolate GPS signalling from battery alert state.",
+      "related": [
+        "G14-11",
+        "existing_configuration_catalog-20"
+      ]
+    }
   },
   {
     "id": "fragments-8",
@@ -595,7 +1000,16 @@
     "implementation_gaps": "G14-10 align multi-day slots and inspection.",
     "acceptance": "Check chart_probe.py plus gaps, tied extrema and one versus multiple active series.",
     "status": "verified",
-    "uncertainties": "Hardware anchor not tested. Multi-day reset reachability depends on selected C."
+    "uncertainties": "Hardware anchor not tested. Multi-day reset reachability depends on selected C.",
+    "relevance": {
+      "reviewed": true,
+      "decision": "adapt",
+      "io": "Up to four power series. Day windows 1/3/5 use inclusive X slots 0–720/2160/3600 and stride 30/720/720. Power falls back to SOC only at -1. Single active series retains first tied extrema.",
+      "value": "Use the recorded power field and only the documented missing-value fallback. Preserve first tied extrema and gaps in range queries without binding HA to Android pixel slots.",
+      "related": [
+        "G14-10"
+      ]
+    }
   },
   {
     "id": "fragments-9",
@@ -609,7 +1023,17 @@
     "implementation_gaps": "Require explicit ordered actions and response evidence.",
     "acceptance": "Timeout, cancellation or late packets cannot imply success.",
     "status": "verified",
-    "uncertainties": "Scoped to direct UI dispatch. Hardware and indirect consumers tracked separately."
+    "uncertainties": "Scoped to direct UI dispatch. Hardware and indirect consumers tracked separately.",
+    "relevance": {
+      "reviewed": true,
+      "decision": "adapt",
+      "io": "With activity, send D1550401 through Lrx.g without waiting. Timer selects page 1. Countdown 6 to 0 triggers page 1 independently of result. Destroy disposes current timer.",
+      "value": "Treat stage 01 as test context only. Page advance can occur after countdown regardless of reply. Defer active stimulation and never archive a timer as a result.",
+      "related": [
+        "protocol-3",
+        "G14-03"
+      ]
+    }
   },
   {
     "id": "fragments-10",
@@ -623,7 +1047,17 @@
     "implementation_gaps": "Require explicit ordered actions and response evidence.",
     "acceptance": "Timeout, cancellation or late packets cannot imply success.",
     "status": "verified",
-    "uncertainties": "Scoped to direct UI dispatch. Hardware and indirect consumers tracked separately."
+    "uncertainties": "Scoped to direct UI dispatch. Hardware and indirect consumers tracked separately.",
+    "relevance": {
+      "reviewed": true,
+      "decision": "adapt",
+      "io": "Send D1550402 under same conditions. Timer selects page 2. Countdown 6 to 0 triggers page 2 independently of result. Destroy disposes current timer.",
+      "value": "Keep stage 02 separate from the final measurement. Advancing the page requires no positive response, so elapsed time cannot establish success. Defer the send.",
+      "related": [
+        "protocol-4",
+        "G14-03"
+      ]
+    }
   },
   {
     "id": "fragments-11",
@@ -637,7 +1071,17 @@
     "implementation_gaps": "Require explicit ordered actions and response evidence.",
     "acceptance": "Timeout, cancellation or late packets cannot imply success.",
     "status": "verified",
-    "uncertainties": "Scoped to direct UI dispatch. Hardware and indirect consumers tracked separately."
+    "uncertainties": "Scoped to direct UI dispatch. Hardware and indirect consumers tracked separately.",
+    "relevance": {
+      "reviewed": true,
+      "decision": "adapt",
+      "io": "Send D1550403 under same conditions. Timer finishes activity. Countdown 6 to 0 triggers finish independently of result. Destroy disposes current timer.",
+      "value": "Accept only independently validated final result evidence for local storage. Finishing stage 03 on a timer cannot certify charging. No automatic send.",
+      "related": [
+        "protocol-5",
+        "G14-03"
+      ]
+    }
   },
   {
     "id": "fragments-12",
@@ -651,7 +1095,16 @@
     "implementation_gaps": "Android event bus inapplicable.",
     "acceptance": "Check single transition with one remaining slot.",
     "status": "verified",
-    "uncertainties": "No static producer found. Cannot exclude reflective or dynamic delivery."
+    "uncertainties": "No static producer found. Cannot exclude reflective or dynamic delivery.",
+    "relevance": {
+      "reviewed": true,
+      "decision": "adapt",
+      "io": "Single is derived from sequence. Multi posts 16. Both post 32. Both subscriber methods have Ldn1 annotation. No new-instance Lh91 in primary DEX. Secondary DEX lacks the Lh91 descriptor. Event 12 active handler is separate.",
+      "value": "Use separate entries and explicit selection for one or several devices. Preserve address filtering on refresh. Event annotations alone do not prove delivery of the unbound producer.",
+      "related": [
+        "G14-16"
+      ]
+    }
   },
   {
     "id": "fragments-13",
@@ -665,7 +1118,17 @@
     "implementation_gaps": "Keep 6 V assessments withheld and separate status from progress.",
     "acceptance": "Check A and B boundaries, 30/31 and 200/201 ripple and missing responses.",
     "status": "verified",
-    "uncertainties": "UI dispatch verified. Hardware behavior and HA differences remain separate."
+    "uncertainties": "UI dispatch verified. Hardware behavior and HA differences remain separate.",
+    "relevance": {
+      "reviewed": true,
+      "decision": "adapt",
+      "io": "Help or Lnf.d prerequisite to opening StepActivity with address. Disconnected shows toast. Event 8 filters the address. Charge status independent of load gauges. Ripple compares raw progress before clamping.",
+      "value": "Show archived voltage and ripple with source and age. A new test requires readiness. Preserve raw comparisons separately from clamped gauges and derived status.",
+      "related": [
+        "activities-19",
+        "database-1"
+      ]
+    }
   },
   {
     "id": "fragments-14",
@@ -679,7 +1142,18 @@
     "implementation_gaps": "G14-03 repeated zero discrepancy.",
     "acceptance": "Preserve raw and stored curves, compare chart after two distinct removal steps.",
     "status": "verified",
-    "uncertainties": "UI dispatch verified. Hardware behavior and HA differences remain separate."
+    "uncertainties": "UI dispatch verified. Hardware behavior and HA differences remain separate.",
+    "relevance": {
+      "reviewed": true,
+      "decision": "adapt",
+      "io": "Crank chart 24 V type 1 spans 19.2–32, others 16–32. Otherwise type 1 spans 9.6–16, others 8–16. Event 9 filters address. Chart removes one further zero from stored JSON and plots from x=0.01.",
+      "value": "Scope event updates to the selected tracker. Keep raw waveform and nominal context, apply display trimming only once at the appropriate layer and preserve partial capture outcomes.",
+      "related": [
+        "activities-20",
+        "database-0",
+        "G14-01"
+      ]
+    }
   },
   {
     "id": "fragments-15",
@@ -693,7 +1167,16 @@
     "implementation_gaps": "G14-12 explicit location only.",
     "acceptance": "Check missing coordinates and teardown before map readiness.",
     "status": "verified",
-    "uncertainties": "Static control scope only. HA acceptance tracked separately."
+    "uncertainties": "Static control scope only. HA acceptance tracked separately.",
+    "relevance": {
+      "reviewed": true,
+      "decision": "defer",
+      "io": "Map refresh uses filtered stored coordinates. Map selection writes 2 and posts 34. Map load populates markers. Selected camera fit clears selection. Cleanup depends on map readiness.",
+      "value": "Defer marker fitting and camera selection. Stored positions and map refresh are display inputs with no proven role in local voltage or event acquisition.",
+      "related": [
+        "database-7"
+      ]
+    }
   },
   {
     "id": "fragments-16",
@@ -707,7 +1190,16 @@
     "implementation_gaps": "G14-15 preserve tied keys and distinguish filtered totals.",
     "acceptance": "Check adjacent stalls, boundary crossing and tied IDs in trip_page_probe.py.",
     "status": "verified",
-    "uncertainties": "Local UI and query path only. Remote response not tested."
+    "uncertainties": "Local UI and query path only. Remote response not tested.",
+    "relevance": {
+      "reviewed": true,
+      "decision": "defer",
+      "io": "Fewer than 20 trip rows exhaust page. Refresh resets pagination. Last start is strict stall cursor. All-type counts use inclusive starts.",
+      "value": "Defer journey pagination. Its strict stall cursor and twenty-row limit would skip or misrepresent battery events with different identity and time keys.",
+      "related": [
+        "database-6"
+      ]
+    }
   },
   {
     "id": "fragments-17",
@@ -721,7 +1213,16 @@
     "implementation_gaps": "G14-10 align multi-day slots and inspection.",
     "acceptance": "Check chart_probe.py plus gaps, tied extrema and one versus multiple active series.",
     "status": "verified",
-    "uncertainties": "Hardware anchor not tested. Multi-day reset reachability depends on selected C."
+    "uncertainties": "Hardware anchor not tested. Multi-day reset reachability depends on selected C.",
+    "relevance": {
+      "reviewed": true,
+      "decision": "adapt",
+      "io": "unit_temp zero displays Celsius, otherwise float times 9/5 plus 32 Fahrenheit. Missing -1001 is preserved before conversion. Single active series retains first tied extrema.",
+      "value": "Check missing temperature before unit conversion and preserve first extrema on ties. Return gaps for sentinel values in HA charts.",
+      "related": [
+        "existing_configuration_catalog-22"
+      ]
+    }
   },
   {
     "id": "fragments-18",
@@ -735,7 +1236,16 @@
     "implementation_gaps": "G14-15 preserve tied keys and distinguish filtered totals.",
     "acceptance": "Check adjacent stalls, boundary crossing and tied IDs in trip_page_probe.py.",
     "status": "verified",
-    "uncertainties": "Local UI and query path only. Remote response not tested."
+    "uncertainties": "Local UI and query path only. Remote response not tested.",
+    "relevance": {
+      "reviewed": true,
+      "decision": "defer",
+      "io": "Location and date popup supply trip time range and address to Lbo1.u. Last start is strict stall cursor. All-type counts use inclusive starts.",
+      "value": "Defer trip date and location filters. Address and stall cursor select trips independently of battery sample calendars.",
+      "related": [
+        "database-6"
+      ]
+    }
   },
   {
     "id": "fragments-19",
@@ -749,7 +1259,16 @@
     "implementation_gaps": "G14-10 align multi-day slots and inspection.",
     "acceptance": "Check chart_probe.py plus gaps, tied extrema and one versus multiple active series.",
     "status": "verified",
-    "uncertainties": "Hardware anchor not tested. Multi-day reset reachability depends on selected C."
+    "uncertainties": "Hardware anchor not tested. Multi-day reset reachability depends on selected C.",
+    "relevance": {
+      "reviewed": true,
+      "decision": "adapt",
+      "io": "Voltage series reads getVolt and uses V. Voltage uses clamped piecewise interpolation between five ticks. Single active series retains first tied extrema.",
+      "value": "Publish measured volts and extrema. Use interpolation for display positioning only and never persist clamped chart coordinates as calibrated measurements.",
+      "related": [
+        "G14-10"
+      ]
+    }
   },
   {
     "id": "database-0",
@@ -763,7 +1282,17 @@
     "implementation_gaps": "Keep conflicting evidence and distinguish plotted zeros.",
     "acceptance": "Verify same-event payload conflict and duplicate handling.",
     "status": "verified",
-    "uncertainties": "Verified local table scope. HA acceptance and hardware semantics tracked separately."
+    "uncertainties": "Verified local table scope. HA acceptance and hardware semantics tracked separately.",
+    "relevance": {
+      "reviewed": true,
+      "decision": "adapt",
+      "io": "Serialized crank databean replaced per MAC and test_time. Separate existence query includes both ends of ±5 stored units. Crank seconds become milliseconds. No direct ±5 ms query caller.",
+      "value": "Store per-entry crank records with device time, receipt and payload identity. Preserve conflicting payloads across delayed acknowledgements. The unused proximity query cannot justify deduplication by time alone.",
+      "related": [
+        "protocol-2",
+        "G14-01"
+      ]
+    }
   },
   {
     "id": "database-1",
@@ -777,7 +1306,17 @@
     "implementation_gaps": "Keep same-second receipts and reject incomplete responses.",
     "acceptance": "Test repeated receipt and same-second overwrite.",
     "status": "verified",
-    "uncertainties": "Verified local table scope. HA acceptance and hardware semantics tracked separately."
+    "uncertainties": "Verified local table scope. HA acceptance and hardware semantics tracked separately.",
+    "relevance": {
+      "reviewed": true,
+      "decision": "adapt",
+      "io": "Serialized charge data replaced per MAC and test_time. Final stage uses phone time truncated to whole seconds.",
+      "value": "Store final charging measurements with phone-time provenance when known. Whole-second collisions can replace Android records, so retain distinct captures and label HA receipt separately.",
+      "related": [
+        "protocol-5",
+        "G14-02"
+      ]
+    }
   },
   {
     "id": "database-2",
@@ -791,7 +1330,17 @@
     "implementation_gaps": "LIFE-01. Require fresh availability separately.",
     "acceptance": "Do not restore online state from cached readings.",
     "status": "verified",
-    "uncertainties": "Verified local table scope. HA acceptance and hardware semantics tracked separately."
+    "uncertainties": "Verified local table scope. HA acceptance and hardware semantics tracked separately.",
+    "relevance": {
+      "reviewed": true,
+      "decision": "adapt",
+      "io": "Null or unknown battery skips write. One serialized live row per MAC. Pending query uses isupload 0. Live timestamp truncated to seconds. Snapshot can restore displayed fields.",
+      "value": "Keep the last valid snapshot per entry with its original time. Restoring a row or completing an upload must never mark a poll successful.",
+      "related": [
+        "protocol-8",
+        "protocol-9"
+      ]
+    }
   },
   {
     "id": "database-3",
@@ -805,7 +1354,17 @@
     "implementation_gaps": "G14-05 removal independent of reload.",
     "acceptance": "Preserve other entries and recorder history.",
     "status": "verified",
-    "uncertainties": "Verified local table scope. HA acceptance and hardware semantics tracked separately."
+    "uncertainties": "Verified local table scope. HA acceptance and hardware semantics tracked separately.",
+    "relevance": {
+      "reviewed": true,
+      "decision": "adapt",
+      "io": "Unique MAC, existence-based update or insert, list by id descending, delete by MAC. MAC deletion differs from account purge. Preference suffix discrepancy.",
+      "value": "Map unique addresses to stable HA entries. Test cleanup by exact entry and preserve surviving options despite Android preference suffix discrepancies. Do not copy account-wide purge semantics.",
+      "related": [
+        "G14-05",
+        "G14-16"
+      ]
+    }
   },
   {
     "id": "database-4",
@@ -819,7 +1378,17 @@
     "implementation_gaps": "Preserve local ledger separately.",
     "acceptance": "No implicit vendor calls or remote success from local sync.",
     "status": "verified",
-    "uncertainties": "Verified local table scope. HA acceptance and hardware semantics tracked separately."
+    "uncertainties": "Verified local table scope. HA acceptance and hardware semantics tracked separately.",
+    "relevance": {
+      "reviewed": true,
+      "decision": "adapt",
+      "io": "Replace by MAC and time. Status 1 reads as uploaded, 0 selected for upload. Upload computes independent daily voltage ≥ cutoff and temperature >100 flags. Pending acknowledgement independent of daily calendar.",
+      "value": "Separate upload acknowledgement from daily classification. Compute daily flags locally from accepted records without requiring a remote queue.",
+      "related": [
+        "database-5",
+        "database-9"
+      ]
+    }
   },
   {
     "id": "database-5",
@@ -833,7 +1402,17 @@
     "implementation_gaps": "HIST and DAY-01 remain open.",
     "acceptance": "Check eligibility at exactly 3 V and verify DST window edges.",
     "status": "verified",
-    "uncertainties": "Verified local table scope. HA acceptance and hardware semantics tracked separately."
+    "uncertainties": "Verified local table scope. HA acceptance and hardware semantics tracked separately.",
+    "relevance": {
+      "reviewed": true,
+      "decision": "adapt",
+      "io": "Replace by MAC and timeline. Day and inclusive range ascending on text timeline. Latest casts to LONG. Month walks calendar days. Upload computes independent daily voltage ≥ cutoff and temperature >100 flags. Verified query bounds, allocation and deletion. Explicit device removal and account purge paths established.",
+      "value": "Use per-entry timestamps, numeric ordering and local calendar boundaries. Keep a sample on exactly one day and distinguish deletion from temporary unavailability.",
+      "related": [
+        "HIST",
+        "G14-06"
+      ]
+    }
   },
   {
     "id": "database-6",
@@ -847,7 +1426,16 @@
     "implementation_gaps": "G14-07/15 retain ties and incomplete evidence.",
     "acceptance": "Check stale revision and overlapping stalls.",
     "status": "verified",
-    "uncertainties": "Verified local table scope. HA acceptance and hardware semantics tracked separately."
+    "uncertainties": "Verified local table scope. HA acceptance and hardware semantics tracked separately.",
+    "relevance": {
+      "reviewed": true,
+      "decision": "adapt",
+      "io": "Unique MAC and startTime. Page by MAC/type, start ≥ lower and stall strictly below cursor or end, descending start, limit 20. Proximity queries use inclusive ±120000 around start or stall. Non-GPS update omits GPS JSON. Verified cursor, aggregate and deletion paths. Staged reconstruction needs contiguous two-minute pairs and rejects conflicting points. All-type counts and strict pagination use separate predicates.",
+      "value": "Retain supported activity evidence with explicit start and stop provenance. Android proximity matching can change identity. Hold overlaps for review and defer ride management.",
+      "related": [
+        "G14-08"
+      ]
+    }
   },
   {
     "id": "database-7",
@@ -861,7 +1449,17 @@
     "implementation_gaps": "G14-12 explicit opt-in attribution.",
     "acceptance": "Do not leak shared coordinates across entries.",
     "status": "verified",
-    "uncertainties": "Verified local table scope. HA acceptance and hardware semantics tracked separately."
+    "uncertainties": "Verified local table scope. HA acceptance and hardware semantics tracked separately.",
+    "relevance": {
+      "reviewed": true,
+      "decision": "defer",
+      "io": "GPS rows have no unique time key. Inclusive time search skips empty address lists and requires substring containment. Stores position and speed. Shared address list, seconds and truncated speed. Either zero coordinate skipped.",
+      "value": "Defer shared GPS storage. Address substring matching and repeated timestamps cannot establish tracker ownership. Battery history needs no phone coordinates on the observed local path.",
+      "related": [
+        "fragments-6",
+        "G14-12"
+      ]
+    }
   },
   {
     "id": "database-8",
@@ -875,7 +1473,17 @@
     "implementation_gaps": "Separate observed bytes from upgrade metadata.",
     "acceptance": "No false firmware claim after removal or device swap.",
     "status": "verified",
-    "uncertainties": "Verified local table scope. HA acceptance and hardware semantics tracked separately."
+    "uncertainties": "Verified local table scope. HA acceptance and hardware semantics tracked separately.",
+    "relevance": {
+      "reviewed": true,
+      "decision": "adapt",
+      "io": "Replace flag, product type and version by unique MAC. Version can be populated from offer or response. Removed with device.",
+      "value": "Retain observed firmware separately from an offered version, keyed by entry. A cached version may be an upgrade offer and cannot certify installed firmware.",
+      "related": [
+        "protocol-0",
+        "api-12"
+      ]
+    }
   },
   {
     "id": "database-9",
@@ -889,7 +1497,17 @@
     "implementation_gaps": "DAY-01 preserve missing days and polarity.",
     "acceptance": "Check absent, zero, mixed and flagged days.",
     "status": "verified",
-    "uncertainties": "Verified local table scope. HA acceptance and hardware semantics tracked separately."
+    "uncertainties": "Verified local table scope. HA acceptance and hardware semantics tracked separately.",
+    "relevance": {
+      "reviewed": true,
+      "decision": "adapt",
+      "io": "Replace per MAC and day with temperature and voltage status. Calendar query selects by date then filters devices. Upload computes independent daily voltage ≥ cutoff and temperature >100 flags. Calendar indicator ORs two status flags across selected devices. Missing returns -1.",
+      "value": "Keep independent temperature and voltage flags for the selected device and local day. Missing samples or unknown cutoff cannot assert a healthy day.",
+      "related": [
+        "G14-13",
+        "database-5"
+      ]
+    }
   },
   {
     "id": "database-10",
@@ -903,7 +1521,17 @@
     "implementation_gaps": "G14-07 keep barriers and explicit conflict policy.",
     "acceptance": "Test 499/500, gap reset and overlapping starts.",
     "status": "verified",
-    "uncertainties": "Verified local table scope. HA acceptance and hardware semantics tracked separately."
+    "uncertainties": "Verified local table scope. HA acceptance and hardware semantics tracked separately.",
+    "relevance": {
+      "reviewed": true,
+      "decision": "adapt",
+      "io": "Replace per MAC and time with mark and rapid acceleration/deceleration. Latest orders time descending. Mark 2/3 stops latest-start lookup. Flag 5 discriminator is first word <500.",
+      "value": "Retain marker words and timestamp evidence for review. Respect stop barriers across batches and never reinterpret the framing threshold as a physical acceleration limit.",
+      "related": [
+        "G14-04",
+        "HIST"
+      ]
+    }
   },
   {
     "id": "api-0",
@@ -917,7 +1545,16 @@
     "implementation_gaps": "Intentionally omit account and lock side effects.",
     "acceptance": "Trace callers and error fallback",
     "status": "verified",
-    "uncertainties": "Server behavior and hardware effects untested. Static routing resolved."
+    "uncertainties": "Server behavior and hardware effects untested. Static routing resolved.",
+    "relevance": {
+      "reviewed": true,
+      "decision": "adapt",
+      "io": "Direct checkMac invocation at 41986c 0090 Delivered valid string 0 blocks, other fields and error callback proceed. Callback precedes application success check. Code 401 triggers session cleanup. Declared POST. POST uses three ordinary URL query parameters. HTTP errors reach onError. Application success compares code 200 after subclass delivery. Service callback branches separately on code zero.",
+      "value": "Use local address validation, supported-device checks and duplicate prevention. The Android string-zero denial and error continuation are different outcomes. Offline setup cannot certify vendor authorization.",
+      "related": [
+        "activities-2"
+      ]
+    }
   },
   {
     "id": "api-1",
@@ -934,7 +1571,13 @@
     "uncertainties": "The shared dispatch trace cannot identify a login caller, its subscription, fallback or retry behavior.",
     "blocked_on_evidence": "Application call site or captured indirect invocation selecting emailLogin on an ApiStores receiver and identifying its subscriber.",
     "phase3_group": "identity",
-    "assessment_scope": "Contract and adjacent local behavior assessed. Functional relevance remains unresolved until the method binding and response path are evidenced."
+    "assessment_scope": "Contract and adjacent local behavior assessed. Functional relevance remains unresolved until the method binding and response path are evidenced.",
+    "relevance": {
+      "reviewed": false,
+      "decision": "unresolved",
+      "boundary": "identity",
+      "missing": "The shared dispatch trace cannot identify a login caller, its subscription, fallback or retry behavior."
+    }
   },
   {
     "id": "api-2",
@@ -951,7 +1594,13 @@
     "uncertainties": "Request trigger, result destination, retry timing and failure UI remain unbound.",
     "blocked_on_evidence": "Event handler selecting sendLoginAuthCodeMail and its response subscriber or continuation.",
     "phase3_group": "identity",
-    "assessment_scope": "Contract and adjacent local behavior assessed. Functional relevance remains unresolved until the method binding and response path are evidenced."
+    "assessment_scope": "Contract and adjacent local behavior assessed. Functional relevance remains unresolved until the method binding and response path are evidenced.",
+    "relevance": {
+      "reviewed": false,
+      "decision": "unresolved",
+      "boundary": "identity",
+      "missing": "Request trigger, result destination, retry timing and failure UI remain unbound."
+    }
   },
   {
     "id": "api-3",
@@ -968,7 +1617,13 @@
     "uncertainties": "Provider trigger, account state changes and failure handling remain unbound.",
     "blocked_on_evidence": "Provider result handler selecting signInThird and its concrete response consumer.",
     "phase3_group": "identity",
-    "assessment_scope": "Contract and adjacent local behavior assessed. Functional relevance remains unresolved until the method binding and response path are evidenced."
+    "assessment_scope": "Contract and adjacent local behavior assessed. Functional relevance remains unresolved until the method binding and response path are evidenced.",
+    "relevance": {
+      "reviewed": false,
+      "decision": "unresolved",
+      "boundary": "identity",
+      "missing": "Provider trigger, account state changes and failure handling remain unbound."
+    }
   },
   {
     "id": "api-4",
@@ -985,7 +1640,13 @@
     "uncertainties": "Need a caller selecting listDevice on an ApiStores receiver plus subscriber and error path. Local list and deletion traces do not bind this method.",
     "blocked_on_evidence": "Need a caller selecting listDevice on an ApiStores receiver plus subscriber and error path. Local list and deletion traces do not bind this method.",
     "phase3_group": "devices",
-    "assessment_scope": "Contract and adjacent local behavior assessed. Functional relevance remains unresolved until the method binding and response path are evidenced."
+    "assessment_scope": "Contract and adjacent local behavior assessed. Functional relevance remains unresolved until the method binding and response path are evidenced.",
+    "relevance": {
+      "reviewed": false,
+      "decision": "unresolved",
+      "boundary": "devices",
+      "missing": "Need a caller selecting listDevice on an ApiStores receiver plus subscriber and error path. Local list and deletion traces do not bind this method."
+    }
   },
   {
     "id": "api-5",
@@ -1048,7 +1709,13 @@
     "uncertainties": "Need a caller selecting remove on an ApiStores receiver plus subscriber and error path. Local list and deletion traces do not bind this method.",
     "blocked_on_evidence": "Need a caller selecting remove on an ApiStores receiver plus subscriber and error path. Local list and deletion traces do not bind this method.",
     "phase3_group": "devices",
-    "assessment_scope": "Contract and adjacent local behavior assessed. Functional relevance remains unresolved until the method binding and response path are evidenced."
+    "assessment_scope": "Contract and adjacent local behavior assessed. Functional relevance remains unresolved until the method binding and response path are evidenced.",
+    "relevance": {
+      "reviewed": false,
+      "decision": "unresolved",
+      "boundary": "devices",
+      "missing": "Need a caller selecting remove on an ApiStores receiver plus subscriber and error path. Local list and deletion traces do not bind this method."
+    }
   },
   {
     "id": "api-8",
@@ -1085,7 +1752,13 @@
     "uncertainties": "Need application receiver, indirect getShow method selection, subscriber and error branch. 1b989c and 1bf808 read the local battery DAO. 1b89fc, 1bacec and 21c820 dispatch other methods.",
     "blocked_on_evidence": "Need application receiver, indirect getShow method selection, subscriber and error branch. 1b989c and 1bf808 read the local battery DAO. 1b89fc, 1bacec and 21c820 dispatch other methods.",
     "phase3_group": "devices",
-    "assessment_scope": "Contract and adjacent local behavior assessed. Functional relevance remains unresolved until the method binding and response path are evidenced."
+    "assessment_scope": "Contract and adjacent local behavior assessed. Functional relevance remains unresolved until the method binding and response path are evidenced.",
+    "relevance": {
+      "reviewed": false,
+      "decision": "unresolved",
+      "boundary": "devices",
+      "missing": "Need application receiver, indirect getShow method selection, subscriber and error branch. 1b989c and 1bf808 read the local battery DAO. 1b89fc, 1bacec and 21c820 dispatch other methods."
+    }
   },
   {
     "id": "api-10",
@@ -1102,7 +1775,13 @@
     "uncertainties": "Need application receiver, indirect listShow method selection, subscriber and error branch. 1b989c and 1bf808 read the local battery DAO. 1b89fc, 1bacec and 21c820 dispatch other methods.",
     "blocked_on_evidence": "Need application receiver, indirect listShow method selection, subscriber and error branch. 1b989c and 1bf808 read the local battery DAO. 1b89fc, 1bacec and 21c820 dispatch other methods.",
     "phase3_group": "devices",
-    "assessment_scope": "Contract and adjacent local behavior assessed. Functional relevance remains unresolved until the method binding and response path are evidenced."
+    "assessment_scope": "Contract and adjacent local behavior assessed. Functional relevance remains unresolved until the method binding and response path are evidenced.",
+    "relevance": {
+      "reviewed": false,
+      "decision": "unresolved",
+      "boundary": "devices",
+      "missing": "Need application receiver, indirect listShow method selection, subscriber and error branch. 1b989c and 1bf808 read the local battery DAO. 1b89fc, 1bacec and 21c820 dispatch other methods."
+    }
   },
   {
     "id": "api-11",
@@ -1159,7 +1838,13 @@
     "uncertainties": "Need a serialNo-bound getVersion caller, indirect dispatch and response/error consumer. All three traced offer requests dispatch checkUpgrade.",
     "blocked_on_evidence": "Need a serialNo-bound getVersion caller, indirect dispatch and response/error consumer. All three traced offer requests dispatch checkUpgrade.",
     "phase3_group": "firmware",
-    "assessment_scope": "Contract and adjacent local behavior assessed. Functional relevance remains unresolved until the method binding and response path are evidenced."
+    "assessment_scope": "Contract and adjacent local behavior assessed. Functional relevance remains unresolved until the method binding and response path are evidenced.",
+    "relevance": {
+      "reviewed": false,
+      "decision": "unresolved",
+      "boundary": "firmware",
+      "missing": "Need a serialNo-bound getVersion caller, indirect dispatch and response/error consumer. All three traced offer requests dispatch checkUpgrade."
+    }
   },
   {
     "id": "api-14",
@@ -1216,7 +1901,13 @@
     "uncertainties": "Missing selected ApiStores.getAllData receiver, subscription and result/error handling. 1c5d78 and the upload queues use local DAOs and other calls.",
     "blocked_on_evidence": "Missing selected ApiStores.getAllData receiver, subscription and result/error handling. 1c5d78 and the upload queues use local DAOs and other calls.",
     "phase3_group": "records",
-    "assessment_scope": "Contract and adjacent local behavior assessed. Functional relevance remains unresolved until the method binding and response path are evidenced."
+    "assessment_scope": "Contract and adjacent local behavior assessed. Functional relevance remains unresolved until the method binding and response path are evidenced.",
+    "relevance": {
+      "reviewed": false,
+      "decision": "unresolved",
+      "boundary": "records",
+      "missing": "Missing selected ApiStores.getAllData receiver, subscription and result/error handling. 1c5d78 and the upload queues use local DAOs and other calls."
+    }
   },
   {
     "id": "api-17",
@@ -1233,7 +1924,13 @@
     "uncertainties": "Missing selected ApiStores.getMoreHistory receiver, subscription and result/error handling. 1c5d78 and the upload queues use local DAOs and other calls.",
     "blocked_on_evidence": "Missing selected ApiStores.getMoreHistory receiver, subscription and result/error handling. 1c5d78 and the upload queues use local DAOs and other calls.",
     "phase3_group": "records",
-    "assessment_scope": "Contract and adjacent local behavior assessed. Functional relevance remains unresolved until the method binding and response path are evidenced."
+    "assessment_scope": "Contract and adjacent local behavior assessed. Functional relevance remains unresolved until the method binding and response path are evidenced.",
+    "relevance": {
+      "reviewed": false,
+      "decision": "unresolved",
+      "boundary": "records",
+      "missing": "Missing selected ApiStores.getMoreHistory receiver, subscription and result/error handling. 1c5d78 and the upload queues use local DAOs and other calls."
+    }
   },
   {
     "id": "api-18",
@@ -1250,7 +1947,13 @@
     "uncertainties": "Missing selected ApiStores.getSyncTimestamp receiver, subscription and result/error handling. 414744 returns a stored long.",
     "blocked_on_evidence": "Missing selected ApiStores.getSyncTimestamp receiver, subscription and result/error handling. 414744 returns a stored long.",
     "phase3_group": "records",
-    "assessment_scope": "Contract and adjacent local behavior assessed. Functional relevance remains unresolved until the method binding and response path are evidenced."
+    "assessment_scope": "Contract and adjacent local behavior assessed. Functional relevance remains unresolved until the method binding and response path are evidenced.",
+    "relevance": {
+      "reviewed": false,
+      "decision": "unresolved",
+      "boundary": "records",
+      "missing": "Missing selected ApiStores.getSyncTimestamp receiver, subscription and result/error handling. 414744 returns a stored long."
+    }
   },
   {
     "id": "api-19",
@@ -1307,7 +2010,13 @@
     "uncertainties": "Missing selected ApiStores.getBatchStatus receiver, subscription and result/error handling. 1c5d78 and the upload queues use local DAOs and other calls.",
     "blocked_on_evidence": "Missing selected ApiStores.getBatchStatus receiver, subscription and result/error handling. 1c5d78 and the upload queues use local DAOs and other calls.",
     "phase3_group": "records",
-    "assessment_scope": "Contract and adjacent local behavior assessed. Functional relevance remains unresolved until the method binding and response path are evidenced."
+    "assessment_scope": "Contract and adjacent local behavior assessed. Functional relevance remains unresolved until the method binding and response path are evidenced.",
+    "relevance": {
+      "reviewed": false,
+      "decision": "unresolved",
+      "boundary": "records",
+      "missing": "Missing selected ApiStores.getBatchStatus receiver, subscription and result/error handling. 1c5d78 and the upload queues use local DAOs and other calls."
+    }
   },
   {
     "id": "api-22",
@@ -1324,7 +2033,13 @@
     "uncertainties": "Missing selected ApiStores.getLastCrank receiver, subscription and result/error handling. 1e7e68 reads a local DAO.",
     "blocked_on_evidence": "Missing selected ApiStores.getLastCrank receiver, subscription and result/error handling. 1e7e68 reads a local DAO.",
     "phase3_group": "records",
-    "assessment_scope": "Contract and adjacent local behavior assessed. Functional relevance remains unresolved until the method binding and response path are evidenced."
+    "assessment_scope": "Contract and adjacent local behavior assessed. Functional relevance remains unresolved until the method binding and response path are evidenced.",
+    "relevance": {
+      "reviewed": false,
+      "decision": "unresolved",
+      "boundary": "records",
+      "missing": "Missing selected ApiStores.getLastCrank receiver, subscription and result/error handling. 1e7e68 reads a local DAO."
+    }
   },
   {
     "id": "api-23",
@@ -1341,7 +2056,13 @@
     "uncertainties": "Missing selected ApiStores.getLastCharge receiver, subscription and result/error handling. 1e7e68 reads a local DAO.",
     "blocked_on_evidence": "Missing selected ApiStores.getLastCharge receiver, subscription and result/error handling. 1e7e68 reads a local DAO.",
     "phase3_group": "records",
-    "assessment_scope": "Contract and adjacent local behavior assessed. Functional relevance remains unresolved until the method binding and response path are evidenced."
+    "assessment_scope": "Contract and adjacent local behavior assessed. Functional relevance remains unresolved until the method binding and response path are evidenced.",
+    "relevance": {
+      "reviewed": false,
+      "decision": "unresolved",
+      "boundary": "records",
+      "missing": "Missing selected ApiStores.getLastCharge receiver, subscription and result/error handling. 1e7e68 reads a local DAO."
+    }
   },
   {
     "id": "api-24",
@@ -1398,7 +2119,13 @@
     "uncertainties": "Missing ApiStores.calTrip binding, dispatch trigger and result/error subscriber. Local trip pages and detail handlers lack this link.",
     "blocked_on_evidence": "Missing ApiStores.calTrip binding, dispatch trigger and result/error subscriber. Local trip pages and detail handlers lack this link.",
     "phase3_group": "journeys",
-    "assessment_scope": "Contract and adjacent local behavior assessed. Functional relevance remains unresolved until the method binding and response path are evidenced."
+    "assessment_scope": "Contract and adjacent local behavior assessed. Functional relevance remains unresolved until the method binding and response path are evidenced.",
+    "relevance": {
+      "reviewed": false,
+      "decision": "unresolved",
+      "boundary": "journeys",
+      "missing": "Missing ApiStores.calTrip binding, dispatch trigger and result/error subscriber. Local trip pages and detail handlers lack this link."
+    }
   },
   {
     "id": "api-27",
@@ -1415,7 +2142,13 @@
     "uncertainties": "Missing ApiStores.getTrip binding, dispatch trigger and result/error subscriber. Local trip pages and detail handlers lack this link.",
     "blocked_on_evidence": "Missing ApiStores.getTrip binding, dispatch trigger and result/error subscriber. Local trip pages and detail handlers lack this link.",
     "phase3_group": "journeys",
-    "assessment_scope": "Contract and adjacent local behavior assessed. Functional relevance remains unresolved until the method binding and response path are evidenced."
+    "assessment_scope": "Contract and adjacent local behavior assessed. Functional relevance remains unresolved until the method binding and response path are evidenced.",
+    "relevance": {
+      "reviewed": false,
+      "decision": "unresolved",
+      "boundary": "journeys",
+      "missing": "Missing ApiStores.getTrip binding, dispatch trigger and result/error subscriber. Local trip pages and detail handlers lack this link."
+    }
   },
   {
     "id": "api-28",
@@ -1432,7 +2165,13 @@
     "uncertainties": "Missing ApiStores.getPage binding, dispatch trigger and result/error subscriber. Local trip pages and detail handlers lack this link.",
     "blocked_on_evidence": "Missing ApiStores.getPage binding, dispatch trigger and result/error subscriber. Local trip pages and detail handlers lack this link.",
     "phase3_group": "journeys",
-    "assessment_scope": "Contract and adjacent local behavior assessed. Functional relevance remains unresolved until the method binding and response path are evidenced."
+    "assessment_scope": "Contract and adjacent local behavior assessed. Functional relevance remains unresolved until the method binding and response path are evidenced.",
+    "relevance": {
+      "reviewed": false,
+      "decision": "unresolved",
+      "boundary": "journeys",
+      "missing": "Missing ApiStores.getPage binding, dispatch trigger and result/error subscriber. Local trip pages and detail handlers lack this link."
+    }
   },
   {
     "id": "api-29",
@@ -1469,7 +2208,13 @@
     "uncertainties": "Missing ApiStores.getParkByMac binding, dispatch trigger and result/error subscriber. ParkBean construction and uploadParkClock do not select this operation.",
     "blocked_on_evidence": "Missing ApiStores.getParkByMac binding, dispatch trigger and result/error subscriber. ParkBean construction and uploadParkClock do not select this operation.",
     "phase3_group": "parking",
-    "assessment_scope": "Contract and adjacent local behavior assessed. Functional relevance remains unresolved until the method binding and response path are evidenced."
+    "assessment_scope": "Contract and adjacent local behavior assessed. Functional relevance remains unresolved until the method binding and response path are evidenced.",
+    "relevance": {
+      "reviewed": false,
+      "decision": "unresolved",
+      "boundary": "parking",
+      "missing": "Missing ApiStores.getParkByMac binding, dispatch trigger and result/error subscriber. ParkBean construction and uploadParkClock do not select this operation."
+    }
   },
   {
     "id": "api-31",
@@ -1486,7 +2231,13 @@
     "uncertainties": "Missing ApiStores.uploadPark binding, dispatch trigger and result/error subscriber. ParkBean construction and uploadParkClock do not select this operation.",
     "blocked_on_evidence": "Missing ApiStores.uploadPark binding, dispatch trigger and result/error subscriber. ParkBean construction and uploadParkClock do not select this operation.",
     "phase3_group": "parking",
-    "assessment_scope": "Contract and adjacent local behavior assessed. Functional relevance remains unresolved until the method binding and response path are evidenced."
+    "assessment_scope": "Contract and adjacent local behavior assessed. Functional relevance remains unresolved until the method binding and response path are evidenced.",
+    "relevance": {
+      "reviewed": false,
+      "decision": "unresolved",
+      "boundary": "parking",
+      "missing": "Missing ApiStores.uploadPark binding, dispatch trigger and result/error subscriber. ParkBean construction and uploadParkClock do not select this operation."
+    }
   },
   {
     "id": "api-32",
@@ -1500,7 +2251,17 @@
     "implementation_gaps": "PARK-01 advance reminder only.",
     "acceptance": "Trace callers and error fallback",
     "status": "verified",
-    "uncertainties": "No open static question within the stated scope. Remote behavior not tested."
+    "uncertainties": "No open static question within the stated scope. Remote behavior not tested.",
+    "relevance": {
+      "reviewed": true,
+      "decision": "defer",
+      "io": "Minimum 600 seconds. Success schedules expiry at the unchanged end timestamp. Cancellation uses switch and timestamp zero. Declared POST.",
+      "value": "Defer remote clock scheduling. Its success and cancellation change the parking expiry, with no demonstrated dependency for local SOC notification delivery.",
+      "related": [
+        "fragments-1",
+        "fragments-2"
+      ]
+    }
   },
   {
     "id": "api-33",
@@ -1517,7 +2278,13 @@
     "uncertainties": "Missing ApiStores.uploadParkImg binding, dispatch trigger and result/error subscriber. ParkBean construction and uploadParkClock do not select this operation.",
     "blocked_on_evidence": "Missing ApiStores.uploadParkImg binding, dispatch trigger and result/error subscriber. ParkBean construction and uploadParkClock do not select this operation.",
     "phase3_group": "parking",
-    "assessment_scope": "Contract and adjacent local behavior assessed. Functional relevance remains unresolved until the method binding and response path are evidenced."
+    "assessment_scope": "Contract and adjacent local behavior assessed. Functional relevance remains unresolved until the method binding and response path are evidenced.",
+    "relevance": {
+      "reviewed": false,
+      "decision": "unresolved",
+      "boundary": "parking",
+      "missing": "Missing ApiStores.uploadParkImg binding, dispatch trigger and result/error subscriber. ParkBean construction and uploadParkClock do not select this operation."
+    }
   },
   {
     "id": "api-34",
@@ -1551,7 +2318,17 @@
     "implementation_gaps": "No automatic outbound transfer. Keep configuration and diagnostics local.",
     "acceptance": "Trace callers and error fallback",
     "status": "verified",
-    "uncertainties": "No open static question within the stated scope. Remote behavior not tested."
+    "uncertainties": "No open static question within the stated scope. Remote behavior not tested.",
+    "relevance": {
+      "reviewed": true,
+      "decision": "defer",
+      "io": "Category 2 can offer a diagnostic report. Feedback accepts optional photos. Success posts 29 and finishes. Declared POST multipart.",
+      "value": "Defer multipart feedback. Optional photos and diagnostic submissions convey private information. Use user-reviewed redacted HA diagnostics for support.",
+      "related": [
+        "activities-8",
+        "G14-17"
+      ]
+    }
   },
   {
     "id": "api-36",
@@ -2335,7 +3112,17 @@
     "implementation_gaps": "Preserve opt-in and device isolation.",
     "acceptance": "Toggle independently and reload without unintended delivery or collection.",
     "status": "verified",
-    "uncertainties": "Static control scope only. HA acceptance tracked separately."
+    "uncertainties": "Static control scope only. HA acceptance tracked separately.",
+    "relevance": {
+      "reviewed": true,
+      "decision": "defer",
+      "io": "GPS switch defaults on and uses a formatted address suffix.",
+      "value": "Preserve a saved per-address GPS preference without activating location collection. A default-on phone switch is no permission grant in HA.",
+      "related": [
+        "fragments-7",
+        "database-7"
+      ]
+    }
   },
   {
     "id": "existing_configuration_catalog-21",
@@ -2349,7 +3136,17 @@
     "implementation_gaps": "Check HA saved-setting migration and display scope.",
     "acceptance": "Verify defaults, bounds, persistence and migration",
     "status": "verified",
-    "uncertainties": "No open static question within the stated scope. Remote behavior not tested."
+    "uncertainties": "No open static question within the stated scope. Remote behavior not tested.",
+    "relevance": {
+      "reviewed": true,
+      "decision": "defer",
+      "io": "Distance zero km, one miles.",
+      "value": "Defer distance settings with trip display. Kilometres versus miles changes a travel quantity, independent of the voltage scale.",
+      "related": [
+        "activities-13",
+        "database-6"
+      ]
+    }
   },
   {
     "id": "existing_configuration_catalog-22",
@@ -2363,7 +3160,16 @@
     "implementation_gaps": "Check HA saved-setting migration and display scope.",
     "acceptance": "Verify defaults, bounds, persistence and migration",
     "status": "verified",
-    "uncertainties": "No open static question within the stated scope. Remote behavior not tested."
+    "uncertainties": "No open static question within the stated scope. Remote behavior not tested.",
+    "relevance": {
+      "reviewed": true,
+      "decision": "adapt",
+      "io": "Temperature zero C, one F.",
+      "value": "Keep existing display choices compatible with HA native temperature units. Convert valid readings once, preserving the missing sentinel before conversion.",
+      "related": [
+        "fragments-17"
+      ]
+    }
   },
   {
     "id": "existing_configuration_catalog-23",
@@ -2377,7 +3183,17 @@
     "implementation_gaps": "Check HA saved-setting migration and display scope.",
     "acceptance": "Verify defaults, bounds, persistence and migration",
     "status": "verified",
-    "uncertainties": "No open static question within the stated scope. Remote behavior not tested."
+    "uncertainties": "No open static question within the stated scope. Remote behavior not tested.",
+    "relevance": {
+      "reviewed": true,
+      "decision": "defer",
+      "io": "Fuel zero per 100 km, one MPG.",
+      "value": "Preserve consumption options for compatibility. Per-distance fuel and MPG change expense calculations without changing battery sample values.",
+      "related": [
+        "activities-13",
+        "G14-15"
+      ]
+    }
   },
   {
     "id": "existing_configuration_catalog-24",
@@ -2391,7 +3207,17 @@
     "implementation_gaps": "Check HA saved-setting migration and display scope.",
     "acceptance": "Verify defaults, bounds, persistence and migration",
     "status": "verified",
-    "uncertainties": "No open static question within the stated scope. Remote behavior not tested."
+    "uncertainties": "No open static question within the stated scope. Remote behavior not tested.",
+    "relevance": {
+      "reviewed": true,
+      "decision": "defer",
+      "io": "Currency indices 0–13 default zero.",
+      "value": "Preserve legacy currency choices without a new selector. Index selection affects expense display and supplies no sensor unit.",
+      "related": [
+        "activities-13",
+        "G14-15"
+      ]
+    }
   },
   {
     "id": "existing_configuration_catalog-25",
@@ -2405,7 +3231,16 @@
     "implementation_gaps": "Check HA saved-setting migration and display scope.",
     "acceptance": "Verify defaults, bounds, persistence and migration",
     "status": "verified",
-    "uncertainties": "No open static question within the stated scope. Remote behavior not tested."
+    "uncertainties": "No open static question within the stated scope. Remote behavior not tested.",
+    "relevance": {
+      "reviewed": true,
+      "decision": "adapt",
+      "io": "19 locale codes aligned with descriptions.",
+      "value": "Use HA translation keys and fallback language. Android locale indices bind UI strings and should never become stored profile IDs.",
+      "related": [
+        "activities-1"
+      ]
+    }
   },
   {
     "id": "existing_configuration_catalog-26",
@@ -2439,7 +3274,16 @@
     "implementation_gaps": "No HA migration for camera state.",
     "acceptance": "Distinguish prompt suppression and camera state.",
     "status": "verified",
-    "uncertainties": "Static control scope only. HA acceptance tracked separately."
+    "uncertainties": "Static control scope only. HA acceptance tracked separately.",
+    "relevance": {
+      "reviewed": true,
+      "decision": "defer",
+      "io": "Lock toggles selection, prompt choice persisted. Initially selected. Checkbox defaults false. Fit inverts active selection.",
+      "value": "Defer camera lock and prompt state. Toggle and fit operations affect map selection and provide no physical tracker lock status.",
+      "related": [
+        "fragments-15"
+      ]
+    }
   },
   {
     "id": "existing_configuration_catalog-28",
@@ -2453,7 +3297,17 @@
     "implementation_gaps": "Check HA saved-setting migration and display scope.",
     "acceptance": "Verify defaults, bounds, persistence and migration",
     "status": "verified",
-    "uncertainties": "No open static question within the stated scope. Remote behavior not tested."
+    "uncertainties": "No open static question within the stated scope. Remote behavior not tested.",
+    "relevance": {
+      "reviewed": true,
+      "decision": "adapt",
+      "io": "Single unless some sequence exceeds one.",
+      "value": "Use the actual set of loaded entries and per-entry availability. Sequence greater than one selects an Android layout and cannot establish a live connection count.",
+      "related": [
+        "G14-16",
+        "BLE"
+      ]
+    }
   },
   {
     "id": "existing_configuration_catalog-29",
@@ -3663,7 +4517,7 @@
     "enrollment_checks": [
       {
         "id": "P4-ENROLL",
-        "apk_reference": "4161a4\u2013416258, 428760\u20134288c8, 22e24c, 4197b4, 41986c",
+        "apk_reference": "4161a4–416258, 428760–4288c8, 22e24c, 4197b4, 41986c",
         "dependencies": [
           "SOURCE"
         ],
@@ -3765,7 +4619,7 @@
       },
       {
         "id": "P2-04",
-        "apk_reference": "19a258:046f\u201304c6",
+        "apk_reference": "19a258:046f–04c6",
         "dependencies": [
           "P2-03"
         ],
@@ -3838,6 +4692,11 @@
     "implementation_gaps": "Parity unknown",
     "acceptance": "Reconcile all remaining methods, dynamic targets, exclusions, gaps and acceptance tests against original bytes",
     "status": "pending",
-    "uncertainties": "Full method and resource ledger, exclusions, native and dynamic paths and all HA adaptations outstanding"
+    "uncertainties": "Full method and resource ledger, exclusions, native and dynamic paths and all HA adaptations outstanding",
+    "relevance": {
+      "reviewed": false,
+      "decision": "pending_gate",
+      "missing": "Reconcile the unresolved source edges, vendor contracts, HA differences and physical limits before global sign-off."
+    }
   }
 ]

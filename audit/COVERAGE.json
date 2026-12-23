@@ -206,7 +206,7 @@
   "local_release": {
     "ready": false,
     "scope": "APK_HA_MATRIX.md#approved-comprehensive-local-release",
-    "next_task": "Phase 5 — assess START, INIT, BLE, TX and HIST together using the existing startup, recovery and event traces. Record HA value, dependencies and unresolved edges per row. RC3 frozen.",
+    "next_task": "Phase 6 — reconcile protocol-2, database-0, G14-01 and fragments-14 against RC3 capture, coordinator, restored state and TG2 display. Start with EVENT-04 in EVENT_DEPENDENCIES.md. Record acceptance cases without implementation. RC3 frozen.",
     "protocol-0": "Read action, per-entry retention and diagnostic sensor linked.",
     "existing_configuration_catalog-40": "U06 excluded from local release. Full APK review partial.",
     "protocol-8": "LIVE-01/02 passed offline. Physical timing and motion units pending.",
@@ -575,5 +575,18 @@
       "resultToString",
       "versionString"
     ]
+  },
+  "phase5_relevance": {
+    "evidence": "PHASE_5.md",
+    "reviewed": 155,
+    "decisions": {
+      "evidence_only": 1,
+      "adapt": 110,
+      "defer": 44,
+      "unresolved": 20,
+      "pending_gate": 1
+    },
+    "workflow_rows": 176,
+    "method_fraction": null
   }
 }

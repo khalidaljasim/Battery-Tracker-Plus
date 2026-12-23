@@ -1,5 +1,7 @@
 # Offline baseline
 
+[Phase 5 relevance](PHASE_5.md). `python -B audit/phase5_relevance.py` checks row coverage, links, decision totals, exact unresolved groups and open gates. The baseline comparison preserved every previous decision and all semantic fields. Offline event_dependency_probe.py passed Android storage checks, seven synthetic crank outcomes, charge import, peer isolation and restoration. This reproduces EVENT-04 and does not certify a fix or hardware.
+
 Phase 4 upload identity. `python -B audit/upload_identity_probe.py "$SOURCE"` passed crank and charge DEX and SQLite cases including delayed success, failed replacement and peer isolation. No hardware replay.
 
 [Phase 4](PHASE_4.md) passed `python -B audit/phase4_accounting.py "$SOURCE"` for the method, resource, reflection, split, native and 20 partial contract checks. No device or HA test claimed.

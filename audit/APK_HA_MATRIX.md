@@ -1,5 +1,16 @@
 # APK and Home Assistant reconciliation
 
+## Phase 5 · Current relevance decisions
+
+[Phase 5 relevance](PHASE_5.md) covers 155/176 rows, up from 80. The 110 adaptations, 44 deferrals and one evidence-only decision leave 20 vendor contracts unresolved and FINAL pending. Semantic verification remains 155/176. No permanent exclusions. Use AUDIT_TASKS.json relevance.value for each HA adaptation. These decisions supersede earlier scheduling labels.
+
+| Workflow | Keep in HA | Boundary |
+|---|---|---|
+| START, INIT, BLE, TX | Entry-owned discovery, request status, watchdog and recovery | Session readiness differs from cached telemetry and scan visibility |
+| HIST and database-4/5/9/10 | Anchored samples, daily flags and marker context | Defer GPS and expenses while retaining timing dependencies |
+| activities-18–20, fragments-9–14, database-0/1 | Crank and charge archives, result provenance and per-device eligibility | EVENT-04 remains open. Timers and acknowledgements cannot establish test success |
+| activities-2–4/23, fragments-7, database-3/8 | Stable entries, compatible options, alarms and observed firmware | Preserve legacy values. Defer remote submissions, phone tracking and programming |
+
 ## [Phase 4 upload identity](UPLOAD_IDENTITY.md)
 
 Preserve RC3 payload conflicts and local per-entry archives. Android upload success may replace a later payload. An owner lookup failure must not erase HA results.
@@ -51,7 +62,7 @@ Android can clear test records for every address and refresh UI and scan state o
 | P4-BLE-LIST | Keep setup discovery separate from sensor freshness. Android can publish cached rows with no measured voltage. Verify stale and duplicate discovery behavior independently. |
 | P4-BAR | Bundled scanner consumes camera images for setup. No demonstrated HA dependency on Android ML Kit or Barhopper. Defer camera-specific controls. |
 
-Phase 3 follow-up keeps remote retrieval unresolved. Phone render callbacks are local. [Phase 4 native bindings](NATIVE_BINDINGS.md) establish no additional HA dependency. Managed caller relevance remains pending, including device enrollment.
+Phase 3 follow-up keeps remote retrieval unresolved. Phone render callbacks are local. [Phase 4 native bindings](NATIVE_BINDINGS.md) establish no additional HA dependency. The Phase 5 review supersedes the prior pending enrollment assessment.
 
 ## Phase 2 · [Event evidence](EVENT_DEPENDENCIES.md)
 
@@ -98,7 +109,7 @@ These dispositions do not close any Android workflow. The evidence comes from VE
 
 - **Exclude remote functions.** api-12 firmware offer lookup, api-19/20 history and sync uploads, api-24/25 test uploads, api-29 remote trip submission, api-34/36 log checks and file transfer. Continue local data handling independently. Exclude only the remote portion of these flows. A successful upload is not a measurement or tracker acknowledgement.
 - **Mixed behavior.** api-5/6 add and edit have local persistence even on error. Exclude the network requests and preserve local entry changes without importing Android account state.
-- **Unresolved relevance.** api-1–4, 7–11, 13–18, 21–23, 26–28, 30–31 and 33 have no demonstrated dependency on the inspected paths. Their names and declarations alone cannot establish all side effects. Trace these progressively in the full queue, prioritizing actual dependencies.
+- **Unresolved relevance.** api-1–4, 7, 9–10, 13, 16–18, 21–23, 26–28, 30–31 and 33 have no demonstrated dependency on the inspected paths. Their names and declarations alone cannot establish all side effects. Trace these progressively in the full queue, prioritizing actual dependencies.
 
 ### D15501 and U06
 

@@ -1,6 +1,12 @@
 # Battery Tracker Plus checkpoint
 
-## Active checkpoint · Phase 4 accounting
+## Active checkpoint · Phase 5 relevance complete for verified rows
+
+**Phase 6 — reconcile protocol-2, database-0, G14-01 and fragments-14 against RC3 capture, coordinator, restored state and TG2 display. Start with EVENT-04 in EVENT_DEPENDENCIES.md. Record acceptance cases without implementation. RC3 frozen.**
+
+[Phase 5 relevance](PHASE_5.md) covers 155/176 rows, up from 80. The 110 adaptations, 44 deferrals and one evidence-only decision leave 20 vendor contracts unresolved and FINAL pending. Semantic verification remains 155/176. No permanent exclusions. Implementation 11/13, hardware 0/10, release held. The Phase 5 ledger check and offline event characterization passed. EVENT-04 remains reproducible.
+
+## Previous checkpoint · Phase 4 accounting
 
 **Phase 5 — assess START, INIT, BLE, TX and HIST together using the existing startup, recovery and event traces. Record HA value, dependencies and unresolved edges per row. RC3 frozen.**
 
