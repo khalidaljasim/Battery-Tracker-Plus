@@ -1,5 +1,7 @@
 # Offline baseline
 
+Phase 4 event pages. `python -B audit/event_page_probe.py "$SOURCE"` passed three static groups for selection, position-based restoration and callbacks. Reorder, empty list and late delivery scenarios in EVENT_PAGES.md remain runtime checks.
+
 Phase 4 re-enrollment. `python -B audit/reenrollment_probe.py "$SOURCE"` passed two DEX groups and six in-memory SQLite cases. Explicit removal, 401 cleanup and four injected single-table failures checked stale results, exact keys, replacement and peer isolation. No Android lifecycle, Java deserialization or device execution.
 
 Run `python -B audit/recovery_path_probe.py "$SOURCE"` offline. Four groups passed covering cleanup instructions, two-address SQLite success, injected crank deletion failure and event/session routes. Synthetic database only. HA acceptance remains that failure for one entry leaves both saved archives intact.

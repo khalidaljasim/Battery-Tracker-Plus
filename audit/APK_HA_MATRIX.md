@@ -1,5 +1,9 @@
 # APK and Home Assistant reconciliation
 
+## Phase 4 · [Test page identity](EVENT_PAGES.md)
+
+Android clamps a missing selection to the first eligible page and uses positional saved state. Preserve HA entry identity and reject stale responses. No Android race reproduced or RC3 change made.
+
 ## Phase 4 · [Same-address re-add](REENROLLMENT.md)
 
 | Android path | HA reconciliation |

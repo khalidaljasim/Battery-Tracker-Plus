@@ -1,6 +1,12 @@
 # Battery Tracker Plus checkpoint
 
-## Active checkpoint · Phase 4 re-enrollment
+## Active checkpoint · Phase 4 test page reconciliation
+
+**Phase 4 — follow the D15503 positive result from 1c4080 into CrankDao.replace (40ca88) and its upload acknowledgement. Trace duplicate timestamps, failed saves and pending retry ownership against HA event storage. RC3 frozen.** Reuse P2-02 and PATH-PROFILE-GATE. Focus on record identity across retries and replacement. Do not repeat the parser or pager inventory.
+
+[Event pages](EVENT_PAGES.md) resolves index fallback and distinguishes position, MAC and callback timing. Three static groups passed. Reordering and callback races remain runtime questions. 155/176 verified, 20 partial and FINAL pending. EVENT-04 and tracker retention remain open.
+
+## Previous checkpoint · Phase 4 re-enrollment
 
 **Phase 4 — trace test-page reuse across a device switch and activity recreation. Start at 41a9f4/41a378 pager adapters and follow fragment identity, loaded-bean invalidation and late events. RC3 frozen.** Reuse PATH-TEST and P2-01. Check whether saved results can outlive the selected address or deletion. Reconcile only with existing HA entry and archive paths.
 

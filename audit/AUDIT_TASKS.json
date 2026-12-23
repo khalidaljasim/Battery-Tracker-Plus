@@ -3331,6 +3331,44 @@
     ],
     "verified_behaviour": null,
     "evidence": "Prior checkpoint and BLUETOOTH_DEPENDENCIES.md",
+    "event_page_checks": [
+      {
+        "id": "PATH-PAGER",
+        "apk_reference": "41a9f4, 41a378, 263ccc, 3c31e4, 3c4540, 3c46e4",
+        "dependencies": [
+          "SOURCE"
+        ],
+        "verified_behaviour": "Missing index clamps to zero for positive count and restore uses positions",
+        "evidence": "EVENT_PAGES.md and event_page_probe.py",
+        "ha_equivalent": "battery.mjs entry and pending job guards",
+        "implementation_gaps": "Retain explicit entry identity during navigation",
+        "acceptance": "Verify indexing, limit and restoration branches",
+        "status": "verified_static",
+        "uncertainties": "Runtime reorder and empty list reachability",
+        "compared_api_rows": [
+          "api-22",
+          "api-23"
+        ]
+      },
+      {
+        "id": "PATH-LATE",
+        "apk_reference": "297e8c, 2975e8, 297f38, 2976fc, 2636c0",
+        "dependencies": [
+          "SOURCE"
+        ],
+        "verified_behaviour": "Loaded results skip DAO reads. Address-guarded events and DAO results share renderers",
+        "evidence": "EVENT_PAGES.md and event_page_probe.py",
+        "ha_equivalent": "battery.mjs entry and pending job guards",
+        "implementation_gaps": "Retain explicit entry identity during navigation",
+        "acceptance": "Check guards, delivery and disposal boundaries",
+        "status": "verified_static",
+        "uncertainties": "Actual order during recreation or delayed lookup",
+        "compared_api_rows": [
+          "api-22",
+          "api-23"
+        ]
+      }
+    ],
     "reenrollment_checks": [
       {
         "id": "PATH-READD",

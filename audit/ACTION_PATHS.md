@@ -15,7 +15,7 @@ gap. A matching response type alone does not identify a vendor operation.
    fragment for each eligible address (param1), with nominal voltage in
    param2 on the crank page. Initial selection uses list.indexOf at 0103
    and 00fa. BatteryInfo.equals 411d50:0013–001f compares MAC ignoring case.
-   A missing match yields -1 at the call boundary. No fallback page is assumed.
+   A missing match yields -1 at the call boundary. [Pager trace](EVENT_PAGES.md) resolves the fallback to zero when eligible pages exist.
 3. Page selection callbacks 1e9794 and 1d1238:0078–0092 look up Lrx.d
    and set an image's selected state from the handle's d flag. Event 6
    updates the matching selected device at 41ae28 and 41a798. This indicator

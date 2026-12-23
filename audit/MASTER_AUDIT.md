@@ -1,5 +1,7 @@
 # Primary-source audit in progress
 
+[Test page reconciliation](EVENT_PAGES.md) adds pager identity and lifecycle checks under FINAL. No new remote invocation or runtime sign-off.
+
 [Re-enrollment](REENROLLMENT.md) verifies deletion scope, cache keys, and the Android profile dependency before saving test results. Two supplementary checks under FINAL. No new vendor bindings.
 
 [Recovery](RECOVERY_PATHS.md) adds two static checks under FINAL, including the eight deletion targets and the distinction between a scan opportunity and database restoration.

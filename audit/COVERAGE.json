@@ -206,7 +206,7 @@
   "local_release": {
     "ready": false,
     "scope": "APK_HA_MATRIX.md#approved-comprehensive-local-release",
-    "next_task": "Phase 4 — trace test-page reuse across a device switch and activity recreation. Start at 41a9f4/41a378 pager adapters and follow fragment identity, loaded-bean invalidation and late events. RC3 frozen.",
+    "next_task": "Phase 4 — follow the D15503 positive result from 1c4080 into CrankDao.replace (40ca88) and its upload acknowledgement. Trace duplicate timestamps, failed saves and pending retry ownership against HA event storage. RC3 frozen.",
     "protocol-0": "Read action, per-entry retention and diagnostic sensor linked.",
     "existing_configuration_catalog-40": "U06 excluded from local release. Full APK review partial.",
     "protocol-8": "LIVE-01/02 passed offline. Physical timing and motion units pending.",
@@ -487,6 +487,14 @@
     "model_assets": 3,
     "barhopper_managed_paths": 5,
     "evidence": "ENROLLMENT.md"
+  },
+  "event_pages": {
+    "evidence": "EVENT_PAGES.md",
+    "static_groups": [
+      "PATH-PAGER",
+      "PATH-LATE"
+    ],
+    "probe_groups_passed": 3
   },
   "reenrollment": {
     "evidence": "REENROLLMENT.md",

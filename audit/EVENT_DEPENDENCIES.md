@@ -1,5 +1,7 @@
 # Phase 2 · Where cranking and charging results come from
 
+[Page identity and timing](EVENT_PAGES.md) covers initial fallback, restored positions, retained beans and late callbacks.
+
 [Profile gate](REENROLLMENT.md) qualifies the positive save path below. Missing BatteryInfo can abort both Android saves before DAO replacement. No missing profile was observed on hardware.
 
 Android 1.4.4 build 29. Hex classes.dex code item and PC. RC3 source at
