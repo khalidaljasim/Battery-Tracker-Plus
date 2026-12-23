@@ -3331,6 +3331,50 @@
     ],
     "verified_behaviour": null,
     "evidence": "Prior checkpoint and BLUETOOTH_DEPENDENCIES.md",
+    "enrollment_checks": [
+      {
+        "id": "P4-ENROLL",
+        "apk_reference": "4161a4\u2013416258, 428760\u20134288c8, 22e24c, 4197b4, 41986c",
+        "dependencies": [
+          "SOURCE"
+        ],
+        "verified_behaviour": "Camera fills input before separate duplicate and vendor checks",
+        "evidence": "ENROLLMENT.md and enrollment_probe.py",
+        "ha_equivalent": "config_flow.py identity selection",
+        "implementation_gaps": "No camera input required for HA discovery",
+        "acceptance": "Trace permission, cancel, result and Next boundaries",
+        "status": "verified_static",
+        "uncertainties": "Platform permission behavior"
+      },
+      {
+        "id": "P4-BLE-LIST",
+        "apk_reference": "419a8c, 419c78, 40967c, 194118",
+        "dependencies": [
+          "SOURCE"
+        ],
+        "verified_behaviour": "Event 42 can precede new results with a cached address and sentinel",
+        "evidence": "ENROLLMENT.md and enrollment_probe.py",
+        "ha_equivalent": "config_flow.py Bluetooth discovery",
+        "implementation_gaps": "No HA freshness guarantee from list membership",
+        "acceptance": "Separate 6 s attempt guard, 120 s cache and valid samples",
+        "status": "verified_static",
+        "uncertainties": "Actual radio and proxy timing"
+      },
+      {
+        "id": "P4-BAR",
+        "apk_reference": "563d7c, 558aac, 4a8288, 556638, 555700, 5554a4",
+        "dependencies": [
+          "P4-ENROLL"
+        ],
+        "verified_behaviour": "Bundled barcode module has managed calls for five declared JNI operations",
+        "evidence": "ENROLLMENT.md and enrollment_probe.py",
+        "ha_equivalent": "Native Bluetooth selection",
+        "implementation_gaps": "No scanner dependency established for HA",
+        "acceptance": "Match local module, assets, Binder and native dispatch",
+        "status": "verified_static",
+        "uncertainties": "Runtime provider, three additional exports and native internals"
+      }
+    ],
     "native_checks": [
       {
         "id": "P4-JNI",
@@ -3344,7 +3388,7 @@
         "implementation_gaps": "No demonstrated native dependency",
         "acceptance": "Match static entries and trace managed callers before disposition",
         "status": "partial",
-        "uncertainties": "Caller reachability, native bodies, three unmatched exports and runtime registration"
+        "uncertainties": "Barhopper managed calls traced in P4-BAR. Other wrapper callers, native bodies, three unmatched exports and runtime registration remain open"
       }
     ],
     "event_checks": [

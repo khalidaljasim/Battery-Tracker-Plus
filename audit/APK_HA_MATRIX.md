@@ -1,5 +1,13 @@
 # APK and Home Assistant reconciliation
 
+## Android enrollment · [Phase 4 evidence](ENROLLMENT.md)
+
+| Path | RC3 comparison and disposition |
+|---|---|
+| P4-ENROLL | Adapt identity selection and duplicate prevention via config_flow.py:280–375. Camera text input and checkMac are separate and neither is an HA authenticity check. |
+| P4-BLE-LIST | Keep setup discovery separate from sensor freshness. Android can publish cached rows with no measured voltage. Verify stale and duplicate discovery behavior independently. |
+| P4-BAR | Bundled scanner consumes camera images for setup. No demonstrated HA dependency on Android ML Kit or Barhopper. Defer camera-specific controls. |
+
 Phase 3 follow-up keeps remote retrieval unresolved. Phone render callbacks are local. [Phase 4 native bindings](NATIVE_BINDINGS.md) establish no additional HA dependency. Managed caller relevance remains pending, including device enrollment.
 
 ## Phase 2 · [Event evidence](EVENT_DEPENDENCIES.md)

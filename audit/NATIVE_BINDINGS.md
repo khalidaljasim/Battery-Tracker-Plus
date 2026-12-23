@@ -1,5 +1,7 @@
 # Phase 4 · ARM64 binding evidence
 
+[Managed Barhopper callers](ENROLLMENT.md) now trace the five declared methods through the bundled scanner. Other wrappers remain pending.
+
 The pinned 1.4.4 package contains six shared libraries in the ARM64 split.
 This check compared ELF dynamic symbols with ACC_NATIVE declarations at
 eight class ordinals from the saved classes.dex index. No binary was loaded.
@@ -31,8 +33,7 @@ a tracker read or device deletion. These comparisons establish the binding
 surface only. They cannot exclude effects behind native bodies, dynamic
 registration, managed callers or downloaded code. Keep all classifications
 provisional. Do not add these libraries to HA on the strength of these
-matches. The next check should follow actual wrapper callers from device
-setup, including any barcode-to-device data flow, before deciding relevance.
+matches. Trace remaining managed wrapper callers before deciding relevance.
 
 Run `python -B audit/native_binding_probe.py HANDOVER_ROOT` with the
 verified private directory containing apk-audit. The first check validates

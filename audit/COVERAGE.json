@@ -206,7 +206,7 @@
   "local_release": {
     "ready": false,
     "scope": "APK_HA_MATRIX.md#approved-comprehensive-local-release",
-    "next_task": "Phase 4 — trace device setup and barcode inputs to the managed callers of the indexed native wrappers, starting with BarhopperV3 (ordinal 6105). RC3 frozen.",
+    "next_task": "Phase 4 — trace the AddNo2/AddNo3 profile handoff through save, cancellation and device registration from 4174e8, 418a4c and 417e60. RC3 frozen.",
     "protocol-0": "Read action, per-entry retention and diagnostic sensor linked.",
     "existing_configuration_catalog-40": "U06 excluded from local release. Full APK review partial.",
     "protocol-8": "LIVE-01/02 passed offline. Physical timing and motion units pending.",
@@ -480,5 +480,12 @@
     "registration_entries": 10,
     "unmatched_exports": 3,
     "evidence": "NATIVE_BINDINGS.md"
+  },
+  "enrollment": {
+    "register": "FINAL.enrollment_checks",
+    "resource_ids": 37,
+    "model_assets": 3,
+    "barhopper_managed_paths": 5,
+    "evidence": "ENROLLMENT.md"
   }
 }

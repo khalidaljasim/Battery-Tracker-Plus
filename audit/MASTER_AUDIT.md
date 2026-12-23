@@ -1,5 +1,7 @@
 # Primary-source audit in progress
 
+[Phase 4 enrollment](ENROLLMENT.md) connects the scanner to the serial field, traces the service cache and accounts for the bundled recognition entry points. Supplementary evidence under FINAL, no increase to the workflow denominator.
+
 Phase 3 reviewed all 20 partial rows with no new invocation evidence. [Phase 4 native bindings](NATIVE_BINDINGS.md) matches 37 declarations across eight wrappers. Application accounting remains open.
 
 [Phase 2](EVENT_DEPENDENCIES.md) verified Android local result retrieval and compared HA capture, persistence and query paths. Firmware retention remains open. See FINAL.event_checks.

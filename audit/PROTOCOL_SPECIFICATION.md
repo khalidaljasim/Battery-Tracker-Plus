@@ -1,5 +1,7 @@
 # Protocol Specification
 
+[Enrollment](ENROLLMENT.md) distinguishes Android event 42 cached addresses from event 40 scan results and the selector-zero setup voltage path in 194118. Neither an address nor a displayed setup row proves a live GATT connection.
+
 See [Phase 1](BLUETOOTH_DEPENDENCIES.md) for per-address dispatch, shared decoder scheduling and exact Lbg.k gates. D15503 is conditional. FF is an empty response candidate. Neither FF nor a missing HA row proves deletion.
 
 Reported literals from workflow_register.json. References alone establish neither direction nor authorization to send.

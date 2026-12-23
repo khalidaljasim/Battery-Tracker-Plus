@@ -1,6 +1,12 @@
 # Battery Tracker Plus checkpoint
 
-## Active checkpoint · Phase 3 evidence review and Phase 4 native bindings
+## Active checkpoint · Phase 4 enrollment
+
+**Phase 4 — trace the AddNo2/AddNo3 profile handoff through save, cancellation and device registration from 4174e8, 418a4c and 417e60. RC3 frozen.** Reuse WORKFLOWS.md rows 3–4 and earlier profile evidence. Focus on unaccounted callback, resource and persistence branches. Keep remaining native wrapper callers, dynamic targets and 20 vendor blockers open.
+
+[Enrollment](ENROLLMENT.md) covers camera input, service cache, Android listing and managed Barhopper calls. Offline checks passed. No runtime selection or hardware sign-off. EVENT-04 remains open.
+
+## Previous checkpoint · Phase 3 evidence review and Phase 4 native bindings
 
 **Phase 4 — trace device setup and barcode inputs to the managed callers of the indexed native wrappers, starting with BarhopperV3 (ordinal 6105). RC3 frozen.** Reuse [native evidence](NATIVE_BINDINGS.md) and the saved method and resource indexes. Account for application methods and resources independently. Keep unbound native exports, dynamic targets and all 20 vendor rows open. No full scan or development.
 
