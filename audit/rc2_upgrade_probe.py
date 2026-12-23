@@ -1,4 +1,4 @@
-"""Exercise the deployed RC1 and packaged RC2 successively on disposable HA stores."""
+"""Exercise the previous deployed build and the packaged candidate successively on disposable HA stores."""
 
 import json
 from pathlib import Path
@@ -32,20 +32,38 @@ print(VERSION, 'verified')
 
 
 def main():
+    rc3 = git("show", "HEAD:custom_components/bm7/manifest.json")
+    if json.loads(rc3)["version"] == "1.0.5-rc.3":
+        return rehearse(
+            "04150230caa0ce3735ae73f0a47180d7e919476d", "1.0.5-rc.2", "1.0.5-rc.3"
+        )
     assert not git("diff", "--name-only", BASE, "HEAD", "--", "www/bm7-console")
+    rehearse(BASE, "1.0.5-rc.1", "1.0.5-rc.2")
+
+
+def rehearse(base, expected_old, expected_new):
     with TemporaryDirectory() as directory:
         root = Path(directory)
         package = root / "custom_components" / "bm7"
         for name in ("ha_loader_probe.py", "ha_storage_probe.py"):
             shutil.copyfile(ROOT / "audit" / name, root / name)
         subprocess.run(
-            ["git", "archive", "--format=tar", BASE, "custom_components/bm7",
-             "-o", str(root / "rc1.tar")], cwd=ROOT, check=True,
+            [
+                "git",
+                "archive",
+                "--format=tar",
+                base,
+                "custom_components/bm7",
+                "-o",
+                str(root / "rc1.tar"),
+            ],
+            cwd=ROOT,
+            check=True,
         )
         shutil.unpack_archive(root / "rc1.tar", root)
         original = json.loads((package / "manifest.json").read_text())["version"]
         candidate = build(root)["version"]
-        assert original == "1.0.5-rc.1" and candidate == "1.0.5-rc.2"
+        assert original == expected_old and candidate == expected_new
         assert AwesomeVersion(original) < AwesomeVersion(candidate)
         for version in (original, candidate):
             if version == candidate:

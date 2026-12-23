@@ -7,7 +7,8 @@ from __future__ import annotations
 import asyncio
 import time
 import logging
-from datetime import timedelta
+from datetime import timedelta, datetime, timezone
+from contextlib import asynccontextmanager
 from typing import TYPE_CHECKING
 
 from homeassistant.core import HomeAssistant
@@ -67,6 +68,9 @@ class BM7DataUpdateCoordinator(DataUpdateCoordinator):
         self.device_address = config_entry.data[CONF_DEVICE_ADDRESS]
         self._battery = Battery(config_entry.data)
         self.tracker_identity = None
+        self.radio_listener = None
+        self.radio = {"ble_state": "idle", "operation": None}
+        self.poll_seconds = config_entry.data[CONF_UPDATE_INTERVAL]
         self.operation_lock = asyncio.Lock()
         self.poll_stats = PollStats()
         self._stats_store = Store(hass, 1, f"{DOMAIN}.poll_stats.{config_entry.entry_id}")
@@ -77,6 +81,50 @@ class BM7DataUpdateCoordinator(DataUpdateCoordinator):
             config_entry=config_entry,
             update_interval=timedelta(seconds=config_entry.data[CONF_UPDATE_INTERVAL]),
         )
+
+    def radio_update(self, **fields):
+        if not hasattr(self, "radio"):
+            self.radio = {}
+        self.radio.update(fields)
+        if listener := getattr(self, "radio_listener", None):
+            try:
+                listener()
+            except Exception:
+                # A missing HA entity must never prevent transport cleanup.
+                _LOGGER.debug("Could not publish tracker status", exc_info=True)
+
+    @asynccontextmanager
+    async def radio_session(self, kind, deadline):
+        # Caller owns the per-entry operation lock through cancellation and cleanup.
+        now = datetime.now(timezone.utc).isoformat()
+        self.radio_update(operation=kind, operation_started=now, ble_state="connecting")
+        try:
+            async with asyncio.timeout(deadline):
+                yield
+        finally:
+            self._active_client = None
+            self.radio_update(operation=None, operation_started=None,
+                              ble_state="unknown" if self.radio["ble_state"] in
+                              ("connected", "disconnecting") else "idle")
+
+    def link_changed(self, state, client=None):
+        self._active_client = client if state == "connected" else None
+        self.radio_update(ble_state=state)
+
+    def link_lost(self, client):
+        # Ignore delayed disconnects from a previous scanner or session.
+        if client is getattr(self, "_active_client", None) and client is not None:
+            self.link_changed("disconnected")
+
+    def poll_delay(self):
+        base = getattr(self, "poll_seconds", None)
+        if base is None:
+            return
+        failures = self.poll_stats.consecutive_failures
+        # Return to the user's interval after recovery or repeated loss.
+        delay = min(base, 30 * 2 ** (failures - 1)) if 1 <= failures <= 4 else base
+        self.update_interval = timedelta(seconds=delay)
+        self.radio_update(poll_interval=base, next_poll_seconds=delay)
 
     async def async_load_poll_stats(self) -> None:
         try:
@@ -123,7 +171,10 @@ class BM7DataUpdateCoordinator(DataUpdateCoordinator):
             connector: BM7Connector = BM7Connector(
                 hass=self.hass, address=self.device_address
             )
-            data: BM7Data = await connector.get_data()
+            connector.link_changed = self.link_changed
+            connector.link_lost = self.link_lost
+            async with self.radio_session("poll", 65):
+                data: BM7Data = await connector.get_data()
             identity = identify_tracker(getattr(data.Advertisement, 'LocalName', None))
             if identity is not None:
                 self.tracker_identity = identity
@@ -186,6 +237,7 @@ class BM7DataUpdateCoordinator(DataUpdateCoordinator):
             _LOGGER.debug("BM7 poll failed: %s", type(exc).__name__)
             raise UpdateFailed(f"BM7 poll failed: {type(exc).__name__}") from exc
         finally:
+            self.poll_delay()
             await self.async_save_poll_stats()
 
     def get_diagnostic_data(self) -> dict:

@@ -1,5 +1,6 @@
 """Run with HA installed and repository on PYTHONPATH. No HA startup or radio."""
 
+import asyncio
 import unittest
 from contextlib import asynccontextmanager
 from copy import deepcopy
@@ -211,6 +212,95 @@ class Component(unittest.IsolatedAsyncioTestCase):
             result = await flow.async_step_bluetooth(first)
             self.assertEqual(result["reason"], "already_configured")
 
+    async def test_basic_battery(self):
+        import json
+
+        from homeassistant.helpers.data_entry_flow import _BaseFlowManagerView
+
+        flow = config_flow.BM7OptionsFlow(self.a)
+        flow.hass = self.hass
+        m = self.a.runtime_data.coordinator.advanced_manager
+        original = deepcopy((self.a.data, self.a.options))
+        self.assertEqual(
+            (await flow.async_step_init())["menu_options"][0], "basic_battery"
+        )
+        page = await flow.async_step_basic_battery()
+        view = _BaseFlowManagerView(MagicMock())
+        json.dumps(view._prepare_result_json(page)["data_schema"], allow_nan=False)
+        values = page["data_schema"](
+            {"application": "12/1", "profile": "lifepo4", "device_name": "Road"}
+        )
+        result = await flow.async_step_basic_battery(values)
+        self.assertEqual(result["reason"], "app_local_saved")
+        page = await flow.async_step_basic_battery()
+        self.assertEqual(page["data_schema"]({}), values)
+        self.assertEqual((self.a.data, self.a.options), original)
+        before = deepcopy((m.app_profile_settings, m.app_device_settings))
+        with patch.object(m, "_save", side_effect=OSError):
+            self.assertEqual(
+                (
+                    await flow.async_step_basic_battery(
+                        dict(values, profile="agm", device_name="Other")
+                    )
+                )["reason"],
+                "app_settings_changed",
+            )
+        self.assertEqual((m.app_profile_settings, m.app_device_settings), before)
+        await m.save_local_preferences(device_name="Newer", commit=True)
+        self.assertEqual(
+            (await flow.async_step_basic_battery(values))["reason"],
+            "app_settings_changed",
+        )
+        self.assertEqual(m.app_device_settings["device_name"], "Newer")
+        self.assertFalse(self.client.sent)
+
+    async def test_radio_isolation_and_deadline(self):
+        from homeassistant.exceptions import HomeAssistantError
+
+        c = self.a.runtime_data.coordinator
+        peer = (await self.setup_entry("b")).runtime_data.coordinator
+        client = object()
+        with self.assertRaises(TimeoutError):
+            async with c.operation_lock, c.radio_session("cranking", 0.05):
+                c.link_changed("connected", client)
+                c.link_lost(object())
+                self.assertEqual(c.radio["ble_state"], "connected")
+                self.assertEqual(peer.radio["ble_state"], "idle")
+                c.link_lost(client)
+                self.assertEqual(c.radio["ble_state"], "disconnected")
+                with self.assertRaises(HomeAssistantError):
+                    await self.action("read_tracker", kind="cranking")
+                await asyncio.sleep(1)
+        self.assertFalse(c.operation_lock.locked())
+        self.assertIsNone(c.radio["operation"])
+        self.assertFalse(self.client.sent)
+        for expected in [30, 60, 120, 240, 900]:
+            c.poll_stats.record(False, 1)
+            c.poll_delay()
+            self.assertEqual(c.update_interval.total_seconds(), expected)
+        c.poll_stats.record(True, 1)
+        c.poll_delay()
+        self.assertEqual(c.update_interval.total_seconds(), 900)
+        self.assertEqual(peer.poll_stats.failed, 0)
+
+    async def test_crank_waits_once_for_short_poll(self):
+        m = self.a.runtime_data.coordinator.advanced_manager
+        cap = {"capture": {"outcome": "end_marker_candidate"}}
+        with patch.object(m, "run", AsyncMock(return_value=cap)) as run:
+            await m._scheduled_crank_after_history(cap)
+            run.assert_not_awaited()
+            with patch.object(m, "scheduled_crank_allowed", return_value=True):
+                await m._scheduled_crank_after_history({"session_error": "missing"})
+                run.assert_not_awaited()
+                async with m.lock:
+                    task = asyncio.create_task(m._scheduled_crank_after_history(cap))
+                    await asyncio.sleep(0)
+                    run.assert_not_awaited()
+                await task
+                run.assert_awaited_once_with(
+                    "cranking", enable=True, scheduled_crank=True
+                )
+
     async def test_options_roundtrip(self):
         original = deepcopy((self.a.data, self.a.options))
         c = self.a.runtime_data.coordinator
@@ -234,8 +324,18 @@ class Component(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(result["reason"], "app_local_saved")
         self.assertEqual(original, (self.a.data, self.a.options))
         await bm7.async_unload_entry(self.hass, self.a)
-        loaded = (await self.setup_entry("a")).runtime_data.coordinator
+        self.a = await self.setup_entry("a")
+        loaded = self.a.runtime_data.coordinator
         self.assertEqual(sensor.BM7VoltageSensor(loaded).unique_id, before)
+        self.assertEqual(
+            loaded.advanced_manager.app_profile_settings["stored_curve_v"][0], 13.75
+        )
+        flow = config_flow.BM7OptionsFlow(self.a)
+        flow.hass = self.hass
+        page = await flow.async_step_basic_battery()
+        values = page["data_schema"]({})
+        attempt = await flow.async_step_basic_battery(dict(values, profile="agm"))
+        self.assertEqual(attempt["errors"]["base"], "basic_invalid")
         self.assertEqual(
             loaded.advanced_manager.app_profile_settings["stored_curve_v"][0], 13.75
         )
@@ -785,6 +885,8 @@ class Component(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(record["profile_context"]["settings"]["profile_id"], "agm")
         detail = await self.action("test_history", record_id=record["id"])
         self.assertIsNotNone(detail["record"]["assessment"]["cranking"])
+        self.assertEqual(detail["record"]["decoded"]["curve_samples_raw"], [900, 910])
+        self.assertTrue(c.radio["crank_attempt"])
         self.assertNotIn("capture", detail["record"])
         before = list(self.client.sent)
         when = "2025-02-03T15:30:00+00:00"

@@ -472,7 +472,7 @@ class BM7OptionsFlow(AppOptionsMixin, OptionsFlow):
     async def async_step_init(self, user_input=None) -> FlowResult:
         """Separate local app configuration from existing monitoring options."""
         return self.async_show_menu(step_id="init", menu_options=[
-            "monitoring", "app_profile", "app_preferences", "app_alerts"
+            "basic_battery", "app_alerts", "monitoring", "app_profile", "app_preferences"
         ])
 
     async def async_step_monitoring(

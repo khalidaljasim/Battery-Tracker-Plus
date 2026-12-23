@@ -15,6 +15,7 @@ class PollStats:
 
     def record(self, success: bool, duration: float, now: datetime | None = None) -> None:
         now = now if now is not None else datetime.now(timezone.utc)
+        self.restored = False
         self.last_attempt = now
         self.last_duration = round(max(0, duration), 3)
         if success:

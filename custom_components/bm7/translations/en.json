@@ -52,10 +52,11 @@
         "step": {
             "init": {
                 "title": "Battery Tracker Plus settings",
-                "description": "Choose monitoring settings or local app-equivalent configuration. Local settings do not write the tracker.",
+                "description": "Choose Battery settings to set the name, application and battery type. Changes are local to Home Assistant.",
                 "menu_options": {
-                    "monitoring": "Existing monitoring and local battery calculation",
-                    "app_profile": "Battery profile and custom SOC curve",
+                    "basic_battery": "Battery settings",
+                    "monitoring": "Advanced · polling, calibration and calculation",
+                    "app_profile": "Advanced · profiles and custom curves",
                     "app_alerts": "Notifications and SOC alarms",
                     "app_preferences": "Device, fuel and history preferences"
                 }
@@ -91,6 +92,15 @@
                     "voltage_offset": "Voltage correction",
                     "temperature_offset": "Temperature correction",
                     "temperature_unit": "Temperature unit"
+                }
+            },
+            "basic_battery": {
+                "title": "Battery settings",
+                "description": "Calculation method · {method}. Submit saves locally. Use Advanced to change calculations or custom curves. The tracker is unchanged.",
+                "data": {
+                    "device_name": "Device name (up to 16 characters)",
+                    "application": "Battery application",
+                    "profile": "Battery type"
                 }
             },
             "app_profile": {
@@ -173,6 +183,7 @@
             "cvr_less_than_dvr": "The CVR value must be higher than the DVR value.",
             "soc_less_than_sod": "SOC value must be greater than the value of SOD.",
             "invalid_battery_profile": "This battery chemistry and voltage combination is not supported.",
+            "basic_invalid": "Choose an application and battery type, and check the name. Use Advanced to change custom profiles.",
             "app_invalid_settings": "Invalid settings. Check the selected values.",
             "app_invalid_curve": "Enter 11 strictly descending points within the voltage range, in 0.01 V increments.",
             "app_confirm_cost_basis": "Review the price and consumption and confirm the new cost basis."

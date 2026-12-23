@@ -32,6 +32,7 @@ async def connect(coordinator):
                     scanner.ble_device,
                     coordinator.device_address,
                     max_attempts=2,
+                    disconnected_callback=coordinator.link_lost,
                 )
                 break
             except Exception:
@@ -39,9 +40,12 @@ async def connect(coordinator):
     if client is None:
         raise HomeAssistantError("No scanner connected to tracker")
     try:
+        coordinator.link_changed("connected", client)
         yield client
     finally:
+        coordinator.link_changed("disconnecting")
         await asyncio.wait_for(client.disconnect(), 10)
+        coordinator.link_changed("idle")
 
 
 async def setup_manager(coordinator):
@@ -61,7 +65,14 @@ async def setup_manager(coordinator):
     except Exception as exc:
         # Never overwrite a previously saved archive when loading fails.
         raise ConfigEntryNotReady("Unable to load local tracker storage") from exc
+    manager.radio_session = coordinator.radio_session
+    manager.report_radio = coordinator.radio_update
     coordinator.advanced_manager = manager
+    record = manager.latest.get("cranking")
+    if isinstance(record, dict) and isinstance(record.get("capture"), dict):
+        from .advanced_toolkit.manager import crank_outcome
+        coordinator.radio_update(crank_result=crank_outcome(record),
+                                 crank_attempt=record.get("received_at"))
 
 
 def deliver(coordinator, event):

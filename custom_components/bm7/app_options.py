@@ -50,6 +50,55 @@ class AppOptionsMixin:
         # the integration). Storage is already durably saved by the manager.
         return self.async_abort(reason="app_local_saved")
 
+    async def async_step_basic_battery(self, user_input=None):
+        from copy import deepcopy
+
+        try:
+            manager = self._app_manager()
+        except RuntimeError:
+            return self.async_abort(reason="app_entry_unavailable")
+        if user_input is None:
+            self._basic_snapshot = deepcopy(
+                (manager.app_profile_settings, manager.app_device_settings)
+            )
+        saved, prefs = self._basic_snapshot
+        saved = saved or {}
+        errors = {}
+        if user_input is not None:
+            try:
+                await manager.save_basic_battery(
+                    user_input["application"], user_input["profile"],
+                    user_input.get("device_name", ""), self._basic_snapshot,
+                )
+                return self._local_saved()
+            except (RuntimeError, OSError):
+                return self.async_abort(reason="app_settings_changed")
+            except (ValueError, KeyError, TypeError):
+                errors["base"] = "basic_invalid"
+        application = f'{saved["nominal_voltage"]}/{saved["scene"]}' if saved else None
+        values = user_input or {}
+        choices = [
+            (f"{v}/{scene}", f"{SCENES[scene].replace('MotorCycle', 'Motorcycle')} ({v} V)")
+            for v, scenes in SCENES_BY_VOLTAGE.items() for scene in scenes
+        ]
+        profiles = [(key, item["label"].replace("LIFEPO4", "LiFePO₄"))
+                    for key, item in PROFILES.items()
+                    if not item["custom"] or key == saved.get("profile_id")]
+        method = {"by_device": "Device reported", "soc_sod": "SOC/SOD",
+                  "cvr_dvr": "CVR/DVR"}.get(self._data.get("state_algorithm"), "Unknown")
+        return self.async_show_form(
+            step_id="basic_battery", errors=errors,
+            description_placeholders={"method": method},
+            data_schema=vol.Schema({
+                vol.Optional("device_name", default=values.get(
+                    "device_name", prefs.get("device_name", ""))): str,
+                _required("application", values.get("application", application)):
+                    _choice([("choose", "Choose application and voltage"), *choices]),
+                _required("profile", values.get("profile", saved.get("profile_id"))):
+                    _choice([("choose", "Choose battery type"), *profiles]),
+            }),
+        )
+
     async def async_step_app_profile(self, user_input=None):
         try:
             saved = self._app_manager().app_profile_settings or {}

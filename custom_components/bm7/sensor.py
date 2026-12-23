@@ -454,4 +454,43 @@ class BM7PollOutcomeSensor(BM7PollDiagnosticSensor):
 
     @property
     def extra_state_attributes(self):
-        return self.coordinator.poll_stats.diagnostics()
+        return {**self.coordinator.poll_stats.diagnostics(),
+                "restored_poll": self.coordinator.poll_stats.restored,
+                **getattr(self.coordinator, "radio", {})}
+
+    async def async_added_to_hass(self):
+        from homeassistant.components import bluetooth
+        from homeassistant.core import callback
+        from datetime import datetime, timezone
+        from time import monotonic
+
+        await super().async_added_to_hass()
+        owner = self.coordinator
+        owner.radio_listener = self.async_write_ha_state
+        self.async_on_remove(lambda: setattr(owner, "radio_listener", None))
+        if "bluetooth" not in self.hass.config.components:
+            return
+
+        last = None
+
+        @callback
+        def seen(info, change):
+            nonlocal last
+            # Ignore old advertisements replayed by the HA scanner cache.
+            if not isinstance(info.time, (int, float)):
+                return
+            age = monotonic() - info.time
+            if not 0 <= age < 60 or (last is not None and info.time - last < 30):
+                return
+            last = info.time
+            owner.radio_update(
+                advertisement_at=datetime.fromtimestamp(
+                    datetime.now(timezone.utc).timestamp() - age, timezone.utc
+                ).isoformat(),
+                advertisement_rssi=info.rssi,
+            )
+
+        self.async_on_remove(bluetooth.async_register_callback(
+            self.hass, seen, {"address": self._device_address},
+            bluetooth.BluetoothScanningMode.PASSIVE,
+        ))

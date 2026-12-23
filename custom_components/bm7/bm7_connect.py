@@ -197,15 +197,21 @@ class BM7Connector:
                           self._address,
                           scanner.scanner.name)
             try:
+                report = getattr(self, "link_changed", lambda *args: None)
+                report("connecting")
                 target = BM7Data(scanner.advertisement, scanner.scanner)
                 client = await establish_connection(
                     BleakClientWithServiceCache, scanner.ble_device,
                     self._address, max_attempts=2,
+                    disconnected_callback=getattr(self, "link_lost", None),
                 )
                 try:
+                    report("connected", client)
                     await self._request_live(client, target)
                 finally:
+                    report("disconnecting")
                     await asyncio.wait_for(client.disconnect(), timeout=BLEAK_CLIENT_TIMEOUT)
+                    report("idle")
                 return target
             except Exception as e:
                 exceptions.append(e)

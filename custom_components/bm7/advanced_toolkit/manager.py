@@ -53,10 +53,23 @@ def _restore_version(record):
     return {**record, "report": result}
 
 
+def crank_outcome(record):
+    cap = record.get("capture") or {}
+    if (record.get("session_error") or record.get("decode_error")
+            or cap.get("transport_error") or cap.get("invalid_frames")
+            or cap.get("notification_cleanup_error")):
+        return "incomplete"
+    return record.get("test_archive_outcome") or cap.get("outcome") or "unknown"
+
+
 class AdvancedManager:
     def __init__(
         self, lock, connect, storage, *, settle_seconds=0, notification_sink=None
     ):
+        from contextlib import nullcontext
+
+        self.radio_session = lambda kind, deadline: nullcontext()
+        self.report_radio = lambda **fields: None
         self.lock = lock
         self.connect = connect
         self.storage = storage
@@ -417,7 +430,7 @@ class AdvancedManager:
             session_error = None
             cancelled = None
             try:
-                async with self.connect() as client:
+                async with self.radio_session(kind, 55 + timeout), self.connect() as client:
                     capture = await capture_session(
                         client,
                         kind,
@@ -547,7 +560,12 @@ class AdvancedManager:
                 self.last_candidate = previous_candidates
                 self.test_archive = previous_test_archive
                 self.notification_state = previous_notifications
+                if kind == "cranking":
+                    self.report_radio(crank_result="save_failed", crank_attempt=record["received_at"])
                 raise
+            if kind == "cranking":
+                self.report_radio(crank_attempt=record["received_at"],
+                                  crank_result=crank_outcome(record))
             self.notify()
             if self.notification_sink is not None and not self._closed:
                 for event in record.get("notification_events", []):
@@ -1237,6 +1255,35 @@ class AdvancedManager:
             "legacy_settings": self.app_profile_legacy_review,
         }
 
+    async def save_basic_battery(self, application, profile, name, expected):
+        """Commit name and profile in a single store update, preserving other preferences."""
+        from .app_catalog import named_profile, PROFILES
+        from .app_profile import profile_settings
+        from .preferences import device_settings
+
+        voltage, scene = map(int, application.split("/"))
+        async with self.lock:
+            previous = self.app_profile_settings, self.app_device_settings
+            if self._closed or previous != expected:
+                raise RuntimeError("Settings changed")
+            saved = self.app_profile_settings or {}
+            if saved.get("custom_curve_payload_branch") or PROFILES[profile]["custom"]:
+                if (profile, voltage, scene) != (
+                    saved.get("profile_id"), saved.get("nominal_voltage"), saved.get("scene")
+                ):
+                    raise ValueError("Use advanced settings to change a custom curve")
+                updated = saved
+            else:
+                updated = profile_settings(saved, **named_profile(voltage, profile, scene))
+            preferences = device_settings(self.app_device_settings, device_name=name)
+            self.app_profile_settings, self.app_device_settings = updated, preferences
+            try:
+                await self._save()
+            except BaseException:
+                self.app_profile_settings, self.app_device_settings = previous
+                raise
+            self.notify()
+
     async def save_app_profile(
         self, *, commit=False, expected_preview_sha256=None, **options
     ):
@@ -1439,6 +1486,9 @@ class AdvancedManager:
             "scheduled_attempts_retained": len(self.scheduled_attempts),
             "scheduled_attempts_dropped": self.scheduled_attempts_dropped,
             "scheduled_attempts_save_error": self._history_ledger_save_error,
+            "crank_enabled": self.notification_settings.get("scheduled_crank_enabled", False),
+            "crank_ready": self.scheduled_crank_allowed(),
+            "last_scheduled_crank": self._scheduled_crank_result,
             "automatic_import": False,
             "legacy_auto_import_requested": self._history_auto_import,
             "recent_zero_offset_recovery_candidate": self._history_auto_import,
@@ -1570,8 +1620,18 @@ class AdvancedManager:
             self._scheduled_crank_result = "history_not_clean_skipped"
             return
         if self.lock.locked():
-            self._scheduled_crank_result = "busy_skipped"
-            return
+            # Wait once for a short overlapping poll. Never queue another BLE
+            # read behind a long operation or resurrect a stopped schedule.
+            try:
+                async with asyncio.timeout(5):
+                    async with self.lock:
+                        pass
+            except TimeoutError:
+                self._scheduled_crank_result = "busy_skipped"
+                return
+            if not self.scheduled_crank_allowed() or self.lock.locked():
+                self._scheduled_crank_result = "disabled_or_busy"
+                return
         try:
             record = await self.run("cranking", enable=True, scheduled_crank=True)
             capture = record["capture"]

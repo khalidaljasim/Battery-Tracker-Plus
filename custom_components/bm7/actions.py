@@ -33,7 +33,13 @@ async def _read(manager, options, zone):
         count = options.get("records", 10)
     else:
         count = None
-    record = await manager.run(kind, enable=True, history_records=count)
+    if manager.lock.locked():
+        raise HomeAssistantError("Tracker busy. Check status before requesting again.")
+    try:
+        async with asyncio.timeout(115):
+            record = await manager.run(kind, enable=True, history_records=count)
+    except TimeoutError as exc:
+        raise HomeAssistantError("Tracker request timed out. Check stored results.") from exc
     data = record["capture"]
     return {
         "outcome": data["outcome"],
