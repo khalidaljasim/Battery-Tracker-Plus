@@ -1,5 +1,7 @@
 # Offline baseline
 
+Phase 4 re-enrollment. `python -B audit/reenrollment_probe.py "$SOURCE"` passed two DEX groups and six in-memory SQLite cases. Explicit removal, 401 cleanup and four injected single-table failures checked stale results, exact keys, replacement and peer isolation. No Android lifecycle, Java deserialization or device execution.
+
 Run `python -B audit/recovery_path_probe.py "$SOURCE"` offline. Four groups passed covering cleanup instructions, two-address SQLite success, injected crank deletion failure and event/session routes. Synthetic database only. HA acceptance remains that failure for one entry leaves both saved archives intact.
 
 Phase 4 history from repository root with the private evidence directory as SOURCE. `python -B audit/history_picker_probe.py "$SOURCE"` passed four static groups. `python -B audit/chart_probe.py "$SOURCE" .` passed inclusive SQL bounds, inversion, extrema and all synthetic RC3 pages for 690, 750 and 720 points per series. No hardware clock, late Android callback or live export validation.

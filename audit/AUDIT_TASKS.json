@@ -3331,6 +3331,43 @@
     ],
     "verified_behaviour": null,
     "evidence": "Prior checkpoint and BLUETOOTH_DEPENDENCIES.md",
+    "reenrollment_checks": [
+      {
+        "id": "PATH-READD",
+        "apk_reference": "1e7e68, 40b4c4, 1ba8a8, 40e454, 4105b4, 40e290",
+        "dependencies": [
+          "SOURCE"
+        ],
+        "verified_behaviour": "Successful explicit deletion clears status and version while application 401 cleanup retains both",
+        "evidence": "REENROLLMENT.md and reenrollment_probe.py",
+        "ha_equivalent": "Entry-scoped manager storage",
+        "implementation_gaps": "Keep result provenance separate from profile and display state",
+        "acceptance": "Compare explicit, 401 and isolated failed deletes across two addresses and dates",
+        "status": "verified_static",
+        "uncertainties": "Runtime re-enrollment and surviving blob validity",
+        "compared_api_rows": [
+          "api-7"
+        ]
+      },
+      {
+        "id": "PATH-PROFILE-GATE",
+        "apk_reference": "40b7a0, 1c4080, 1c3e68, 19a258",
+        "dependencies": [
+          "SOURCE"
+        ],
+        "verified_behaviour": "Both Android parsers dereference the local profile before save and share an outer exception handler",
+        "evidence": "REENROLLMENT.md and reenrollment_probe.py",
+        "ha_equivalent": "Entry-scoped manager storage",
+        "implementation_gaps": "Keep result provenance separate from profile and display state",
+        "acceptance": "Check null lookup, dereferences before replace and handler coverage",
+        "status": "verified_static",
+        "uncertainties": "Whether a real notification overlapped a profile miss",
+        "compared_api_rows": [
+          "api-22",
+          "api-23"
+        ]
+      }
+    ],
     "recovery_checks": [
       {
         "id": "PATH-CLEAR",

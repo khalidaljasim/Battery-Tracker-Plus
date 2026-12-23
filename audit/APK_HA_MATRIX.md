@@ -1,5 +1,12 @@
 # APK and Home Assistant reconciliation
 
+## Phase 4 · [Same-address re-add](REENROLLMENT.md)
+
+| Android path | HA reconciliation |
+|---|---|
+| Explicit removal versus 401 cleanup | Keep HA entry-scoped removal and independently attributed version evidence. No automatic reuse of results by MAC alone. |
+| Missing profile prevents Android event persistence | Preserve attributable captures separately from profile-dependent interpretation. No evidence of this failure in HA. EVENT-04 remains open. |
+
 ## Phase 4 · [Application error recovery](RECOVERY_PATHS.md)
 
 Android can clear test records for every address and refresh UI and scan state on an application error. Do not implement this destructive account policy in HA. Keep per-entry manager archives across failures, separate an empty archive from a failed read and remove data only on explicit scoped removal. EVENT-04 remains open. No RC3 behavior changed.

@@ -1,6 +1,12 @@
 # Battery Tracker Plus checkpoint
 
-## Active checkpoint · Phase 4 recovery reconciliation
+## Active checkpoint · Phase 4 re-enrollment
+
+**Phase 4 — trace test-page reuse across a device switch and activity recreation. Start at 41a9f4/41a378 pager adapters and follow fragment identity, loaded-bean invalidation and late events. RC3 frozen.** Reuse PATH-TEST and P2-01. Check whether saved results can outlive the selected address or deletion. Reconcile only with existing HA entry and archive paths.
+
+[Same-address re-add](REENROLLMENT.md) covers explicit versus application-error cleanup, cache visibility and the profile requirement for event storage. Two static checks and six synthetic cases passed. 155/176 verified, 20 partial, FINAL pending. EVENT-04, tracker retention and hardware validation remain open.
+
+## Previous checkpoint · Phase 4 recovery reconciliation
 
 **Phase 4 — trace same-address re-enrollment after removal. Compare 1e7e68 selector 6 with the 401 delete set and follow retained Record_Table and Version_Table rows through first display and replacement. RC3 frozen.** Reuse STORAGE.md and PATH-CLEAR. Test for stale flags or firmware after re-add using only synthetic SQLite fixtures. Preserve provenance and do not infer runtime retention.
 

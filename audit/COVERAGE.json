@@ -206,7 +206,7 @@
   "local_release": {
     "ready": false,
     "scope": "APK_HA_MATRIX.md#approved-comprehensive-local-release",
-    "next_task": "Phase 4 — trace same-address re-enrollment after removal. Compare 1e7e68 selector 6 with the 401 delete set and follow retained Record_Table and Version_Table rows through first display and replacement. RC3 frozen.",
+    "next_task": "Phase 4 — trace test-page reuse across a device switch and activity recreation. Start at 41a9f4/41a378 pager adapters and follow fragment identity, loaded-bean invalidation and late events. RC3 frozen.",
     "protocol-0": "Read action, per-entry retention and diagnostic sensor linked.",
     "existing_configuration_catalog-40": "U06 excluded from local release. Full APK review partial.",
     "protocol-8": "LIVE-01/02 passed offline. Physical timing and motion units pending.",
@@ -487,6 +487,14 @@
     "model_assets": 3,
     "barhopper_managed_paths": 5,
     "evidence": "ENROLLMENT.md"
+  },
+  "reenrollment": {
+    "evidence": "REENROLLMENT.md",
+    "static_groups": [
+      "PATH-READD",
+      "PATH-PROFILE-GATE"
+    ],
+    "sqlite_cases_passed": 6
   },
   "recovery_paths": {
     "evidence": "RECOVERY_PATHS.md",
