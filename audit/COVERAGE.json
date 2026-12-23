@@ -206,7 +206,7 @@
   "local_release": {
     "ready": false,
     "scope": "APK_HA_MATRIX.md#approved-comprehensive-local-release",
-    "next_task": "Phase 4 — trace the AddNo2/AddNo3 profile handoff through save, cancellation and device registration from 4174e8, 418a4c and 417e60. RC3 frozen.",
+    "next_task": "Phase 4 — follow HistoryActivity from 1b989c:02a8–02fd through date selection, range, export and timestamp handling. Reconcile local and remote data sources against api-16/17/18/21. RC3 frozen.",
     "protocol-0": "Read action, per-entry retention and diagnostic sensor linked.",
     "existing_configuration_catalog-40": "U06 excluded from local release. Full APK review partial.",
     "protocol-8": "LIVE-01/02 passed offline. Physical timing and motion units pending.",
@@ -487,5 +487,21 @@
     "model_assets": 3,
     "barhopper_managed_paths": 5,
     "evidence": "ENROLLMENT.md"
+  },
+  "action_paths": {
+    "evidence": "ACTION_PATHS.md",
+    "static_groups": [
+      "PATH-TEST",
+      "PATH-PROFILE",
+      "PATH-REGISTER",
+      "PATH-IDENTITY"
+    ],
+    "partial_vendor_rows_retained": 20,
+    "managed_native_targets": 35,
+    "native_declarations": 37,
+    "unconfirmed_callers": [
+      "resultToString",
+      "versionString"
+    ]
   }
 }

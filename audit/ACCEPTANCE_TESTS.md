@@ -1,5 +1,7 @@
 # Offline baseline
 
+Run `python -B audit/action_path_probe.py /path/to/recovery/files` against the pinned private evidence. Four offline groups passed for test navigation and readiness, profile and registration callbacks, identity and error cleanup, and managed native targets. Two AVIF callers remain unresolved. This does not test hardware, BLE retention, Android runtime or iOS.
+
 Phase 4 enrollment static probe passed with `python -B audit/enrollment_probe.py HANDOVER_ROOT`. Verified 37 resource IDs, three packaged model assets, handoff and timing branches, Binder targets and five JNI call paths. Ruff passed. Actual module choice, scanner behavior on Android and HA hardware discovery were not exercised.
 
 Phase 3/4 offline check passed with `python -B audit/native_binding_probe.py HANDOVER_ROOT`. Checked 20 blocked operation identities, 27 direct JNI name matches, 10 registration entries and three unmatched exports. No runtime, device or release sign-off.

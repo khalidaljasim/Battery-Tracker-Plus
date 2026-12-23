@@ -1,5 +1,7 @@
 Read audit/CHECKPOINT.md first. Run python audit/local_status.py and follow the next local task. Preserve partial work and update evidence, dependencies, coverage, tests and checkpoint together. Keep APKs, extracted code and personal data outside git. No structural rescan without a documented deficiency.
 
+Phase 4 uses action-first tracing. Start with a user or background trigger and trace handlers, predicates, inputs, outputs, failure, persistence and display. Then compare the path with HA and the 20 partial vendor declarations. Preserve unbound declarations without assuming use or exclusion.
+
 Current audit sequence supersedes concurrent development below. Freeze RC3 through phases 1–7. Follow audit/CHECKPOINT.md for the active phase. Keep prior release phase reports as historical evidence. No deployment or tracker operations.
 
 Approved local-release-first exception. The comprehensive local scope in audit/APK_HA_MATRIX.md takes priority. Reconcile each affected workflow against primary evidence before implementation, then use targeted offline regressions. Full APK closure is independently tracked by python audit/next_task.py and is no longer a prerequisite for this scoped work. Keep unresolved and deferred rows in AUDIT_TASKS.json. Do not infer unsupported behavior or device capability. Preserve saved settings and IDs. No live vendor calls, physical tracker writes, firmware flashing, deployment, HA restart or main merge. Keep hardware validation separate. Save verified batches on feature/antigravity-support.

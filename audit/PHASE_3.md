@@ -1,5 +1,7 @@
 # Phase 3 — vendor workflow evidence
 
+[Phase 4 comparison](ACTION_PATHS.md) reconciles the 20 outstanding declarations with observed actions. Local identity seeding, list refresh and test display do not establish vendor method invocation. All remain partial.
+
 ## Follow-up after the event trace
 
 The available additions are Android local consumer evidence and owner screenshots of iOS results and HA archives. No new matched Android runtime invocation or alternative application build was supplied. The identity row api-1 still lacks the triggering handler, bound method 25127 and subscriber. For api-22 and api-23, selectors 8 and 7 in 1e7e68 dispatch to phone DAOs. Success branches 297f38:001d and 2976fc:001e bind to local rendering. They do not select methods 25132 or 25131. See [Phase 2](EVENT_DEPENDENCIES.md).

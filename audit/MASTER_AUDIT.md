@@ -1,5 +1,7 @@
 # Primary-source audit in progress
 
+[Phase 4 action reconciliation](ACTION_PATHS.md) covers test screens, profile return and save, registration and identity cleanup. [Managed native calls](NATIVE_BINDINGS.md) account for 35/37 declared targets. These are supplementary checks under FINAL. No vendor row advanced.
+
 [Phase 4 enrollment](ENROLLMENT.md) connects the scanner to the serial field, traces the service cache and accounts for the bundled recognition entry points. Supplementary evidence under FINAL, no increase to the workflow denominator.
 
 Phase 3 reviewed all 20 partial rows with no new invocation evidence. [Phase 4 native bindings](NATIVE_BINDINGS.md) matches 37 declarations across eight wrappers. Application accounting remains open.

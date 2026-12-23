@@ -1,6 +1,12 @@
 # Battery Tracker Plus checkpoint
 
-## Active checkpoint · Phase 4 enrollment
+## Active checkpoint · Phase 4 action reconciliation
+
+**Phase 4 — follow HistoryActivity from 1b989c:02a8–02fd through date selection, range, export and timestamp handling. Reconcile local and remote data sources against api-16/17/18/21. RC3 frozen.** Reuse established anchors and upload traces. Identify actual consumers before assigning a remote dependency.
+
+[ACTION_PATHS.md](ACTION_PATHS.md) closes the enrollment handoff and traces test navigation, registration and local identity. Four static checks under FINAL. Managed calls reach 35 of 37 native declarations. Two AVIF callers, native bodies, dynamic targets, remaining method/resource accounting and final reconciliation remain open. No new vendor bindings. 155/176 verified, 20 partial, FINAL pending. EVENT-04 and physical validation remain open. No integration changes.
+
+## Previous checkpoint · Phase 4 enrollment
 
 **Phase 4 — trace the AddNo2/AddNo3 profile handoff through save, cancellation and device registration from 4174e8, 418a4c and 417e60. RC3 frozen.** Reuse WORKFLOWS.md rows 3–4 and earlier profile evidence. Focus on unaccounted callback, resource and persistence branches. Keep remaining native wrapper callers, dynamic targets and 20 vendor blockers open.
 

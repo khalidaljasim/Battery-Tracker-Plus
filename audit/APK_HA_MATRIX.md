@@ -1,5 +1,15 @@
 # APK and Home Assistant reconciliation
 
+## Phase 4 · [Action evidence](ACTION_PATHS.md)
+
+| Android action | RC3 correspondence | Decision and limits |
+|---|---|---|
+| Open Cranking or Charging | test_history reads HA records | Partial. Each client has its own archive. Distinguish empty archive from failed acquisition. Tracker retention remains unknown. |
+| Charging Recheck | Import final response only | Guided sequence missing. Keep active operations disabled. |
+| Profile edit, cancellation and save | app_options.py and advanced_toolkit/manager.py | Adapt through explicit local confirmation. Preserve saved settings on cancel or failed commit. |
+| Register saved device and request connection | Per-entry setup and BLE lifecycle | Adapt by entry identity. Android sequence slots and delayed connection do not prove readiness. |
+| Initialize identity and handle application 401 | Local HA configuration and storage | Preserve HA archives independently. No demonstrated requirement for Android preference seeding or destructive cleanup. |
+
 ## Android enrollment · [Phase 4 evidence](ENROLLMENT.md)
 
 | Path | RC3 comparison and disposition |

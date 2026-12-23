@@ -3331,6 +3331,79 @@
     ],
     "verified_behaviour": null,
     "evidence": "Prior checkpoint and BLUETOOTH_DEPENDENCIES.md",
+    "action_checks": [
+      {
+        "id": "PATH-TEST",
+        "apk_reference": "1b989c, 41a9f4, 41a378, 297d44, 297464",
+        "dependencies": [
+          "SOURCE"
+        ],
+        "verified_behaviour": "Saved result display is separate from readiness-gated charging Recheck",
+        "evidence": "ACTION_PATHS.md and action_path_probe.py",
+        "ha_equivalent": "test_history and charge import",
+        "implementation_gaps": "No guided Recheck",
+        "acceptance": "Separate navigation, help, DAO and ready branch",
+        "status": "verified_static",
+        "uncertainties": "Tracker retention and missing selection fallback",
+        "compared_api_rows": [
+          "api-22",
+          "api-23"
+        ]
+      },
+      {
+        "id": "PATH-PROFILE",
+        "apk_reference": "4174e8, 19256c, 418a4c, 190cb4",
+        "dependencies": [
+          "SOURCE"
+        ],
+        "verified_behaviour": "Editor requires successful child result and model. Error paths can persist locally",
+        "evidence": "ACTION_PATHS.md and action_path_probe.py",
+        "ha_equivalent": "app_options.py and advanced_toolkit/manager.py",
+        "implementation_gaps": "Preserve explicit local confirmation",
+        "acceptance": "Distinguish cancel, return and DAO write",
+        "status": "verified_static",
+        "uncertainties": "Durability on failed replace",
+        "compared_api_rows": []
+      },
+      {
+        "id": "PATH-REGISTER",
+        "apk_reference": "417160, 411538, 1f7a44, 40967c",
+        "dependencies": [
+          "SOURCE"
+        ],
+        "verified_behaviour": "Refresh and conditional delayed connection are separate",
+        "evidence": "ACTION_PATHS.md and action_path_probe.py",
+        "ha_equivalent": "Per-entry setup",
+        "implementation_gaps": "No Android sequence dependency demonstrated",
+        "acceptance": "Check scan flag, sequence and delay",
+        "status": "verified_static",
+        "uncertainties": "Flag reuse after cancellation and callback ordering",
+        "compared_api_rows": [
+          "api-4",
+          "api-9",
+          "api-10"
+        ]
+      },
+      {
+        "id": "PATH-IDENTITY",
+        "apk_reference": "4071b0, 1b2c08, 1b2c54",
+        "dependencies": [
+          "SOURCE"
+        ],
+        "verified_behaviour": "Local identity seed and application 401 phone table cleanup",
+        "evidence": "ACTION_PATHS.md and action_path_probe.py",
+        "ha_equivalent": "Independent local storage",
+        "implementation_gaps": "Do not mirror destructive cleanup",
+        "acceptance": "Trace initialization guard and local deletion",
+        "status": "verified_static",
+        "uncertainties": "Other identity recovery routes",
+        "compared_api_rows": [
+          "api-1",
+          "api-2",
+          "api-3"
+        ]
+      }
+    ],
     "enrollment_checks": [
       {
         "id": "P4-ENROLL",
@@ -3388,7 +3461,7 @@
         "implementation_gaps": "No demonstrated native dependency",
         "acceptance": "Match static entries and trace managed callers before disposition",
         "status": "partial",
-        "uncertainties": "Barhopper managed calls traced in P4-BAR. Other wrapper callers, native bodies, three unmatched exports and runtime registration remain open"
+        "uncertainties": "35 of 37 direct targets traced in action_path_probe.py. AVIF resultToString and versionString callers, native bodies, three unmatched exports and runtime registration remain open"
       }
     ],
     "event_checks": [
