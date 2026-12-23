@@ -1,8 +1,16 @@
 # Battery Tracker Plus checkpoint
 
-## RC3 · scoped TG2 handoff
+## Android audit restart point · Phase 1 static trace complete
 
-**Next local task** — Follow RC3_TG2.md for the three isolated TG2 iframe URLs only. Verify in the live browser. Full BLE status, recovery, crank scheduling improvements and simplified settings require a separately authorized shared BM7 backend upgrade. Physical validation remains pending.
+**Next task — Phase 2**. Start at CrankDao.replace (1c4080:00b9), trace phone storage to the displayed event and compare HA capture → archive → query. Follow the separate charging parser at 19a258:052f and synchronization paths. Distinguish skipped, failed, FF, incomplete and stored outcomes before attributing an empty list to the tracker. Use [Phase 1](BLUETOOTH_DEPENDENCIES.md) and existing traces. No scan, writes or live calls.
+
+RC3 frozen. Sequence after Phase 2 is the 20 partial workflows, method/resource/native accounting, relevance, reconciliation, hardware limits, then development in Phase 8. Prior numbered release milestones below are separate. TG2 frontend deployment was reported, installed backend unconfirmed. No deployment task is active.
+
+Phase 1 offline probe and ledger checks passed. Four static checks under FINAL do not increase the 155/176 verified count. Hardware dependencies remain open.
+
+## Historical RC3 · scoped TG2 handoff
+
+**Prior handoff** — Follow RC3_TG2.md for the three isolated TG2 iframe URLs only. Verify in the live browser. Full BLE status, recovery, crank scheduling improvements and simplified settings require a separately authorized shared BM7 backend upgrade. Physical validation remains pending.
 
 RC2 was visible in owner screenshots. The reported stuck request and empty archive do not demonstrate a device fault. RC3 limits browser waits and isolates section controls. It graphs existing crank samples by index. The paired component reports per-entry link state, passive sightings and last crank attempt, bounds reads, backs off after poll failures, handles a brief opt-in crank conflict and saves a simple local profile. No automatic opt-in or new protocol claims.
 

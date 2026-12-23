@@ -1,5 +1,7 @@
 # Primary-source audit in progress
 
+[Phase 1 Bluetooth dependencies](BLUETOOTH_DEPENDENCIES.md) records readiness, dispatch, conditional history follow-ups and phone persistence at the response boundary. The four static checks belong to FINAL and do not close that gate. See CHECKPOINT.md for the current sequence.
+
 Private AG_Tracker_Plus_Project_Handover.zip (30,594,472 bytes, SHA-256 bed57e334ed4f7d8fd32b0e38fdb5a16d675a3b223dd9bf31c50aa3731a7c97a) reconstructed after verifying sizes and SHA-256 for parts 001 and 002. Whole archive hash verified before extraction. ZIP CRC, 176 internal hashes, nine nested artifact ZIPs, split APK hashes and base/native CRCs passed. Embedded DEX, manifest and resources equal extracted files. Java and Smali trees were not bundled. Targeted DEX decoding uses Androguard 4.1.3 and manual checks of branch opcodes and switch payloads. No full structural rescan.
 
 The preserved methods.tsv has 72,835 definitions including 4,233 without code. All linked records and platform rows resolve to executable owners. Zero parser errors is the saved scan result only. The workflow register matches Git. In addition to the prior two patches, the handover includes calendar_and_journeys.patch and beta14-gap-work matching its patched blob hashes. Use this private snapshot for comparisons, separate from custom_components/bm7 in the repository. No independent evidence of deployment.

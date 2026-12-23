@@ -1,5 +1,16 @@
 # APK and Home Assistant reconciliation
 
+## Phase 1 · Bluetooth dependency review at 1503bb5
+
+[Android control flow and limits](BLUETOOTH_DEPENDENCIES.md). Paths below are relative to custom_components/bm7.
+
+| Trace | HA behavior | Decision and remaining evidence |
+|---|---|---|
+| P1-01 | bm7_connect.py uses bounded connections for polling | Adapt. Separate link, sightings and last valid sample. Verify reconnect on both trackers. |
+| P1-02 | bm7_connect.py handles live notifications. advanced_toolkit/capture.py expects the requested response prefix. | Retain stricter correlation. A write callback or unrelated notification cannot establish success. Check interleaving against captures. |
+| P1-03 | advanced_toolkit/manager.py:433,1593–1640,1736 opens a separate session. Scheduled follow-up requires a running schedule, abnormal alerts, crank opt-in, guided stage 1, clean end or no-data history and an available lock after at most a short wait. Manual capture is separate. | Partial. Android can stay connected and conditionally skip. No proof the device needs that session or preceding writes. Preserve safeguards. |
+| P1-04 | advanced_toolkit/manager.py crank_outcome, capture.py and result_archive.py distinguish requests and local records. | Partial. Compare stored records with phone queries in Phase 2. Never present a missing row as a verified empty device. |
+
 [Current component findings](#approved-comprehensive-local-release) supersede the earlier baseline tables. See CHECKPOINT.md and local_status.py for the active gate.
 
 Paths are relative to custom_components/bm7. Staged paths refer to the private beta14-gap-work tree with experimental/beta14_regressions patches 01–07. Status applies to the named scope.

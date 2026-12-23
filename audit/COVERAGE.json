@@ -206,7 +206,7 @@
   "local_release": {
     "ready": false,
     "scope": "APK_HA_MATRIX.md#approved-comprehensive-local-release",
-    "next_task": "Follow RC3_TG2.md for the three isolated TG2 iframe URLs only. Verify in the live browser. Full BLE status, recovery, crank scheduling improvements and simplified settings require a separately authorized shared BM7 backend upgrade. Physical validation remains pending.",
+    "next_task": "Phase 2 offline event storage and synchronization. RC3 frozen. See CHECKPOINT.md.",
     "protocol-0": "Read action, per-entry retention and diagnostic sensor linked.",
     "existing_configuration_catalog-40": "U06 excluded from local release. Full APK review partial.",
     "protocol-8": "LIVE-01/02 passed offline. Physical timing and motion units pending.",
@@ -462,5 +462,10 @@
     "co_located_activity_reflection_sites": 2,
     "groups_checked": 6,
     "blocked_on_evidence": 20
+  },
+  "bluetooth_dependencies": {
+    "register": "FINAL.bluetooth_checks",
+    "verified_static": 4,
+    "evidence": "BLUETOOTH_DEPENDENCIES.md"
   }
 }

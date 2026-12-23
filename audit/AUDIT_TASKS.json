@@ -3330,7 +3330,63 @@
       "G14-18"
     ],
     "verified_behaviour": null,
-    "evidence": "prior checkpoint",
+    "evidence": "Prior checkpoint and BLUETOOTH_DEPENDENCIES.md",
+    "bluetooth_checks": [
+      {
+        "id": "P1-01",
+        "apk_reference": "409198, 1c2330, 1c1024, 40967c",
+        "dependencies": [],
+        "verified_behaviour": "Per-device registration, discovery, early ready signal and disconnect watchdog",
+        "evidence": "BLUETOOTH_DEPENDENCIES.md",
+        "ha_equivalent": "bm7_connect.py",
+        "implementation_gaps": "Readiness differs",
+        "acceptance": "Distinguish discovery, ready and retry transitions",
+        "status": "verified_static",
+        "uncertainties": "Real reconnect timing"
+      },
+      {
+        "id": "P1-02",
+        "apk_reference": "1f77a8, 1c19b0, 1c1fe8, 1c6ad0",
+        "dependencies": [
+          "P1-01"
+        ],
+        "verified_behaviour": "Address lookup and shared executor with separate buffers and early latch release",
+        "evidence": "BLUETOOTH_DEPENDENCIES.md",
+        "ha_equivalent": "advanced_toolkit/capture.py",
+        "implementation_gaps": "Different correlation rules",
+        "acceptance": "Separate write, enqueue and decode",
+        "status": "verified_static",
+        "uncertainties": "Interleaving in real traffic"
+      },
+      {
+        "id": "P1-03",
+        "apk_reference": "19a258, 1c4378, 1c5f70",
+        "dependencies": [
+          "P1-02"
+        ],
+        "verified_behaviour": "Count and history completion reach conditional crank dispatch",
+        "evidence": "BLUETOOTH_DEPENDENCIES.md",
+        "ha_equivalent": "advanced_toolkit/manager.py",
+        "implementation_gaps": "Separate HA session",
+        "acceptance": "Account for count bypass, v and w precedence and normal send",
+        "status": "verified_static",
+        "uncertainties": "Firmware session dependency"
+      },
+      {
+        "id": "P1-04",
+        "apk_reference": "19a258, 1c4080, 1c3978, 297464",
+        "dependencies": [
+          "P1-03"
+        ],
+        "verified_behaviour": "Positive crank writes a phone row, FF returns to live, charging has staged sends",
+        "evidence": "BLUETOOTH_DEPENDENCIES.md",
+        "ha_equivalent": "advanced_toolkit/result_archive.py",
+        "implementation_gaps": "Phone vs HA archive unresolved",
+        "acceptance": "Separate receipt, phone persistence and upload callback",
+        "status": "verified_static",
+        "uncertainties": "Replay, unsolicited delivery and retention"
+      }
+    ],
     "ha_equivalent": "custom_components/bm7",
     "implementation_gaps": "Parity unknown",
     "acceptance": "Reconcile all remaining methods, dynamic targets, exclusions, gaps and acceptance tests against original bytes",

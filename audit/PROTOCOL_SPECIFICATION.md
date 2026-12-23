@@ -1,5 +1,7 @@
 # Protocol Specification
 
+See [Phase 1](BLUETOOTH_DEPENDENCIES.md) for per-address dispatch, shared decoder scheduling and exact Lbg.k gates. D15503 is conditional. FF is an empty response candidate. Neither FF nor a missing HA row proves deletion.
+
 Reported literals from workflow_register.json. References alone establish neither direction nor authorization to send.
 
 - D15501 — Version response; local candidate decoder
