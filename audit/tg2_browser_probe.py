@@ -24,7 +24,7 @@ for(const id of ["A","B"]){
     const model=id==="A"?"ducati_panigale_v4_speciale":"honda_cbr600rr";
     const entity_id="sensor."+model+"_"+key;
     rows.push({device_id:"device"+id,platform:"bm7",config_entry_id:id,unique_id:"bm7_"+key+"_"+id,entity_id});
-    states[entity_id]={state,attributes:{last_success:"2025-01-05T09:01:00Z",successful_polls:1183,failed_polls:226,consecutive_failures:0,last_duration_seconds:3.913,success_rate:84,unit_of_measurement:{voltage:"V",temperature:"°C",rssi:"dBm"}[key]}};
+    states[entity_id]={state,attributes:{ble_state:"idle",last_success:new Date().toISOString(),successful_polls:1183,failed_polls:226,consecutive_failures:0,last_duration_seconds:3.913,success_rate:84,unit_of_measurement:{voltage:"V",temperature:"°C",rssi:"dBm"}[key]}};
   }
 }
 const schemas=SCHEMAS;
@@ -49,7 +49,9 @@ window.hass=document.querySelector("home-assistant").hass={
     switch(q.service){
       case "pending_history":return {response:{schedule:{running:false},pending:[{pending_id:"sample1",can_anchor:true,outcome:"eligible",received_at:"2025-01-01T09:00:00Z"}]}};
       case "history_calendar":return {response:{days:[{date:data.day,eligible_count:1,excluded_count:0,low_voltage_candidate:false}],points:[{value:12.6,timestamp:"2025-01-05T09:01:00Z"}],timezone:"UTC"}};
-      case "test_history":return {response:{records:[{decoded_summary:{voltage_v:11.6,duration_ms:200},conflicting_event_candidate:true}],next_offset:null}};
+      case "test_history":
+        if(data.record_id)return {response:{record:{id:"saved",decoded:{curve_samples_raw:[1290,1073,0,1100,1230]}}}};
+        return {response:{records:[{id:"saved",decoded_summary:{voltage_v:11.6,duration_ms:200,curve_raw_sample_count:5},conflicting_event_candidate:true}],next_offset:null}};
       case "review_history":return {response:{accepted:true,inserted:1,duplicates:0,persisted:data.action==="import"}};
       case "read_tracker":return {response:{outcome:"no_data_candidate"}};
       case "history_schedule":return {response:{running:true,interval_seconds:900}};
@@ -194,6 +196,9 @@ with sync_playwright() as pw:
     expand(1)
     click("Show events")
     f.get_by_text("11.6 V").wait_for()
+    click("Show voltage curve")
+    f.get_by_text("10.73 – 12.9 V").wait_for()
+    assert f.locator(".plot path").get_attribute("d").count("M") == 2
     expand(2)
     click("Review inbox")
     f.get_by_label("Select a capture").select_option("sample1")
@@ -232,6 +237,34 @@ with sync_playwright() as pw:
     assert [
         c["service_data"]["action"] for c in calls if c["service"] == "review_history"
     ] == ["preview", "preview", "import"]
+    # Hold a real click at the simulated HA boundary. No timed-out action
+    # may freeze other sections, reconnect itself or redraw a new view.
+    page.evaluate("""() => {
+      const prior=hass.callWS.bind(hass);
+      hass.callWS=q=>q.service==="read_tracker"?new Promise(r=>window.finishRead=r):prior(q);
+    }""")
+    click("Request from tracker")
+    click("Confirm")
+    page.wait_for_function("!!window.finishRead")
+    assert f.get_by_text("Refresh", exact=True).is_enabled()
+    assert f.get_by_text("Show events", exact=True).is_enabled()
+    assert f.get_by_text("Request from tracker", exact=True).is_disabled()
+    click("Refresh")
+    expand(3)
+    assert f.get_by_text("Request from tracker", exact=True).is_disabled()
+    page.evaluate("finishRead({response:{outcome:'late'}})")
+    f.get_by_text("Request from tracker", exact=True).click()
+    click("Cancel")
+    assert "late" not in f.locator("#status").inner_text()
+    page.evaluate("""Object.assign(hass.states["sensor.ducati_panigale_v4_speciale_poll_outcome"].attributes,
+        {operation:"cranking",operation_started:new Date().toISOString(),ble_state:"connected"})""")
+    f.get_by_text("Connected", exact=True).wait_for()
+    assert f.get_by_text("Request from tracker", exact=True).is_disabled()
+    assert f.get_by_text("Show events", exact=True).is_enabled()
+    page.evaluate("""Object.assign(hass.states["sensor.ducati_panigale_v4_speciale_poll_outcome"].attributes,
+        {operation:null,ble_state:"idle"})""")
+    f.get_by_text("Disconnected · idle", exact=True).wait_for()
+    expand(2)
     page.evaluate("schemas.pending_history.response.optional=true")
     click("Review inbox")
     assert page.evaluate("calls.length") == len(calls)

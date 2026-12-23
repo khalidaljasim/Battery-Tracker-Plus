@@ -439,3 +439,8 @@ select {
   content: " ›";
   color: var(--accent);
 }
+.link-state { border-inline-start: 3px solid #ba8a47; padding-inline-start: .8rem; margin: .6rem 0 1rem; }
+.link-state[data-level="good"] { border-color: #36947c; }
+.link-state[data-level="bad"] { border-color: #d56762; }
+.job { display:block; margin: .4rem 0; overflow-wrap:anywhere; }
+.job.error { color: var(--error-color, #c76352); }

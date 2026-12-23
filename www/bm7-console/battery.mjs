@@ -1,12 +1,12 @@
 import {
-  quarterHours,
+  bounded, presence, quarterHours,
   groupSensors,
   loaded,
   request,
   identity,
   navigate,
   viewPath,
-} from "./session.mjs?v=e163f5e4157c60ef";
+} from "./session.mjs?v=91c816710a7998cb";
 const $ = (id) => document.getElementById(id);
 const query = new URLSearchParams(location.search);
 const detail = document.body.dataset.page === "detail";
@@ -70,6 +70,7 @@ function section(key, title, subtitle) {
   words.append(el("small", subtitle));
   head.append(icon, words);
   const body = el("div", null, "body");
+  wrap.dataset.area = title;
   wrap.append(head, body);
   $("tools").append(wrap);
   return body;
@@ -96,46 +97,56 @@ function output(root) {
 let selected,
   updating = false,
   redraw = [];
-const lockKey = Symbol.for("bm7-console-local-v1");
-const lock = (parent[lockKey] ||= new Set());
+const pending = parent[Symbol.for("bm7-console-rc3")] ||= new Map();
+let pollEntity, serial = 0;
+function radioBusy() {
+  return presence(ha()?.states?.[pollEntity], ha()?.connected !== false).busy;
+}
 function gates() {
-  for (const e of document.querySelectorAll("input,select,button,a")) {
-    if (e.closest(".confirm")) continue;
-    const blocked = updating || lock.has(selected);
-    if (e.tagName === "A") e.inert = blocked;
-    else e.disabled = blocked;
+  for (const panel of document.querySelectorAll("details[data-area]")) {
+    const key = selected + "/" + panel.dataset.area;
+    const job = pending.get(key);
+    if (job && job.until < Date.now()) pending.delete(key);
+    const blocked = pending.has(key) || (panel.dataset.area === "Tracker reads" && radioBusy());
+    for (const e of panel.querySelectorAll("input,select,button")) e.disabled = blocked;
   }
+  $("refresh").disabled = updating;
 }
 function button(root, label, action) {
   const b = el("button", label);
   b.onclick = async () => {
-    const id = selected;
-    if (!id || lock.has(id) || updating) return;
-    lock.add(id);
+    const id = selected, panel = b.closest("details"), area = panel.dataset.area;
+    const key = id + "/" + area;
+    if (document.querySelector(".confirm") || !id || pending.has(key) || updating || (area === "Tracker reads" && radioBusy())) return;
+    const job = {until: Date.now() + 70000}, token = ++serial;
+    pending.set(key, job);
+    const current = () => window.frameElement !== null && id === selected && panel.isConnected && pending.get(key) === job;
+    const message = el("small", "Waiting for Home Assistant…", "job");
+    panel.querySelector(".job")?.remove();
+    b.after(message);
+    const start = Date.now();
+    const timer = setInterval(() => {
+      message.textContent = "Waiting · " + Math.round((Date.now()-start)/1000) + " s";
+    }, 1000);
     gates();
     status("Checking " + label.toLowerCase() + "…");
-    const timer = setTimeout(
-      () =>
-        status(
-          "Still waiting for HA. Do not retry until the operation finishes.",
-        ),
-      18000,
-    );
     try {
-      const message = await action((name, data) =>
-        request(ha(), id, name, data),
-      );
-      status(message || "Updated from Home Assistant.");
+      const result = await action(async (name, data) => {
+        if (!current()) throw Error("View changed.");
+        job.until = Date.now() + (name === "read_tracker" ? 155000 : 50000);
+        const response = await request(ha(), id, name, data, current);
+        if (!current()) throw Error("View changed.");
+        return response;
+      });
+      if (token === serial && panel.isConnected) status(result || "Updated from Home Assistant.");
+      message.remove();
     } catch (e) {
-      status(
-        (e.message || "Request failed.") +
-          " Check saved status before retrying.",
-        true,
-      );
-      $("status").scrollIntoView({ block: "nearest" });
+      message.textContent = (e.message || "Request failed.") + " Check saved status before retrying.";
+      message.classList.add("error");
+      if (token === serial && panel.isConnected) status(message.textContent, true);
     } finally {
-      clearTimeout(timer);
-      lock.delete(id);
+      clearInterval(timer);
+      if (pending.get(key) === job) pending.delete(key);
       gates();
     }
   };
@@ -179,8 +190,7 @@ function trendPanel(sensors) {
     foot.textContent = "No recorder sensors available.";
     return;
   }
-  ha()
-    .callWS({
+  bounded(ha().callWS({
       type: "recorder/statistics_during_period",
       start_time: new Date(end - 86400000).toISOString(),
       end_time: new Date(end).toISOString(),
@@ -188,7 +198,7 @@ function trendPanel(sensors) {
       types: ["mean"],
       statistic_ids: ids,
       ...options,
-    })
+    }))
     .then((data) => {
       if (!area.isConnected) return;
       for (const [key, title, unit] of series) {
@@ -323,7 +333,7 @@ function profilePanel(sensors) {
   });
   note(
     panel,
-    "Open the matching tracker’s Configure menu in Home Assistant. Saved settings do not confirm the profile applied on the tracker.",
+    "Choose the gear beside this tracker, then Battery settings. Local changes do not program the tracker.",
   );
   link(
     panel,
@@ -389,7 +399,7 @@ function card({ name, path }, sensors) {
       ok =
         ha().connected !== false &&
         poll?.state === "success" &&
-        !poll.attributes.restored;
+        !poll.attributes.restored && !poll.attributes.restored_poll;
     const fmt = (k) =>
       ok && known(state(k)?.state)
         ? state(k).state + " " + (state(k).attributes.unit_of_measurement || "")
@@ -427,7 +437,26 @@ function card({ name, path }, sensors) {
       document.createTextNode(fmt("temperature")),
     );
     hero.append(gauge, readings);
-    body.replaceChildren(hero);
+    const info = presence(poll, ha().connected !== false), a = poll?.attributes || {};
+    if (info.label === "Stale reading" || info.label === "Unreachable" || a.restored_poll)
+      badge.textContent = info.label;
+    const live = el("div", null, "link-state");
+    row(live, "Bluetooth", info.link);
+    if (!a.ble_state && ha().connected !== false)
+      note(live, "Live link status needs the RC3 integration.");
+    row(live, "Telemetry", info.label);
+    if (info.busy) row(live, "Operation", display(a.operation) + " · " + info.elapsed + " s");
+    if (info.recent) row(live, "Nearby signal", a.advertisement_rssi + " dBm" +
+      (a.advertisement_rssi <= -85 ? " · weak" : ""));
+    else if (known(state("rssi")?.state))
+      row(live, "Last poll signal", state("rssi").state + " dBm" + (Number(state("rssi").state) <= -85 ? " · weak" : ""));
+    if (!a.restored && a.next_poll_seconds && a.last_attempt && !info.busy && ha().connected !== false) {
+      const remaining = Math.ceil(a.next_poll_seconds - (Date.now() - Date.parse(a.last_attempt))/1000);
+      row(live, "Next poll · estimate", remaining > 0 ? remaining + " s" : "Due");
+    }
+    live.dataset.level = info.link === "Connected" || (info.label === "Available" && !info.busy) ? "good" :
+      info.label === "Unreachable" ? "bad" : "waiting";
+    body.replaceChildren(live, hero);
     const label = ok ? state("state")?.state : null;
     row(body, "Reported status", label?.toLowerCase() === "ok" ? "OK" : label);
 
@@ -555,6 +584,29 @@ function calendar() {
   const out = output(body);
   day.onchange = series.onchange = () => out.replaceChildren();
 }
+function crankPlot(root, samples) {
+  root.replaceChildren();
+  const good = v => Number.isInteger(v) && v > 0 && v < 4095;
+  const values = Array.isArray(samples) ? samples.filter(good) : [];
+  if (values.length < 2) return note(root, "Insufficient stored samples.");
+  const low = Math.min(...values), high = Math.max(...values);
+  const chart = svg(300, 100);
+  chart.classList.add("plot");
+  chart.setAttribute("aria-label", "Cranking voltage by sample");
+  let d = "", join = false;
+  samples.forEach((v, i) => {
+    if (!good(v)) { join = false; return; }
+    const x = 8 + i * 284 / (samples.length - 1);
+    const y = low === high ? 50 : 92 - 84 * (v - low) / (high - low);
+    d += (join ? "L" : "M") + x + " " + y + " ";
+    if (!join && !good(samples[i+1])) shape(chart, "circle", {cx:x,cy:y,r:2,fill:"currentColor"});
+    join = true;
+  });
+  shape(chart, "path", {d, stroke:"currentColor", "stroke-width":2, fill:"none"});
+  root.append(chart);
+  row(root, "Voltage range", low/100 + " – " + high/100 + " V");
+  note(root, "Sample order · " + values.length + " readings · missing values left blank");
+}
 function events() {
   const body = section(
     "history",
@@ -565,12 +617,21 @@ function events() {
     ["cranking", "Cranking"],
     ["charging_stage_3", "Charging"],
   ]);
+  const attempt = el("small");
+  body.append(attempt);
+  redraw.push(() => {
+    const a = ha().states[pollEntity]?.attributes;
+    attempt.textContent = a?.crank_attempt && kind.value === "cranking"
+      ? "Last crank request · " + stamp(a.crank_attempt) + " · " + display(a.crank_result) : "";
+  });
   const load = async (call, offset = 0, revision) => {
     const args = { kind: kind.value, offset, limit: 8 };
     if (revision) args.revision = revision;
     const page = await call("test_history", args);
     out.replaceChildren();
-    if (!page.records.length) note(out, "No stored results.");
+    if (!page.records.length) note(out, kind.value === "cranking"
+      ? "No stored results. This checks HA only. See Tracker reads for a stored crank request."
+      : "No stored results.");
     for (const record of page.records) {
       const d = record.decoded_summary;
       out.append(el("h3", stamp(record.received_at)));
@@ -583,6 +644,14 @@ function events() {
         show("Cranking voltage", "voltage_v", "V");
         show("Duration", "duration_ms", "ms");
         show("Curve minimum", "curve_min_v", "V");
+        if (record.id && d.curve_raw_sample_count > 1) {
+          const target = output(out);
+          button(out, "Show voltage curve", async (send) => {
+            const detail = await send("test_history", {kind: "cranking", record_id: record.id});
+            if (detail.record?.id !== record.id) throw Error("Event changed.");
+            crankPlot(target, detail.record.decoded?.curve_samples_raw);
+          });
+        } else note(out, "No stored waveform.");
         row(
           out,
           "Device time candidate",
@@ -620,7 +689,9 @@ function confirmed(text) {
   cancel.focus();
   root.scrollIntoView({ block: "nearest" });
   return new Promise((resolve) => {
+    const expiry = setTimeout(() => done(false), 60000);
     const done = (value) => {
+      clearTimeout(expiry);
       root.remove();
       resolve(value);
     };
@@ -785,6 +856,9 @@ function controls() {
     const r = await call("read_tracker", { kind: kind.value });
     row(receipt, "Outcome", r.outcome);
     row(receipt, "Receipt", stamp(r.received_at));
+    if (r.archive) row(receipt, "Archive", r.archive);
+    if (!r.error && !r.invalid_frames && r.outcome === "no_data_candidate")
+      note(receipt, "Tracker returned no stored data.");
     if (r.error || r.invalid_frames)
       note(receipt, "Incomplete response. Review device diagnostics.");
     if (r.pending_id)
@@ -800,6 +874,10 @@ function controls() {
     out.replaceChildren();
     row(out, "Schedule", data.running ? "Running" : "Stopped");
     if (data.running) row(out, "Interval", data.interval_seconds + " s");
+    row(out, "Automatic crank reads", data.crank_enabled == null ? "Unknown" : data.crank_ready ? "Ready after clean history" :
+      data.crank_enabled ? "Waiting for schedule or idle tracker" : "Off");
+    if (data.last_scheduled_crank) row(out, "Last scheduled crank", data.last_scheduled_crank);
+    note(out, "Requires a running schedule and both abnormal alerts and scheduled crank reads in Notifications and SOC alarms.");
     const interval = field(out, "Interval in seconds · 900–86400", "number");
     interval.min = 900;
     interval.max = 86400;
@@ -897,7 +975,10 @@ function render() {
   gates();
 }
 async function boot() {
-  if (updating || lock.has(selected)) return;
+  if (updating) return;
+  document.querySelectorAll(".confirm nav button:first-child").forEach(b => b.click());
+  serial++;
+  pollEntity = null;
   updating = true;
   gates();
   redraw = [];
@@ -912,10 +993,9 @@ async function boot() {
     if (!hass?.user?.is_admin)
       throw Error("An administrator session is required.");
     if (hass.connected === false) throw Error("Home Assistant is offline.");
-    const rows = await hass.callWS({ type: "config/entity_registry/list" });
+    const rows = await bounded(hass.callWS({ type: "config/entity_registry/list" }));
     const groups = groupSensors(rows);
-    const devices = await hass
-      .callWS({ type: "config/device_registry/list" })
+    const devices = await bounded(hass.callWS({ type: "config/device_registry/list" }))
       .catch(() => []);
     const anchor = query.get("entity");
     for (const [id, sensors] of groups) {
@@ -942,7 +1022,7 @@ async function boot() {
         )
           throw Error("Tracker view mismatch.");
         card(info, sensors);
-        if (detail) selected = id;
+        if (detail) {selected = id; pollEntity = sensors.get("poll_outcome");}
       } catch {
         note(
           $("cards"),
@@ -979,5 +1059,5 @@ new ResizeObserver(() => {
     f.parentElement.style.height = height;
   }
 }).observe(document.querySelector("main"));
-setInterval(render, 15000); // Only cached HA states. No polling or BLE.
+setInterval(render, 2000); // Only cached HA states. No polling or BLE.
 boot();

@@ -112,3 +112,30 @@ test("24-hour charts require three valid five-minute means per interval", async 
   assert.equal(values.at(-1), null);
   assert.equal(quarterHours([...samples, samples[0]], end)[0], null);
 });
+
+import {bounded, presence} from "../www/bm7-console/session.mjs";
+
+test("presence separates link, passive evidence and freshness", () => {
+  const now = Date.now(), stamp = new Date(now).toISOString();
+  const poll = {state:"success",attributes:{last_success:stamp,ble_state:"idle", advertisement_at:stamp}};
+  assert.equal(presence(poll,true,now).link, "Disconnected · idle");
+  assert.equal(presence(poll,true,now).label,"Available");
+  assert.equal(presence(poll,true,now+610000).label,"Stale reading");
+  assert.equal(presence(poll,true,now+610000).recent,false);
+  Object.assign(poll.attributes,{ble_state:"connected",operation:"history",operation_started:stamp});
+  assert.equal(presence(poll,true,now).link,"Connected");
+  assert.equal(presence(poll,false,now).link,"Unknown");
+  assert.equal(presence(poll,true,now+190000).link,"Unknown");
+  poll.attributes.restored=true;
+  assert.equal(presence(poll,true,now).link,"Unknown");
+});
+
+test("a stalled RPC expires and a stale view cannot dispatch", async () => {
+  await assert.rejects(bounded(new Promise(()=>{}),10), /timed out/);
+  const hass = {user:{is_admin:true}, callWS:async q=>{
+    if(q.type==="config_entries/get_single")return {config_entry:{domain:"bm7",entry_id:"a",state:"loaded"}};
+    if(q.type==="get_services")return {bm7:{read_tracker:{response:{optional:false},fields:{entry_id:{},kind:{}}}}};
+    assert.fail("unexpected dispatch");
+  }};
+  await assert.rejects(request(hass,"a","read_tracker",{kind:"version"},()=>false),/View changed/);
+});

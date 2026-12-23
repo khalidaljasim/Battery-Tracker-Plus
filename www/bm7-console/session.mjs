@@ -38,11 +38,42 @@ export function groupSensors(rows) {
   return groups;
 }
 
+// Deadline only fences the browser response. HA owns cancellation and the BLE lock.
+export async function bounded(promise, ms = 12000) {
+  let timer;
+  try {
+    return await Promise.race([promise, new Promise((_, reject) => {
+      timer = setTimeout(() => reject(Error("HA response timed out. Check status before retrying.")), ms);
+    })]);
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+export function presence(poll, online, now = Date.now()) {
+  const a = poll?.attributes || {};
+  if (!online || !poll || a.restored || ["unknown", "unavailable"].includes(poll.state))
+    return {link: "Unknown", label: online ? "Unknown" : "HA offline"};
+  const age = (stamp) => (now - Date.parse(stamp)) / 1000;
+  const elapsed = age(a.operation_started);
+  const busy = Boolean(a.operation) && elapsed >= -5 && elapsed < 185;
+  const link = a.operation && !busy ? "Unknown" : ({
+    disconnected: "Connection lost", idle: "Disconnected · idle", connecting: "Connecting", connected: "Connected",
+    disconnecting: "Disconnecting",
+  })[a.ble_state] || "Unknown";
+  const fresh = age(a.last_success) >= -5 && age(a.last_success) <= (a.poll_interval || 300) * 2;
+  const recent = age(a.advertisement_at) >= -5 && age(a.advertisement_at) <= 90;
+  const label = a.restored_poll ? "Awaiting first poll" : poll.state === "failed" && a.consecutive_failures >= 2 ? "Unreachable"
+    : poll.state === "failed" ? "Poll failed"
+    : poll.state === "success" ? (fresh ? "Available" : "Stale reading") : "Unknown";
+  return {link, label, busy, recent, elapsed: Math.max(0, Math.floor(elapsed))};
+}
+
 export async function loaded(hass, id) {
-  const { config_entry: entry } = await hass.callWS({
+  const { config_entry: entry } = await bounded(hass.callWS({
     type: "config_entries/get_single",
     entry_id: id,
-  });
+  }));
   if (
     entry?.domain !== "bm7" ||
     entry.state !== "loaded" ||
@@ -52,7 +83,7 @@ export async function loaded(hass, id) {
   return entry;
 }
 
-export async function request(hass, id, service, data = {}) {
+export async function request(hass, id, service, data = {}, active = () => true) {
   if (hass?.connected === false) throw Error("Home Assistant is offline.");
   if (!hass?.user?.is_admin) throw Error("Administrator access required.");
   if (
@@ -66,7 +97,7 @@ export async function request(hass, id, service, data = {}) {
   )
     throw Error("Unsupported tracker read.");
   await loaded(hass, id);
-  const schema = (await hass.callWS({ type: "get_services" })).bm7?.[service];
+  const schema = (await bounded(hass.callWS({ type: "get_services" }))).bm7?.[service];
   const body = { ...data, entry_id: id };
   if (
     schema?.response?.optional !== false ||
@@ -75,13 +106,14 @@ export async function request(hass, id, service, data = {}) {
     throw Error(
       "The loaded integration does not support this request. Check its version.",
     );
-  const result = await hass.callWS({
+  if (!active()) throw Error("View changed. Request cancelled before dispatch.");
+  const result = await bounded(hass.callWS({
     type: "call_service",
     domain: "bm7",
     service,
     service_data: body,
     return_response: true,
-  });
+  }), service === "read_tracker" ? 125000 : 20000);
   if (!result?.response || typeof result.response !== "object")
     throw Error("Missing HA response.");
   return result.response;
