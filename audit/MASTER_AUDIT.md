@@ -1,5 +1,7 @@
 # Primary-source audit in progress
 
+Phase 3 reviewed all 20 partial rows with no new invocation evidence. [Phase 4 native bindings](NATIVE_BINDINGS.md) matches 37 declarations across eight wrappers. Application accounting remains open.
+
 [Phase 2](EVENT_DEPENDENCIES.md) verified Android local result retrieval and compared HA capture, persistence and query paths. Firmware retention remains open. See FINAL.event_checks.
 
 [Phase 1 Bluetooth dependencies](BLUETOOTH_DEPENDENCIES.md) records readiness, dispatch, conditional history follow-ups and phone persistence at the response boundary. The four static checks belong to FINAL and do not close that gate. See CHECKPOINT.md for the current sequence.

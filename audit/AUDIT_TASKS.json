@@ -1316,7 +1316,7 @@
       "SOURCE"
     ],
     "verified_behaviour": "Declared. No direct invoke-interface in either DEX. Declared POST. Method 25132 inputs in order — mac String. HttpResponse data type — CrankVoltBean. No matching selection established by the indexed response reads. An existing local last-crank path uses CrankDao. Trip upload acknowledgements read TripResult, not a fetched crank record.",
-    "evidence": "experimental/beta14_audit/workflow_register.json#/api/22, direct_sites.py no direct interface invocation, ApiStores annotation directory 8536920 decimal, VENDOR_WORKFLOWS.md History and real-time synchronization, PHASE_3.md contract table and payload readers, vendor_contract_probe.py, PHASE_3.md records and shared adapter checks, vendor_dispatch_probe.py",
+    "evidence": "experimental/beta14_audit/workflow_register.json#/api/22, direct_sites.py no direct interface invocation, ApiStores annotation directory 8536920 decimal, VENDOR_WORKFLOWS.md History and real-time synchronization, PHASE_3.md contract table and payload readers, vendor_contract_probe.py, PHASE_3.md records and shared adapter checks, vendor_dispatch_probe.py, EVENT_DEPENDENCIES.md P2-01 local consumer only",
     "ha_equivalent": "Local history and event archives. Remote relevance still unresolved.",
     "implementation_gaps": "No observed direct behavior to reproduce in HA.",
     "acceptance": "Bind the trigger and receiver to method 25132, check the argument order, then follow subscription, response, failure and any local writes. Trace callers and error fallback",
@@ -1333,7 +1333,7 @@
       "SOURCE"
     ],
     "verified_behaviour": "Declared. No direct invoke-interface in either DEX. Declared POST. Method 25131 inputs in order — mac String. HttpResponse data type — ChargeBean. No matching selection established by the indexed response reads. An existing local last-charge path uses ChargeDao. No charging result import follows from the response type.",
-    "evidence": "experimental/beta14_audit/workflow_register.json#/api/23, direct_sites.py no direct interface invocation, ApiStores annotation directory 8536920 decimal, VENDOR_WORKFLOWS.md History and real-time synchronization, PHASE_3.md contract table and payload readers, vendor_contract_probe.py, PHASE_3.md records and shared adapter checks, vendor_dispatch_probe.py",
+    "evidence": "experimental/beta14_audit/workflow_register.json#/api/23, direct_sites.py no direct interface invocation, ApiStores annotation directory 8536920 decimal, VENDOR_WORKFLOWS.md History and real-time synchronization, PHASE_3.md contract table and payload readers, vendor_contract_probe.py, PHASE_3.md records and shared adapter checks, vendor_dispatch_probe.py, EVENT_DEPENDENCIES.md P2-01 local consumer only",
     "ha_equivalent": "Local history and event archives. Remote relevance still unresolved.",
     "implementation_gaps": "No observed direct behavior to reproduce in HA.",
     "acceptance": "Bind the trigger and receiver to method 25131, check the argument order, then follow subscription, response, failure and any local writes. Trace callers and error fallback",
@@ -3331,6 +3331,22 @@
     ],
     "verified_behaviour": null,
     "evidence": "Prior checkpoint and BLUETOOTH_DEPENDENCIES.md",
+    "native_checks": [
+      {
+        "id": "P4-JNI",
+        "apk_reference": "ARM64 split and classes.dex ordinals in NATIVE_BINDINGS.md",
+        "dependencies": [
+          "SOURCE"
+        ],
+        "verified_behaviour": "27 export name matches and 10 registration entries",
+        "evidence": "NATIVE_BINDINGS.md and native_binding_probe.py",
+        "ha_equivalent": "Device enrollment relevance pending",
+        "implementation_gaps": "No demonstrated native dependency",
+        "acceptance": "Match static entries and trace managed callers before disposition",
+        "status": "partial",
+        "uncertainties": "Caller reachability, native bodies, three unmatched exports and runtime registration"
+      }
+    ],
     "event_checks": [
       {
         "id": "P2-01",

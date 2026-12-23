@@ -206,7 +206,7 @@
   "local_release": {
     "ready": false,
     "scope": "APK_HA_MATRIX.md#approved-comprehensive-local-release",
-    "next_task": "Phase 3 — review the 20 partial workflows against PHASE_3.md evidence gates, beginning with api-1. RC3 frozen.",
+    "next_task": "Phase 4 — trace device setup and barcode inputs to the managed callers of the indexed native wrappers, starting with BarhopperV3 (ordinal 6105). RC3 frozen.",
     "protocol-0": "Read action, per-entry retention and diagnostic sensor linked.",
     "existing_configuration_catalog-40": "U06 excluded from local release. Full APK review partial.",
     "protocol-8": "LIVE-01/02 passed offline. Physical timing and motion units pending.",
@@ -472,5 +472,13 @@
     "register": "FINAL.event_checks",
     "verified_offline": 4,
     "evidence": "EVENT_DEPENDENCIES.md"
+  },
+  "native_bindings": {
+    "libraries": 6,
+    "wrapper_classes": 8,
+    "direct_name_matches": 27,
+    "registration_entries": 10,
+    "unmatched_exports": 3,
+    "evidence": "NATIVE_BINDINGS.md"
   }
 }

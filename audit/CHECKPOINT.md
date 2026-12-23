@@ -1,6 +1,12 @@
 # Battery Tracker Plus checkpoint
 
-## Phase 2 event trace complete · active checkpoint
+## Active checkpoint · Phase 3 evidence review and Phase 4 native bindings
+
+**Phase 4 — trace device setup and barcode inputs to the managed callers of the indexed native wrappers, starting with BarhopperV3 (ordinal 6105). RC3 frozen.** Reuse [native evidence](NATIVE_BINDINGS.md) and the saved method and resource indexes. Account for application methods and resources independently. Keep unbound native exports, dynamic targets and all 20 vendor rows open. No full scan or development.
+
+Phase 3 has no newly supported closures. The six groups and 20 operation IDs match the partial ledger. Revisit individual rows when new receiver or subscriber evidence arrives. EVENT-04 remains open. Counts unchanged.
+
+## Phase 2 event trace complete · prior checkpoint
 
 **Phase 3 — review the 20 partial workflows against PHASE_3.md evidence gates, beginning with api-1. RC3 frozen.** Check for new offline receiver and subscriber evidence before repeating any search. Prioritize shared record paths api-22/23 if new evidence exists. Phone DAO reads do not close vendor rows. Retain exact blockers and proceed to independent accounting if no additional evidence exists.
 

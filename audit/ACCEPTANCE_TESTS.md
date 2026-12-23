@@ -1,5 +1,7 @@
 # Offline baseline
 
+Phase 3/4 offline check passed with `python -B audit/native_binding_probe.py HANDOVER_ROOT`. Checked 20 blocked operation identities, 27 direct JNI name matches, 10 registration entries and three unmatched exports. No runtime, device or release sign-off.
+
 Phase 2 passed offline characterization with `PYTHONPATH=/tmp/agdeps python -B audit/event_dependency_probe.py HANDOVER_ROOT` and `PYTHONPATH=/tmp/agdeps python -B audit/result_clock_probe.py HANDOVER_ROOT .` against current RC3. No physical evidence.
 
 EVENT-04 acceptance remains open. Require distinct empty reply, silent timeout, partial timeout and remote disconnect in reported and restored state. Preserve capture and archive outcomes, duplicates, saved results after failed reads and per-entry isolation. Queries and recorded charge import must never initiate Bluetooth.

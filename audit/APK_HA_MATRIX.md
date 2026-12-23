@@ -1,5 +1,7 @@
 # APK and Home Assistant reconciliation
 
+Phase 3 follow-up keeps remote retrieval unresolved. Phone render callbacks are local. [Phase 4 native bindings](NATIVE_BINDINGS.md) establish no additional HA dependency. Managed caller relevance remains pending, including device enrollment.
+
 ## Phase 2 · [Event evidence](EVENT_DEPENDENCIES.md)
 
 | Trace | HA equivalent and decision |

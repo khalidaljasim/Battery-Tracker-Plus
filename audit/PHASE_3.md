@@ -1,5 +1,11 @@
 # Phase 3 — vendor workflow evidence
 
+## Follow-up after the event trace
+
+The available additions are Android local consumer evidence and owner screenshots of iOS results and HA archives. No new matched Android runtime invocation or alternative application build was supplied. The identity row api-1 still lacks the triggering handler, bound method 25127 and subscriber. For api-22 and api-23, selectors 8 and 7 in 1e7e68 dispatch to phone DAOs. Success branches 297f38:001d and 2976fc:001e bind to local rendering. They do not select methods 25132 or 25131. See [Phase 2](EVENT_DEPENDENCIES.md).
+
+All six groups retain their existing per-operation blockers in AUDIT_TASKS.json. The offline gate checks the 20 exact method identities against the saved groups and nonempty blocker fields. It does not infer an unused endpoint or prove cloud independence. Reopen only on new evidence connecting a triggering handler to a selected receiver and result/error consumer. Record offsets or sanitized control flow only.
+
 ## Contract boundaries
 
 This is a static check of Android 1.4.4. All 20 rows remain partial. Decimal method IDs identify the exact service operation a future trace must select. The [existing caller register](VENDOR_WORKFLOWS.md) covers the direct calls and earlier presenter searches. No new receiver, invocation or recorded transaction was supplied for emailLogin. We compared return types to the application's response reads without repeating the caller search.
