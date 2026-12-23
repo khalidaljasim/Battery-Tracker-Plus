@@ -45,7 +45,7 @@ scope and a possible partial outcome. No Android runtime was executed.
   289310 reads language_code and updates text. 2969d0:0007–0008 forces
   false. Unless detached, 2969f8:0023–0037 selects page zero (Lre,
   2968a4:0005) and posts 32. No matching event 13 branch established
-  among the 15 indexed onMsgEvent bodies examined. The 13 constant at
+  among the 15 indexed onMsgEvent bodies examined. See [Phase 4](PHASE_4.md) for the wider signature set. The 13 constant at
   40967c:00ef is inside another branch, after type dispatch. Other
   dynamically registered or differently named subscribers remain open.
 * 40967c:0018 routes 32 to 02b1. If Lrx.a is true and ready count

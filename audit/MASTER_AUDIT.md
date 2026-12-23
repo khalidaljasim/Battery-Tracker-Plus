@@ -2,6 +2,8 @@
 
 [Phase 4 upload identity](UPLOAD_IDENTITY.md) traces captured-bean replacement and missing-owner cleanup. No new remote retrieval binding.
 
+[Phase 4 accounting](PHASE_4.md) reconciles linked methods, resource exceptions, reflection, native boundaries and delayed event acknowledgements. 155/176 verified, 20 partial, FINAL pending. EVENT-04 and hardware checks remain open.
+
 [Test page reconciliation](EVENT_PAGES.md) adds pager identity and lifecycle checks under FINAL. No new remote invocation or runtime sign-off.
 
 [Re-enrollment](REENROLLMENT.md) verifies deletion scope, cache keys, and the Android profile dependency before saving test results. Two supplementary checks under FINAL. No new vendor bindings.

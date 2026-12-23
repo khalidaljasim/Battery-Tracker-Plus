@@ -1,6 +1,12 @@
 # Battery Tracker Plus checkpoint
 
-## Active checkpoint · Phase 4 upload identity
+## Active checkpoint · Phase 4 accounting
+
+**Phase 5 — assess START, INIT, BLE, TX and HIST together using the existing startup, recovery and event traces. Record HA value, dependencies and unresolved edges per row. RC3 frozen.**
+
+[Phase 4 accounting](PHASE_4.md) reconciles linked methods, resource exceptions, reflection, native boundaries and delayed event acknowledgements. 155/176 verified, 20 partial, FINAL pending. EVENT-04 and hardware checks remain open.
+
+## Previous checkpoint · Phase 4 upload identity
 
 **Phase 4 — account for method, resource, dynamic and native references using the saved indexes. Resolve the ninth native class at ordinal 6066. RC3 frozen.**
 

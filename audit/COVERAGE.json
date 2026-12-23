@@ -206,7 +206,7 @@
   "local_release": {
     "ready": false,
     "scope": "APK_HA_MATRIX.md#approved-comprehensive-local-release",
-    "next_task": "Phase 4 — account for method, resource, dynamic and native references using the saved indexes. Resolve the ninth native class at ordinal 6066. RC3 frozen.",
+    "next_task": "Phase 5 — assess START, INIT, BLE, TX and HIST together using the existing startup, recovery and event traces. Record HA value, dependencies and unresolved edges per row. RC3 frozen.",
     "protocol-0": "Read action, per-entry retention and diagnostic sensor linked.",
     "existing_configuration_catalog-40": "U06 excluded from local release. Full APK review partial.",
     "protocol-8": "LIVE-01/02 passed offline. Physical timing and motion units pending.",
@@ -494,6 +494,25 @@
       "PATH-ACK"
     ],
     "sqlite_families": 2
+  },
+  "phase4": {
+    "checks": [
+      "P4-INDEX",
+      "P4-UI",
+      "P4-DYNAMIC",
+      "P4-NATIVE",
+      "P4-ACK"
+    ],
+    "evidence": "PHASE_4.md",
+    "linked_methods": 6376,
+    "outside_executable": 62226,
+    "ui_outside_sites": 151,
+    "reflective_linked": 30,
+    "reflective_outside": 249,
+    "native_classes": 9,
+    "declarations": 38,
+    "managed_callers_by_target": 36,
+    "combined_recheck": "passed phase4_accounting.py"
   },
   "event_pages": {
     "evidence": "EVENT_PAGES.md",
