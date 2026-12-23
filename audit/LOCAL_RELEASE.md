@@ -1,5 +1,9 @@
 # Local integration development notes
 
+## RC3 · TG2 only
+
+Use [RC3_TG2.md](RC3_TG2.md) for the isolated frontend and three URL changes. RC2 screenshots confirm the prior upgrade. The earlier deployment procedures below are historical. The shared backend remains outside this installation.
+
 ## RC2 backend only
 
 Follow RC2_DEPLOY.md for the authorized upgrade from RC1. Keep the deployed frontend unchanged. Rehearse with python -B audit/rc2_upgrade_probe.py in the HA test environments with the deployed RC1 commit available.

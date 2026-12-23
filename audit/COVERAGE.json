@@ -206,7 +206,7 @@
   "local_release": {
     "ready": false,
     "scope": "APK_HA_MATRIX.md#approved-comprehensive-local-release",
-    "next_task": "Execute audit/RC2_DEPLOY.md via the live OpenCode session. Check both Monitoring and custom voltage forms, device mappings and settings. Leave TG2 unchanged. Interactive tablet checks and hardware remain pending.",
+    "next_task": "Follow RC3_TG2.md for the three isolated TG2 iframe URLs only. Verify in the live browser. Full BLE status, recovery, crank scheduling improvements and simplified settings require a separately authorized shared BM7 backend upgrade. Physical validation remains pending.",
     "protocol-0": "Read action, per-entry retention and diagnostic sensor linked.",
     "existing_configuration_catalog-40": "U06 excluded from local release. Full APK review partial.",
     "protocol-8": "LIVE-01/02 passed offline. Physical timing and motion units pending.",
@@ -324,7 +324,7 @@
     ],
     "open_defects": [],
     "hardware": "0/10 candidate checks, two trackers",
-    "acceptance": "HA 2025.1.4 and 2026.12.2 passed rc2_upgrade_probe.py from c7c70ef to packaged RC2 with all 48 synthetic identities retained, including renamed and disabled sensors. Each package probe passed 37/37 plus storage, loader and Beta 13 upgrade checks. No live or physical validation here.",
+    "acceptance": "RC2 → RC3 retained 48 sensor identities on each HA version. Packaged HA 2025.1.4 and 2026.12.2 each passed 40/40, loader, storage and Beta 13 upgrade probes. Protocol 27/27, synthetic live 12/12, Node 6/6, warm cache and mocked Chromium including dropped and delayed replies, stale callbacks, independent controls, waveform gaps and both bike routes passed. No new hardware sign-off.",
     "automated_suites": {
       "repository": [
         27,
@@ -335,8 +335,8 @@
         12
       ],
       "component": [
-        37,
-        37
+        40,
+        40
       ],
       "staged_08": [
         84,
@@ -383,16 +383,20 @@
         1
       ],
       "tg2_session": [
-        4,
-        4
+        6,
+        6
       ],
       "tg2_cache": [
         1,
         1
       ],
       "current_component": [
-        37,
-        37
+        40,
+        40
+      ],
+      "rc2_upgrade": [
+        2,
+        2
       ]
     },
     "release_blockers": [
@@ -402,16 +406,16 @@
       "Validate mixed count units, extension alignment and timestamp attribution on both trackers. See HIST-MIX."
     ],
     "phase_5": {
-      "tested_component_tree": "fde31978aa715f39eb0263cd13f6cb4ceee464d5",
+      "tested_component_tree": "56352e7137dfd482543bef3b0478dd7a45d7ad37",
       "legacy_conflicts_reviewed": 5,
       "blocked_groups": [
         "charging",
         "controls"
       ],
-      "offline_review": "RC1 to RC2 package rehearsal passed. Live activation pending.",
+      "offline_review": "Both HA rehearsals and isolated TG2 browser probes passed. Shared backend deployment is outside TG2 scope.",
       "candidate": "held",
-      "tested_frontend_tree": "b94da02816584bf713ffefe6e8bef038215002dc",
-      "version": "1.0.5-rc.2"
+      "tested_frontend_tree": "d33b79f0272ebe3f708c8c81e4c301183347ee66",
+      "version": "1.0.5-rc.3"
     }
   },
   "phase3": {

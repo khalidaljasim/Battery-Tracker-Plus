@@ -70,7 +70,7 @@ function navigate(){
  const bike={"battery-motorcycle-ducati":"ducati_panigale_v4_speciale","battery-motorcycle-honda":"honda_cbr600rr"}[name];
  if(!bike && location.pathname!==workspace) throw Error("Invalid view");
  const old=document.querySelector("iframe"), frame=old.cloneNode(false);
- frame.src="/local/bm7-console/"+(bike?"detail.html?v=BUILD&entity=sensor."+bike+"_poll_outcome":"index.html?v=BUILD");
+ frame.src="/local/bm7-console-tg2-rc3/"+(bike?"detail.html?v=BUILD&entity=sensor."+bike+"_poll_outcome":"index.html?v=BUILD");
  old.replaceWith(frame);
 }
 addEventListener("location-changed",navigate);
@@ -82,7 +82,7 @@ navigate();
 def route(req):
     url = urlsplit(req.request.url)
     assert url.netloc == "ha.invalid"
-    name = url.path.removeprefix("/local/bm7-console/").removeprefix("/")
+    name = url.path.removeprefix("/local/bm7-console-tg2-rc3/").removeprefix("/")
     if name == "host":
         req.fulfill(
             content_type="text/html",
@@ -265,6 +265,17 @@ with sync_playwright() as pw:
         {operation:null,ble_state:"idle"})""")
     f.get_by_text("Disconnected · idle", exact=True).wait_for()
     expand(2)
+    # Simulate the lost service response with only the browser timeout accelerated.
+    f.locator("body").evaluate("""() => {
+      const original=window.setTimeout;
+      window.setTimeout=(fn,ms,...args)=>original(fn,ms===125000?80:ms,...args);
+    }""")
+    click("Request from tracker")
+    click("Confirm")
+    f.locator(".job.error").filter(has_text="timed out").wait_for()
+    assert f.get_by_text("Request from tracker", exact=True).is_enabled()
+    page.evaluate("finishRead({response:{outcome:'discarded-late-result'}})")
+    assert "discarded-late-result" not in f.locator("body").inner_text()
     page.evaluate("schemas.pending_history.response.optional=true")
     click("Review inbox")
     assert page.evaluate("calls.length") == len(calls)

@@ -1,5 +1,9 @@
 # Battery Tracker Plus · TG2 handoff
 
+## RC3 · TG2 only
+
+Use [RC3_TG2.md](RC3_TG2.md) for the isolated frontend and three URL changes. RC2 screenshots confirm the prior upgrade. The earlier deployment procedures below are historical. The shared backend remains outside this installation.
+
 ## Scope approved by the owner
 
 Replace the test battery tracker overview and detail panels only. Preserve the TG2 design and surrounding navigation. Keep the existing HA entries, entity identities, valid archives and local settings. The other TG2 dashboards, cards, resources, automations and integrations are outside scope. Do not revive the 22 legacy service dependencies. The archived clients under experimental remain evidence only.

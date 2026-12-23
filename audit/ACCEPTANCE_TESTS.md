@@ -282,3 +282,7 @@ HA 2025.1.4 and 2026.12.2 each failed four serialization cases before the fix. P
 ### RC2 backend package
 
 HA 2025.1.4 and 2026.12.2 passed rc2_upgrade_probe.py from c7c70ef to packaged RC2 with all 48 synthetic identities retained, including renamed and disabled sensors. Each package probe passed 37/37 plus storage, loader and Beta 13 upgrade checks. No live or physical validation here.
+
+### RC3 · scoped TG2 handoff
+
+RC2 → RC3 retained 48 sensor identities on each HA version. Packaged HA 2025.1.4 and 2026.12.2 each passed 40/40, loader, storage and Beta 13 upgrade probes. Protocol 27/27, synthetic live 12/12, Node 6/6, warm cache and mocked Chromium including dropped and delayed replies, stale callbacks, independent controls, waveform gaps and both bike routes passed. No new hardware sign-off.

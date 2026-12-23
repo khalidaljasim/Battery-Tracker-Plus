@@ -321,3 +321,7 @@ OpenCode reported successful c7c70ef frontend cutover and authenticated mobile a
 ### RC2 backend package
 
 RC2 carries MONITOR-01. Only configuration form validation and version fields changed from the deployed RC1 baseline. The frontend build remains e163f5e4157c60ef. Owner approved the backend upgrade through the live session.
+
+### RC3 · scoped TG2 handoff
+
+RC2 was visible in owner screenshots. The reported stuck request and empty archive do not demonstrate a device fault. RC3 limits browser waits and isolates section controls. It graphs existing crank samples by index. The paired component reports per-entry link state, passive sightings and last crank attempt, bounds reads, backs off after poll failures, handles a brief opt-in crank conflict and saves a simple local profile. No automatic opt-in or new protocol claims.
