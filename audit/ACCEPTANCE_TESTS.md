@@ -1,5 +1,7 @@
 # Offline baseline
 
+[Phase 4](PHASE_4.md) passed two offline synthetic SQLite identity scenarios locally. The consolidated index recheck remains pending after workspace disconnection. No device or HA test claimed.
+
 Phase 4 event pages. `python -B audit/event_page_probe.py "$SOURCE"` passed three static groups for selection, position-based restoration and callbacks. Reorder, empty list and late delivery scenarios in EVENT_PAGES.md remain runtime checks.
 
 Phase 4 re-enrollment. `python -B audit/reenrollment_probe.py "$SOURCE"` passed two DEX groups and six in-memory SQLite cases. Explicit removal, 401 cleanup and four injected single-table failures checked stale results, exact keys, replacement and peer isolation. No Android lifecycle, Java deserialization or device execution.

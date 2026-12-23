@@ -1,6 +1,12 @@
 # Battery Tracker Plus checkpoint
 
-## Active checkpoint · Phase 4 test page reconciliation
+## Active checkpoint · Phase 4 accounting
+
+**Recover the offline probe from 1837fee and validate the combined Phase 4 joins against the saved private indexes. Phase 5 starts with START, INIT, BLE, TX and HIST relevance. RC3 frozen.**
+
+[Phase 4 accounting](PHASE_4.md) reconciles linked methods, resource exceptions, reflection, native boundaries and delayed event acknowledgements. 155/176 verified, 20 partial, FINAL pending. EVENT-04 and hardware checks remain open.
+
+## Previous checkpoint · Phase 4 test page reconciliation
 
 **Phase 4 — follow the D15503 positive result from 1c4080 into CrankDao.replace (40ca88) and its upload acknowledgement. Trace duplicate timestamps, failed saves and pending retry ownership against HA event storage. RC3 frozen.** Reuse P2-02 and PATH-PROFILE-GATE. Focus on record identity across retries and replacement. Do not repeat the parser or pager inventory.
 

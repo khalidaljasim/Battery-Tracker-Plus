@@ -1,6 +1,6 @@
 # Phase 4 · ARM64 binding evidence
 
-[Managed Barhopper callers](ENROLLMENT.md) now trace the five declared methods through the bundled scanner. Other wrappers remain pending.
+[Managed Barhopper callers](ENROLLMENT.md) now trace the five declared methods through the bundled scanner. See [Phase 4 accounting](PHASE_4.md) for the additional unbound wrapper and residual caller gaps.
 
 The pinned 1.4.4 package contains six shared libraries in the ARM64 split.
 This check compared ELF dynamic symbols with ACC_NATIVE declarations at

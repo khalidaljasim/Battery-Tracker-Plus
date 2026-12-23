@@ -3331,6 +3331,78 @@
     ],
     "verified_behaviour": null,
     "evidence": "Prior checkpoint and BLUETOOTH_DEPENDENCIES.md",
+    "phase4_checks": [
+      {
+        "id": "P4-INDEX",
+        "apk_reference": "methods.tsv, full_dex_index, method_evidence",
+        "dependencies": [
+          "SOURCE"
+        ],
+        "verified_behaviour": "490 classes contribute linked evidence. 4,233 definitions lack bodies.",
+        "evidence": "PHASE_4.md",
+        "ha_equivalent": "Review by action and source key.",
+        "implementation_gaps": "Attribution outside linked set",
+        "acceptance": "Reconcile both DEX denominators and avoid counting declarations as bodies.",
+        "status": "verified_static",
+        "uncertainties": "Unattributed callers"
+      },
+      {
+        "id": "P4-UI",
+        "apk_reference": "ui_disposition, resource_inventory, 195d4c, 195c28",
+        "dependencies": [
+          "SOURCE"
+        ],
+        "verified_behaviour": "Seven workflow references outside the linked set include duration selection and feedback.",
+        "evidence": "PHASE_4.md",
+        "ha_equivalent": "Separate parking duration from SOC thresholds.",
+        "implementation_gaps": "Indirect resource references",
+        "acceptance": "Retain all 151 outside sites for relevance review.",
+        "status": "verified_static",
+        "uncertainties": "Computed IDs"
+      },
+      {
+        "id": "P4-DYNAMIC",
+        "apk_reference": "platform_call_sites, D2 7d2a0",
+        "dependencies": [
+          "SOURCE"
+        ],
+        "verified_behaviour": "30 linked reflective calls include subscriber dispatch.",
+        "evidence": "PHASE_4.md",
+        "ha_equivalent": "Keep receiver and event predicates separate.",
+        "implementation_gaps": "Runtime registrations",
+        "acceptance": "Separate array allocation and join linked owners.",
+        "status": "verified_static",
+        "uncertainties": "249 outside sites"
+      },
+      {
+        "id": "P4-NATIVE",
+        "apk_reference": "ordinal 6066, 4fa590",
+        "dependencies": [
+          "SOURCE"
+        ],
+        "verified_behaviour": "Task completion passes result, flags and optional error to native callback.",
+        "evidence": "PHASE_4.md",
+        "ha_equivalent": "No BLE dependency established.",
+        "implementation_gaps": "Unbound native destination",
+        "acceptance": "Reconcile 38 declarations with 37 mappings.",
+        "status": "verified_static",
+        "uncertainties": "AVIF callers and runtime binding"
+      },
+      {
+        "id": "P4-ACK",
+        "apk_reference": "40ca88, 40c2c0, 1c3978",
+        "dependencies": [
+          "SOURCE"
+        ],
+        "verified_behaviour": "Captured success can replace newer same-key results.",
+        "evidence": "PHASE_4.md",
+        "ha_equivalent": "Preserve event provenance per tracker.",
+        "implementation_gaps": "EVENT-04",
+        "acceptance": "Replay a delayed acknowledgement in both tables.",
+        "status": "verified_static",
+        "uncertainties": "Device retention and live callback order"
+      }
+    ],
     "event_page_checks": [
       {
         "id": "PATH-PAGER",

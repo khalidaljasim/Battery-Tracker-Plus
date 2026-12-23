@@ -1,5 +1,9 @@
 # APK and Home Assistant reconciliation
 
+[Phase 4 accounting](PHASE_4.md) reconciles linked methods, resource exceptions, reflection, native boundaries and delayed event acknowledgements. 155/176 verified, 20 partial, FINAL pending. EVENT-04 and hardware checks remain open.
+
+Keep tracker-specific record identity and acquisition separate from phone-side replacement. Image transport timeouts, parking duration and native task callbacks supply no new BLE settings. Preserve unresolved runtime and vendor edges.
+
 ## Phase 4 · [Test page identity](EVENT_PAGES.md)
 
 Android clamps a missing selection to the first eligible page and uses positional saved state. Preserve HA entry identity and reject stale responses. No Android race reproduced or RC3 change made.
