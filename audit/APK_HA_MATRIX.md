@@ -1,5 +1,7 @@
 # APK and Home Assistant reconciliation
 
+**Phase 7 hardware boundary review** [Ten checks](HARDWARE_VALIDATION.md) defined across two independent entries, 0/10 physically verified. EVENT-04/05 can be corrected offline. No installation, tracker operation or hardware claim.
+
 ## Phase 6 · Frozen RC3 comparison
 
 [Phase 6 RC3 comparison](PHASE_6.md) maps 110/110 adaptation rows to 13/13 local areas. EVENT-04 reproduced through restored state. EVENT-05 adds a missing eligibility guard. No semantic or implementation credit for the comparison. Follow relevance.rc3_comparison for the primary comparison and the existing local groups for shared dependencies. The historical 11/13 implementation count does not certify cranking acceptance. Current RC3 supports reviewed mixed sample recovery and retains marker evidence. Older ordinary-only findings describe prior revisions.

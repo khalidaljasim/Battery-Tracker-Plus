@@ -206,7 +206,7 @@
   "local_release": {
     "ready": false,
     "scope": "APK_HA_MATRIX.md#approved-comprehensive-local-release",
-    "next_task": "Phase 7 — reconcile the ten hardware checks in HARDWARE_VALIDATION.md with Phase 6. Start with backend identity, existing per-entry crank evidence and the distinction between an empty archive and a failed read. No live requests, deployment or tracker writes. RC3 frozen.",
+    "next_task": "Phase 8 — fix EVENT-04 and EVENT-05 in the development worktree. Test the shared backend and TG2 offline. Keep active operations disabled.",
     "protocol-0": "Read action, per-entry retention and diagnostic sensor linked.",
     "existing_configuration_catalog-40": "U06 excluded from local release. Full APK review partial.",
     "protocol-8": "LIVE-01/02 passed offline. Physical timing and motion units pending.",
@@ -626,5 +626,21 @@
       ]
     },
     "checks": "phase6_probe.py"
+  },
+  "phase7": {
+    "evidence": "HARDWARE_VALIDATION.md",
+    "installed_backend": "unconfirmed",
+    "checks": {
+      "A-A": "pending",
+      "A-B": "pending",
+      "A-C": "pending",
+      "A-D": "pending",
+      "A-E": "pending",
+      "B-A": "pending",
+      "B-B": "pending",
+      "B-C": "pending",
+      "B-D": "pending",
+      "B-E": "pending"
+    }
   }
 }

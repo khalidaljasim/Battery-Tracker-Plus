@@ -1,5 +1,21 @@
 # Pending on both trackers independently
 
+## Phase 7 · Evidence review and independent sign-off
+
+Backend revision is unconfirmed. A reported TG2 asset installation establishes no shared backend version. Match the loaded integration version, package identity, frontend build and selected entry before interpreting results. Record only aliases and sanitized summaries in this register. Keep device identifiers, screenshots and raw packets private.
+
+The first motorcycle has a phone crank display and an empty HA archive query. The second has phone crank and charge displays from different dates. No paired capture with clock offset, backend identity and HA event outcome is available for either. These observations cannot distinguish missing acquisition, prior phone download, out-of-range failure or device retention. No new operation is authorized.
+
+| Group for each tracker | Evidence needed to pass |
+|---|---|
+| A · Identity | Independent discovery and correct saved entry, provisioning state, GATT characteristics and session transitions. Verify no crossover after reload. |
+| B · Readings | Matched voltage, temperature, SOC, status, motion order, calibrated offsets, version source and actual alert delivery with independent references. |
+| C · Recovery | Passive sighting, lost link, timeout, stale callback rejection, restored polling and peer continuity with timestamps. |
+| D · History | Independently anchored sample intervals, gaps, mixed markers, local-day flags and preserved duplicates across reload. |
+| E · Events | Match naturally available crank and charge records, timing source, raw measurements and outcomes. Distinguish profile skip, archive query, FF, silence, partial, link loss, duplicate and save failure. Preserve prior positive and peer. |
+
+Record separately for each group the UTC observation interval, firmware provenance, comparison source, observed result and evidence reference. Missing observations stay pending. No forced starts, active charging, physical settings, clock changes or repeat downloads to test erasure. See the detailed limits below.
+
 See [Phase 2](EVENT_DEPENDENCIES.md) for the minimum sanitized attempt evidence needed before interpreting an empty archive. Compare event time with receipt time independently. No new sign-off.
 
 Phase 1 adds detail to existing connection and event checks. Pending separately per tracker, no operations authorized. Seek existing sanitized traces first. Record whether any client was connected during a known start, connection boundaries, prior history, first reader, reply type, markers and subsequent reads. Compare uninterrupted versus reconnected sessions with matched independent events and alternate first reader to control for possible consumption. Separate device reply from offline phone visibility and HA persistence. A failed request, missing capture or UI screenshot cannot settle retention. Preserve unique records before any separately authorized experiments.

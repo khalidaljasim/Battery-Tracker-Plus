@@ -1,6 +1,12 @@
 # Battery Tracker Plus checkpoint
 
-## Active checkpoint · Phase 6 reconciliation complete
+## Active checkpoint · Phase 7 hardware boundary review
+
+**Phase 8 — fix EVENT-04 and EVENT-05 in the development worktree. Test the shared backend and TG2 offline. Keep active operations disabled.**
+
+[Ten checks](HARDWARE_VALIDATION.md) defined across two independent entries, 0/10 physically verified. EVENT-04/05 can be corrected offline. No installation, tracker operation or hardware claim.
+
+## Previous checkpoint · Phase 6 reconciliation complete
 
 **Phase 7 — reconcile the ten hardware checks in HARDWARE_VALIDATION.md with Phase 6. Start with backend identity, existing per-entry crank evidence and the distinction between an empty archive and a failed read. No live requests, deployment or tracker writes. RC3 frozen.**
 

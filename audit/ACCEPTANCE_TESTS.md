@@ -1,5 +1,7 @@
 # Offline baseline
 
+**Phase 7 hardware boundary review** [Ten checks](HARDWARE_VALIDATION.md) defined across two independent entries, 0/10 physically verified. EVENT-04/05 can be corrected offline. No installation, tracker operation or hardware claim.
+
 ## Phase 6 · Characterization against RC3
 
 `python -B audit/phase6_probe.py` exercises isolated action, coordinator and sensor bodies, actual manager, mock BLE and mock storage. Seven request/restore cases, three profile pairs of manual and scheduled reads and three blocked charging stages matched [RC3 behavior](PHASE_6.md). This reproduces EVENT-04 and EVENT-05. The probe checks the restored helper, not HA startup or a browser. Phase 8 must add corrected acceptance expectations separately.
