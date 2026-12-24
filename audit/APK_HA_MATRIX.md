@@ -1,5 +1,7 @@
 # APK and Home Assistant reconciliation
 
+[Android response handling](SUBSCRIBER_PATHS.md) supports per-entry error correlation in HA. Keep diagnostic cleanup separate from event storage. No remote retrieval dependency established for api-22/23/17/18.
+
 **Phase 8 offline candidate** [RC4 offline release candidate](PHASE_8.md) resolves EVENT-04 and EVENT-05 in code. GitHub Actions run 51483315872 passed 4/4 jobs at 283b26c. Component 41/41 on both HA versions, Node 7/7, live 12/12, repository 27/27. No live install. Physical acceptance 0/10. Charging acquisition and related controls remain restricted. Semantic and relevance counts remain 155/176.
 
 **Phase 7 hardware boundary review** [Ten checks](HARDWARE_VALIDATION.md) defined across two independent entries, 0/10 physically verified. EVENT-04/05 can be corrected offline. No installation, tracker operation or hardware claim.

@@ -1,5 +1,7 @@
 # Pending on both trackers independently
 
+[Android log attribution](SUBSCRIBER_PATHS.md) requires a matching operation and tracker identifier. Shared errors can appear in multiple address files. Keep private logs out of Git.
+
 ## Phase 7 · Evidence review and independent sign-off
 
 Backend revision is unconfirmed. A reported TG2 asset installation establishes no shared backend version. Match the loaded integration version, package identity, frontend build and selected entry before interpreting results. Record only aliases and sanitized summaries in this register. Keep device identifiers, screenshots and raw packets private.

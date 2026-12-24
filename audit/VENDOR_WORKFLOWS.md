@@ -1,5 +1,7 @@
 # Android account and synchronization workflows
 
+[Response-side trace](SUBSCRIBER_PATHS.md) distinguishes upload subscriptions from unresolved retrieval. The diagnostic zipper returning null triggers an error before success delivery.
+
 All references are classes.dex code items. Calls were traced offline. Neither the availability of a remote service nor its implementation follows from these observations.
 
 ## Feedback and diagnostics

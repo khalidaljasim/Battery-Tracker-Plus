@@ -662,5 +662,19 @@
     "workflow_run": 51483315872,
     "physical_passed": 0,
     "installed": false
+  },
+  "subscriber_paths": {
+    "indexed_sites": 35,
+    "observer_pairs": 33,
+    "other_routes": 2,
+    "verified_operations": 17,
+    "still_partial": [
+      "api-22",
+      "api-23",
+      "api-17",
+      "api-18"
+    ],
+    "evidence": "SUBSCRIBER_PATHS.md, subscriber_probe.py",
+    "next_apk_task": "P9-DISPOSE — trace ownership and disposal of Lvf replay subscriptions from 40a360 and 40a1b8 through BleService teardown. Determine whether a late success can reach the DAO after cleanup. Reuse UPLOAD_IDENTITY.md."
   }
 }

@@ -2009,8 +2009,8 @@
     "dependencies": [
       "SOURCE"
     ],
-    "verified_behaviour": "Declared. No direct invoke-interface in either DEX. Declared POST. Method 25133 inputs in order — mac String, startTimestamp long, endTimestamp long, dataflag int. HttpResponse data type — HashMap<String,List<HistoryBeanNet>>. No matching selection established by the indexed response reads. HistoryBeanNet.getList returns null for empty chartData and calls Gson for a HistoryBean list otherwise. The map key semantics are unknown.",
-    "evidence": "experimental/beta14_audit/workflow_register.json#/api/17, direct_sites.py no direct interface invocation, ApiStores annotation directory 8536920 decimal, VENDOR_WORKFLOWS.md History and real-time synchronization, PHASE_3.md contract table and payload readers, vendor_contract_probe.py, PHASE_3.md records and shared adapter checks, vendor_dispatch_probe.py",
+    "verified_behaviour": "Declared. No direct invoke-interface in either DEX. Declared POST. Method 25133 inputs in order — mac String, startTimestamp long, endTimestamp long, dataflag int. HttpResponse data type — HashMap<String,List<HistoryBeanNet>>. No matching selection established by the indexed response reads. HistoryBeanNet.getList returns null for empty chartData and calls Gson for a HistoryBean list otherwise. The map key semantics are unknown. The subscriber comparison identifies uploadHistory on the related upload paths. No retrieval consumer was established.",
+    "evidence": "experimental/beta14_audit/workflow_register.json#/api/17, direct_sites.py no direct interface invocation, ApiStores annotation directory 8536920 decimal, VENDOR_WORKFLOWS.md History and real-time synchronization, PHASE_3.md contract table and payload readers, vendor_contract_probe.py, PHASE_3.md records and shared adapter checks, vendor_dispatch_probe.py, SUBSCRIBER_PATHS.md, subscriber_probe.py",
     "ha_equivalent": "Local history and event archives. Remote relevance still unresolved.",
     "implementation_gaps": "No observed direct behavior to reproduce in HA.",
     "acceptance": "Bind the trigger and receiver to method 25133, check the argument order, then follow subscription, response, failure and any local writes. Trace callers and error fallback",
@@ -2032,8 +2032,8 @@
     "dependencies": [
       "SOURCE"
     ],
-    "verified_behaviour": "Declared. No direct invoke-interface in either DEX. Declared POST. Method 25137 inputs in order — mac String. HttpResponse data type — HistorySyncTime. No matching selection established by the indexed response reads. HistorySyncTime holds a MAC and long timestamp. No clock units or anchor semantics established.",
-    "evidence": "experimental/beta14_audit/workflow_register.json#/api/18, direct_sites.py no direct interface invocation, ApiStores annotation directory 8536920 decimal, VENDOR_WORKFLOWS.md History and real-time synchronization, PHASE_3.md contract table and payload readers, vendor_contract_probe.py, PHASE_3.md records and shared adapter checks, vendor_dispatch_probe.py",
+    "verified_behaviour": "Declared. No direct invoke-interface in either DEX. Declared POST. Method 25137 inputs in order — mac String. HttpResponse data type — HistorySyncTime. No matching selection established by the indexed response reads. HistorySyncTime holds a MAC and long timestamp. No clock units or anchor semantics established. The subscriber comparison identifies uploadSync on the related upload paths. No retrieval consumer was established.",
+    "evidence": "experimental/beta14_audit/workflow_register.json#/api/18, direct_sites.py no direct interface invocation, ApiStores annotation directory 8536920 decimal, VENDOR_WORKFLOWS.md History and real-time synchronization, PHASE_3.md contract table and payload readers, vendor_contract_probe.py, PHASE_3.md records and shared adapter checks, vendor_dispatch_probe.py, SUBSCRIBER_PATHS.md, subscriber_probe.py",
     "ha_equivalent": "Local history and event archives. Remote relevance still unresolved.",
     "implementation_gaps": "No observed direct behavior to reproduce in HA.",
     "acceptance": "Bind the trigger and receiver to method 25137, check the argument order, then follow subscription, response, failure and any local writes. Trace callers and error fallback",
@@ -2120,8 +2120,8 @@
     "dependencies": [
       "SOURCE"
     ],
-    "verified_behaviour": "Declared. No direct invoke-interface in either DEX. Declared POST. Method 25132 inputs in order — mac String. HttpResponse data type — CrankVoltBean. No matching selection established by the indexed response reads. An existing local last-crank path uses CrankDao. Trip upload acknowledgements read TripResult, not a fetched crank record.",
-    "evidence": "experimental/beta14_audit/workflow_register.json#/api/22, direct_sites.py no direct interface invocation, ApiStores annotation directory 8536920 decimal, VENDOR_WORKFLOWS.md History and real-time synchronization, PHASE_3.md contract table and payload readers, vendor_contract_probe.py, PHASE_3.md records and shared adapter checks, vendor_dispatch_probe.py, EVENT_DEPENDENCIES.md P2-01 local consumer only",
+    "verified_behaviour": "Declared. No direct invoke-interface in either DEX. Declared POST. Method 25132 inputs in order — mac String. HttpResponse data type — CrankVoltBean. No matching selection established by the indexed response reads. An existing local last-crank path uses CrankDao. Trip upload acknowledgements read TripResult, not a fetched crank record. The subscriber comparison identifies uploadCrank on the related upload paths. No retrieval consumer was established.",
+    "evidence": "experimental/beta14_audit/workflow_register.json#/api/22, direct_sites.py no direct interface invocation, ApiStores annotation directory 8536920 decimal, VENDOR_WORKFLOWS.md History and real-time synchronization, PHASE_3.md contract table and payload readers, vendor_contract_probe.py, PHASE_3.md records and shared adapter checks, vendor_dispatch_probe.py, EVENT_DEPENDENCIES.md P2-01 local consumer only, SUBSCRIBER_PATHS.md, subscriber_probe.py",
     "ha_equivalent": "Local history and event archives. Remote relevance still unresolved.",
     "implementation_gaps": "No observed direct behavior to reproduce in HA.",
     "acceptance": "Bind the trigger and receiver to method 25132, check the argument order, then follow subscription, response, failure and any local writes. Trace callers and error fallback",
@@ -2143,8 +2143,8 @@
     "dependencies": [
       "SOURCE"
     ],
-    "verified_behaviour": "Declared. No direct invoke-interface in either DEX. Declared POST. Method 25131 inputs in order — mac String. HttpResponse data type — ChargeBean. No matching selection established by the indexed response reads. An existing local last-charge path uses ChargeDao. No charging result import follows from the response type.",
-    "evidence": "experimental/beta14_audit/workflow_register.json#/api/23, direct_sites.py no direct interface invocation, ApiStores annotation directory 8536920 decimal, VENDOR_WORKFLOWS.md History and real-time synchronization, PHASE_3.md contract table and payload readers, vendor_contract_probe.py, PHASE_3.md records and shared adapter checks, vendor_dispatch_probe.py, EVENT_DEPENDENCIES.md P2-01 local consumer only",
+    "verified_behaviour": "Declared. No direct invoke-interface in either DEX. Declared POST. Method 25131 inputs in order — mac String. HttpResponse data type — ChargeBean. No matching selection established by the indexed response reads. An existing local last-charge path uses ChargeDao. No charging result import follows from the response type. The subscriber comparison identifies uploadCharge on the related upload paths. No retrieval consumer was established.",
+    "evidence": "experimental/beta14_audit/workflow_register.json#/api/23, direct_sites.py no direct interface invocation, ApiStores annotation directory 8536920 decimal, VENDOR_WORKFLOWS.md History and real-time synchronization, PHASE_3.md contract table and payload readers, vendor_contract_probe.py, PHASE_3.md records and shared adapter checks, vendor_dispatch_probe.py, EVENT_DEPENDENCIES.md P2-01 local consumer only, SUBSCRIBER_PATHS.md, subscriber_probe.py",
     "ha_equivalent": "Local history and event archives. Remote relevance still unresolved.",
     "implementation_gaps": "No observed direct behavior to reproduce in HA.",
     "acceptance": "Bind the trigger and receiver to method 25131, check the argument order, then follow subscription, response, failure and any local writes. Trace callers and error fallback",
@@ -4867,6 +4867,50 @@
       "reviewed": false,
       "decision": "pending_gate",
       "missing": "Reconcile the unresolved source edges, vendor contracts, HA differences and physical limits before global sign-off."
-    }
+    },
+    "subscriber_checks": [
+      {
+        "id": "P9-SUB",
+        "apk_reference": "1c3e18, 409154, 1b300c, 192c68, 1c2734, 1bb030",
+        "dependencies": [
+          "SOURCE"
+        ],
+        "verified_behaviour": "33 observer pairs plus two alternate routes account for 35 indexed sites across 17 operations.",
+        "evidence": "SUBSCRIBER_PATHS.md, subscriber_probe.py",
+        "ha_equivalent": "Keep local archives independent of vendor uploads.",
+        "implementation_gaps": "No HA change identified from this path.",
+        "acceptance": "Match constructor, receiver and subscription registers and identify both exceptions.",
+        "status": "verified_static",
+        "uncertainties": "Unobserved dynamic dispatch and four retrieval bindings remain open."
+      },
+      {
+        "id": "P9-ERROR",
+        "apk_reference": "263734, 24a11c, 248038, 23825c",
+        "dependencies": [
+          "SOURCE"
+        ],
+        "verified_behaviour": "Non-debug logging can copy a shared error to each ready address.",
+        "evidence": "SUBSCRIBER_PATHS.md, subscriber_probe.py",
+        "ha_equivalent": "Use per-entry attempt correlation.",
+        "implementation_gaps": "No HA change identified from this path.",
+        "acceptance": "Check startup handler selector, ready flag, address iteration and append path.",
+        "status": "verified_static",
+        "uncertainties": "Actual handler installation and completed writes at runtime."
+      },
+      {
+        "id": "P9-ZIP",
+        "apk_reference": "1c2734, 263004, D2 fb054, 24a11c",
+        "dependencies": [
+          "SOURCE"
+        ],
+        "verified_behaviour": "No 200 among combined diagnostic responses causes null rejection and cancellation. Active error delivery removes a diagnostic preference.",
+        "evidence": "SUBSCRIBER_PATHS.md, subscriber_probe.py",
+        "ha_equivalent": "Keep diagnostic cleanup separate from event data.",
+        "implementation_gaps": "No HA change identified from this path.",
+        "acceptance": "Check Iterable overload, throw site, catch range, cancellation and error handler.",
+        "status": "verified_static",
+        "uncertainties": "Runtime subscription lifetime and response delivery."
+      }
+    ]
   }
 ]

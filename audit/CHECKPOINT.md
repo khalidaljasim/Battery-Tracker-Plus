@@ -1,6 +1,15 @@
 # Battery Tracker Plus checkpoint
 
-## Active checkpoint · Phase 8 offline candidate
+## Active checkpoint · Android subscribers
+
+[Static evidence](SUBSCRIBER_PATHS.md) and subscriber_probe.py passed against
+build 29. All 35 indexed sites lead to 17 known operations. api-22/23/17/18
+still need bound retrieval paths. Semantic and relevance remain 155/176.
+No integration or hardware changes.
+
+**Next APK task** P9-DISPOSE — trace ownership and disposal of Lvf replay subscriptions from 40a360 and 40a1b8 through BleService teardown. Determine whether a late success can reach the DAO after cleanup. Reuse UPLOAD_IDENTITY.md.
+
+## Independent handoff · Phase 8 offline candidate
 
 **Owner-controlled RC4 installation via audit/RC4_OPENCODE.md. First confirm backend, independent backups and entry mappings. Collect existing passive observations for both trackers. No new reads, active charging, writes or automatic deployment.**
 
