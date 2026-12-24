@@ -692,6 +692,43 @@ class Component(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(len(self.client.sent), 1)
         self.assertFalse(self.a.runtime_data.coordinator.poll_stats.last_success)
 
+    async def test_crank_filter_and_restored_attempt(self):
+        from homeassistant.exceptions import HomeAssistantError
+
+        c = self.a.runtime_data.coordinator
+        m = c.advanced_manager
+        listener = MagicMock()
+        m.subscribe(listener)
+        opts = dict(nominal_voltage=6, scene=1, profile="lead_acid")
+        await m.save_named_profile(**opts)
+        listener.assert_not_called()
+        self.assertEqual(c.radio["crank_profile"], "unknown")
+        await m.save_named_profile(**opts, commit=True)
+        self.assertEqual(c.radio["crank_profile"], "ineligible")
+        with self.assertRaisesRegex(HomeAssistantError, "profile"):
+            await self.action("read_tracker", kind="cranking")
+        self.assertFalse(self.client.sent)
+        await m.save_named_profile(nominal_voltage=12, scene=1, profile="agm", commit=True)
+        self.client.frames = [protocol.encrypt_command(bytes.fromhex("d15503ff"))]
+        with patch.object(m, "scheduled_crank_allowed", return_value=True):
+            await m._scheduled_crank_after_history({"capture": {"outcome": "no_data_candidate"}})
+        self.assertEqual(len(self.client.sent), 1)
+        self.assertEqual(c.radio["crank_result"], "no_data_candidate")
+        self.assertEqual(c.radio["crank_archive"], "not_positive_candidate")
+        self.assertEqual(c.radio["crank_frames"], 1)
+        self.assertTrue(c.radio["crank_header"])
+        self.assertTrue(c.radio["crank_scheduled"])
+        await bm7.async_unload_entry(self.hass, self.a)
+        self.a = await self.setup_entry("a")
+        restored = self.a.runtime_data.coordinator
+        for key in c.radio:
+            if key.startswith("crank_"):
+                self.assertEqual(c.radio[key], restored.radio[key])
+        schedule = (await self.action("pending_history"))["schedule"]
+        self.assertEqual(schedule["latest_scheduled_attempt"]["crank_archive"], "not_positive_candidate")
+        self.assertEqual((await self.action("test_history"))["total"], 0)
+        self.assertEqual(len(self.client.sent), 1)
+
     async def test_crank_order_and_conflicts(self):
         c = self.a.runtime_data.coordinator
         entity = next(

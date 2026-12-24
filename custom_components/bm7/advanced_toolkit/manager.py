@@ -69,10 +69,13 @@ def crank_fields(record):
     payload = cap.get("candidate_payload_hex")
     return {
         "crank_attempt": record.get("received_at"),
+        "crank_scheduled": record.get("scheduled_crank") is True,
         "crank_result": crank_outcome(record),
         "crank_capture": cap.get("outcome") or "unknown",
         "crank_frames": len(frames) if isinstance(frames, list) else None,
-        "crank_header": payload.lower().startswith("d15503") if isinstance(payload, str) else None,
+        "crank_header": (
+            payload.lower().startswith("d15503") if isinstance(payload, str) else None
+        ),
         "crank_archive": record.get("test_archive_outcome") or "unknown",
     }
 
@@ -515,6 +518,8 @@ class AdvancedManager:
                     "pending_review" if "pending_id" in record else "no_import",
                     self.history_progress["bytes_received"],
                 )
+            if scheduled_crank:
+                record["scheduled_crank"] = True
             previous_latest = dict(self.latest)
             previous_candidates = dict(self.last_candidate)
             self.latest[kind] = record
@@ -1330,7 +1335,7 @@ class AdvancedManager:
                     self.app_profile_settings = previous
                     raise
                 self.report_radio(crank_profile=self.crank_profile())
-            self.notify()
+                self.notify()
             return {
                 **profile_status(updated, self.profile_observation),
                 "persisted_locally": commit,
@@ -1507,7 +1512,12 @@ class AdvancedManager:
 
     def history_schedule_status(self):
         task = self._history_task
+        last = self.latest.get("cranking") or {}
+        attempt = None
+        if last.get("scheduled_crank") is True and isinstance(last.get("capture"), dict):
+            attempt = crank_fields(last)
         return {
+            "latest_scheduled_attempt": attempt,
             "running": task is not None and not task.done(),
             "interval_seconds": self._history_interval,
             "last_result": self._history_result,
@@ -1517,7 +1527,9 @@ class AdvancedManager:
             "crank_enabled": self.notification_settings.get("scheduled_crank_enabled", False),
             "crank_ready": self.scheduled_crank_allowed(),
             "crank_profile": self.crank_profile(),
-            "last_scheduled_crank": self._scheduled_crank_result,
+            "last_scheduled_crank": self._scheduled_crank_result or (
+                attempt["crank_result"] if attempt else None
+            ),
             "automatic_import": False,
             "legacy_auto_import_requested": self._history_auto_import,
             "recent_zero_offset_recovery_candidate": self._history_auto_import,

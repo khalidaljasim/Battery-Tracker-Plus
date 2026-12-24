@@ -6,7 +6,7 @@ import {
   identity,
   navigate,
   viewPath,
-} from "./session.mjs?v=3b431d6cc72435f7";
+} from "./session.mjs?v=1614c3a37dcdd7f0";
 const $ = (id) => document.getElementById(id);
 const query = new URLSearchParams(location.search);
 const detail = document.body.dataset.page === "detail";
@@ -622,7 +622,7 @@ function events() {
   redraw.push(() => {
     const a = ha().states[pollEntity]?.attributes;
     attempt.textContent = a?.crank_attempt && kind.value === "cranking"
-      ? "Last crank request · " + stamp(a.crank_attempt) + " · " + crankSummary(a.crank_result, a.crank_frames, a.crank_header, a.crank_archive) : "";
+      ? (a.crank_scheduled ? "Scheduled crank request · " : "Last crank request · ") + stamp(a.crank_attempt) + " · " + crankSummary(a.crank_result, a.crank_frames, a.crank_header, a.crank_archive) : "";
   });
   const load = async (call, offset = 0, revision) => {
     const args = { kind: kind.value, offset, limit: 8 };
@@ -894,7 +894,10 @@ function controls() {
     if (data.running) row(out, "Interval", data.interval_seconds + " s");
     row(out, "Automatic crank reads", data.crank_profile === "ineligible" ? "Unavailable for this battery profile" : data.crank_enabled == null ? "Unknown" : data.crank_ready ? "Ready after clean history" :
       data.crank_enabled ? "Waiting for schedule or idle tracker" : "Off");
-    if (data.last_scheduled_crank) row(out, "Last scheduled crank", data.last_scheduled_crank);
+    if (data.last_scheduled_crank) row(out, "Schedule outcome", data.last_scheduled_crank);
+    const last = data.latest_scheduled_attempt;
+    if (last) row(out, "Scheduled read · " + stamp(last.crank_attempt),
+      crankSummary(last.crank_result, last.crank_frames, last.crank_header, last.crank_archive));
     note(out, "Requires a running schedule and both abnormal alerts and scheduled crank reads in Notifications and SOC alarms.");
     const interval = field(out, "Interval in seconds · 900–86400", "number");
     interval.min = 900;
