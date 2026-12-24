@@ -1,5 +1,7 @@
 # Battery Tracker Plus · TG2 handoff
 
+Use [RC4 handoff](RC4_OPENCODE.md) only for a separately authorized shared backend upgrade and isolated TG2 refresh. Keep the RC3 frontend-only procedure as history.
+
 ## RC3 · TG2 only
 
 Use [RC3_TG2.md](RC3_TG2.md) for the isolated frontend and three URL changes. RC2 screenshots confirm the prior upgrade. The earlier deployment procedures below are historical. The shared backend remains outside this installation.

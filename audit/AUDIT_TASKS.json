@@ -677,6 +677,18 @@
         "protocol-2"
       ],
       "rc3_comparison": "PHASE_6.md#cranking"
+    },
+    "rc4_acceptance": {
+      "evidence": "PHASE_8.md",
+      "tests": [
+        "phase6_probe.py",
+        "ha_component_probe.py"
+      ],
+      "status": "offline_only",
+      "hardware": "pending",
+      "findings": [
+        "EVENT-05"
+      ]
     }
   },
   {
@@ -1192,6 +1204,18 @@
         "G14-01"
       ],
       "rc3_comparison": "PHASE_6.md#cranking"
+    },
+    "rc4_acceptance": {
+      "evidence": "PHASE_8.md",
+      "tests": [
+        "phase6_probe.py",
+        "ha_component_probe.py"
+      ],
+      "status": "offline_only",
+      "hardware": "pending",
+      "findings": [
+        "EVENT-04"
+      ]
     }
   },
   {
@@ -1334,6 +1358,18 @@
         "G14-01"
       ],
       "rc3_comparison": "PHASE_6.md#cranking"
+    },
+    "rc4_acceptance": {
+      "evidence": "PHASE_8.md",
+      "tests": [
+        "phase6_probe.py",
+        "ha_component_probe.py"
+      ],
+      "status": "offline_only",
+      "hardware": "pending",
+      "findings": [
+        "EVENT-04"
+      ]
     }
   },
   {
@@ -2481,6 +2517,18 @@
       "io": "A stored cranking request selects FF no-data or an accumulator that excludes live and history prefixes. Both delimiters precede parsing of voltage, time, duration and packed curve fields. Both outcomes return Android to live data.",
       "value": "Explicit local read and bounded event archive, preserve raw mixed frames, no extra automatic live request.",
       "rc3_comparison": "PHASE_6.md#cranking"
+    },
+    "rc4_acceptance": {
+      "evidence": "PHASE_8.md",
+      "tests": [
+        "phase6_probe.py",
+        "ha_component_probe.py"
+      ],
+      "status": "offline_only",
+      "hardware": "pending",
+      "findings": [
+        "EVENT-04"
+      ]
     }
   },
   {
@@ -3707,6 +3755,18 @@
       "io": "1c4080 and 1c3e68 store positive results with separate keys and clocks. Empty crank is separate from a new positive result.",
       "value": "Keep entry-specific positive captures, distinct conflicting events and bounded paged retrieval after failures.",
       "rc3_comparison": "PHASE_6.md#cranking"
+    },
+    "rc4_acceptance": {
+      "evidence": "PHASE_8.md",
+      "tests": [
+        "phase6_probe.py",
+        "ha_component_probe.py"
+      ],
+      "status": "offline_only",
+      "hardware": "pending",
+      "findings": [
+        "EVENT-04"
+      ]
     }
   },
   {

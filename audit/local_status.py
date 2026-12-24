@@ -82,3 +82,21 @@ print(
     len(links),
     "local areas (frozen baseline)",
 )
+
+candidate = coverage["phase8"]
+checks = coverage["phase7"]["checks"]
+assert len(checks) == 10
+assert list(checks.values()).count("passed") == candidate["physical_passed"]
+assert not set(local["open_defects"]).intersection(candidate["resolved_offline"])
+print("Phase 8", candidate["version"], candidate["commit"][:7], "offline candidate")
+if (root.parent / ".git").exists():
+    for directory, key in (
+        ("custom_components/bm7", "component_tree"),
+        ("www/bm7-console", "web_tree"),
+    ):
+        current = subprocess.check_output(
+            ["git", "rev-parse", "HEAD:" + directory], cwd=root.parent, text=True
+        ).strip()
+        if current != candidate[key]:
+            print(directory, "changed since RC4 rehearsal")
+            assert not local["ready"]

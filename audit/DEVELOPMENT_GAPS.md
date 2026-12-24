@@ -1,12 +1,14 @@
 # Development Gaps
 
-## EVENT-05 · open · test profile eligibility
+RC3 findings below are historical. [RC4 offline release candidate](PHASE_8.md) resolves EVENT-04 and EVENT-05 in code. GitHub Actions run 51483315872 passed 4/4 jobs at 283b26c. Component 41/41 on both HA versions, Node 7/7, live 12/12, repository 27/27. No live install. Physical acceptance 0/10. Charging acquisition and related controls remain restricted. Semantic and relevance counts remain 155/176.
 
-[Phase 6](PHASE_6.md#event-05--reproduced-eligibility-difference) reproduced manual and scheduled connections for saved 6 V and energy-storage profiles in mocks. Android filters those profiles before page selection. Phase 8 must guard both paths in manager.py under lock and reflect eligibility in actions.py and battery.mjs. Keep existing archive access, unknown legacy context, monitoring and peer settings intact. Active charging remains disabled.
+## EVENT-05 · resolved offline in RC4 · test profile eligibility
 
-## EVENT-04 · open · high priority for diagnostics
+[Phase 6](PHASE_6.md#event-05--reproduced-eligibility-difference) reproduced manual and scheduled connections for saved 6 V and energy-storage profiles in mocks. Android filters those profiles before page selection. RC4 guards both paths in manager.py under lock and exposes eligibility through radio attributes, schedule status and battery.mjs. Keep existing archive access, unknown legacy context, monitoring and peer settings intact. Active charging remains disabled.
 
-RC3 collapses FF, silence, partial records and disconnect into not_positive_candidate. Preserve the capture outcome and archive disposition separately in manager.py, including restored state in advanced.py and display in battery.mjs. No automatic retries. See [reproduction](EVENT_DEPENDENCIES.md). Defer correction to Phase 8.
+## EVENT-04 · resolved offline in RC4 · diagnostics
+
+RC3 collapses FF, silence, partial records and disconnect into not_positive_candidate. Preserve the capture outcome and archive disposition separately in manager.py, including restored state in advanced.py and display in battery.mjs. No automatic retries. See [reproduction](EVENT_DEPENDENCIES.md). See [RC4 acceptance](PHASE_8.md).
 
 ## Current TG2 scope
 

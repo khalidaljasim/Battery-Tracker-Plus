@@ -1,6 +1,12 @@
 # Battery Tracker Plus checkpoint
 
-## Active checkpoint · Phase 7 hardware boundary review
+## Active checkpoint · Phase 8 offline candidate
+
+**Owner-controlled RC4 installation via audit/RC4_OPENCODE.md. First confirm backend, independent backups and entry mappings. Collect existing passive observations for both trackers. No new reads, active charging, writes or automatic deployment.**
+
+[RC4 offline release candidate](PHASE_8.md) resolves EVENT-04 and EVENT-05 in code. GitHub Actions run 51483315872 passed 4/4 jobs at 283b26c. Component 41/41 on both HA versions, Node 7/7, live 12/12, repository 27/27. No live install. Physical acceptance 0/10. Charging acquisition and related controls remain restricted. Semantic and relevance counts remain 155/176.
+
+## Previous checkpoint · Phase 7 hardware boundary review
 
 **Phase 8 — fix EVENT-04 and EVENT-05 in the development worktree. Test the shared backend and TG2 offline. Keep active operations disabled.**
 

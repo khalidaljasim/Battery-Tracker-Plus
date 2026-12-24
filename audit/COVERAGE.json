@@ -206,7 +206,7 @@
   "local_release": {
     "ready": false,
     "scope": "APK_HA_MATRIX.md#approved-comprehensive-local-release",
-    "next_task": "Phase 8 — fix EVENT-04 and EVENT-05 in the development worktree. Test the shared backend and TG2 offline. Keep active operations disabled.",
+    "next_task": "Owner-controlled RC4 installation via audit/RC4_OPENCODE.md. First confirm backend, independent backups and entry mappings. Collect existing passive observations for both trackers. No new reads, active charging, writes or automatic deployment.",
     "protocol-0": "Read action, per-entry retention and diagnostic sensor linked.",
     "existing_configuration_catalog-40": "U06 excluded from local release. Full APK review partial.",
     "protocol-8": "LIVE-01/02 passed offline. Physical timing and motion units pending.",
@@ -322,12 +322,9 @@
       "recovery",
       "history"
     ],
-    "open_defects": [
-      "EVENT-04",
-      "EVENT-05"
-    ],
+    "open_defects": [],
     "hardware": "0/10 candidate checks, two trackers",
-    "acceptance": "RC2 → RC3 retained 48 sensor identities on each HA version. Packaged HA 2025.1.4 and 2026.12.2 each passed 40/40, loader, storage and Beta 13 upgrade probes. Protocol 27/27, synthetic live 12/12, Node 6/6, warm cache and mocked Chromium including dropped and delayed replies, stale callbacks, independent controls, waveform gaps and both bike routes passed. No new hardware sign-off.",
+    "acceptance": "[RC4 offline release candidate](PHASE_8.md) resolves EVENT-04 and EVENT-05 in code. GitHub Actions run 51483315872 passed 4/4 jobs at 283b26c. Component 41/41 on both HA versions, Node 7/7, live 12/12, repository 27/27. No live install. Physical acceptance 0/10. Charging acquisition and related controls remain restricted. Semantic and relevance counts remain 155/176.",
     "automated_suites": {
       "repository": [
         27,
@@ -338,8 +335,8 @@
         12
       ],
       "component": [
-        40,
-        40
+        41,
+        41
       ],
       "staged_08": [
         84,
@@ -386,26 +383,34 @@
         1
       ],
       "tg2_session": [
-        6,
-        6
+        7,
+        7
       ],
       "tg2_cache": [
         1,
         1
       ],
       "current_component": [
-        40,
-        40
+        41,
+        41
       ],
       "rc2_upgrade": [
         2,
         2
+      ],
+      "rc3_upgrade": [
+        2,
+        2
+      ],
+      "event_regressions": [
+        1,
+        1
       ]
     },
     "release_blockers": [
       "Active guided charging acquisition is disabled. Only previously recorded final frames can be imported.",
       "Hardware validation for both trackers including timestamp anchors, profiles, firmware and event results.",
-      "Full HA startup and upgrade validation, independent candidate review and release packaging.",
+      "Owner-controlled activation and independent live verification remain pending. Disposable HA startup, storage, packaging and upgrades passed.",
       "Validate mixed count units, extension alignment and timestamp attribution on both trackers. See HIST-MIX."
     ],
     "phase_5": {
@@ -642,5 +647,20 @@
       "B-D": "pending",
       "B-E": "pending"
     }
+  },
+  "phase8": {
+    "commit": "283b26c3c617b439e348c4b4819df50349a66bad",
+    "component_tree": "7916d8d2a1398d6dba3e7c10de97984481794a8c",
+    "web_tree": "68b919686bc7c36cc83eae116b82caaf0803cb1c",
+    "version": "1.0.5-rc.4",
+    "frontend": "1614c3a37dcdd7f0",
+    "evidence": "PHASE_8.md",
+    "resolved_offline": [
+      "EVENT-04",
+      "EVENT-05"
+    ],
+    "workflow_run": 51483315872,
+    "physical_passed": 0,
+    "installed": false
   }
 }

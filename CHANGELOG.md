@@ -2,6 +2,12 @@
 
 <!--next-version-placeholder-->
 
+## 1.0.5-rc.4 · Development candidate
+
+- Distinguish the latest crank request, response progress and archive decision, including after reload.
+- Guard manual and scheduled crank reads for known 6 V and energy storage profiles. Saved records remain accessible.
+- Keep active charging disabled. See [offline checks](audit/PHASE_8.md) and [upgrade precautions](audit/RC4_OPENCODE.md).
+
 ## 1.0.0 (BM7)
 - Added support for BM7 (BM300 Pro) devices
 ## 1.0.3
