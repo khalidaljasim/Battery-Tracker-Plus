@@ -1,5 +1,9 @@
 # APK and Home Assistant reconciliation
 
+## Phase 6 · Frozen RC3 comparison
+
+[Phase 6 RC3 comparison](PHASE_6.md) maps 110/110 adaptation rows to 13/13 local areas. EVENT-04 reproduced through restored state. EVENT-05 adds a missing eligibility guard. No semantic or implementation credit for the comparison. Follow relevance.rc3_comparison for the primary comparison and the existing local groups for shared dependencies. The historical 11/13 implementation count does not certify cranking acceptance. Current RC3 supports reviewed mixed sample recovery and retains marker evidence. Older ordinary-only findings describe prior revisions.
+
 ## Phase 5 · Current relevance decisions
 
 [Phase 5 relevance](PHASE_5.md) covers 155/176 rows, up from 80. The 110 adaptations, 44 deferrals and one evidence-only decision leave 20 vendor contracts unresolved and FINAL pending. Semantic verification remains 155/176. No permanent exclusions. Use AUDIT_TASKS.json relevance.value for each HA adaptation. These decisions supersede earlier scheduling labels.

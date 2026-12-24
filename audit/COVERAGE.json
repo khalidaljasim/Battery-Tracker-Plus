@@ -206,7 +206,7 @@
   "local_release": {
     "ready": false,
     "scope": "APK_HA_MATRIX.md#approved-comprehensive-local-release",
-    "next_task": "Phase 6 — reconcile protocol-2, database-0, G14-01 and fragments-14 against RC3 capture, coordinator, restored state and TG2 display. Start with EVENT-04 in EVENT_DEPENDENCIES.md. Record acceptance cases without implementation. RC3 frozen.",
+    "next_task": "Phase 7 — reconcile the ten hardware checks in HARDWARE_VALIDATION.md with Phase 6. Start with backend identity, existing per-entry crank evidence and the distinction between an empty archive and a failed read. No live requests, deployment or tracker writes. RC3 frozen.",
     "protocol-0": "Read action, per-entry retention and diagnostic sensor linked.",
     "existing_configuration_catalog-40": "U06 excluded from local release. Full APK review partial.",
     "protocol-8": "LIVE-01/02 passed offline. Physical timing and motion units pending.",
@@ -322,7 +322,10 @@
       "recovery",
       "history"
     ],
-    "open_defects": ["EVENT-04"],
+    "open_defects": [
+      "EVENT-04",
+      "EVENT-05"
+    ],
     "hardware": "0/10 candidate checks, two trackers",
     "acceptance": "RC2 → RC3 retained 48 sensor identities on each HA version. Packaged HA 2025.1.4 and 2026.12.2 each passed 40/40, loader, storage and Beta 13 upgrade probes. Protocol 27/27, synthetic live 12/12, Node 6/6, warm cache and mocked Chromium including dropped and delayed replies, stale callbacks, independent controls, waveform gaps and both bike routes passed. No new hardware sign-off.",
     "automated_suites": {
@@ -588,5 +591,40 @@
     },
     "workflow_rows": 176,
     "method_fraction": null
+  },
+  "phase6_reconciliation": {
+    "evidence": "PHASE_6.md",
+    "baseline": "810fef1",
+    "component_tree": "56352e7137dfd482543bef3b0478dd7a45d7ad37",
+    "frontend_tree": "d33b79f0272ebe3f708c8c81e4c301183347ee66",
+    "primary_rows_by_group": {
+      "cranking": 8,
+      "charging": 11,
+      "history": 15,
+      "daily": 11,
+      "live": 6,
+      "motion": 2,
+      "firmware": 5,
+      "lifecycle": 20,
+      "recovery": 4,
+      "profiles": 14,
+      "alarms": 9,
+      "controls": 2,
+      "diagnostics": 3
+    },
+    "adaptations": 110,
+    "open_findings": {
+      "EVENT-04": [
+        "cranking",
+        "controls",
+        "diagnostics"
+      ],
+      "EVENT-05": [
+        "cranking",
+        "controls",
+        "profiles"
+      ]
+    },
+    "checks": "phase6_probe.py"
   }
 }

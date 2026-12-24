@@ -1,6 +1,12 @@
 # Battery Tracker Plus checkpoint
 
-## Active checkpoint · Phase 5 relevance complete for verified rows
+## Active checkpoint · Phase 6 reconciliation complete
+
+**Phase 7 — reconcile the ten hardware checks in HARDWARE_VALIDATION.md with Phase 6. Start with backend identity, existing per-entry crank evidence and the distinction between an empty archive and a failed read. No live requests, deployment or tracker writes. RC3 frozen.**
+
+[Phase 6 RC3 comparison](PHASE_6.md) maps 110/110 adaptation rows to 13/13 local areas. EVENT-04 reproduced through restored state. EVENT-05 adds a missing eligibility guard. No semantic or implementation credit for the comparison. Semantic and relevance counts each remain 155/176. 20 partial, FINAL pending. Historical implementation count 11/13, open defects 1 → 2, hardware 0/10. Release held.
+
+## Previous checkpoint · Phase 5 relevance complete for verified rows
 
 **Phase 6 — reconcile protocol-2, database-0, G14-01 and fragments-14 against RC3 capture, coordinator, restored state and TG2 display. Start with EVENT-04 in EVENT_DEPENDENCIES.md. Record acceptance cases without implementation. RC3 frozen.**
 

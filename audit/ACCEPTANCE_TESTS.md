@@ -1,5 +1,11 @@
 # Offline baseline
 
+## Phase 6 · Characterization against RC3
+
+`python -B audit/phase6_probe.py` exercises isolated action, coordinator and sensor bodies, actual manager, mock BLE and mock storage. Seven request/restore cases, three profile pairs of manual and scheduled reads and three blocked charging stages matched [RC3 behavior](PHASE_6.md). This reproduces EVENT-04 and EVENT-05. The probe checks the restored helper, not HA startup or a browser. Phase 8 must add corrected acceptance expectations separately.
+
+Targeted offline runs passed live_probe 12/12, tg2_session.test.mjs 6/6, mixed history 6 tests with 34 subtests, daily 24 comparisons and six temperature pairs, abnormal alerts 36 comparisons, profile 288 tuples and 33 constants, curve transitions, lifecycle rollback, version restore and result clock checks. Daily status and low warning differ by design in 18 cases. No hardware sign-off.
+
 [Phase 5 relevance](PHASE_5.md). `python -B audit/phase5_relevance.py` checks row coverage, links, decision totals, exact unresolved groups and open gates. The baseline comparison preserved every previous decision and all semantic fields. Offline event_dependency_probe.py passed Android storage checks, seven synthetic crank outcomes, charge import, peer isolation and restoration. This reproduces EVENT-04 and does not certify a fix or hardware.
 
 Phase 4 upload identity. `python -B audit/upload_identity_probe.py "$SOURCE"` passed crank and charge DEX and SQLite cases including delayed success, failed replacement and peer isolation. No hardware replay.

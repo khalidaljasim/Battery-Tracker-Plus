@@ -1,5 +1,7 @@
 # Primary-source audit in progress
 
+[Phase 6 RC3 comparison](PHASE_6.md) maps 110/110 adaptation rows to 13/13 local areas. EVENT-04 reproduced through restored state. EVENT-05 adds a missing eligibility guard. No semantic or implementation credit for the comparison. The 44 deferrals remain in the ledger, SOURCE is evidence-only and 20 unbound contracts and FINAL stay open.
+
 [Phase 5 relevance](PHASE_5.md) covers 155/176 rows, up from 80. The 110 adaptations, 44 deferrals and one evidence-only decision leave 20 vendor contracts unresolved and FINAL pending. Semantic verification remains 155/176. No permanent exclusions.
 
 [Phase 4 upload identity](UPLOAD_IDENTITY.md) traces captured-bean replacement and missing-owner cleanup. No new remote retrieval binding.

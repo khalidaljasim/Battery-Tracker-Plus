@@ -1,5 +1,9 @@
 # Development Gaps
 
+## EVENT-05 · open · test profile eligibility
+
+[Phase 6](PHASE_6.md#event-05--reproduced-eligibility-difference) reproduced manual and scheduled connections for saved 6 V and energy-storage profiles in mocks. Android filters those profiles before page selection. Phase 8 must guard both paths in manager.py under lock and reflect eligibility in actions.py and battery.mjs. Keep existing archive access, unknown legacy context, monitoring and peer settings intact. Active charging remains disabled.
+
 ## EVENT-04 · open · high priority for diagnostics
 
 RC3 collapses FF, silence, partial records and disconnect into not_positive_candidate. Preserve the capture outcome and archive disposition separately in manager.py, including restored state in advanced.py and display in battery.mjs. No automatic retries. See [reproduction](EVENT_DEPENDENCIES.md). Defer correction to Phase 8.

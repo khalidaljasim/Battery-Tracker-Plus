@@ -39,7 +39,8 @@
       "related": [
         "INIT",
         "BLE"
-      ]
+      ],
+      "rc3_comparison": "PHASE_6.md#lifecycle"
     }
   },
   {
@@ -64,7 +65,8 @@
         "START",
         "BLE",
         "api-0"
-      ]
+      ],
+      "rc3_comparison": "PHASE_6.md#lifecycle"
     }
   },
   {
@@ -95,7 +97,8 @@
         "TX",
         "protocol-8",
         "protocol-9"
-      ]
+      ],
+      "rc3_comparison": "PHASE_6.md#recovery"
     }
   },
   {
@@ -124,7 +127,8 @@
         "BLE",
         "protocol-2",
         "protocol-6"
-      ]
+      ],
+      "rc3_comparison": "PHASE_6.md#recovery"
     }
   },
   {
@@ -153,7 +157,8 @@
         "protocol-6",
         "protocol-7",
         "G14-14"
-      ]
+      ],
+      "rc3_comparison": "PHASE_6.md#history"
     }
   },
   {
@@ -176,7 +181,8 @@
       "value": "Use integration troubleshooting help for connection failures. Android illustration paging and ServiceLine analytics add no connection evidence.",
       "related": [
         "BLE"
-      ]
+      ],
+      "rc3_comparison": "PHASE_6.md#recovery"
     }
   },
   {
@@ -199,7 +205,8 @@
       "value": "Use HA translations and the user locale for labels. Saving an Android language code and reopening screens would duplicate host preferences.",
       "related": [
         "existing_configuration_catalog-25"
-      ]
+      ],
+      "rc3_comparison": "PHASE_6.md#controls"
     }
   },
   {
@@ -223,7 +230,8 @@
       "related": [
         "api-0",
         "existing_configuration_catalog-0"
-      ]
+      ],
+      "rc3_comparison": "PHASE_6.md#lifecycle"
     }
   },
   {
@@ -247,7 +255,8 @@
       "related": [
         "existing_configuration_catalog-2",
         "existing_configuration_catalog-3"
-      ]
+      ],
+      "rc3_comparison": "PHASE_6.md#profiles"
     }
   },
   {
@@ -271,7 +280,8 @@
       "related": [
         "existing_configuration_catalog-5",
         "existing_configuration_catalog-7"
-      ]
+      ],
+      "rc3_comparison": "PHASE_6.md#profiles"
     }
   },
   {
@@ -295,7 +305,8 @@
       "related": [
         "G14-09",
         "database-5"
-      ]
+      ],
+      "rc3_comparison": "PHASE_6.md#history"
     }
   },
   {
@@ -319,7 +330,8 @@
       "related": [
         "protocol-0",
         "database-8"
-      ]
+      ],
+      "rc3_comparison": "PHASE_6.md#firmware"
     }
   },
   {
@@ -343,7 +355,8 @@
       "related": [
         "activities-6",
         "G14-16"
-      ]
+      ],
+      "rc3_comparison": "PHASE_6.md#firmware"
     }
   },
   {
@@ -367,7 +380,8 @@
       "related": [
         "api-35",
         "G14-17"
-      ]
+      ],
+      "rc3_comparison": "PHASE_6.md#diagnostics"
     }
   },
   {
@@ -390,7 +404,8 @@
       "value": "Explain historical gaps and date selection in HA help. The orientation change affects layout only.",
       "related": [
         "HIST"
-      ]
+      ],
+      "rc3_comparison": "PHASE_6.md#history"
     }
   },
   {
@@ -413,7 +428,8 @@
       "value": "Use contextual help to explain charging stages and stored results. Opening help must never start acquisition.",
       "related": [
         "fragments-13"
-      ]
+      ],
+      "rc3_comparison": "PHASE_6.md#charging"
     }
   },
   {
@@ -436,7 +452,8 @@
       "value": "Explain the distinction between an archived crank and a fresh read in HA help. The title and description perform no read.",
       "related": [
         "fragments-14"
-      ]
+      ],
+      "rc3_comparison": "PHASE_6.md#cranking"
     }
   },
   {
@@ -484,7 +501,8 @@
       "related": [
         "existing_configuration_catalog-22",
         "existing_configuration_catalog-23"
-      ]
+      ],
+      "rc3_comparison": "PHASE_6.md#profiles"
     }
   },
   {
@@ -507,7 +525,8 @@
       "value": "Open device details by stable entry ID. Binding a supplied record can populate a view while disconnected, so expose its age.",
       "related": [
         "fragments-3"
-      ]
+      ],
+      "rc3_comparison": "PHASE_6.md#live"
     }
   },
   {
@@ -580,7 +599,8 @@
         "fragments-8",
         "fragments-17",
         "fragments-19"
-      ]
+      ],
+      "rc3_comparison": "PHASE_6.md#daily"
     }
   },
   {
@@ -605,7 +625,8 @@
         "fragments-9",
         "fragments-10",
         "fragments-11"
-      ]
+      ],
+      "rc3_comparison": "PHASE_6.md#charging"
     }
   },
   {
@@ -629,7 +650,8 @@
       "related": [
         "fragments-13",
         "protocol-5"
-      ]
+      ],
+      "rc3_comparison": "PHASE_6.md#charging"
     }
   },
   {
@@ -653,7 +675,8 @@
       "related": [
         "fragments-14",
         "protocol-2"
-      ]
+      ],
+      "rc3_comparison": "PHASE_6.md#cranking"
     }
   },
   {
@@ -676,7 +699,8 @@
       "value": "Use integration version and opt-in redacted diagnostics. Defer hidden crash-file browsing and remote submission to avoid exposing private logs.",
       "related": [
         "G14-17"
-      ]
+      ],
+      "rc3_comparison": "PHASE_6.md#diagnostics"
     }
   },
   {
@@ -699,7 +723,8 @@
       "value": "Apply full twelve-hex-digit validation to compact manual identifiers. Discovery and manual entry supply identity without camera, beep or vibration.",
       "related": [
         "activities-2"
-      ]
+      ],
+      "rc3_comparison": "PHASE_6.md#lifecycle"
     }
   },
   {
@@ -724,7 +749,8 @@
         "activities-4",
         "api-5",
         "api-6"
-      ]
+      ],
+      "rc3_comparison": "PHASE_6.md#profiles"
     }
   },
   {
@@ -771,7 +797,8 @@
       "related": [
         "BLE",
         "START"
-      ]
+      ],
+      "rc3_comparison": "PHASE_6.md#lifecycle"
     }
   },
   {
@@ -817,7 +844,8 @@
       "value": "Store the chosen application in the current options flow and refresh dependent fields locally. Event 38 redraws the adapter without establishing a device change.",
       "related": [
         "activities-3"
-      ]
+      ],
+      "rc3_comparison": "PHASE_6.md#profiles"
     }
   },
   {
@@ -889,7 +917,8 @@
         "protocol-8",
         "database-2",
         "database-8"
-      ]
+      ],
+      "rc3_comparison": "PHASE_6.md#live"
     }
   },
   {
@@ -913,7 +942,8 @@
       "related": [
         "fragments-3",
         "G14-10"
-      ]
+      ],
+      "rc3_comparison": "PHASE_6.md#daily"
     }
   },
   {
@@ -937,7 +967,8 @@
       "related": [
         "G14-05",
         "database-3"
-      ]
+      ],
+      "rc3_comparison": "PHASE_6.md#lifecycle"
     }
   },
   {
@@ -985,7 +1016,8 @@
       "related": [
         "G14-11",
         "existing_configuration_catalog-20"
-      ]
+      ],
+      "rc3_comparison": "PHASE_6.md#alarms"
     }
   },
   {
@@ -1008,7 +1040,8 @@
       "value": "Use the recorded power field and only the documented missing-value fallback. Preserve first tied extrema and gaps in range queries without binding HA to Android pixel slots.",
       "related": [
         "G14-10"
-      ]
+      ],
+      "rc3_comparison": "PHASE_6.md#daily"
     }
   },
   {
@@ -1032,7 +1065,8 @@
       "related": [
         "protocol-3",
         "G14-03"
-      ]
+      ],
+      "rc3_comparison": "PHASE_6.md#charging"
     }
   },
   {
@@ -1056,7 +1090,8 @@
       "related": [
         "protocol-4",
         "G14-03"
-      ]
+      ],
+      "rc3_comparison": "PHASE_6.md#charging"
     }
   },
   {
@@ -1080,7 +1115,8 @@
       "related": [
         "protocol-5",
         "G14-03"
-      ]
+      ],
+      "rc3_comparison": "PHASE_6.md#charging"
     }
   },
   {
@@ -1103,7 +1139,8 @@
       "value": "Use separate entries and explicit selection for one or several devices. Preserve address filtering on refresh. Event annotations alone do not prove delivery of the unbound producer.",
       "related": [
         "G14-16"
-      ]
+      ],
+      "rc3_comparison": "PHASE_6.md#lifecycle"
     }
   },
   {
@@ -1127,7 +1164,8 @@
       "related": [
         "activities-19",
         "database-1"
-      ]
+      ],
+      "rc3_comparison": "PHASE_6.md#charging"
     }
   },
   {
@@ -1152,7 +1190,8 @@
         "activities-20",
         "database-0",
         "G14-01"
-      ]
+      ],
+      "rc3_comparison": "PHASE_6.md#cranking"
     }
   },
   {
@@ -1221,7 +1260,8 @@
       "value": "Check missing temperature before unit conversion and preserve first extrema on ties. Return gaps for sentinel values in HA charts.",
       "related": [
         "existing_configuration_catalog-22"
-      ]
+      ],
+      "rc3_comparison": "PHASE_6.md#daily"
     }
   },
   {
@@ -1267,7 +1307,8 @@
       "value": "Publish measured volts and extrema. Use interpolation for display positioning only and never persist clamped chart coordinates as calibrated measurements.",
       "related": [
         "G14-10"
-      ]
+      ],
+      "rc3_comparison": "PHASE_6.md#daily"
     }
   },
   {
@@ -1291,7 +1332,8 @@
       "related": [
         "protocol-2",
         "G14-01"
-      ]
+      ],
+      "rc3_comparison": "PHASE_6.md#cranking"
     }
   },
   {
@@ -1315,7 +1357,8 @@
       "related": [
         "protocol-5",
         "G14-02"
-      ]
+      ],
+      "rc3_comparison": "PHASE_6.md#charging"
     }
   },
   {
@@ -1339,7 +1382,8 @@
       "related": [
         "protocol-8",
         "protocol-9"
-      ]
+      ],
+      "rc3_comparison": "PHASE_6.md#live"
     }
   },
   {
@@ -1363,7 +1407,8 @@
       "related": [
         "G14-05",
         "G14-16"
-      ]
+      ],
+      "rc3_comparison": "PHASE_6.md#lifecycle"
     }
   },
   {
@@ -1387,7 +1432,8 @@
       "related": [
         "database-5",
         "database-9"
-      ]
+      ],
+      "rc3_comparison": "PHASE_6.md#history"
     }
   },
   {
@@ -1411,7 +1457,8 @@
       "related": [
         "HIST",
         "G14-06"
-      ]
+      ],
+      "rc3_comparison": "PHASE_6.md#history"
     }
   },
   {
@@ -1434,7 +1481,8 @@
       "value": "Retain supported activity evidence with explicit start and stop provenance. Android proximity matching can change identity. Hold overlaps for review and defer ride management.",
       "related": [
         "G14-08"
-      ]
+      ],
+      "rc3_comparison": "PHASE_6.md#history"
     }
   },
   {
@@ -1482,7 +1530,8 @@
       "related": [
         "protocol-0",
         "api-12"
-      ]
+      ],
+      "rc3_comparison": "PHASE_6.md#firmware"
     }
   },
   {
@@ -1506,7 +1555,8 @@
       "related": [
         "G14-13",
         "database-5"
-      ]
+      ],
+      "rc3_comparison": "PHASE_6.md#daily"
     }
   },
   {
@@ -1530,7 +1580,8 @@
       "related": [
         "G14-04",
         "HIST"
-      ]
+      ],
+      "rc3_comparison": "PHASE_6.md#history"
     }
   },
   {
@@ -1553,7 +1604,8 @@
       "value": "Use local address validation, supported-device checks and duplicate prevention. The Android string-zero denial and error continuation are different outcomes. Offline setup cannot certify vendor authorization.",
       "related": [
         "activities-2"
-      ]
+      ],
+      "rc3_comparison": "PHASE_6.md#lifecycle"
     }
   },
   {
@@ -1668,7 +1720,8 @@
       "reviewed": true,
       "decision": "adapt",
       "io": "A new device posts an encoded RequestParam body. Empty DAO sets sequence 1. Both callback paths attempt local replace before leaving the screen.",
-      "value": "HA config entry setup must succeed without remote registration. Defer cloud serialization."
+      "value": "HA config entry setup must succeed without remote registration. Defer cloud serialization.",
+      "rc3_comparison": "PHASE_6.md#lifecycle"
     }
   },
   {
@@ -1691,7 +1744,8 @@
       "reviewed": true,
       "decision": "adapt",
       "io": "Edit posts the same field set with a reversed serialized curve. Success and error callbacks update local storage and post events 26 and 30. Event 26 filters by address ignoring case.",
-      "value": "Update local profile and registry by stable identity. A local save never certifies remote sync."
+      "value": "Update local profile and registry by stable identity. A local save never certifies remote sync.",
+      "rc3_comparison": "PHASE_6.md#lifecycle"
     }
   },
   {
@@ -1734,7 +1788,8 @@
       "reviewed": true,
       "decision": "adapt",
       "io": "First checked unslotted device gets sequence 2 or selected slot. DAO update and UI precede compact address and sequence submission. Posts 47 independently of outcome.",
-      "value": "Adapt local visibility through native HA controls. Android sequence is a presentation and connection choice, not a stable tracker identifier."
+      "value": "Adapt local visibility through native HA controls. Android sequence is a presentation and connection choice, not a stable tracker identifier.",
+      "rc3_comparison": "PHASE_6.md#lifecycle"
     }
   },
   {
@@ -1800,7 +1855,8 @@
       "reviewed": true,
       "decision": "adapt",
       "io": "Confirmation resets sequence, promotes a sole remaining positive selection and clears the view. Sends compact address without deleting the device.",
-      "value": "Adapt local visibility through native HA controls. Android sequence is a presentation and connection choice, not a stable tracker identifier."
+      "value": "Adapt local visibility through native HA controls. Android sequence is a presentation and connection choice, not a stable tracker identifier.",
+      "rc3_comparison": "PHASE_6.md#lifecycle"
     }
   },
   {
@@ -1820,7 +1876,8 @@
       "reviewed": true,
       "decision": "adapt",
       "io": "Address, flag, vm and product queries gated by version. One UI path hardcodes vm=1. Results drive offers or a throttled notification. Failure does not install or confirm firmware.",
-      "value": "Retain observed D15501 diagnostic. Defer network offers and maintenance."
+      "value": "Retain observed D15501 diagnostic. Defer network offers and maintenance.",
+      "rc3_comparison": "PHASE_6.md#firmware"
     }
   },
   {
@@ -1883,7 +1940,8 @@
       "reviewed": true,
       "decision": "adapt",
       "io": "Edit or version triggers profile and metadata submission through a location callback. Distinct sources and retry counts. Successful response logs only.",
-      "value": "Local per-entry settings and observations are useful. Defer account replication and avoid location collection."
+      "value": "Local per-entry settings and observations are useful. Defer account replication and avoid location collection.",
+      "rc3_comparison": "PHASE_6.md#profiles"
     }
   },
   {
@@ -1972,7 +2030,8 @@
       "reviewed": true,
       "decision": "adapt",
       "io": "Day records precede encrypted metadata and separate history submission. Direct path uses supplied reference and one retry. Recovery sends zero and retries three times. Success advances each queue.",
-      "value": "Retain independently anchored history, daily flags and timezone-aware calendar. No remote submission or deletion."
+      "value": "Retain independently anchored history, daily flags and timezone-aware calendar. No remote submission or deletion.",
+      "rc3_comparison": "PHASE_6.md#history"
     }
   },
   {
@@ -1992,7 +2051,8 @@
       "reviewed": true,
       "decision": "adapt",
       "io": "First, status transition and disconnect paths submit saved readings via flatMap. Successful response marks uploaded. Connectivity recovery uses three retries and a separate queue.",
-      "value": "Fresh observations and local counters stay independent of delivery and remote session state."
+      "value": "Fresh observations and local counters stay independent of delivery and remote session state.",
+      "rc3_comparison": "PHASE_6.md#live"
     }
   },
   {
@@ -2081,7 +2141,8 @@
       "reviewed": true,
       "decision": "adapt",
       "io": "Crank is saved before post. Immediate IO retries once, connectivity recovery retries three times. Only successful delivery marks uploaded and advances queued work. Crank retry is gated by charge-list size at 18e5fc:01c2.",
-      "value": "Local event retention and retrieval are valuable. Remote account replication has no role in the observed local save path."
+      "value": "Local event retention and retrieval are valuable. Remote account replication has no role in the observed local save path.",
+      "rc3_comparison": "PHASE_6.md#cranking"
     }
   },
   {
@@ -2101,7 +2162,8 @@
       "reviewed": true,
       "decision": "adapt",
       "io": "Charge is saved before post. Immediate IO retries once, connectivity recovery retries three times. Only successful delivery marks uploaded and advances queued work. Crank retry is gated by charge-list size at 18e5fc:01c2.",
-      "value": "Local event retention and retrieval are valuable. Remote account replication has no role in the observed local save path."
+      "value": "Local event retention and retrieval are valuable. Remote account replication has no role in the observed local save path.",
+      "rc3_comparison": "PHASE_6.md#charging"
     }
   },
   {
@@ -2370,7 +2432,8 @@
       "reviewed": true,
       "decision": "adapt",
       "io": "19a258:02eb–03fc receives D15501, derives major + minor/10 and independently initiates clock and authorization branches.",
-      "value": "Offer a retained entry-specific measured version candidate without device-side follow-up actions."
+      "value": "Offer a retained entry-specific measured version candidate without device-side follow-up actions.",
+      "rc3_comparison": "PHASE_6.md#firmware"
     }
   },
   {
@@ -2416,7 +2479,8 @@
       "reviewed": true,
       "decision": "adapt",
       "io": "A stored cranking request selects FF no-data or an accumulator that excludes live and history prefixes. Both delimiters precede parsing of voltage, time, duration and packed curve fields. Both outcomes return Android to live data.",
-      "value": "Explicit local read and bounded event archive, preserve raw mixed frames, no extra automatic live request."
+      "value": "Explicit local read and bounded event archive, preserve raw mixed frames, no extra automatic live request.",
+      "rc3_comparison": "PHASE_6.md#cranking"
     }
   },
   {
@@ -2485,7 +2549,8 @@
       "reviewed": true,
       "decision": "adapt",
       "io": "D1550403 click with activity invokes Lrx.g with wait false. Seven timer emissions advance independently. FFF4 branch 050f–0532 calls Lbg.b for status, two voltage words and ripple, then local persistence with phone time and separate upload.",
-      "value": "Store the final measurements and status locally with explicit receipt, separate from live telemetry."
+      "value": "Store the final measurements and status locally with explicit receipt, separate from live telemetry.",
+      "rc3_comparison": "PHASE_6.md#charging"
     }
   },
   {
@@ -2508,7 +2573,8 @@
       "reviewed": true,
       "decision": "adapt",
       "io": "1c5d78 ordinary, 1c5b84 date range and 1c5ed0 test requests. 19a258 count selects ordinary or test mode, 99% progress cap, FFFEFE routes body with saved reference.",
-      "value": "Show bounded progress and retain uncertain data without publishing fabricated samples."
+      "value": "Show bounded progress and retain uncertain data without publishing fabricated samples.",
+      "rc3_comparison": "PHASE_6.md#history"
     }
   },
   {
@@ -2531,7 +2597,8 @@
       "reviewed": true,
       "decision": "adapt",
       "io": "19a258:05ae–05ce receives a D15506 prefix and logs it without parsing a body or finalizing the stream. No direct CMD_HISTORY_END read in either DEX.",
-      "value": "Separating stop logging from transfer completion prevents spurious samples."
+      "value": "Separating stop logging from transfer completion prevents spurious samples.",
+      "rc3_comparison": "PHASE_6.md#history"
     }
   },
   {
@@ -2555,7 +2622,8 @@
       "reviewed": true,
       "decision": "adapt",
       "io": "Encrypted 16-byte FFF4 D15507 → signed temperature, SOC, voltage, state and ordered motion per current request",
-      "value": "HA needs fresh measurements tied to one entry. Publish existing coordinator keys and retain wire order."
+      "value": "HA needs fresh measurements tied to one entry. Publish existing coordinator keys and retain wire order.",
+      "rc3_comparison": "PHASE_6.md#live"
     }
   },
   {
@@ -2578,7 +2646,8 @@
       "reviewed": true,
       "decision": "adapt",
       "io": "D15507FF prefix clears point lists across Android connections. Do not convert the marker to measurements.",
-      "value": "Preserve unrelated coordinator state. Reject the marker without advancing last success."
+      "value": "Preserve unrelated coordinator state. Reject the marker without advancing last success.",
+      "rc3_comparison": "PHASE_6.md#live"
     }
   },
   {
@@ -2667,7 +2736,8 @@
       "reviewed": true,
       "decision": "adapt",
       "io": "Manual serial is trimmed, uppercased and checked as six octets before exact DAO duplicate lookup and a separate validity check.",
-      "value": "Use HA discovery and case-insensitive duplicate rejection. Preserve the original identifier. Manual Android serial or camera enrollment does not establish HA Bluetooth availability."
+      "value": "Use HA discovery and case-insensitive duplicate rejection. Preserve the original identifier. Manual Android serial or camera enrollment does not establish HA Bluetooth availability.",
+      "rc3_comparison": "PHASE_6.md#lifecycle"
     }
   },
   {
@@ -2691,7 +2761,8 @@
       "reviewed": true,
       "decision": "adapt",
       "io": "Optional name trimmed, blank falls back to MAC. Android input limit 16. 40b01c/40b5c8 persist it and event 26 applies only to a matching BatteryInfo.",
-      "value": "Use HA registry naming and retain user-assigned names and IDs, without truncating existing Unicode names."
+      "value": "Use HA registry naming and retain user-assigned names and IDs, without truncating existing Unicode names.",
+      "rc3_comparison": "PHASE_6.md#lifecycle"
     }
   },
   {
@@ -2715,7 +2786,8 @@
       "reviewed": true,
       "decision": "adapt",
       "io": "6, 12 or 24 V selects a scene list. Empty scene selects the first 12 V item. Other voltages initially select page 1.",
-      "value": "Use explicit nominal voltage for local test context without resetting existing monitoring ranges."
+      "value": "Use explicit nominal voltage for local test context without resetting existing monitoring ranges.",
+      "rc3_comparison": "PHASE_6.md#profiles"
     }
   },
   {
@@ -2738,7 +2810,8 @@
       "reviewed": true,
       "decision": "adapt",
       "io": "Scene and voltage must both match. Initial listener registration does not replay page selection. Unmatched saved scene leaves null q unchanged on Next.",
-      "value": "Offer applicable scenes and retain unsupported legacy combinations for review."
+      "value": "Offer applicable scenes and retain unsupported legacy combinations for review.",
+      "rc3_comparison": "PHASE_6.md#profiles"
     }
   },
   {
@@ -2761,7 +2834,8 @@
       "reviewed": true,
       "decision": "adapt",
       "io": "Chemistry selection maps to numeric lead-acid or lithium codes.",
-      "value": "Keep chemistry available to assess archived tests."
+      "value": "Keep chemistry available to assess archived tests.",
+      "rc3_comparison": "PHASE_6.md#profiles"
     }
   },
   {
@@ -2784,7 +2858,8 @@
       "reviewed": true,
       "decision": "adapt",
       "io": "Chemistry constrains regular, AGM and custom subtype choices.",
-      "value": "Offer seven supported profiles and reject incompatible tuples."
+      "value": "Offer seven supported profiles and reject incompatible tuples.",
+      "rc3_comparison": "PHASE_6.md#profiles"
     }
   },
   {
@@ -2807,7 +2882,8 @@
       "reviewed": true,
       "decision": "adapt",
       "io": "Custom profiles choose intelligent or voltage-correspondence modes.",
-      "value": "Save the selected mode, never invent a proprietary SOC formula."
+      "value": "Save the selected mode, never invent a proprietary SOC formula.",
+      "rc3_comparison": "PHASE_6.md#profiles"
     }
   },
   {
@@ -2830,7 +2906,8 @@
       "reviewed": true,
       "decision": "adapt",
       "io": "Custom adapters use eleven descending values in 0.01 V increments. 6/12/24 V bounds are 4–8, 10–15 and 20–30. Noncustom selections serialize null.",
-      "value": "Validate local curves before save and preserve unsupported legacy data."
+      "value": "Validate local curves before save and preserve unsupported legacy data.",
+      "rc3_comparison": "PHASE_6.md#profiles"
     }
   },
   {
@@ -2853,7 +2930,8 @@
       "reviewed": true,
       "decision": "adapt",
       "io": "Reset restores the voltage-specific eleven float table. Empty persisted lists fall back to the default.",
-      "value": "Allow explicit reset and clear incompatible curves on voltage or profile changes."
+      "value": "Allow explicit reset and clear incompatible curves on voltage or profile changes.",
+      "rc3_comparison": "PHASE_6.md#profiles"
     }
   },
   {
@@ -2913,7 +2991,8 @@
       "reviewed": true,
       "decision": "adapt",
       "io": "Save resets sequence above four to zero. seq overrides index_of on load. Slots 1–4 admit addresses. A separate test derives single mode. Connections reconcile by address.",
-      "value": "Use independent entries keyed by stable tracker identity. Do not disconnect a tracker based on Android display order."
+      "value": "Use independent entries keyed by stable tracker identity. Do not disconnect a tracker based on Android display order.",
+      "rc3_comparison": "PHASE_6.md#lifecycle"
     }
   },
   {
@@ -2936,7 +3015,8 @@
       "reviewed": true,
       "decision": "adapt",
       "io": "Add and edit persist the local battery model. On deletion selected addresses clear the associated data and preferences. Sequence reassignment does not alter identity.",
-      "value": "Remove only selected entry stores, keep recorder and surviving entries. Reload never deletes settings."
+      "value": "Remove only selected entry stores, keep recorder and surviving entries. Reload never deletes settings.",
+      "rc3_comparison": "PHASE_6.md#lifecycle"
     }
   },
   {
@@ -2959,7 +3039,8 @@
       "reviewed": true,
       "decision": "adapt",
       "io": "daily switch defaults on and uses a formatted address suffix.",
-      "value": "Retain per-device thresholds and available hour choices. Require an explicit HA opt-in and durable local state before delivery."
+      "value": "Retain per-device thresholds and available hour choices. Require an explicit HA opt-in and durable local state before delivery.",
+      "rc3_comparison": "PHASE_6.md#alarms"
     }
   },
   {
@@ -2982,7 +3063,8 @@
       "reviewed": true,
       "decision": "adapt",
       "io": "daily selector stores index 0–5 for 1/3/6/9/12/24 hours, default 3.",
-      "value": "Retain per-device thresholds and available hour choices. Require an explicit HA opt-in and durable local state before delivery."
+      "value": "Retain per-device thresholds and available hour choices. Require an explicit HA opt-in and durable local state before delivery.",
+      "rc3_comparison": "PHASE_6.md#alarms"
     }
   },
   {
@@ -3005,7 +3087,8 @@
       "reviewed": true,
       "decision": "adapt",
       "io": "abnormal switch defaults on and uses a formatted address suffix.",
-      "value": "Retain per-device thresholds and available hour choices. Require an explicit HA opt-in and durable local state before delivery."
+      "value": "Retain per-device thresholds and available hour choices. Require an explicit HA opt-in and durable local state before delivery.",
+      "rc3_comparison": "PHASE_6.md#alarms"
     }
   },
   {
@@ -3028,7 +3111,8 @@
       "reviewed": true,
       "decision": "adapt",
       "io": "abnormal selector stores index 0–5 for 1/3/6/9/12/24 hours, default 3.",
-      "value": "Retain per-device thresholds and available hour choices. Require an explicit HA opt-in and durable local state before delivery."
+      "value": "Retain per-device thresholds and available hour choices. Require an explicit HA opt-in and durable local state before delivery.",
+      "rc3_comparison": "PHASE_6.md#alarms"
     }
   },
   {
@@ -3051,7 +3135,8 @@
       "reviewed": true,
       "decision": "adapt",
       "io": "power switch defaults on and uses a formatted address suffix.",
-      "value": "Retain per-device thresholds and available hour choices. Require an explicit HA opt-in and durable local state before delivery."
+      "value": "Retain per-device thresholds and available hour choices. Require an explicit HA opt-in and durable local state before delivery.",
+      "rc3_comparison": "PHASE_6.md#alarms"
     }
   },
   {
@@ -3074,7 +3159,8 @@
       "reviewed": true,
       "decision": "adapt",
       "io": "Float default 0.6 in [0,1] with 0.2 control gap.",
-      "value": "Retain per-device thresholds and available hour choices. Require an explicit HA opt-in and durable local state before delivery."
+      "value": "Retain per-device thresholds and available hour choices. Require an explicit HA opt-in and durable local state before delivery.",
+      "rc3_comparison": "PHASE_6.md#alarms"
     }
   },
   {
@@ -3097,7 +3183,8 @@
       "reviewed": true,
       "decision": "adapt",
       "io": "Float default 0.8 in [0,1] with 0.2 control gap.",
-      "value": "Retain per-device thresholds and available hour choices. Require an explicit HA opt-in and durable local state before delivery."
+      "value": "Retain per-device thresholds and available hour choices. Require an explicit HA opt-in and durable local state before delivery.",
+      "rc3_comparison": "PHASE_6.md#alarms"
     }
   },
   {
@@ -3168,7 +3255,8 @@
       "value": "Keep existing display choices compatible with HA native temperature units. Convert valid readings once, preserving the missing sentinel before conversion.",
       "related": [
         "fragments-17"
-      ]
+      ],
+      "rc3_comparison": "PHASE_6.md#profiles"
     }
   },
   {
@@ -3239,7 +3327,8 @@
       "value": "Use HA translation keys and fallback language. Android locale indices bind UI strings and should never become stored profile IDs.",
       "related": [
         "activities-1"
-      ]
+      ],
+      "rc3_comparison": "PHASE_6.md#controls"
     }
   },
   {
@@ -3306,7 +3395,8 @@
       "related": [
         "G14-16",
         "BLE"
-      ]
+      ],
+      "rc3_comparison": "PHASE_6.md#lifecycle"
     }
   },
   {
@@ -3446,7 +3536,8 @@
       "reviewed": true,
       "decision": "adapt",
       "io": "Default month starts day one at 00:00:00 with residual milliseconds. Year navigation and future-month UI filtering precede a month callback.",
-      "value": "Adapt to explicit local calendar queries. Defer files containing journey and location data."
+      "value": "Adapt to explicit local calendar queries. Defer files containing journey and location data.",
+      "rc3_comparison": "PHASE_6.md#history"
     }
   },
   {
@@ -3466,7 +3557,8 @@
       "reviewed": true,
       "decision": "adapt",
       "io": "First sequence one is preselected. A tap clears peers. Only the first checked address reaches a single export subscription.",
-      "value": "Use an explicit HA entry for local calendar and test history. No automatic sharing or workbook replication."
+      "value": "Use an explicit HA entry for local calendar and test history. No automatic sharing or workbook replication.",
+      "rc3_comparison": "PHASE_6.md#history"
     }
   },
   {
@@ -3486,7 +3578,8 @@
       "reviewed": true,
       "decision": "adapt",
       "io": "Index zero selects one day. Changes select 1, 3 or 5 days. Reset can invert multi-day ranges.",
-      "value": "HA local day paging avoids fixed-length DST assumptions and performs no implicit device reads."
+      "value": "HA local day paging avoids fixed-length DST assumptions and performs no implicit device reads.",
+      "rc3_comparison": "PHASE_6.md#daily"
     }
   },
   {
@@ -3506,7 +3599,8 @@
       "reviewed": true,
       "decision": "adapt",
       "io": "Pager starts at voltage. Power and temperature occupy the other two pages. Four checkbox states govern per-page drawing.",
-      "value": "HA history_calendar selects one series per entry. Compose multiple tracker charts with HA native controls."
+      "value": "HA history_calendar selects one series per entry. Compose multiple tracker charts with HA native controls.",
+      "rc3_comparison": "PHASE_6.md#daily"
     }
   },
   {
@@ -3566,7 +3660,8 @@
       "reviewed": true,
       "decision": "adapt",
       "io": "Privacy acknowledgement gates launch and initialization. Separate permission results control prompts, follow-up permissions and service scan eligibility. Denials direct the user to app settings.",
-      "value": "Adapt through host Bluetooth discovery, HA entry permissions and unload cleanup. Do not import phone grants or vendor initialization."
+      "value": "Adapt through host Bluetooth discovery, HA entry permissions and unload cleanup. Do not import phone grants or vendor initialization.",
+      "rc3_comparison": "PHASE_6.md#recovery"
     }
   },
   {
@@ -3610,7 +3705,8 @@
       "reviewed": true,
       "decision": "adapt",
       "io": "1c4080 and 1c3e68 store positive results with separate keys and clocks. Empty crank is separate from a new positive result.",
-      "value": "Keep entry-specific positive captures, distinct conflicting events and bounded paged retrieval after failures."
+      "value": "Keep entry-specific positive captures, distinct conflicting events and bounded paged retrieval after failures.",
+      "rc3_comparison": "PHASE_6.md#cranking"
     }
   },
   {
@@ -3634,7 +3730,8 @@
       "reviewed": true,
       "decision": "adapt",
       "io": "1c4080 decodes device seconds while 1c3e68 uses phone test time. Both copy battery context.",
-      "value": "Snapshot saved local context at capture, separate device and HA timestamps and keep imported or migrated context unknown."
+      "value": "Snapshot saved local context at capture, separate device and HA timestamps and keep imported or migrated context unknown.",
+      "rc3_comparison": "PHASE_6.md#cranking"
     }
   },
   {
@@ -3658,7 +3755,8 @@
       "reviewed": true,
       "decision": "adapt",
       "io": "Attached screen sends selected stage, countdown advances UI, D1550403 supplies event measurements.",
-      "value": "Adapt measurements and event history as native sensors and review action. Never equate countdown expiry to a successful measurement."
+      "value": "Adapt measurements and event history as native sensors and review action. Never equate countdown expiry to a successful measurement.",
+      "rc3_comparison": "PHASE_6.md#charging"
     }
   },
   {
@@ -3680,7 +3778,8 @@
       "reviewed": true,
       "decision": "adapt",
       "io": "Stop motion preserves A then B as rapidAcce and rapidDece. The app assigns these directly to speedUp and speedDown. Live telemetry sorting cannot be reused here.",
-      "value": "Retain raw paired words with stop evidence for battery activity review. Defer rider-behavior labels and derived ride sensors pending validation. Root decodes the raw stop fields but Trip contains only start, end and duration. Stage rebuild also omits motion from the trip. No automatic mixed-event ingestion. This assessment leaves the existing live decoder intact."
+      "value": "Retain raw paired words with stop evidence for battery activity review. Defer rider-behavior labels and derived ride sensors pending validation. Root decodes the raw stop fields but Trip contains only start, end and duration. Stage rebuild also omits motion from the trip. No automatic mixed-event ingestion. This assessment leaves the existing live decoder intact.",
+      "rc3_comparison": "PHASE_6.md#motion"
     }
   },
   {
@@ -3704,7 +3803,8 @@
       "reviewed": true,
       "decision": "adapt",
       "io": "Confirmed selected addresses → DAO and preference deletion, selection list refresh.",
-      "value": "Prevent loss of another device and unintended archive deletion across reload. Use entry-scoped HA removal hook."
+      "value": "Prevent loss of another device and unintended archive deletion across reload. Use entry-scoped HA removal hook.",
+      "rc3_comparison": "PHASE_6.md#lifecycle"
     }
   },
   {
@@ -3727,7 +3827,8 @@
       "reviewed": true,
       "decision": "adapt",
       "io": "40e454 selects a month by day and device, 1ebf70 distinguishes empty, flagged and clear dates.",
-      "value": "Entry-local timezone month and bounded daily pages avoid inventing samples on missing dates."
+      "value": "Entry-local timezone month and bounded daily pages avoid inventing samples on missing dates.",
+      "rc3_comparison": "PHASE_6.md#daily"
     }
   },
   {
@@ -3771,7 +3872,8 @@
       "reviewed": true,
       "decision": "adapt",
       "io": "The local trip key is address plus start. Android first snaps to the latest matching start within inclusive ±120 seconds, then to the latest start with a stall within the same window of the adjusted value. It rejects an existing start < candidate ≤ stall and replaces accepted rows. This does not resolve every overlap.",
-      "value": "Retain activity evidence per entry with explicit timing confidence. Require review for overlaps, corrections and ambiguous annotation matches. Root preserves existing point, barrier, trip and annotation maps, with no equivalent staged rebuild action. Stage rejects conflicting point bytes and respects barriers, but recomputes identity from start/end. Replacing points with a +120 s correction orphaned a synthetic note. The note remained under the old key. Never auto-attach it by proximity."
+      "value": "Retain activity evidence per entry with explicit timing confidence. Require review for overlaps, corrections and ambiguous annotation matches. Root preserves existing point, barrier, trip and annotation maps, with no equivalent staged rebuild action. Stage rejects conflicting point bytes and respects barriers, but recomputes identity from start/end. Replacing points with a +120 s correction orphaned a synthetic note. The note remained under the old key. Never auto-attach it by proximity.",
+      "rc3_comparison": "PHASE_6.md#history"
     }
   },
   {
@@ -3795,7 +3897,8 @@
       "reviewed": true,
       "decision": "adapt",
       "io": "One checked address and month drive four separate database reads, workbook generation and user-directed sharing. Neither the Android calls nor staged offset paging establish snapshot consistency.",
-      "value": "Prefer explicit, authenticated, per-entry exports of measurements and attributed battery events. Preserve units, clock source and unknowns. Defer the full trip workbook and location content. Production actions expose separate calendar and event pages only. Stage CSV/JSON omits the two battery test groups and duplicates a row under concurrent insertion. A consistent cross-category export requires a frozen revision and explicit dates."
+      "value": "Prefer explicit, authenticated, per-entry exports of measurements and attributed battery events. Preserve units, clock source and unknowns. Defer the full trip workbook and location content. Production actions expose separate calendar and event pages only. Stage CSV/JSON omits the two battery test groups and duplicates a row under concurrent insertion. A consistent cross-category export requires a frozen revision and explicit dates.",
+      "rc3_comparison": "PHASE_6.md#history"
     }
   },
   {
@@ -3818,7 +3921,8 @@
       "reviewed": true,
       "decision": "adapt",
       "io": "Android charts calculate extrema for a single visible line and derive a display clock from two-minute slots. Touch selection skips missing values. Chart rendering does not establish measurement time.",
-      "value": "Use local-day calendar data and measured extrema per tracker and series. Keep recorder graphs separate and expose original anchored timestamps. Root has paged values for three series with daily extrema and provenance, but no dedicated point inspector or saved period selection. Stage saves 1/3/5 and series preferences without proving a production chart. Avoid implicit polling on browse."
+      "value": "Use local-day calendar data and measured extrema per tracker and series. Keep recorder graphs separate and expose original anchored timestamps. Root has paged values for three series with daily extrema and provenance, but no dedicated point inspector or saved period selection. Stage saves 1/3/5 and series preferences without proving a production chart. Avoid implicit polling on browse.",
+      "rc3_comparison": "PHASE_6.md#daily"
     }
   },
   {
@@ -3842,7 +3946,8 @@
       "reviewed": true,
       "decision": "adapt",
       "io": "231b5c selects inclusive SOC thresholds, abnormal status 2 with 6–18 V and timed periodic messages. 40967c resets suppression on disconnection.",
-      "value": "Use persisted per-entry recovery latches across short HA connections. Opt-in local events and optional persistent notifications. No remote push."
+      "value": "Use persisted per-entry recovery latches across short HA connections. Opt-in local events and optional persistent notifications. No remote push.",
+      "rc3_comparison": "PHASE_6.md#alarms"
     }
   },
   {
@@ -3886,7 +3991,8 @@
       "reviewed": true,
       "decision": "adapt",
       "io": "40a554 and 1c6644 OR temperature above 100 and voltage at or above 2af9a4 cutoffs independently, using zero override.",
-      "value": "Separate local low warning from APK voltage status. Unknown profile never establishes clear voltage."
+      "value": "Separate local low warning from APK voltage status. Unknown profile never establishes clear voltage.",
+      "rc3_comparison": "PHASE_6.md#daily"
     }
   },
   {
@@ -3909,7 +4015,8 @@
       "reviewed": true,
       "decision": "adapt",
       "io": "411538 and 425034 distinguish progress and processing. 19a258 caps progress at 99. 1c4378 includes 3.00 V and skips lower voltages before advancing the eligible index.",
-      "value": "Keep measured data separate from inferred dates while retaining evidence and supporting review."
+      "value": "Keep measured data separate from inferred dates while retaining evidence and supporting review.",
+      "rc3_comparison": "PHASE_6.md#history"
     }
   },
   {
@@ -3954,7 +4061,8 @@
       "reviewed": true,
       "decision": "adapt",
       "io": "Show assigns sequence 2 or the selected slot to a checked inactive row. Hide persists zero and promotes a sole remaining positive slot to one. The app posts change events and requests remote synchronization after local updates. Sequence 1–4 controls connection membership in input order.",
-      "value": "Keep stable per-entry identity. Prefer HA entity visibility and view ordering. __init__.py separates unloading from explicit store removal. Leave presentation changes independent of both. No integration-specific slot order. Do not translate hidden into disabled, removed or disconnected. A four-slot cap would discard eligible trackers."
+      "value": "Keep stable per-entry identity. Prefer HA entity visibility and view ordering. __init__.py separates unloading from explicit store removal. Leave presentation changes independent of both. No integration-specific slot order. Do not translate hidden into disabled, removed or disconnected. A four-slot cap would discard eligible trackers.",
+      "rc3_comparison": "PHASE_6.md#lifecycle"
     }
   },
   {
@@ -3976,7 +4084,8 @@
       "reviewed": true,
       "decision": "adapt",
       "io": "Three rapid copyright taps expose crash and log choices. The app reverses the directory listing, collects checked indices and shares existing files through an Android chooser with read permission. Empty directory, no selection and no surviving files produce messages. This action is separate from remote log workflows.",
-      "value": "Use native per-entry and device diagnostics. diagnostics.py selects counters, error class and review states. manager.py and advanced.py supply schedule and delivery outcomes. See LOCAL_RELEASE.md for safe support instructions. No raw log chooser required. HA supplies download authorization and wrapping. The component privacy test cannot establish safety of the entire download."
+      "value": "Use native per-entry and device diagnostics. diagnostics.py selects counters, error class and review states. manager.py and advanced.py supply schedule and delivery outcomes. See LOCAL_RELEASE.md for safe support instructions. No raw log chooser required. HA supplies download authorization and wrapping. The component privacy test cannot establish safety of the entire download.",
+      "rc3_comparison": "PHASE_6.md#diagnostics"
     }
   },
   {
@@ -4000,7 +4109,8 @@
       "reviewed": true,
       "decision": "adapt",
       "io": "1c5754 orders live words. 1c4378 assigns trip words directly. 231b5c and 1ba2a8 interpret 0 normal, 1 low and 2 charging.",
-      "value": "Keep wire fields, differentiate historical and live semantics and use known status only for periodic events."
+      "value": "Keep wire fields, differentiate historical and live semantics and use known status only for periodic events.",
+      "rc3_comparison": "PHASE_6.md#motion"
     }
   },
   {

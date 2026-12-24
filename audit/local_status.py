@@ -56,3 +56,29 @@ if remaining or local["open_defects"] or phase["candidate"] == "held":
 print(
     "Phase 5 offline review", phase["offline_review"], "candidate", phase["candidate"]
 )
+
+comparison = coverage["phase6_reconciliation"]
+report = (root / comparison["evidence"]).read_text()
+links = Counter()
+for task in tasks:
+    decision = task["relevance"]
+    target = decision.get("rc3_comparison")
+    if decision["decision"] != "adapt":
+        assert target is None
+        continue
+    document, section = target.split("#")
+    assert document == comparison["evidence"]
+    assert f"## {section.capitalize()}" in report.splitlines()
+    links[section] += 1
+assert links == comparison["primary_rows_by_group"]
+assert set(links) == set(groups)
+assert sum(links.values()) == comparison["adaptations"]
+print(
+    "Phase 6 RC3 comparisons",
+    sum(links.values()),
+    "of",
+    coverage["phase5_relevance"]["decisions"]["adapt"],
+    "adaptations across",
+    len(links),
+    "local areas (frozen baseline)",
+)
