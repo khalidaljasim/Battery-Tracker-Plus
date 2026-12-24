@@ -1,12 +1,12 @@
 import {
-  bounded, presence, quarterHours,
+  bounded, presence, quarterHours, crankSummary,
   groupSensors,
   loaded,
   request,
   identity,
   navigate,
   viewPath,
-} from "./session.mjs?v=91c816710a7998cb";
+} from "./session.mjs?v=3b431d6cc72435f7";
 const $ = (id) => document.getElementById(id);
 const query = new URLSearchParams(location.search);
 const detail = document.body.dataset.page === "detail";
@@ -108,7 +108,7 @@ function gates() {
     const job = pending.get(key);
     if (job && job.until < Date.now()) pending.delete(key);
     const blocked = pending.has(key) || (panel.dataset.area === "Tracker reads" && radioBusy());
-    for (const e of panel.querySelectorAll("input,select,button")) e.disabled = blocked;
+    for (const e of panel.querySelectorAll("input,select,button")) e.disabled = blocked || e.dataset.profileBlocked === "true";
   }
   $("refresh").disabled = updating;
 }
@@ -622,7 +622,7 @@ function events() {
   redraw.push(() => {
     const a = ha().states[pollEntity]?.attributes;
     attempt.textContent = a?.crank_attempt && kind.value === "cranking"
-      ? "Last crank request · " + stamp(a.crank_attempt) + " · " + display(a.crank_result) : "";
+      ? "Last crank request · " + stamp(a.crank_attempt) + " · " + crankSummary(a.crank_result, a.crank_frames, a.crank_header, a.crank_archive) : "";
   });
   const load = async (call, offset = 0, revision) => {
     const args = { kind: kind.value, offset, limit: 8 };
@@ -849,22 +849,40 @@ function controls() {
     ["history", "Recent history · 10 records"],
     ["cranking", "Stored crank result"],
   ]);
-  button(radio, "Request from tracker", async (call) => {
+  const reason = el("small");
+  radio.append(reason);
+  const requestButton = button(radio, "Request from tracker", async (call) => {
+    const requested = kind.value;
     if (!(await confirmed("Send this Bluetooth read request?")))
       return "Read cancelled.";
     receipt.replaceChildren();
-    const r = await call("read_tracker", { kind: kind.value });
-    row(receipt, "Outcome", r.outcome);
+    if (kind.value !== requested || requestButton.dataset.profileBlocked === "true")
+      return "Read cancelled. Check the selected profile.";
+    const r = await call("read_tracker", { kind: requested });
+    const crank = requested === "cranking";
+    row(receipt, "Outcome", crank ? crankSummary(
+      r.error || r.invalid_frames ? "incomplete" : r.outcome, r.frames, r.header_seen, r.archive
+    ) : r.outcome);
     row(receipt, "Receipt", stamp(r.received_at));
-    if (r.archive) row(receipt, "Archive", r.archive);
-    if (!r.error && !r.invalid_frames && r.outcome === "no_data_candidate")
-      note(receipt, "Tracker returned no stored data.");
+    if (!crank && r.archive) row(receipt, "Archive", r.archive);
+    if (!crank && !r.error && !r.invalid_frames && r.outcome === "no_data_candidate")
+      note(receipt, "No records in this response.");
     if (r.error || r.invalid_frames)
       note(receipt, "Incomplete response. Review device diagnostics.");
     if (r.pending_id)
       note(receipt, "Open Pending history to review the capture.");
   });
   const receipt = output(radio);
+  const checkProfile = () => {
+    const profile = ha().states[pollEntity]?.attributes?.crank_profile;
+    const crank = kind.value === "cranking";
+    requestButton.dataset.profileBlocked = String(crank && profile === "ineligible");
+    reason.textContent = !crank ? "" : profile === "ineligible"
+      ? "Crank reads are unavailable for 6 V or energy storage. Saved events remain available."
+      : profile !== "eligible" ? "Crank profile eligibility unknown." : "";
+  };
+  redraw.push(checkProfile);
+  kind.onchange = () => { receipt.replaceChildren(); checkProfile(); gates(); };
   const body = section(
     "gear",
     "History schedule",
@@ -874,7 +892,7 @@ function controls() {
     out.replaceChildren();
     row(out, "Schedule", data.running ? "Running" : "Stopped");
     if (data.running) row(out, "Interval", data.interval_seconds + " s");
-    row(out, "Automatic crank reads", data.crank_enabled == null ? "Unknown" : data.crank_ready ? "Ready after clean history" :
+    row(out, "Automatic crank reads", data.crank_profile === "ineligible" ? "Unavailable for this battery profile" : data.crank_enabled == null ? "Unknown" : data.crank_ready ? "Ready after clean history" :
       data.crank_enabled ? "Waiting for schedule or idle tracker" : "Off");
     if (data.last_scheduled_crank) row(out, "Last scheduled crank", data.last_scheduled_crank);
     note(out, "Requires a running schedule and both abnormal alerts and scheduled crank reads in Notifications and SOC alarms.");

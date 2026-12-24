@@ -1,10 +1,10 @@
 """Exercise the previous deployed build and the packaged candidate successively on disposable HA stores."""
 
 import json
-from pathlib import Path
 import shutil
 import subprocess
 import sys
+from pathlib import Path
 from tempfile import TemporaryDirectory
 from zipfile import ZipFile
 
@@ -33,6 +33,11 @@ print(VERSION, 'verified')
 
 def main():
     rc3 = git("show", "HEAD:custom_components/bm7/manifest.json")
+    if json.loads(rc3)["version"] == "1.0.5-rc.4":
+        rehearse("04150230caa0ce3735ae73f0a47180d7e919476d", "1.0.5-rc.2", "1.0.5-rc.4")
+        return rehearse(
+            "495ecb1f6b129857f6afbb0d10d79cb1246ab0e7", "1.0.5-rc.3", "1.0.5-rc.4"
+        )
     if json.loads(rc3)["version"] == "1.0.5-rc.3":
         return rehearse(
             "04150230caa0ce3735ae73f0a47180d7e919476d", "1.0.5-rc.2", "1.0.5-rc.3"

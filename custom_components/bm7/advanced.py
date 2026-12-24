@@ -68,11 +68,11 @@ async def setup_manager(coordinator):
     manager.radio_session = coordinator.radio_session
     manager.report_radio = coordinator.radio_update
     coordinator.advanced_manager = manager
+    coordinator.radio_update(crank_profile=manager.crank_profile())
     record = manager.latest.get("cranking")
     if isinstance(record, dict) and isinstance(record.get("capture"), dict):
-        from .advanced_toolkit.manager import crank_outcome
-        coordinator.radio_update(crank_result=crank_outcome(record),
-                                 crank_attempt=record.get("received_at"))
+        from .advanced_toolkit.manager import crank_fields
+        coordinator.radio_update(**crank_fields(record))
 
 
 def deliver(coordinator, event):

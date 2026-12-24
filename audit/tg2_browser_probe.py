@@ -214,6 +214,20 @@ with sync_playwright() as pw:
     click("Confirm")
     expand(3)
     n = page.evaluate("calls.length")
+    poll = "sensor.ducati_panigale_v4_speciale_poll_outcome"
+    page.evaluate("""id => Object.assign(hass.states[id].attributes,
+        {crank_profile:"ineligible",crank_attempt:new Date().toISOString(),
+         crank_result:"timeout",crank_frames:1,crank_header:true,crank_archive:"not_positive_candidate"})""",poll)
+    reads = f.locator('details[data-area="Tracker reads"] select')
+    reads.select_option("cranking")
+    f.get_by_text("Crank reads are unavailable",exact=False).wait_for()
+    f.get_by_text("Partial response timed out",exact=False).wait_for()
+    assert f.get_by_text("Request from tracker", exact=True).is_disabled()
+    assert f.get_by_text("Show events",exact=True).is_enabled()
+    reads.select_option("version")
+    assert f.get_by_text("Request from tracker",exact=True).is_enabled()
+    page.evaluate("id => hass.states[id].attributes.crank_profile='eligible'",poll)
+    assert page.evaluate("calls.length")==n
     click("Request from tracker")
     assert "Ducati Panigale V4 Speciale" in f.locator(".confirm").inner_text()
     assert "AA:BB" not in f.locator(".confirm").inner_text()

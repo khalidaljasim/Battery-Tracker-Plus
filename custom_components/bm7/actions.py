@@ -41,7 +41,7 @@ async def _read(manager, options, zone):
     except TimeoutError as exc:
         raise HomeAssistantError("Tracker request timed out. Check stored results.") from exc
     data = record["capture"]
-    return {
+    result = {
         "outcome": data["outcome"],
         "received_at": record["received_at"],
         "pending_id": record.get("pending_id"),
@@ -53,6 +53,10 @@ async def _read(manager, options, zone):
         "invalid_frames": data.get("invalid_frames", 0),
         "hardware_validated": False,
     }
+    if kind == "cranking":
+        result["frames"] = len(data.get("frames_hex", []))
+        result["header_seen"] = (data.get("candidate_payload_hex") or "").lower().startswith("d15503")
+    return result
 
 
 async def _pending(manager, options, zone):

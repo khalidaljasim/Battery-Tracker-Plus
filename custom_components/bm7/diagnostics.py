@@ -11,7 +11,12 @@ if TYPE_CHECKING:
 async def async_get_config_entry_diagnostics(hass, entry: BM7ConfigEntry) -> dict:
     c = entry.runtime_data.coordinator
     m = c.advanced_manager
+    radio = getattr(c, "radio", {})
     return {
+        "last_crank": {
+            key: radio.get("crank_" + key)
+            for key in ("result", "capture", "frames", "header", "archive", "profile")
+        },
         "polling": c.poll_stats.diagnostics(),
         "last_update_success": c.last_update_success,
         "last_exception": type(c.last_exception).__name__ if c.last_exception else None,

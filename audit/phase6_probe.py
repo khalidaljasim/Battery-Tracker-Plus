@@ -1,4 +1,4 @@
-"""Offline RC3 characterization. Expected differences are not acceptance passes."""
+"""RC3 event regressions. The original characterization is pinned at 495ecb1."""
 
 import ast
 import asyncio
@@ -84,14 +84,19 @@ async def check():
             label, "not_positive_candidate"
         )
         attr = attributes(SimpleNamespace(coordinator=radio))
-        assert attr["crank_result"] == receipt["archive"] == expected
+        assert attr["crank_result"] == outcome
+        assert attr["crank_archive"] == receipt["archive"] == expected
+        assert attr["crank_frames"] == receipt["frames"] == frames
+        assert attr["crank_header"] == receipt["header_seen"] == bool(body)
         assert attr["crank_attempt"] == receipt["received_at"]
         store.async_load.return_value = store.async_save.call_args.args[0]
         restored = manager.AdvancedManager(asyncio.Lock(), connect, store)
         before = connect.call_count
         await restored.load()
         record = restored.latest["cranking"]
-        assert manager.crank_outcome(record) == expected
+        assert manager.crank_outcome(record) == outcome
+        for field, value in manager.crank_fields(record).items():
+            assert attr[field] == value
         assert record["capture"]["outcome"] == outcome
         assert len(restored.test_archive) == len(unit.test_archive)
         assert connect.call_count == before
@@ -99,12 +104,18 @@ async def check():
     assert len(restored.test_archive) == 1
     # Compare known Android filter cases against the same RC3 entry points.
     body = "d15503ff"
-    for voltage, scene in [(12, 1), (6, 1), (12, 7)]:
+    for voltage, scene in [(12, 1), (6, 1), (12, 7), (24, 7), (24, 3)]:
         await unit.save_named_profile(
             nominal_voltage=voltage, profile="lead_acid", scene=scene, commit=True
         )
         before = connect.call_count
-        await read(unit, {"kind": "cranking"}, None)
+        blocked = voltage == 6 or scene == 7
+        try:
+            await read(unit, {"kind": "cranking"}, None)
+        except ValueError as exc:
+            assert blocked and "profile" in str(exc)
+        else:
+            assert not blocked
         unit._history_task = asyncio.current_task()
         unit.notification_settings.update(
             abnormal_enabled=True, scheduled_crank_enabled=True
@@ -112,12 +123,44 @@ async def check():
         await unit._scheduled_crank_after_history(
             {"capture": {"outcome": "no_data_candidate"}}
         )
-        assert (
-            connect.call_count == before + 2
-            and unit._scheduled_crank_result == "no_data_candidate"
+        assert connect.call_count == before + (0 if blocked else 2)
+        assert unit._scheduled_crank_result == (
+            "profile_ineligible" if blocked else "no_data_candidate"
         )
+        assert unit.history_schedule_status()["crank_ready"] == (not blocked)
         assert len(unit.test_archive) == 1
-        print(voltage, scene, "manual and scheduled reached mock connection")
+        print(voltage, scene, "blocked" if blocked else "allowed")
+    async with unit.lock:
+        queued = asyncio.create_task(unit.run("cranking", enable=True))
+        await asyncio.sleep(0)
+        assert not queued.done()
+        unit.app_profile_settings["scene"] = 7
+    before = connect.call_count
+    try:
+        await queued
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("Profile change bypassed the operation lock")
+    assert connect.call_count == before
+    assert (
+        len(
+            (await unit.read_test_archive(kind="cranking", offset=0, limit=8))[
+                "records"
+            ]
+        )
+        == 1
+    )
+    unit.app_profile_settings = None
+    store.async_save.side_effect = OSError("test")
+    try:
+        await unit.run("cranking", enable=True)
+    except OSError:
+        pass
+    else:
+        raise AssertionError("Expected save failure")
+    assert radio.radio["crank_archive"] == "save_failed" and len(unit.test_archive) == 1
+    store.async_save.side_effect = None
     before = connect.call_count
     for stage in (1, 2, 3):
         try:

@@ -203,3 +203,26 @@ export function quarterHours(rows, end) {
     return v.every(Number.isFinite) ? (v[0] + v[1] + v[2]) / 3 : null;
   });
 }
+
+export function crankSummary(result, frames, header, archive) {
+  const outcome = {
+    no_data_candidate: "No event in this response (FF)",
+    timeout: header === true ? "Partial response timed out" :
+      frames === 0 ? "No reply before timeout" : "Request timed out",
+    remote_disconnect: "Bluetooth link lost",
+    end_marker_candidate: "End marker received",
+    incomplete: "Incomplete response",
+    not_positive_candidate: "No event saved · reason unavailable",
+    save_failed: "Save failed",
+    cancelled: "Request cancelled",
+  }[result] || String(result || "Unknown").replaceAll("_", " ");
+  const storage = {
+    archived_candidate: "Saved in HA",
+    duplicate: "Already saved",
+    archive_capacity: "Archive full",
+    save_failed: "Save failed",
+    not_positive_candidate: "No new event saved",
+  }[archive];
+  return [outcome, Number.isInteger(frames) ? frames + (frames === 1 ? " frame" : " frames") : null, storage]
+    .filter(Boolean).join(" · ");
+}

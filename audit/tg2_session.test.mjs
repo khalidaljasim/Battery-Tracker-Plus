@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   groupSensors,
+  crankSummary,
   request,
   contracts,
 } from "../www/bm7-console/session.mjs";
@@ -138,4 +139,14 @@ test("a stalled RPC expires and a stale view cannot dispatch", async () => {
     assert.fail("unexpected dispatch");
   }};
   await assert.rejects(request(hass,"a","read_tracker",{kind:"version"},()=>false),/View changed/);
+});
+
+test("crank receipt separates link, response, archive and legacy state", () => {
+  assert.match(crankSummary("timeout", 0, false), /No reply/);
+  assert.match(crankSummary("timeout", 1, true), /Partial response/);
+  assert.match(crankSummary("remote_disconnect", 0, false), /link lost/);
+  assert.match(crankSummary("no_data_candidate", 1, true, "not_positive_candidate"), /FF.*1 frame.*No new event/);
+  assert.match(crankSummary("end_marker_candidate", 2, true, "duplicate"), /Already saved/);
+  assert.match(crankSummary("not_positive_candidate"), /reason unavailable/);
+  assert.match(crankSummary("end_marker_candidate", 2, true, "save_failed"), /Save failed/);
 });

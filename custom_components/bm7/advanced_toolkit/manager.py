@@ -59,7 +59,22 @@ def crank_outcome(record):
             or cap.get("transport_error") or cap.get("invalid_frames")
             or cap.get("notification_cleanup_error")):
         return "incomplete"
-    return record.get("test_archive_outcome") or cap.get("outcome") or "unknown"
+    return cap.get("outcome") or "unknown"
+
+
+def crank_fields(record):
+    """Public attempt metadata only. Never publish payloads or assume retention."""
+    cap = record.get("capture") or {}
+    frames = cap.get("frames_hex")
+    payload = cap.get("candidate_payload_hex")
+    return {
+        "crank_attempt": record.get("received_at"),
+        "crank_result": crank_outcome(record),
+        "crank_capture": cap.get("outcome") or "unknown",
+        "crank_frames": len(frames) if isinstance(frames, list) else None,
+        "crank_header": payload.lower().startswith("d15503") if isinstance(payload, str) else None,
+        "crank_archive": record.get("test_archive_outcome") or "unknown",
+    }
 
 
 class AdvancedManager:
@@ -393,6 +408,8 @@ class AdvancedManager:
                 raise RuntimeError("Capture manager is closed")
             if raw_offset_probe and self.guided_status()["next_stage"] != 1:
                 raise RuntimeError("Guided charging sequence in progress")
+            if kind == "cranking" and self.crank_profile() == "ineligible":
+                raise ValueError("Crank reads unavailable for a 6 V or energy storage profile")
             if scheduled_crank and (
                 kind != "cranking" or not self.scheduled_crank_allowed()
             ):
@@ -561,11 +578,10 @@ class AdvancedManager:
                 self.test_archive = previous_test_archive
                 self.notification_state = previous_notifications
                 if kind == "cranking":
-                    self.report_radio(crank_result="save_failed", crank_attempt=record["received_at"])
+                    self.report_radio(**crank_fields({**record, "test_archive_outcome": "save_failed"}))
                 raise
             if kind == "cranking":
-                self.report_radio(crank_attempt=record["received_at"],
-                                  crank_result=crank_outcome(record))
+                self.report_radio(**crank_fields(record))
             self.notify()
             if self.notification_sink is not None and not self._closed:
                 for event in record.get("notification_events", []):
@@ -1282,6 +1298,7 @@ class AdvancedManager:
             except BaseException:
                 self.app_profile_settings, self.app_device_settings = previous
                 raise
+            self.report_radio(crank_profile=self.crank_profile())
             self.notify()
 
     async def save_app_profile(
@@ -1312,7 +1329,8 @@ class AdvancedManager:
                 except BaseException:
                     self.app_profile_settings = previous
                     raise
-                self.notify()
+                self.report_radio(crank_profile=self.crank_profile())
+            self.notify()
             return {
                 **profile_status(updated, self.profile_observation),
                 "persisted_locally": commit,
@@ -1376,6 +1394,7 @@ class AdvancedManager:
                 except BaseException:
                     self.app_profile_settings = previous
                     raise
+                self.report_radio(crank_profile=self.crank_profile())
                 self.notify()
             return {
                 **profile_status(updated, self.profile_observation),
@@ -1477,6 +1496,15 @@ class AdvancedManager:
                 "archive_timestamps_hardware_validated": False,
             }
 
+    def crank_profile(self):
+        """Apply the app test chooser filter only to known saved settings."""
+        profile = self.app_profile_settings or {}
+        if profile.get("nominal_voltage") == 6 or profile.get("scene") == 7:
+            return "ineligible"
+        if profile.get("nominal_voltage") in (12, 24) and profile.get("scene"):
+            return "eligible"
+        return "unknown"
+
     def history_schedule_status(self):
         task = self._history_task
         return {
@@ -1488,6 +1516,7 @@ class AdvancedManager:
             "scheduled_attempts_save_error": self._history_ledger_save_error,
             "crank_enabled": self.notification_settings.get("scheduled_crank_enabled", False),
             "crank_ready": self.scheduled_crank_allowed(),
+            "crank_profile": self.crank_profile(),
             "last_scheduled_crank": self._scheduled_crank_result,
             "automatic_import": False,
             "legacy_auto_import_requested": self._history_auto_import,
@@ -1596,6 +1625,7 @@ class AdvancedManager:
             not self._closed
             and task is not None
             and not task.done()
+            and self.crank_profile() != "ineligible"
             and self.notification_settings["abnormal_enabled"]
             and self.notification_settings.get("scheduled_crank_enabled", False)
             and self.guided_status()["next_stage"] == 1
@@ -1608,6 +1638,9 @@ class AdvancedManager:
         extra timer, no automatic active tests or configuration. No retry on failure.
         """
         if not self.scheduled_crank_allowed():
+            if (self.crank_profile() == "ineligible"
+                    and self.notification_settings.get("scheduled_crank_enabled")):
+                self._scheduled_crank_result = "profile_ineligible"
             return
         cap = history_record.get("capture", {})
         if (
@@ -1643,7 +1676,11 @@ class AdvancedManager:
             ):
                 self._scheduled_crank_result = "capture_error"
                 return
-            self._scheduled_crank_result = capture["outcome"]
+            self._scheduled_crank_result = crank_outcome(record)
+        except ValueError:
+            self._scheduled_crank_result = (
+                "profile_ineligible" if self.crank_profile() == "ineligible" else "capture_error"
+            )
         except PermissionError:
             self._scheduled_crank_result = "disabled_or_guided_skipped"
         except Exception as exc:
