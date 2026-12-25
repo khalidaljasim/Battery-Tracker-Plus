@@ -1,6 +1,15 @@
 # Battery Tracker Plus checkpoint
 
-## Active checkpoint · Android subscribers
+## Active checkpoint · RC5
+
+[Release evidence](RC5.md) and [installation](RC5_OPENCODE.md).
+Owner-controlled RC5 installation using RC5_OPENCODE.md pinned to b5d7720. Observe scheduled recovery independently per entry. No forced tracker operations.
+
+Android semantic and relevance totals remain 155/176. Resume P9-DISPOSE
+from the notes in UPLOAD_IDENTITY.md. Check the saved teardown operands
+and service list ownership before signing off. No additional vendor binding.
+
+## Previous checkpoint · Android subscribers
 
 [Static evidence](SUBSCRIBER_PATHS.md) and subscriber_probe.py passed against
 build 29. All 35 indexed sites lead to 17 known operations. api-22/23/17/18

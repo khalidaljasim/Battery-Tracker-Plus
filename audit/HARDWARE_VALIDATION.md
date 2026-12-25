@@ -1,5 +1,11 @@
 # Pending on both trackers independently
 
+RC5 · observe existing scheduled polls before and after a natural absence.
+Record failure stage, cleanup errors, reading age, rank, recovery time and
+peer continuity separately. A fresh valid response must clear the failure
+streak and restore the configured interval. Leave unobserved paths pending.
+No additional reads, intentional outages, resets or tracker writes.
+
 [Android log attribution](SUBSCRIBER_PATHS.md) requires a matching operation and tracker identifier. Shared errors can appear in multiple address files. Keep private logs out of Git.
 
 ## Phase 7 · Evidence review and independent sign-off

@@ -1,5 +1,7 @@
 # Offline baseline
 
+RC5 offline checks at b5d7720. GitHub Actions 51728009715 passed 4/4 jobs. Component 41/41 per HA version, repository 27/27, simulated polling 17/17, Node 8/8, Chromium interaction and cache checks passed. Physical validation pending. See [RC5 evidence](RC5.md).
+
 Passed offline against build 29 with `python -B audit/subscriber_probe.py "$SOURCE"`. [Checks](SUBSCRIBER_PATHS.md) cover 33 observer handoffs, two alternate routes, builder defaults, shared logging and diagnostic null rejection. Runtime delivery remains untested.
 
 **Phase 8 offline candidate** [RC4 offline release candidate](PHASE_8.md) resolves EVENT-04 and EVENT-05 in code. GitHub Actions run 51483315872 passed 4/4 jobs at 283b26c. Component 41/41 on both HA versions, Node 7/7, live 12/12, repository 27/27. No live install. Physical acceptance 0/10. Charging acquisition and related controls remain restricted. Semantic and relevance counts remain 155/176.

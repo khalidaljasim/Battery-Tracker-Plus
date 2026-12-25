@@ -49,3 +49,18 @@ that distinction and per-entry scope. Do not mirror the Android owner
 purge or treat phone upload success as a tracker acknowledgement.
 No firmware read side effect, repeatability or remote retrieval
 (api-22/23) follows from the upload callbacks.
+
+### P9-DISPOSE working notes (pending final cross-check)
+
+40a360:cb–cf and 40a1b8:a5–a9 construct Lvf selectors 3 and 4.
+409154:16–19 subscribes then returns. Lbd.onSubscribe 1b2da8:4–18 disposes
+on offline detection and returns directly when online. The inspected path
+does not retain the disposable in the composites cleared by 40946c:5,19.
+1b2c08:9 delegates to the callback before the base success check.
+40946c:4c calls closeDb. At 40af58:2–12 only a decrement to zero closes
+the handle and the normal return clears the field. Both replace paths
+40c2c0 and 40ca88 call getDb at 65. 40ae88:0–17 rechecks a null handle
+under a monitor. 40af90:2–12 can reopen when the increment reaches one.
+This makes closure alone insufficient to prove late writes impossible.
+Check service list ownership and cancellation before final classification.
+No late delivery on an actual phone was observed.

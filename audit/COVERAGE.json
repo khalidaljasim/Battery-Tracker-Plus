@@ -206,7 +206,7 @@
   "local_release": {
     "ready": false,
     "scope": "APK_HA_MATRIX.md#approved-comprehensive-local-release",
-    "next_task": "Owner-controlled RC4 installation via audit/RC4_OPENCODE.md. First confirm backend, independent backups and entry mappings. Collect existing passive observations for both trackers. No new reads, active charging, writes or automatic deployment.",
+    "next_task": "Owner-controlled RC5 installation using RC5_OPENCODE.md pinned to b5d7720. Observe scheduled recovery independently per entry. No forced tracker operations.",
     "protocol-0": "Read action, per-entry retention and diagnostic sensor linked.",
     "existing_configuration_catalog-40": "U06 excluded from local release. Full APK review partial.",
     "protocol-8": "LIVE-01/02 passed offline. Physical timing and motion units pending.",
@@ -324,7 +324,7 @@
     ],
     "open_defects": [],
     "hardware": "0/10 candidate checks, two trackers",
-    "acceptance": "[RC4 offline release candidate](PHASE_8.md) resolves EVENT-04 and EVENT-05 in code. GitHub Actions run 51483315872 passed 4/4 jobs at 283b26c. Component 41/41 on both HA versions, Node 7/7, live 12/12, repository 27/27. No live install. Physical acceptance 0/10. Charging acquisition and related controls remain restricted. Semantic and relevance counts remain 155/176.",
+    "acceptance": "RC5 offline checks at b5d7720. GitHub Actions 51728009715 passed 4/4 jobs. Component 41/41 per HA version, repository 27/27, simulated polling 17/17, Node 8/8, Chromium interaction and cache checks passed. Physical validation pending.",
     "automated_suites": {
       "repository": [
         27,
@@ -676,5 +676,24 @@
     ],
     "evidence": "SUBSCRIBER_PATHS.md, subscriber_probe.py",
     "next_apk_task": "P9-DISPOSE — trace ownership and disposal of Lvf replay subscriptions from 40a360 and 40a1b8 through BleService teardown. Determine whether a late success can reach the DAO after cleanup. Reuse UPLOAD_IDENTITY.md."
+  },
+  "rc5": {
+    "commit": "b5d7720012e4ef9dc6b006b03f35aa8054ef4829",
+    "version": "1.0.5-rc.5",
+    "component_tree": "b036ab3c910f5c71ff6263d7a6b274d7ee589ab7",
+    "web_tree": "2b3f6fc807eb9529bb2ba2874f6efac3dfb23861",
+    "frontend": "1fa70c07637801d7",
+    "workflow_run": 51728009715,
+    "physical_passed": 0,
+    "installed": false,
+    "resolved_offline": [
+      "BLE-ERROR-MASK",
+      "BLE-WAIT-LOSS"
+    ],
+    "evidence": "RC5.md",
+    "pending": [
+      "hardware recovery after absence",
+      "cause of observed post-connect failure"
+    ]
   }
 }
