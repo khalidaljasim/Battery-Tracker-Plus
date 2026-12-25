@@ -1,5 +1,11 @@
 # Development Gaps
 
+## Event display and acquisition follow-up · open
+
+RC5 battery.mjs crankPlot displays stored samples by index. Charging shows numerical no-load, loaded and ripple fields. The reported RC5 archives contained zero events. The phone screenshots show a timed cranking curve, range indicators and verdicts. They cannot establish how HA can retrieve the records.
+
+Trace acquisition separately from rendering. Compare an independently matched stored event per bike before attributing missing history to erasure or connection timing. Verify sample timing, scale, invalid gaps, charging field meanings, thresholds and verdict logic before adding axes, bands or labels. Preserve the index axis and existing labels where evidence is insufficient. Test empty, partial, valid and stale records and cross-bike isolation. No active requests authorized.
+
 RC3 findings below are historical. [RC4 offline release candidate](PHASE_8.md) resolves EVENT-04 and EVENT-05 in code. GitHub Actions run 51483315872 passed 4/4 jobs at 283b26c. Component 41/41 on both HA versions, Node 7/7, live 12/12, repository 27/27. No live install. Physical acceptance 0/10. Charging acquisition and related controls remain restricted. Semantic and relevance counts remain 155/176.
 
 ## EVENT-05 · resolved offline in RC4 · test profile eligibility

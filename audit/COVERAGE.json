@@ -703,7 +703,7 @@
     ],
     "evidence": "UPLOAD_IDENTITY.md, replay_teardown_probe.py"
   },
-  "next_apk_task": "P9-OBSERVER · check the annotation type at 1d64a8:71 against saved application observer bindings. Require a concrete receiver and API selection.",
+  "next_apk_task": "BLOCKED · no ready APK row. Reopen only the matching workflow on new binding evidence per PHASE_3.md P9 evidence stop. Skip generic sweeps.",
   "ui_boundary": {
     "generic": 13,
     "platform_labelled": 131,
@@ -738,5 +738,13 @@
     "sites": 62,
     "added_fields": 48,
     "added_sites": 60
+  },
+  "binding_review": {
+    "linked_classes": 490,
+    "lifecycle_hooks": 3,
+    "proxy_creations": 18,
+    "receiver_calls": 35,
+    "pending_id_matches": 0,
+    "needs_new_evidence": true
   }
 }

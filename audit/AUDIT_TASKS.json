@@ -1665,7 +1665,8 @@
       "decision": "unresolved",
       "boundary": "identity",
       "missing": "The shared dispatch trace cannot identify a login caller, its subscription, fallback or retry behavior."
-    }
+    },
+    "binding_review": "PHASE_3.md P9-PROXY · no selection in indexed register flow. Retain evidence gate."
   },
   {
     "id": "api-2",
@@ -1688,7 +1689,8 @@
       "decision": "unresolved",
       "boundary": "identity",
       "missing": "Request trigger, result destination, retry timing and failure UI remain unbound."
-    }
+    },
+    "binding_review": "PHASE_3.md P9-PROXY · no selection in indexed register flow. Retain evidence gate."
   },
   {
     "id": "api-3",
@@ -1711,7 +1713,8 @@
       "decision": "unresolved",
       "boundary": "identity",
       "missing": "Provider trigger, account state changes and failure handling remain unbound."
-    }
+    },
+    "binding_review": "PHASE_3.md P9-PROXY · no selection in indexed register flow. Retain evidence gate."
   },
   {
     "id": "api-4",
@@ -1734,7 +1737,8 @@
       "decision": "unresolved",
       "boundary": "devices",
       "missing": "Need a caller selecting listDevice on an ApiStores receiver plus subscriber and error path. Local list and deletion traces do not bind this method."
-    }
+    },
+    "binding_review": "PHASE_3.md P9-PROXY · no selection in indexed register flow. Retain evidence gate."
   },
   {
     "id": "api-5",
@@ -1805,7 +1809,8 @@
       "decision": "unresolved",
       "boundary": "devices",
       "missing": "Need a caller selecting remove on an ApiStores receiver plus subscriber and error path. Local list and deletion traces do not bind this method."
-    }
+    },
+    "binding_review": "PHASE_3.md P9-PROXY · no selection in indexed register flow. Retain evidence gate."
   },
   {
     "id": "api-8",
@@ -1849,7 +1854,8 @@
       "decision": "unresolved",
       "boundary": "devices",
       "missing": "Need application receiver, indirect getShow method selection, subscriber and error branch. 1b989c and 1bf808 read the local battery DAO. 1b89fc, 1bacec and 21c820 dispatch other methods."
-    }
+    },
+    "binding_review": "PHASE_3.md P9-PROXY · no selection in indexed register flow. Retain evidence gate."
   },
   {
     "id": "api-10",
@@ -1872,7 +1878,8 @@
       "decision": "unresolved",
       "boundary": "devices",
       "missing": "Need application receiver, indirect listShow method selection, subscriber and error branch. 1b989c and 1bf808 read the local battery DAO. 1b89fc, 1bacec and 21c820 dispatch other methods."
-    }
+    },
+    "binding_review": "PHASE_3.md P9-PROXY · no selection in indexed register flow. Retain evidence gate."
   },
   {
     "id": "api-11",
@@ -1937,7 +1944,8 @@
       "decision": "unresolved",
       "boundary": "firmware",
       "missing": "Need a serialNo-bound getVersion caller, indirect dispatch and response/error consumer. All three traced offer requests dispatch checkUpgrade."
-    }
+    },
+    "binding_review": "PHASE_3.md P9-PROXY · no selection in indexed register flow. Retain evidence gate."
   },
   {
     "id": "api-14",
@@ -2001,7 +2009,8 @@
       "decision": "unresolved",
       "boundary": "records",
       "missing": "Missing selected ApiStores.getAllData receiver, subscription and result/error handling. 1c5d78 and the upload queues use local DAOs and other calls."
-    }
+    },
+    "binding_review": "PHASE_3.md P9-PROXY · no selection in indexed register flow. Retain evidence gate."
   },
   {
     "id": "api-17",
@@ -2024,7 +2033,8 @@
       "decision": "unresolved",
       "boundary": "records",
       "missing": "Missing selected ApiStores.getMoreHistory receiver, subscription and result/error handling. 1c5d78 and the upload queues use local DAOs and other calls."
-    }
+    },
+    "binding_review": "PHASE_3.md P9-PROXY · no selection in indexed register flow. Retain evidence gate."
   },
   {
     "id": "api-18",
@@ -2047,7 +2057,8 @@
       "decision": "unresolved",
       "boundary": "records",
       "missing": "Missing selected ApiStores.getSyncTimestamp receiver, subscription and result/error handling. 414744 returns a stored long."
-    }
+    },
+    "binding_review": "PHASE_3.md P9-PROXY · no selection in indexed register flow. Retain evidence gate."
   },
   {
     "id": "api-19",
@@ -2112,7 +2123,8 @@
       "decision": "unresolved",
       "boundary": "records",
       "missing": "Missing selected ApiStores.getBatchStatus receiver, subscription and result/error handling. 1c5d78 and the upload queues use local DAOs and other calls."
-    }
+    },
+    "binding_review": "PHASE_3.md P9-PROXY · no selection in indexed register flow. Retain evidence gate."
   },
   {
     "id": "api-22",
@@ -2135,7 +2147,8 @@
       "decision": "unresolved",
       "boundary": "records",
       "missing": "Missing selected ApiStores.getLastCrank receiver, subscription and result/error handling. 1e7e68 reads a local DAO."
-    }
+    },
+    "binding_review": "PHASE_3.md P9-PROXY · no selection in indexed register flow. Retain evidence gate."
   },
   {
     "id": "api-23",
@@ -2158,7 +2171,8 @@
       "decision": "unresolved",
       "boundary": "records",
       "missing": "Missing selected ApiStores.getLastCharge receiver, subscription and result/error handling. 1e7e68 reads a local DAO."
-    }
+    },
+    "binding_review": "PHASE_3.md P9-PROXY · no selection in indexed register flow. Retain evidence gate."
   },
   {
     "id": "api-24",
@@ -2223,7 +2237,8 @@
       "decision": "unresolved",
       "boundary": "journeys",
       "missing": "Missing ApiStores.calTrip binding, dispatch trigger and result/error subscriber. Local trip pages and detail handlers lack this link."
-    }
+    },
+    "binding_review": "PHASE_3.md P9-PROXY · no selection in indexed register flow. Retain evidence gate."
   },
   {
     "id": "api-27",
@@ -2246,7 +2261,8 @@
       "decision": "unresolved",
       "boundary": "journeys",
       "missing": "Missing ApiStores.getTrip binding, dispatch trigger and result/error subscriber. Local trip pages and detail handlers lack this link."
-    }
+    },
+    "binding_review": "PHASE_3.md P9-PROXY · no selection in indexed register flow. Retain evidence gate."
   },
   {
     "id": "api-28",
@@ -2269,7 +2285,8 @@
       "decision": "unresolved",
       "boundary": "journeys",
       "missing": "Missing ApiStores.getPage binding, dispatch trigger and result/error subscriber. Local trip pages and detail handlers lack this link."
-    }
+    },
+    "binding_review": "PHASE_3.md P9-PROXY · no selection in indexed register flow. Retain evidence gate."
   },
   {
     "id": "api-29",
@@ -2312,7 +2329,8 @@
       "decision": "unresolved",
       "boundary": "parking",
       "missing": "Missing ApiStores.getParkByMac binding, dispatch trigger and result/error subscriber. ParkBean construction and uploadParkClock do not select this operation."
-    }
+    },
+    "binding_review": "PHASE_3.md P9-PROXY · no selection in indexed register flow. Retain evidence gate."
   },
   {
     "id": "api-31",
@@ -2335,7 +2353,8 @@
       "decision": "unresolved",
       "boundary": "parking",
       "missing": "Missing ApiStores.uploadPark binding, dispatch trigger and result/error subscriber. ParkBean construction and uploadParkClock do not select this operation."
-    }
+    },
+    "binding_review": "PHASE_3.md P9-PROXY · no selection in indexed register flow. Retain evidence gate."
   },
   {
     "id": "api-32",
@@ -2382,7 +2401,8 @@
       "decision": "unresolved",
       "boundary": "parking",
       "missing": "Missing ApiStores.uploadParkImg binding, dispatch trigger and result/error subscriber. ParkBean construction and uploadParkClock do not select this operation."
-    }
+    },
+    "binding_review": "PHASE_3.md P9-PROXY · no selection in indexed register flow. Retain evidence gate."
   },
   {
     "id": "api-34",
@@ -5004,6 +5024,36 @@
         "acceptance": "Match all 49 field keys and 62 sites including BusInfo.",
         "status": "verified_static",
         "uncertainties": "Concrete observer, menu owner and accessor inputs remain dynamic."
+      }
+    ],
+    "binding_review": [
+      {
+        "id": "P9-OBSERVER",
+        "apk_reference": "1d64a8:6f, 3a3cc8, 5d5ecc, 5d5f5c",
+        "dependencies": [
+          "SOURCE"
+        ],
+        "verified_behaviour": "Three linked lifecycle methods schedule or cancel banner work.",
+        "evidence": "PHASE_3.md, observer_probe.py",
+        "ha_equivalent": "No banner timer required.",
+        "implementation_gaps": "No new local requirement established.",
+        "acceptance": "Verify event values and handler operations.",
+        "status": "verified_static",
+        "uncertainties": "Linked classes only."
+      },
+      {
+        "id": "P9-PROXY",
+        "apk_reference": "1b2fac, 247838 and indexed service references",
+        "dependencies": [
+          "SOURCE"
+        ],
+        "verified_behaviour": "No additional register escape to the 20 partial IDs.",
+        "evidence": "PHASE_3.md, proxy_flow_probe.py",
+        "ha_equivalent": "No new operation evidenced.",
+        "implementation_gaps": "No new local requirement established.",
+        "acceptance": "Follow class literals and proxy copies across all reachable code edges from saved sources.",
+        "status": "verified_static",
+        "uncertainties": "Runtime field access and unindexed origins remain open."
       }
     ]
   }

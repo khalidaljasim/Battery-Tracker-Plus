@@ -12,8 +12,8 @@ from subscriber_probe import registers
 from vendor_dispatch_probe import Code
 
 
-def inspect(d, item, sites):
-    """Keep facts agreed on by every incoming edge. Intersect pre-instruction states for protected regions."""
+def control_flow(d, item):
+    """Decode selected code items with normal and exceptional successors."""
     n = d.word(item + 12)
     ctx = SimpleNamespace(
         packer=DalvikPacker(d.word(40)), get_odex_format=lambda: False
@@ -68,6 +68,11 @@ def inspect(d, item, sites):
             edges[pc].add(pc + delta)
         pc += len(code) // 2
     assert pc == n
+    return ops, edges, exceptional
+
+
+def inspect(d, item, sites):
+    ops, edges, exceptional = control_flow(d, item)
     output = {}
     states = {0: {}}
     if item in (0x23EF60, 0x1DBD18):

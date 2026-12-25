@@ -1,5 +1,7 @@
 # Offline baseline
 
+P9-OBSERVER and P9-PROXY passed on pinned DEX, field_writer_probe.py passed after shared control-flow extraction. No runtime or hardware credit.
+
 RC5 badge · Chromium reproduced Reporting wrapping at 320 px before correction. After correction both workspace cards passed single-line containment at 320/360/390/820/1024 in light and dark, seven simulated actions and warm cache passed, Node session 8/8. Live acceptance pending.
 
 P9-FIELD-WRITERS passed on pinned DEX via field_writer_probe.py. Runtime dispatch remains open.

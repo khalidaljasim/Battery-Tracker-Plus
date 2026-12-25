@@ -100,3 +100,39 @@ Each row retains its own trigger, selection, subscriber and failure requirements
 * **Parking (api-30, 31, 33).** 288330 constructs a ParkBean from the battery record and optional last trip, independently of the declared lookup. Neither the local coordinates nor an uploadParkClock action proves a location or image submission. Require three distinct request selections and their respective results. No implicit permission to acquire or transmit position or images follows.
 
 Run `python audit/vendor_dispatch_probe.py "$SOURCE"` to check the saved references, switch and register operands, error branches, response casts and selected model data directly against the two verified DEX files. These are static probes. Neither the Android runtime nor any server was exercised.
+
+## P9 evidence stop · Android 1.4.4
+
+**P9-OBSERVER.** At 1d64a8:6f–79 the reflective lifecycle registrar requires
+a runtime Lv21 annotation. The observer caches class metadata at 3a3c7c,
+then 3a3cc8 dispatches the specific event followed by ON_ANY. The saved
+linked set contains 490 classes and 904 method annotation entries. Only
+BannerViewPager matches. ON_DESTROY (49509) and ON_PAUSE (49512) call h
+which conditionally removes a handler callback and clears the flag at
+5d5f5c. ON_RESUME (49514) calls g at 5d5ecc which checks attachment,
+item count and state before posting the delayed task and setting the flag.
+These are UI timer operations. No HA equivalent needed. This check does
+not cover unindexed parents or prove that any callback ran on a device.
+Replay with observer_probe.py.
+
+**P9-PROXY.** The earlier register pairs left aliasing open. The new
+proxy_flow_probe.py follows each indexed source across normal, switch
+and conservative handler edges, including copies, overwrites, branches,
+argument positions, object stores, throws and returns. In 247838 the
+wide result at 119 replaces v2 and v3 before the timezone call. The v17
+copy still reaches the upload. Across 32 code items the 17 class constants
+supply 18 create calls. Two results are stored in Lfd.b/c. The other 16
+and 18 field reads supply 35 receiver calls to 17 distinct methods.
+No additional argument, return or storage path emerged. The invoked ID
+set is disjoint from all 20 partial declarations. This bounds ordinary
+register flow from these indexed sources. Reflective field access,
+runtime-generated selection and other unindexed sources remain outside it.
+
+**Reopen by evidence only.** For any of the six groups above, accept a
+previously unseen source path or a sanitized same-build Android trace that
+links the triggering action, ApiStores operation ID or exact signature,
+argument roles, subscriber and success/error effects. Record only control
+flow, never payloads, tokens or identifiers. One trace can cover several
+operations if each binding is explicit. A matching unbound method name,
+an HA diagnostic, or another general reflection pass cannot resolve them.
+Do not classify these as unused or complete. FINAL remains gated.

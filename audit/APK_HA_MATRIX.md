@@ -1,5 +1,7 @@
 # APK and Home Assistant reconciliation
 
+[P9](PHASE_3.md) · Linked banner lifecycle timers need no HA adaptation. All 20 vendor dispositions remain unresolved. See DEVELOPMENT_GAPS.md for the separate test-result display work.
+
 P9-FIELD-WRITERS · [Store evidence](REFLECTION_BOUNDARY.md) distinguishes framework callbacks from endpoint selection. Keep the 20 partial workflows open pending concrete bindings.
 
 [BusUtils dispatch](REFLECTION_BOUNDARY.md) has no verified tracker event tag or response consumer. Preserve the generic dispatch evidence without adding a new HA trigger.
