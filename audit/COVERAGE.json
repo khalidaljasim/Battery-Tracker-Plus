@@ -703,12 +703,27 @@
     ],
     "evidence": "UPLOAD_IDENTITY.md, replay_teardown_probe.py"
   },
-  "next_apk_task": "P9-REFLECT · distinguish reflective method invocations from constructors in the 249 outstanding sites. Prioritize possible API dispatch.",
+  "next_apk_task": "P9-FIELDS · start with both BusInfo.method uses from the saved reflection partition. Trace field initialization, receiver and event identity. Then resolve the five generic forwarding sites by caller input.",
   "ui_boundary": {
     "generic": 13,
     "platform_labelled": 131,
     "methods": 73,
     "previous_workflow_sites": 7,
     "checked_sites": 151
+  },
+  "reflection_boundary": {
+    "constructors": 35,
+    "invocations": 214,
+    "method_bodies": 139,
+    "other_literals": 96,
+    "sdk": 3,
+    "null_receiver": 17,
+    "view": 16,
+    "object_receiver": 1,
+    "field_sites": 62,
+    "distinct_fields": 49,
+    "other_sources": 19,
+    "forwarding_sites": 5,
+    "evidence": "REFLECTION_BOUNDARY.md, reflect_boundary_probe.py"
   }
 }

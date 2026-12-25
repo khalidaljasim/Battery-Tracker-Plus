@@ -1922,8 +1922,8 @@
     "dependencies": [
       "SOURCE"
     ],
-    "verified_behaviour": "Declared. No direct invoke-interface in either DEX. Declared POST. Method 25139 inputs in order — serialNo String. HttpResponse data type — VersionNet. No matching selection established by the indexed response reads. VersionNet returns zero on empty version text and otherwise parses a float without a local catch. All three offer reads use UpgradeBean.",
-    "evidence": "experimental/beta14_audit/workflow_register.json#/api/13, direct_sites.py no direct interface invocation, ApiStores annotation directory 8536920 decimal, VENDOR_WORKFLOWS.md Firmware offer and device information, PHASE_3.md contract table and payload readers, vendor_contract_probe.py, PHASE_3.md firmware and shared adapter checks, vendor_dispatch_probe.py",
+    "verified_behaviour": "Declared. No direct invoke-interface in either DEX. Declared POST. Method 25139 inputs in order — serialNo String. HttpResponse data type — VersionNet. No matching selection established by the indexed response reads. VersionNet returns zero on empty version text and otherwise parses a float without a local catch. All three offer reads use UpgradeBean. Three reflective getVersion matches at 5d1618:237/2b0/2eb store SDK strings for SMS, link and remote configuration. None binds serial-based firmware retrieval.",
+    "evidence": "experimental/beta14_audit/workflow_register.json#/api/13, direct_sites.py no direct interface invocation, ApiStores annotation directory 8536920 decimal, VENDOR_WORKFLOWS.md Firmware offer and device information, PHASE_3.md contract table and payload readers, vendor_contract_probe.py, PHASE_3.md firmware and shared adapter checks, vendor_dispatch_probe.py, REFLECTION_BOUNDARY.md, reflect_boundary_probe.py",
     "ha_equivalent": "Vendor service not reproduced; local functional adaptation where applicable",
     "implementation_gaps": "No observed direct behavior to reproduce in HA.",
     "acceptance": "Bind the trigger and receiver to method 25139, check the argument order, then follow subscription, response, failure and any local writes. Trace callers and error fallback",
@@ -4956,6 +4956,22 @@
         "acceptance": "Match resource IDs and destination registers, then verify selected formatting and view paths.",
         "status": "verified_static",
         "uncertainties": "Runtime overrides, indirect references and other logic in those methods remain separate."
+      }
+    ],
+    "reflection_boundary": [
+      {
+        "id": "P9-REFLECT",
+        "apk_reference": "platform_call_sites.tsv outside linked records, D1 5d1618 and D2 1766d0",
+        "dependencies": [
+          "SOURCE"
+        ],
+        "verified_behaviour": "35 constructors and 214 method calls partitioned. Three getVersion name matches lead to SDK metadata.",
+        "evidence": "REFLECTION_BOUNDARY.md, reflect_boundary_probe.py",
+        "ha_equivalent": "Keep firmware provenance separate from SDK versions.",
+        "implementation_gaps": "No new local requirement established.",
+        "acceptance": "Check branch joins, owner inputs, invoke registers and output stores.",
+        "status": "verified_static",
+        "uncertainties": "49 field sources, general forwarders, runtime targets and constructor side effects."
       }
     ]
   }

@@ -1,5 +1,7 @@
 # APK and Home Assistant reconciliation
 
+[Firmware reflection](REFLECTION_BOUNDARY.md) separates SDK version strings from serial-specific firmware retrieval. No change to local firmware handling.
+
 [P9-UI](PHASE_4.md) maps label lookup, accessibility and layout selection to native HA presentation. No operation or library excluded on naming alone.
 
 [Replay teardown](UPLOAD_IDENTITY.md) supports independent HA queues and retention across network errors. Keep phone storage, remote acknowledgements and physical capture independent.

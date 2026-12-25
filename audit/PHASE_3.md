@@ -1,5 +1,7 @@
 # Phase 3 — vendor workflow evidence
 
+[P9-REFLECT](REFLECTION_BOUNDARY.md) resolves three getVersion name matches to SDK consumers. api-13 remains partial.
+
 [Recovery comparison](RECOVERY_PATHS.md) leaves api-1/2/3/4/9/10 partial. Session gates and empty UI state establish no login, account recovery or remote list consumer.
 
 [History action comparison](HISTORY_PICKER.md) identifies local sources for chart samples, month flags and export. api-16/17/18/21 still need bound callers and result consumers.

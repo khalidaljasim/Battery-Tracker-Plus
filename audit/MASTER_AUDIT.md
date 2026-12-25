@@ -1,5 +1,7 @@
 # Primary-source audit in progress
 
+[Reflection review](REFLECTION_BOUNDARY.md) checked 249 additional sites. Three SDK version lookups leave api-13 partial.
+
 [Direct UI references](PHASE_4.md) checked 144 additional resource operands. The scoped set outside the linked methods is now 151/151.
 
 [Replay and empty-body handling](UPLOAD_IDENTITY.md) verified under FINAL. No remote retrieval established.

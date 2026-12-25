@@ -1,5 +1,7 @@
 # Offline baseline
 
+P9-REFLECT passed on both pinned DEX files, covering 214 invocation sites in 139 bodies and 35 constructor operands. Runtime dispatch remains open.
+
 P9-UI passed on build 29. The offline UI probe verifies the remaining 144 direct operands and selected downstream consumers.
 
 P9-DISPOSE and P9-EMPTY passed the build 29 replay teardown probe and both synthetic SQLite interleavings. No runtime delivery claim.

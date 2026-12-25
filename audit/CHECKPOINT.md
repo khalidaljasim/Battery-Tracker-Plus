@@ -1,6 +1,12 @@
 # Battery Tracker Plus checkpoint
 
-## Active checkpoint · Android ui boundary
+## Active checkpoint · Android reflection boundary
+
+[Reflection review](REFLECTION_BOUNDARY.md) checked 249 additional sites. Three SDK version lookups leave api-13 partial. Semantic and relevance remain 155/176.
+
+**Next APK task** P9-FIELDS · start with both BusInfo.method uses from the saved reflection partition. Trace field initialization, receiver and event identity. Then resolve the five generic forwarding sites by caller input.
+
+## Previous checkpoint · Android ui boundary
 
 [Direct UI references](PHASE_4.md) checked 144 additional resource operands. The scoped set outside the linked methods is now 151/151. Semantic and relevance remain 155/176.
 
