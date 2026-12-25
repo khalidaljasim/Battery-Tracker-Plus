@@ -1,5 +1,7 @@
 # APK and Home Assistant reconciliation
 
+[P9-UI](PHASE_4.md) maps label lookup, accessibility and layout selection to native HA presentation. No operation or library excluded on naming alone.
+
 [Replay teardown](UPLOAD_IDENTITY.md) supports independent HA queues and retention across network errors. Keep phone storage, remote acknowledgements and physical capture independent.
 
 [RC5](RC5.md) retains the local polling model. Link-loss wakeup, bounded cleanup and safe failure stages are HA lifecycle safeguards. No additional Android workflow credit or change in command sequence.

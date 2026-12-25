@@ -123,3 +123,40 @@ tracker. Do not translate a phone database acknowledgement into a tracker
 delete instruction. HA receipt time alone cannot establish test identity.
 
 See [upload identity](UPLOAD_IDENTITY.md) for the extended trace and synthetic SQLite replay.
+
+## P9-UI · Remaining direct resource operands outside the linked methods
+
+The [offline check](ui_boundary_probe.py) joins the existing UI table to
+linked method offsets, then checks the constant and receiving register at
+each remaining site in classes.dex. It covers 13 generic and 131 previously
+platform-labelled sites across 73 methods. With the seven workflow sites in
+P4-UI, 151/151 such operands have a checked use. This denominator covers only
+the direct UI references outside the linked set, not all Android resources.
+
+| Sites | Observed operation and effect |
+|---:|---|
+| 71 + 1 | getString or getText resolves a label, template or accessibility text. The value can still be formatted or stored. |
+| 43 + 7 | Inflate a view or use a default resource in a styled lookup. The latter can be overridden at runtime. |
+| 6 | Store a resource ID in a field. Includes two menu layouts in 2cd000, preview layout in 233b8c/235528, navigation fallback 2a02f0 and badge description 1ae2f4. |
+| 5 | Return a resource ID. Two navigation item layouts and three end-icon descriptions. |
+| 5 + 1 | Set widget text directly or configure the spinner dropdown layout. |
+| 3 | 505ee0 passes labels to 504cb4, which looks up matching accessibility actions by label and can add an action. |
+| 2 | Pass menu item layouts to 254178. Field f supplies the inflater in 254064:5–7. |
+
+Examples with an additional downstream check:
+
+* The preview layout field reaches 3c62b8:5–e for view inflation and
+  installation. Its indicator uses the current index plus one and list
+  size, formatted at 1f8 and set at 1fc. 233f98:4d–74 updates the same
+  indicator. 3c5648:405–410 changes button text and visibility.
+  These presentation operations do not prove remote image submission.
+* The icon ID getters at 1d6a68, 1ff3d8 and 26be58 return their constants.
+  Their base contract Lj30.c at 2031c0:95–a3 feeds a nonzero resource
+  through getText and Li30.f, which compares and sets content descriptions
+  at 20318c. 51cba4, 5300b4 and 1b5c38 store role descriptions in node
+  extras. 53795c:3e–55 selects a counter template and sets the description.
+
+Preserve native HA labels, accessibility and controls. No additional HA
+operation follows from these uses. Keep containing methods, indirect resource
+references and runtime UI behavior separately reviewable. No class or library
+has been excluded by label.

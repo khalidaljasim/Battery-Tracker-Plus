@@ -1,5 +1,7 @@
 # Offline baseline
 
+P9-UI passed on build 29. The offline UI probe verifies the remaining 144 direct operands and selected downstream consumers.
+
 P9-DISPOSE and P9-EMPTY passed the build 29 replay teardown probe and both synthetic SQLite interleavings. No runtime delivery claim.
 
 RC5 offline checks at b5d7720. GitHub Actions 51728009715 passed 4/4 jobs. Component 41/41 per HA version, repository 27/27, simulated polling 17/17, Node 8/8, Chromium interaction and cache checks passed. Physical validation pending. See [RC5 evidence](RC5.md).

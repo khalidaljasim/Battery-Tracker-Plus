@@ -703,5 +703,12 @@
     ],
     "evidence": "UPLOAD_IDENTITY.md, replay_teardown_probe.py"
   },
-  "next_apk_task": "P9-UI · resolve 13 generic resource sites outside the linked set using the saved UI disposition."
+  "next_apk_task": "P9-REFLECT · distinguish reflective method invocations from constructors in the 249 outstanding sites. Prioritize possible API dispatch.",
+  "ui_boundary": {
+    "generic": 13,
+    "platform_labelled": 131,
+    "methods": 73,
+    "previous_workflow_sites": 7,
+    "checked_sites": 151
+  }
 }

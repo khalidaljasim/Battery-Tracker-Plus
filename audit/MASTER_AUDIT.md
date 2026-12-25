@@ -1,5 +1,7 @@
 # Primary-source audit in progress
 
+[Direct UI references](PHASE_4.md) checked 144 additional resource operands. The scoped set outside the linked methods is now 151/151.
+
 [Replay and empty-body handling](UPLOAD_IDENTITY.md) verified under FINAL. No remote retrieval established.
 
 [Subscriber checks](SUBSCRIBER_PATHS.md) verify three supporting paths under FINAL. No additional workflow closed. Semantic and relevance remain 155/176.

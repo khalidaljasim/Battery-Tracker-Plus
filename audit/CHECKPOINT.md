@@ -1,6 +1,12 @@
 # Battery Tracker Plus checkpoint
 
-## Active checkpoint · Android replay teardown
+## Active checkpoint · Android ui boundary
+
+[Direct UI references](PHASE_4.md) checked 144 additional resource operands. The scoped set outside the linked methods is now 151/151. Semantic and relevance remain 155/176.
+
+**Next APK task** P9-REFLECT · distinguish reflective method invocations from constructors in the 249 outstanding sites. Prioritize possible API dispatch.
+
+## Previous checkpoint · Android replay teardown
 
 [Replay and empty-body handling](UPLOAD_IDENTITY.md) verified under FINAL. No remote retrieval established. Semantic and relevance remain 155/176.
 

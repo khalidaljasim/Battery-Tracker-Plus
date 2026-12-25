@@ -4941,6 +4941,22 @@
         "status": "verified_static",
         "uncertainties": "Actual server responses and cancellations."
       }
+    ],
+    "ui_boundary": [
+      {
+        "id": "P9-UI",
+        "apk_reference": "classes.dex direct UI sites from saved ui_disposition.json",
+        "dependencies": [
+          "SOURCE"
+        ],
+        "verified_behaviour": "All 144 remaining constants have a checked use across 73 methods.",
+        "evidence": "PHASE_4.md P9-UI, ui_boundary_probe.py",
+        "ha_equivalent": "Use native presentation and accessible labels.",
+        "implementation_gaps": "No new local requirement established.",
+        "acceptance": "Match resource IDs and destination registers, then verify selected formatting and view paths.",
+        "status": "verified_static",
+        "uncertainties": "Runtime overrides, indirect references and other logic in those methods remain separate."
+      }
     ]
   }
 ]
