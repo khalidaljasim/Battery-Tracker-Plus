@@ -1,5 +1,7 @@
 # Primary-source audit in progress
 
+[Static review](PHASE_3.md) found no packaged implementation of the 37 abstract service methods. [Crank chart axes](ALGORITHM_REFERENCE.md) verified. Vendor binding evidence gates apply only to the affected workflows.
+
 [P9 evidence stop](PHASE_3.md) closed the linked lifecycle and proxy alias checks. None bound a pending API.
 
 [Reflection writer discovery](REFLECTION_BOUNDARY.md) progressed from 1/49 to 49/49 fields covering 62/62 field-fed calls. No additional vendor workflow bound.

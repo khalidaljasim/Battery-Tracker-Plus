@@ -1,5 +1,9 @@
 # Phase 3 — vendor workflow evidence
 
+## P10-SERVICE · Static implementation boundary
+
+The saved method index records zero code offsets. [Targeted metadata check](static_scope_probe.py) additionally verifies the interface flag and individual abstract flags, compares all 20 pending operation IDs with the 37 declarations and checks interface lists across both pinned DEX files. No packaged class implements or extends ApiStores. No method body exists at these declarations to follow. Retrofit dynamically creates the interface proxy. P9 accounts for the ordinary indexed calls to it. Runtime selection of any remaining declaration is unproven. The contract table and P9 results stand independently of runtime validation. Further static audit of other code requires no phone or emulator.
+
 [P9-REFLECT](REFLECTION_BOUNDARY.md) resolves three getVersion name matches to SDK consumers. api-13 remains partial.
 
 [Recovery comparison](RECOVERY_PATHS.md) leaves api-1/2/3/4/9/10 partial. Session gates and empty UI state establish no login, account recovery or remote list consumer.

@@ -1,5 +1,9 @@
 # Offline baseline
 
+P10-ALIGN · gauge_probe.py against the actual component passed five synthetic zero patterns, 39,612 voltage and 65,536 ripple comparisons. This exercises calculation helpers, not live UI.
+
+P10-SERVICE and P10-AXES passed via static_scope_probe.py on both pinned DEX files. Future rendering tests should check fixed axes, the first point, clipping after 6 seconds, missing data and both voltage ranges.
+
 P9-OBSERVER and P9-PROXY passed on pinned DEX, field_writer_probe.py passed after shared control-flow extraction. No runtime or hardware credit.
 
 RC5 badge · Chromium reproduced Reporting wrapping at 320 px before correction. After correction both workspace cards passed single-line containment at 320/360/390/820/1024 in light and dark, seven simulated actions and warm cache passed, Node session 8/8. Live acceptance pending.

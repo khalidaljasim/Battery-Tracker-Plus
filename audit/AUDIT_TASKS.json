@@ -1666,7 +1666,8 @@
       "boundary": "identity",
       "missing": "The shared dispatch trace cannot identify a login caller, its subscription, fallback or retry behavior."
     },
-    "binding_review": "PHASE_3.md P9-PROXY · no selection in indexed register flow. Retain evidence gate."
+    "binding_review": "PHASE_3.md P9-PROXY · no selection in indexed register flow. Retain evidence gate.",
+    "static_contract": "Abstract, zero code offset, no packaged implementer. See PHASE_3.md P10-SERVICE and operation table. Runtime selection unresolved."
   },
   {
     "id": "api-2",
@@ -1690,7 +1691,8 @@
       "boundary": "identity",
       "missing": "Request trigger, result destination, retry timing and failure UI remain unbound."
     },
-    "binding_review": "PHASE_3.md P9-PROXY · no selection in indexed register flow. Retain evidence gate."
+    "binding_review": "PHASE_3.md P9-PROXY · no selection in indexed register flow. Retain evidence gate.",
+    "static_contract": "Abstract, zero code offset, no packaged implementer. See PHASE_3.md P10-SERVICE and operation table. Runtime selection unresolved."
   },
   {
     "id": "api-3",
@@ -1714,7 +1716,8 @@
       "boundary": "identity",
       "missing": "Provider trigger, account state changes and failure handling remain unbound."
     },
-    "binding_review": "PHASE_3.md P9-PROXY · no selection in indexed register flow. Retain evidence gate."
+    "binding_review": "PHASE_3.md P9-PROXY · no selection in indexed register flow. Retain evidence gate.",
+    "static_contract": "Abstract, zero code offset, no packaged implementer. See PHASE_3.md P10-SERVICE and operation table. Runtime selection unresolved."
   },
   {
     "id": "api-4",
@@ -1738,7 +1741,8 @@
       "boundary": "devices",
       "missing": "Need a caller selecting listDevice on an ApiStores receiver plus subscriber and error path. Local list and deletion traces do not bind this method."
     },
-    "binding_review": "PHASE_3.md P9-PROXY · no selection in indexed register flow. Retain evidence gate."
+    "binding_review": "PHASE_3.md P9-PROXY · no selection in indexed register flow. Retain evidence gate.",
+    "static_contract": "Abstract, zero code offset, no packaged implementer. See PHASE_3.md P10-SERVICE and operation table. Runtime selection unresolved."
   },
   {
     "id": "api-5",
@@ -1810,7 +1814,8 @@
       "boundary": "devices",
       "missing": "Need a caller selecting remove on an ApiStores receiver plus subscriber and error path. Local list and deletion traces do not bind this method."
     },
-    "binding_review": "PHASE_3.md P9-PROXY · no selection in indexed register flow. Retain evidence gate."
+    "binding_review": "PHASE_3.md P9-PROXY · no selection in indexed register flow. Retain evidence gate.",
+    "static_contract": "Abstract, zero code offset, no packaged implementer. See PHASE_3.md P10-SERVICE and operation table. Runtime selection unresolved."
   },
   {
     "id": "api-8",
@@ -1855,7 +1860,8 @@
       "boundary": "devices",
       "missing": "Need application receiver, indirect getShow method selection, subscriber and error branch. 1b989c and 1bf808 read the local battery DAO. 1b89fc, 1bacec and 21c820 dispatch other methods."
     },
-    "binding_review": "PHASE_3.md P9-PROXY · no selection in indexed register flow. Retain evidence gate."
+    "binding_review": "PHASE_3.md P9-PROXY · no selection in indexed register flow. Retain evidence gate.",
+    "static_contract": "Abstract, zero code offset, no packaged implementer. See PHASE_3.md P10-SERVICE and operation table. Runtime selection unresolved."
   },
   {
     "id": "api-10",
@@ -1879,7 +1885,8 @@
       "boundary": "devices",
       "missing": "Need application receiver, indirect listShow method selection, subscriber and error branch. 1b989c and 1bf808 read the local battery DAO. 1b89fc, 1bacec and 21c820 dispatch other methods."
     },
-    "binding_review": "PHASE_3.md P9-PROXY · no selection in indexed register flow. Retain evidence gate."
+    "binding_review": "PHASE_3.md P9-PROXY · no selection in indexed register flow. Retain evidence gate.",
+    "static_contract": "Abstract, zero code offset, no packaged implementer. See PHASE_3.md P10-SERVICE and operation table. Runtime selection unresolved."
   },
   {
     "id": "api-11",
@@ -1945,7 +1952,8 @@
       "boundary": "firmware",
       "missing": "Need a serialNo-bound getVersion caller, indirect dispatch and response/error consumer. All three traced offer requests dispatch checkUpgrade."
     },
-    "binding_review": "PHASE_3.md P9-PROXY · no selection in indexed register flow. Retain evidence gate."
+    "binding_review": "PHASE_3.md P9-PROXY · no selection in indexed register flow. Retain evidence gate.",
+    "static_contract": "Abstract, zero code offset, no packaged implementer. See PHASE_3.md P10-SERVICE and operation table. Runtime selection unresolved."
   },
   {
     "id": "api-14",
@@ -2010,7 +2018,8 @@
       "boundary": "records",
       "missing": "Missing selected ApiStores.getAllData receiver, subscription and result/error handling. 1c5d78 and the upload queues use local DAOs and other calls."
     },
-    "binding_review": "PHASE_3.md P9-PROXY · no selection in indexed register flow. Retain evidence gate."
+    "binding_review": "PHASE_3.md P9-PROXY · no selection in indexed register flow. Retain evidence gate.",
+    "static_contract": "Abstract, zero code offset, no packaged implementer. See PHASE_3.md P10-SERVICE and operation table. Runtime selection unresolved."
   },
   {
     "id": "api-17",
@@ -2034,7 +2043,8 @@
       "boundary": "records",
       "missing": "Missing selected ApiStores.getMoreHistory receiver, subscription and result/error handling. 1c5d78 and the upload queues use local DAOs and other calls."
     },
-    "binding_review": "PHASE_3.md P9-PROXY · no selection in indexed register flow. Retain evidence gate."
+    "binding_review": "PHASE_3.md P9-PROXY · no selection in indexed register flow. Retain evidence gate.",
+    "static_contract": "Abstract, zero code offset, no packaged implementer. See PHASE_3.md P10-SERVICE and operation table. Runtime selection unresolved."
   },
   {
     "id": "api-18",
@@ -2058,7 +2068,8 @@
       "boundary": "records",
       "missing": "Missing selected ApiStores.getSyncTimestamp receiver, subscription and result/error handling. 414744 returns a stored long."
     },
-    "binding_review": "PHASE_3.md P9-PROXY · no selection in indexed register flow. Retain evidence gate."
+    "binding_review": "PHASE_3.md P9-PROXY · no selection in indexed register flow. Retain evidence gate.",
+    "static_contract": "Abstract, zero code offset, no packaged implementer. See PHASE_3.md P10-SERVICE and operation table. Runtime selection unresolved."
   },
   {
     "id": "api-19",
@@ -2124,7 +2135,8 @@
       "boundary": "records",
       "missing": "Missing selected ApiStores.getBatchStatus receiver, subscription and result/error handling. 1c5d78 and the upload queues use local DAOs and other calls."
     },
-    "binding_review": "PHASE_3.md P9-PROXY · no selection in indexed register flow. Retain evidence gate."
+    "binding_review": "PHASE_3.md P9-PROXY · no selection in indexed register flow. Retain evidence gate.",
+    "static_contract": "Abstract, zero code offset, no packaged implementer. See PHASE_3.md P10-SERVICE and operation table. Runtime selection unresolved."
   },
   {
     "id": "api-22",
@@ -2148,7 +2160,8 @@
       "boundary": "records",
       "missing": "Missing selected ApiStores.getLastCrank receiver, subscription and result/error handling. 1e7e68 reads a local DAO."
     },
-    "binding_review": "PHASE_3.md P9-PROXY · no selection in indexed register flow. Retain evidence gate."
+    "binding_review": "PHASE_3.md P9-PROXY · no selection in indexed register flow. Retain evidence gate.",
+    "static_contract": "Abstract, zero code offset, no packaged implementer. See PHASE_3.md P10-SERVICE and operation table. Runtime selection unresolved."
   },
   {
     "id": "api-23",
@@ -2172,7 +2185,8 @@
       "boundary": "records",
       "missing": "Missing selected ApiStores.getLastCharge receiver, subscription and result/error handling. 1e7e68 reads a local DAO."
     },
-    "binding_review": "PHASE_3.md P9-PROXY · no selection in indexed register flow. Retain evidence gate."
+    "binding_review": "PHASE_3.md P9-PROXY · no selection in indexed register flow. Retain evidence gate.",
+    "static_contract": "Abstract, zero code offset, no packaged implementer. See PHASE_3.md P10-SERVICE and operation table. Runtime selection unresolved."
   },
   {
     "id": "api-24",
@@ -2238,7 +2252,8 @@
       "boundary": "journeys",
       "missing": "Missing ApiStores.calTrip binding, dispatch trigger and result/error subscriber. Local trip pages and detail handlers lack this link."
     },
-    "binding_review": "PHASE_3.md P9-PROXY · no selection in indexed register flow. Retain evidence gate."
+    "binding_review": "PHASE_3.md P9-PROXY · no selection in indexed register flow. Retain evidence gate.",
+    "static_contract": "Abstract, zero code offset, no packaged implementer. See PHASE_3.md P10-SERVICE and operation table. Runtime selection unresolved."
   },
   {
     "id": "api-27",
@@ -2262,7 +2277,8 @@
       "boundary": "journeys",
       "missing": "Missing ApiStores.getTrip binding, dispatch trigger and result/error subscriber. Local trip pages and detail handlers lack this link."
     },
-    "binding_review": "PHASE_3.md P9-PROXY · no selection in indexed register flow. Retain evidence gate."
+    "binding_review": "PHASE_3.md P9-PROXY · no selection in indexed register flow. Retain evidence gate.",
+    "static_contract": "Abstract, zero code offset, no packaged implementer. See PHASE_3.md P10-SERVICE and operation table. Runtime selection unresolved."
   },
   {
     "id": "api-28",
@@ -2286,7 +2302,8 @@
       "boundary": "journeys",
       "missing": "Missing ApiStores.getPage binding, dispatch trigger and result/error subscriber. Local trip pages and detail handlers lack this link."
     },
-    "binding_review": "PHASE_3.md P9-PROXY · no selection in indexed register flow. Retain evidence gate."
+    "binding_review": "PHASE_3.md P9-PROXY · no selection in indexed register flow. Retain evidence gate.",
+    "static_contract": "Abstract, zero code offset, no packaged implementer. See PHASE_3.md P10-SERVICE and operation table. Runtime selection unresolved."
   },
   {
     "id": "api-29",
@@ -2330,7 +2347,8 @@
       "boundary": "parking",
       "missing": "Missing ApiStores.getParkByMac binding, dispatch trigger and result/error subscriber. ParkBean construction and uploadParkClock do not select this operation."
     },
-    "binding_review": "PHASE_3.md P9-PROXY · no selection in indexed register flow. Retain evidence gate."
+    "binding_review": "PHASE_3.md P9-PROXY · no selection in indexed register flow. Retain evidence gate.",
+    "static_contract": "Abstract, zero code offset, no packaged implementer. See PHASE_3.md P10-SERVICE and operation table. Runtime selection unresolved."
   },
   {
     "id": "api-31",
@@ -2354,7 +2372,8 @@
       "boundary": "parking",
       "missing": "Missing ApiStores.uploadPark binding, dispatch trigger and result/error subscriber. ParkBean construction and uploadParkClock do not select this operation."
     },
-    "binding_review": "PHASE_3.md P9-PROXY · no selection in indexed register flow. Retain evidence gate."
+    "binding_review": "PHASE_3.md P9-PROXY · no selection in indexed register flow. Retain evidence gate.",
+    "static_contract": "Abstract, zero code offset, no packaged implementer. See PHASE_3.md P10-SERVICE and operation table. Runtime selection unresolved."
   },
   {
     "id": "api-32",
@@ -2402,7 +2421,8 @@
       "boundary": "parking",
       "missing": "Missing ApiStores.uploadParkImg binding, dispatch trigger and result/error subscriber. ParkBean construction and uploadParkClock do not select this operation."
     },
-    "binding_review": "PHASE_3.md P9-PROXY · no selection in indexed register flow. Retain evidence gate."
+    "binding_review": "PHASE_3.md P9-PROXY · no selection in indexed register flow. Retain evidence gate.",
+    "static_contract": "Abstract, zero code offset, no packaged implementer. See PHASE_3.md P10-SERVICE and operation table. Runtime selection unresolved."
   },
   {
     "id": "api-34",
@@ -5054,6 +5074,50 @@
         "acceptance": "Follow class literals and proxy copies across all reachable code edges from saved sources.",
         "status": "verified_static",
         "uncertainties": "Runtime field access and unindexed origins remain open."
+      }
+    ],
+    "static_review": [
+      {
+        "id": "P10-SERVICE",
+        "apk_reference": "ApiStores class_data and both DEX interface lists",
+        "dependencies": [
+          "SOURCE"
+        ],
+        "verified_behaviour": "37 abstract methods have zero code offsets. No class lists this interface.",
+        "evidence": "static_scope_probe.py and PHASE_3.md",
+        "ha_equivalent": "No additional local implementation follows from abstract signatures.",
+        "implementation_gaps": "No new local requirement established.",
+        "acceptance": "Verify all 20 pending IDs in the abstract set and reject any packaged implementer.",
+        "status": "verified_static",
+        "uncertainties": "Generated proxies and runtime dispatch remain distinct."
+      },
+      {
+        "id": "P10-AXES",
+        "apk_reference": "41fe68, 41fcdc, 41fd30, 408824, 4200a0, 4204f0",
+        "dependencies": [
+          "SOURCE"
+        ],
+        "verified_behaviour": "Verified chart units, clipping, scaling, cubic drawing and animation timing.",
+        "evidence": "static_scope_probe.py and ALGORITHM_REFERENCE.md",
+        "ha_equivalent": "Adapt only for equivalent decoded curves.",
+        "implementation_gaps": "No new local requirement established.",
+        "acceptance": "Check tick labels, 24 V selection, scale and drawing calls.",
+        "status": "verified_static",
+        "uncertainties": "Physical cadence and raw alignment remain unproven."
+      },
+      {
+        "id": "P10-ALIGN",
+        "apk_reference": "1c4080:5a–9b, 412bcc, 262a64",
+        "dependencies": [
+          "SOURCE"
+        ],
+        "verified_behaviour": "Complete 12-bit words scale by 1/100. Zero removal can change point positions.",
+        "evidence": "gauge_probe.py, APK_HA_MATRIX.md",
+        "ha_equivalent": "Keep raw positions distinct from app presentation.",
+        "implementation_gaps": "No new local requirement established.",
+        "acceptance": "Replay five zero patterns and compare the raw versus display lists.",
+        "status": "verified_static",
+        "uncertainties": "Physical cadence unknown."
       }
     ]
   }

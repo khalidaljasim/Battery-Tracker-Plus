@@ -1,6 +1,12 @@
 # Battery Tracker Plus checkpoint
 
-## Active checkpoint · Android binding review
+## Active checkpoint · Android static review
+
+[Static review](PHASE_3.md) found no packaged implementation of the 37 abstract service methods. [Crank chart axes](ALGORITHM_REFERENCE.md) verified. Vendor binding evidence gates apply only to the affected workflows. Semantic and relevance remain 155/176.
+
+**Next APK task** P10-METHODS · reconcile the 1,394 named executable methods in the saved P4 partition against existing workflow evidence. Prioritize uncovered app behavior. No new structural scan or vendor binding sweep.
+
+## Previous checkpoint · Android binding review
 
 [P9 evidence stop](PHASE_3.md) closed the linked lifecycle and proxy alias checks. None bound a pending API. Semantic and relevance remain 155/176.
 

@@ -1,5 +1,11 @@
 # Direct DEX findings
 
+## P10-AXES · Cranking waveform display
+
+41fe68:47–59 builds seven labels from 0s through 6s. 41fcdc clips x to the chart ends and scales the interior evenly across six intervals. With 262a64 the first plotted sample is at 0.01 s. This is the app display convention. 4204f0 ignores null or empty input and sets the animation duration to twice the list size in milliseconds, a separate UI timer.
+
+2978a4:37 → 42055c selects the axis. Mapping 4086f8:19–20 selects branch 3 for Volt24. 408ac4 and 408cd0 give 8–32 V in 4 V steps there and 0–18 V in 3 V steps otherwise. 40899c and 408968 take first and last ticks. 41fd30 clamps the endpoints and 408824 normalizes the interior by (V − min)/(max − min). 4200a0:131,158 draws cubic paths. These bounds differ from the verdict gauge thresholds. Neither interpolation nor axis spacing establishes the physical sampling rate.
+
 ## Ordinary history correction
 
 Lbg.d 1c4378 00e7–00f9 parses first three hex digits then divides by 100 as float. HistoryBean.getVolt 4135ec returns vol only for sentinel volt = −1. At 01fe–0206 the comparison against 3.0 uses cmpl-float followed by **if-ltz**. Raw file offset 1c4794 is 3a 0b 17 00, a jump of 0x17 code units from 0206 to 021d. Earlier reports incorrectly read if-lez. Exactly 3.00 V is included.

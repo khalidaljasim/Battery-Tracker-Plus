@@ -1,5 +1,9 @@
 # Development Gaps
 
+P10-ALIGN confirmed different zero positions in TG2 versus Android. The display decision remains open. Physical timing is separate.
+
+P10-AXES resolves the Android chart display scales. HA sample equivalence remains open under P10-ALIGN. See ALGORITHM_REFERENCE.md.
+
 ## Event display and acquisition follow-up · open
 
 RC5 battery.mjs crankPlot displays stored samples by index. Charging shows numerical no-load, loaded and ripple fields. The reported RC5 archives contained zero events. The phone screenshots show a timed cranking curve, range indicators and verdicts. They cannot establish how HA can retrieve the records.

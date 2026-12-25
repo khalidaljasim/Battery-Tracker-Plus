@@ -703,7 +703,7 @@
     ],
     "evidence": "UPLOAD_IDENTITY.md, replay_teardown_probe.py"
   },
-  "next_apk_task": "BLOCKED · no ready APK row. Reopen only the matching workflow on new binding evidence per PHASE_3.md P9 evidence stop. Skip generic sweeps.",
+  "next_apk_task": "P10-METHODS · reconcile the 1,394 named executable methods in the saved P4 partition against existing workflow evidence. Prioritize uncovered app behavior. No new structural scan or vendor binding sweep.",
   "ui_boundary": {
     "generic": 13,
     "platform_labelled": 131,
@@ -746,5 +746,13 @@
     "receiver_calls": 35,
     "pending_id_matches": 0,
     "needs_new_evidence": true
+  },
+  "static_review": {
+    "abstract_service_methods": 37,
+    "unbound_abstract_methods": 20,
+    "packaged_implementers": 0,
+    "crank_chart_axes_verified": true,
+    "method_resource_reconciliation": "open",
+    "curve_alignment": "raw and presentation indices diverge with zeros"
   }
 }
