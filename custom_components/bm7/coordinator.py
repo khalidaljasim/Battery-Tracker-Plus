@@ -20,7 +20,7 @@ from .device_metadata import identify_tracker
 from .poll_stats import PollStats
 from .advanced_toolkit.protocol import motion_fields
 from .battery import Battery
-from .bm7_connect import BM7Connector, BM7Data
+from .bm7_connect import BM7Connector, BM7Data, poll_error
 from .const import (
     CONF_TEMPERATURE_UNIT,
     DOMAIN,
@@ -167,6 +167,8 @@ class BM7DataUpdateCoordinator(DataUpdateCoordinator):
     async def _async_poll_locked(self) -> dict:
         """Fetch fresh data; never report cached data as a successful poll."""
         started = time.monotonic()
+        connector = None
+        processing = False
         try:
             connector: BM7Connector = BM7Connector(
                 hass=self.hass, address=self.device_address
@@ -175,6 +177,7 @@ class BM7DataUpdateCoordinator(DataUpdateCoordinator):
             connector.link_lost = self.link_lost
             async with self.radio_session("poll", 65):
                 data: BM7Data = await connector.get_data()
+            processing = True
             identity = identify_tracker(getattr(data.Advertisement, 'LocalName', None))
             if identity is not None:
                 self.tracker_identity = identity
@@ -230,12 +233,34 @@ class BM7DataUpdateCoordinator(DataUpdateCoordinator):
                 KEY_RAPID_DECELERATION: motion["rapid_dece"],
                 KEY_BLUETOOTH_SCANNER: data.Advertisement.Scanner if data.Advertisement else None,
             }
+            recovered = self.poll_stats.consecutive_failures > 0
             self.poll_stats.record(True, time.monotonic() - started)
+            if recovered:
+                self.radio_update(recovered_at=self.poll_stats.last_success.isoformat())
+            self.radio_update(scanner_fallback=getattr(connector, "errors", [])[-12:])
             return result
         except Exception as exc:
             self.poll_stats.record(False, time.monotonic() - started)
-            _LOGGER.debug("BM7 poll failed: %s", type(exc).__name__)
-            raise UpdateFailed(f"BM7 poll failed: {type(exc).__name__}") from exc
+            errors = [] if processing else getattr(connector, "errors", [])
+            if not errors:
+                stage = (
+                    "processing"
+                    if processing
+                    else getattr(connector, "stage", "discovery")
+                )
+                errors = [poll_error(stage, exc, getattr(connector, "rank", 0))]
+            rank = errors[-1]["scanner"]
+            primary = next(item for item in errors if item["scanner"] == rank)
+            self.radio_update(
+                scanner_fallback=[],
+                last_failure_stage=primary["stage"],
+                last_failure_reason=primary["error"],
+                last_failure_at=self.poll_stats.last_attempt.isoformat(),
+                poll_errors=errors[-12:],
+            )
+            raise UpdateFailed(
+                f"BM7 poll failed during {primary['stage']}: {primary['error']}"
+            ) from exc
         finally:
             self.poll_delay()
             await self.async_save_poll_stats()

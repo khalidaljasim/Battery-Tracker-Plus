@@ -107,6 +107,130 @@ class Client:
 
 
 class LiveTests(unittest.IsolatedAsyncioTestCase):
+    async def test_disconnect_during_wait_and_stale_callback(self):
+        a = self.a
+        first = Client()
+        second = Client(valid)
+        callbacks = []
+
+        async def connect(cls, device, address, **kwargs):
+            callbacks.append(kwargs["disconnected_callback"])
+            return device
+
+        async def lost(*args, **kwargs):
+            asyncio.get_running_loop().call_soon(callbacks[0], first)
+
+        first.write_gatt_char = lost
+        original = second.write_gatt_char
+
+        async def later(*args, **kwargs):
+            callbacks[0](first)
+            self.assertEqual(a.radio["ble_state"], "connected")
+            await original(*args, **kwargs)
+
+        second.write_gatt_char = later
+        with patch.object(ble, "establish_connection", connect):
+            self.devices["a"] = [first]
+            with self.assertRaises(UpdateFailed):
+                await a._async_update_data()
+            self.assertEqual(a.radio["last_failure_stage"], "wait")
+            self.assertEqual(a.radio["last_failure_reason"], "ConnectionError")
+            await self.poll(a, second)
+        self.assertEqual(a.radio["ble_state"], "idle")
+
+    async def test_stale_client_and_redacted_fallback(self):
+        class BleakDBusError(Exception):
+            dbus_error = "org.bluez.Error.InProgress"
+
+        stale, busy, working = Client(), Client(), Client(valid)
+        stale.is_connected = False
+        busy.start_notify = AsyncMock(side_effect=BleakDBusError("private"))
+        self.devices["a"] = [stale, busy, working]
+        await self.a._async_update_data()
+        self.assertEqual(stale.events, ["disconnect"])
+        errors = self.a.radio["scanner_fallback"]
+        self.assertEqual([e["stage"] for e in errors], ["connect", "subscribe"])
+        self.assertEqual(errors[1]["error"], "BleakDBusError InProgress")
+        self.assertNotIn("private", str(errors))
+
+    async def test_ride_return_and_isolation(self):
+        a, b = self.a, self.b
+        a.poll_seconds = 300
+        await self.poll(a, Client(valid))
+        elapsed = 0
+        for i in range(64):
+            await self.rejected(a)
+            self.assertEqual(a.radio["last_failure_stage"], "discovery")
+            delay = a.radio["next_poll_seconds"]
+            self.assertEqual(delay, [30, 60, 120, 240][i] if i < 4 else 300)
+            elapsed += delay
+        self.assertGreater(elapsed, 4 * 3600)
+        self.devices["a"] = [Client()]
+        with patch.object(
+            ble,
+            "establish_connection",
+            AsyncMock(side_effect=ConnectionError("private")),
+        ):
+            with self.assertRaises(UpdateFailed):
+                await a._async_update_data()
+        self.assertEqual(a.radio["last_failure_stage"], "connect")
+        busy = Client()
+        busy.start_notify = AsyncMock(side_effect=RuntimeError("private"))
+        self.devices["a"] = [busy]
+        with self.assertRaises(UpdateFailed):
+            await asyncio.gather(a._async_update_data(), self.poll(b, Client(other)))
+        self.assertEqual(busy.events, ["disconnect"])
+        self.assertEqual(a.radio["last_failure_stage"], "subscribe")
+        self.assertIsNone(a.radio["operation"])
+        self.assertFalse(a.operation_lock.locked())
+        self.assertNotIn("private", str(a.radio))
+        await self.poll(a, Client(valid))
+        self.assertEqual(a.radio["recovered_at"], a.poll_stats.last_success.isoformat())
+        self.assertEqual(a.poll_stats.consecutive_failures, 0)
+        self.assertEqual(b.poll_stats.successful, 1)
+        self.assertNotIn("last_failure_stage", b.radio)
+
+    async def test_primary_failure_survives_both_cleanup_errors(self):
+        client = Client()
+        client.write_gatt_char = AsyncMock(side_effect=ConnectionError("secret"))
+        client.stop_notify = AsyncMock(side_effect=RuntimeError("private"))
+        client.disconnect = AsyncMock(side_effect=TimeoutError())
+        self.devices["a"] = [client]
+        with self.assertRaises(UpdateFailed) as caught:
+            await self.a._async_update_data()
+        self.assertIsInstance(caught.exception.__cause__.__cause__, ConnectionError)
+        radio = self.a.radio
+        self.assertEqual(radio["last_failure_stage"], "write")
+        self.assertEqual(
+            [x["stage"] for x in radio["poll_errors"]],
+            ["write", "unsubscribe", "disconnect"],
+        )
+        self.assertNotIn("secret", str(radio))
+        await self.poll(self.a, Client(valid))
+
+    async def test_failure_stages(self):
+        await self.rejected(self.a, Client())
+        self.assertEqual(self.a.radio["last_failure_stage"], "wait")
+        await self.rejected(self.a, Client(reset))
+        self.assertEqual(self.a.radio["last_failure_stage"], "validation")
+        for name, stage in [
+            ("get_characteristic", "services"),
+            ("stop_notify", "unsubscribe"),
+            ("disconnect", "disconnect"),
+        ]:
+            client = Client(valid)
+            setattr(
+                client,
+                name,
+                (lambda uuid: None)
+                if stage == "services"
+                else AsyncMock(side_effect=RuntimeError()),
+            )
+            self.devices["a"] = [client]
+            with self.assertRaises(UpdateFailed):
+                await self.a._async_update_data()
+            self.assertEqual(self.a.radio["last_failure_stage"], stage)
+
     def setUp(self):
         self.devices = {}
         self.a, self.b = entry("a"), entry("b")

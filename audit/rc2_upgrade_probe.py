@@ -33,6 +33,8 @@ print(VERSION, 'verified')
 
 def main():
     rc3 = git("show", "HEAD:custom_components/bm7/manifest.json")
+    if json.loads(rc3)["version"] == "1.0.5-rc.5":
+        return rehearse("283b26c3c617b439e348c4b4819df50349a66bad", "1.0.5-rc.4", "1.0.5-rc.5")
     if json.loads(rc3)["version"] == "1.0.5-rc.4":
         rehearse("04150230caa0ce3735ae73f0a47180d7e919476d", "1.0.5-rc.2", "1.0.5-rc.4")
         return rehearse(

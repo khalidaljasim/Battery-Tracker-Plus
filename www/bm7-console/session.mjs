@@ -226,3 +226,33 @@ export function crankSummary(result, frames, header, archive) {
   return [outcome, Number.isInteger(frames) ? frames + (frames === 1 ? " frame" : " frames") : null, storage]
     .filter(Boolean).join(" · ");
 }
+
+const failureLabels = {
+  discovery: "Tracker not found by a connectable scanner",
+  connect: "Bluetooth connection could not be established",
+  services: "GATT service or write characteristic unavailable",
+  subscribe: "Could not subscribe to tracker notifications",
+  write: "Could not send the telemetry request",
+  wait: "No live reply before timeout or disconnect",
+  validation: "Notifications arrived without a valid live reading",
+  unsubscribe: "Could not stop notifications",
+  disconnect: "Bluetooth disconnect failed",
+  processing: "Reading could not be processed",
+};
+
+export function pollSummary(poll, online, now = Date.now()) {
+  const info = presence(poll, online, now);
+  const a = poll?.attributes || {};
+  const age = Math.floor((now - Date.parse(a.last_success)) / 1000);
+  const ageText = !Number.isFinite(age) || age < -5 ? null :
+    age < 60 ? "Just now" : age < 3600 ? Math.floor(age/60) + " min ago" :
+    age < 86400 ? Math.floor(age/3600) + " h ago" : Math.floor(age/86400) + " d ago";
+  const failed = online && !a.restored && !a.restored_poll && poll?.state === "failed";
+  const retry = failed && info.busy && a.operation === "poll" && info.link === "Connecting";
+  const reporting = info.label === "Available";
+  const status = info.link === "Connected" ? "Connected" : retry ? "Retrying" :
+    info.link === "Connecting" ? "Connecting" : !online ? "HA offline" :
+    reporting ? "Reporting" : failed ? "Unavailable" : ageText ? "Last known" : info.label;
+  const reason = failed && (failureLabels[a.last_failure_stage] || "Last poll failed");
+  return {status, ageText, reason, reporting};
+}

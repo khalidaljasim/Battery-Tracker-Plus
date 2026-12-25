@@ -150,3 +150,24 @@ test("crank receipt separates link, response, archive and legacy state", () => {
   assert.match(crankSummary("not_positive_candidate"), /reason unavailable/);
   assert.match(crankSummary("end_marker_candidate", 2, true, "save_failed"), /Save failed/);
 });
+
+import {pollSummary} from "../www/bm7-console/session.mjs";
+
+test("recovery labels and stale reading suppression are independent per entry", () => {
+  const now = Date.now(), stamp = new Date(now).toISOString();
+  const a = {state:"failed",attributes:{ble_state:"idle",last_success:stamp,last_failure_stage:"subscribe"}};
+  const b = {state:"success",attributes:{ble_state:"idle",last_success:stamp}};
+  const get = p => pollSummary(p,true,now);
+  assert.equal(get(a).status,"Unavailable");
+  assert.match(get(a).reason,/subscribe/);
+  assert.equal(get(a).reporting,false);
+  Object.assign(a.attributes,{operation:"poll",operation_started:stamp,ble_state:"connecting"});
+  assert.equal(get(a).status,"Retrying");
+  a.attributes.ble_state = "connected";
+  assert.equal(get(a).status,"Connected");
+  assert.equal(get(a).reporting,false);
+  assert.equal(get(b).status,"Reporting");
+  assert.equal(pollSummary(b,true,now+610000).status,"Last known");
+  assert.equal(pollSummary(b,true,now+610000).reporting,false);
+  assert.equal(pollSummary(a,false,now).status,"HA offline");
+});

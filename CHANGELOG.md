@@ -2,6 +2,13 @@
 
 <!--next-version-placeholder-->
 
+## 1.0.5-rc.5 · Bluetooth reliability candidate
+
+- Wake a waiting live poll on link loss and reject already disconnected clients. Keep existing retry limits and per-entry backoff.
+- Keep the original failure when cleanup also fails. Report safe error codes, scanner rank, poll stage and recovery time for each tracker.
+- Show connection state and reading age independently in TG2. Hide stale values and expire stalled requests without issuing new reads.
+- No migration, tracker programming, protocol change or hardware verification. See [installation](audit/RC5_OPENCODE.md).
+
 ## 1.0.5-rc.4 · Development candidate
 
 - Distinguish the latest crank request, response progress and archive decision, including after reload.

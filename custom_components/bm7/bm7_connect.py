@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import asyncio
+from contextlib import asynccontextmanager
 from dataclasses import dataclass
 import logging
 from enum import Enum
@@ -113,6 +114,48 @@ class BM7Data:
 class BM7DeviceError(RuntimeError): ...
 
 
+def poll_error(stage, exc, scanner=0):
+    """Expose only known exception classes and standard BlueZ codes."""
+    chain = []
+    for _ in range(4):
+        if exc is None:
+            break
+        name = type(exc).__name__
+        if name not in {
+            "BleakError",
+            "BleakDBusError",
+            "BleakDeviceNotFoundError",
+            "BleakCharacteristicNotFoundError",
+            "BleakNotFoundError",
+            "BleakConnectionError",
+            "BleakAbortedError",
+            "BleakOutOfConnectionSlotsError",
+            "TimeoutError",
+            "ConnectionError",
+            "ConnectionResetError",
+            "OSError",
+            "ValueError",
+            "RuntimeError",
+            "BM7DeviceError",
+            "EOFError",
+        }:
+            name = "OtherError"
+        code = getattr(exc, "dbus_error", None)
+        if code in (
+            "org.bluez.Error.InProgress",
+            "org.bluez.Error.NotConnected",
+            "org.bluez.Error.Failed",
+            "org.bluez.Error.NotPermitted",
+            "org.bluez.Error.NotSupported",
+            "org.bluez.Error.NotReady",
+            "org.freedesktop.DBus.Error.NoReply",
+        ):
+            name += " " + code.rsplit(".", 1)[1]
+        chain.append(name)
+        exc = exc.__cause__ or (None if exc.__suppress_context__ else exc.__context__)
+    return {"stage": stage, "error": " / ".join(chain), "scanner": scanner}
+
+
 class BM7Connector:
     """Class to manage the connection to the BM7 device."""
 
@@ -122,6 +165,9 @@ class BM7Connector:
         address: str
     ):
         """Initialize the BM7Connector with either a HASS or a BLE Device."""
+        self.errors = []
+        self.stage = "discovery"
+        self.rank = 0
         self.hass = hass
         self._address: str = address
         self._scanners: list[BluetoothScannerDevice] = None
@@ -189,61 +235,115 @@ class BM7Connector:
                 target.Firmware,
             )
 
-    async def get_data(self) -> BM7Data:
-        """Retrieve data from the BM7 device."""
-        exceptions: list[Exception] = []
-        for scanner in self._scanners:
-            _LOGGER.debug("Start getting data from the BM7 at %s via scanner %s",
-                          self._address,
-                          scanner.scanner.name)
+    @asynccontextmanager
+    async def _cleanup(self, stage, action):
+        """Attempt bounded cleanup without replacing a primary error or cancellation."""
+        try:
+            yield
+        except BaseException as primary:
+            if isinstance(primary, asyncio.CancelledError) and not self.errors:
+                # The enclosing session can translate cancellation to its deadline.
+                self.errors.append(poll_error(self.stage, TimeoutError(), self.rank))
+            if isinstance(primary, Exception) and not self.errors:
+                self.errors.append(poll_error(self.stage, primary, self.rank))
             try:
-                report = getattr(self, "link_changed", lambda *args: None)
+                await asyncio.wait_for(action(), BLEAK_CLIENT_TIMEOUT)
+            except Exception as secondary:
+                self.errors.append(poll_error(stage, secondary, self.rank))
+            raise
+        else:
+            self.stage = stage
+            await asyncio.wait_for(action(), BLEAK_CLIENT_TIMEOUT)
+
+    async def get_data(self) -> BM7Data:
+        """One bounded pass over current scanners, retaining only safe diagnostics."""
+        attempts = []
+        last = None
+        for self.rank, scanner in enumerate(self._scanners, 1):
+            self.errors = []
+            self.stage = "connect"
+            report = getattr(self, "link_changed", lambda *args: None)
+            try:
                 report("connecting")
                 target = BM7Data(scanner.advertisement, scanner.scanner)
-                client = await establish_connection(
-                    BleakClientWithServiceCache, scanner.ble_device,
-                    self._address, max_attempts=2,
-                    disconnected_callback=getattr(self, "link_lost", None),
-                )
-                try:
-                    report("connected", client)
-                    await self._request_live(client, target)
-                finally:
-                    report("disconnecting")
-                    await asyncio.wait_for(client.disconnect(), timeout=BLEAK_CLIENT_TIMEOUT)
-                    report("idle")
-                return target
-            except Exception as e:
-                exceptions.append(e)
-                _LOGGER.debug(
-                    "Read failed via %s: %s", scanner.scanner.name, e
-                )
-        raise BM7DeviceError(
-            f"No scanner returned telemetry: {exceptions}"
-        ) from (exceptions[-1] if exceptions else None)
+                session = {
+                    "client": None,
+                    "lost": asyncio.Event(),
+                    "wake": asyncio.Event(),
+                }
 
-    async def _request_live(self, client, target: BM7Data) -> None:
+                def disconnected(client, current=session):
+                    if current["client"] is not client:
+                        return
+                    current["lost"].set()
+                    current["wake"].set()
+                    if callback := getattr(self, "link_lost", None):
+                        callback(client)
+
+                client = await establish_connection(
+                    BleakClientWithServiceCache,
+                    scanner.ble_device,
+                    self._address,
+                    max_attempts=2,
+                    disconnected_callback=disconnected,
+                )
+
+                session["client"] = client
+
+                async def disconnect():
+                    report("disconnecting")
+                    await client.disconnect()
+                    report("idle")
+
+                async with self._cleanup("disconnect", disconnect):
+                    if getattr(client, "is_connected", True) is False:
+                        raise ConnectionError("Link lost during connection")
+                    report("connected", client)
+                    await self._request_live(client, target, session)
+                self.errors = attempts
+                return target
+            except Exception as exc:
+                last = exc
+                attempts.extend(self.errors or [poll_error(self.stage, exc, self.rank)])
+        self.errors = attempts
+        raise BM7DeviceError("No scanner returned telemetry") from last
+
+    async def _request_live(self, client, target: BM7Data, session) -> None:
         """Own the callback and request window for exactly one connection."""
-        received = asyncio.Event()
+        received = session["wake"]
+        lost = session["lost"]
         accepting = False
+        rejected = False
         # Bleak calls sync handlers directly. Some transports await the result.
         completed = asyncio.get_running_loop().create_future()
         completed.set_result(None)
 
         def notify(sender, data):
+            nonlocal rejected
             # Check at delivery, before any task scheduling can shift the window.
             if accepting and not received.is_set():
-                self._decode_notification(target, data)
+                if not lost.is_set():
+                    self._decode_notification(target, data)
+                    if target.RealTime is None:
+                        rejected = True
+                        if self.stage == "wait":
+                            self.stage = "validation"
                 if target.RealTime is not None:
                     received.set()
             return completed
 
+        self.stage = "subscribe"
         await asyncio.wait_for(
             client.start_notify(CHARACTERISTIC_UUID_NOTIFY, notify),
             timeout=BLEAK_CLIENT_TIMEOUT,
         )
-        try:
-            characteristic = client.services.get_characteristic(CHARACTERISTIC_UUID_WRITE)
+        async with self._cleanup(
+            "unsubscribe", lambda: client.stop_notify(CHARACTERISTIC_UUID_NOTIFY)
+        ):
+            self.stage = "services"
+            characteristic = client.services.get_characteristic(
+                CHARACTERISTIC_UUID_WRITE
+            )
             if characteristic is None:
                 raise BM7DeviceError("Missing write characteristic")
             properties = characteristic.properties
@@ -253,15 +353,20 @@ class BM7Connector:
                 response = True
             else:
                 raise BM7DeviceError("No supported write method")
+            self.stage = "write"
+            if lost.is_set():
+                raise ConnectionError("Link lost before request")
             request = self._encrypt(bytearray.fromhex(GATT_DATA_REALTIME))
-            async with asyncio.timeout(BLEAK_CLIENT_TIMEOUT):
-                accepting = True
-                await client.write_gatt_char(characteristic, request, response=response)
-            async with asyncio.timeout(BLEAK_CLIENT_TIMEOUT):
-                await received.wait()
-        finally:
-            accepting = False
-            await asyncio.wait_for(
-                client.stop_notify(CHARACTERISTIC_UUID_NOTIFY),
-                timeout=BLEAK_CLIENT_TIMEOUT,
-            )
+            try:
+                async with asyncio.timeout(BLEAK_CLIENT_TIMEOUT):
+                    accepting = True
+                    await client.write_gatt_char(
+                        characteristic, request, response=response
+                    )
+                self.stage = "validation" if rejected else "wait"
+                async with asyncio.timeout(BLEAK_CLIENT_TIMEOUT):
+                    await received.wait()
+                if target.RealTime is None:
+                    raise ConnectionError("Disconnected before telemetry")
+            finally:
+                accepting = False

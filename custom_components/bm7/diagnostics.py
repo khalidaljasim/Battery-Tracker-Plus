@@ -13,6 +13,22 @@ async def async_get_config_entry_diagnostics(hass, entry: BM7ConfigEntry) -> dic
     m = c.advanced_manager
     radio = getattr(c, "radio", {})
     return {
+        "link_diagnostics": {
+            key: radio.get(key)
+            for key in (
+                "ble_state",
+                "operation",
+                "last_failure_stage",
+                "last_failure_reason",
+                "last_failure_at",
+                "poll_errors",
+                "scanner_fallback",
+                "recovered_at",
+                "advertisement_at",
+                "advertisement_rssi",
+                "next_poll_seconds",
+            )
+        },
         "last_crank": {
             key: radio.get("crank_" + key)
             for key in ("result", "capture", "frames", "header", "archive", "profile")

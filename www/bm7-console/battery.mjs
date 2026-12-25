@@ -1,12 +1,12 @@
 import {
-  bounded, presence, quarterHours, crankSummary,
+  bounded, presence, pollSummary, quarterHours, crankSummary,
   groupSensors,
   loaded,
   request,
   identity,
   navigate,
   viewPath,
-} from "./session.mjs?v=1614c3a37dcdd7f0";
+} from "./session.mjs?v=1fa70c07637801d7";
 const $ = (id) => document.getElementById(id);
 const query = new URLSearchParams(location.search);
 const detail = document.body.dataset.page === "detail";
@@ -120,12 +120,19 @@ function button(root, label, action) {
     if (document.querySelector(".confirm") || !id || pending.has(key) || updating || (area === "Tracker reads" && radioBusy())) return;
     const job = {until: Date.now() + 70000}, token = ++serial;
     pending.set(key, job);
-    const current = () => window.frameElement !== null && id === selected && panel.isConnected && pending.get(key) === job;
+    const current = () => window.frameElement !== null && id === selected && panel.isConnected && pending.get(key) === job && Date.now() < job.until;
     const message = el("small", "Waiting for Home Assistant…", "job");
     panel.querySelector(".job")?.remove();
     b.after(message);
     const start = Date.now();
     const timer = setInterval(() => {
+      if (Date.now() >= job.until) {
+        clearInterval(timer);
+        if (pending.get(key) === job) pending.delete(key);
+        message.textContent = "Request expired. Check saved status before retrying.";
+        gates();
+        return;
+      }
       message.textContent = "Waiting · " + Math.round((Date.now()-start)/1000) + " s";
     }, 1000);
     gates();
@@ -280,6 +287,16 @@ function diagnosticRows(body, state, ok, fmt, poll) {
     typeof scanner === "string"
       ? scanner.replace(/\(?\s*(?:[a-f0-9]{2}[:-]?){6}\s*\)?/gi, "").trim()
       : null;
+  if (data.last_failure_at) {
+    row(body, "Last poll failure", stamp(data.last_failure_at));
+    row(body, "Failure stage", display(data.last_failure_stage));
+    row(body, "Reason", data.last_failure_reason);
+    for (const e of Array.isArray(data.poll_errors) ? data.poll_errors : []) {
+      if (e.scanner && data.poll_errors.length > 1)
+        row(body, "Scanner rank " + e.scanner + " · " + display(e.stage), e.error);
+    }
+  }
+  if (data.recovered_at) row(body, "Last recovery", stamp(data.recovered_at));
   row(body, "Last signal", signal);
   row(body, "Scanner", ok ? clean : null);
   row(
@@ -395,11 +412,9 @@ function card({ name, path }, sensors) {
   }
   redraw.push(() => {
     const state = (k) => ha().states[sensors.get(k)];
-    const poll = state("poll_outcome"),
-      ok =
-        ha().connected !== false &&
-        poll?.state === "success" &&
-        !poll.attributes.restored && !poll.attributes.restored_poll;
+    const poll = state("poll_outcome");
+    const summary = pollSummary(poll, ha().connected !== false);
+    const ok = summary.reporting;
     const fmt = (k) =>
       ok && known(state(k)?.state)
         ? state(k).state + " " + (state(k).attributes.unit_of_measurement || "")
@@ -407,14 +422,8 @@ function card({ name, path }, sensors) {
     const soc = Number(state("percentage")?.state);
     const valid =
       ok && known(state("percentage")?.state) && soc >= 0 && soc <= 100;
-    badge.textContent =
-      ha().connected === false
-        ? "HA offline"
-        : ok
-          ? "Last poll succeeded"
-          : poll?.state === "failed"
-            ? "Poll failed"
-            : "No poll data";
+    badge.textContent = summary.status;
+    badge.dataset.status = summary.status;
     const hero = el("div", null, "hero"),
       gauge = el("div", null, "gauge"),
       ring = svg(110, 110);
@@ -438,13 +447,13 @@ function card({ name, path }, sensors) {
     );
     hero.append(gauge, readings);
     const info = presence(poll, ha().connected !== false), a = poll?.attributes || {};
-    if (info.label === "Stale reading" || info.label === "Unreachable" || a.restored_poll)
-      badge.textContent = info.label;
     const live = el("div", null, "link-state");
-    row(live, "Bluetooth", info.link);
+    if (summary.status !== info.link) row(live, "Bluetooth", info.link);
     if (!a.ble_state && ha().connected !== false)
       note(live, "Live link status needs the RC3 integration.");
-    row(live, "Telemetry", info.label);
+    if (summary.status !== "Reporting") row(live, "Telemetry", ok ? "Reporting" : info.label);
+    if (summary.ageText) row(live, ok ? "Reading age" : "Last known reading", summary.ageText);
+    if (summary.reason) note(live, summary.reason + ". Waiting for scheduled recovery.");
     if (info.busy) row(live, "Operation", display(a.operation) + " · " + info.elapsed + " s");
     if (info.recent) row(live, "Nearby signal", a.advertisement_rssi + " dBm" +
       (a.advertisement_rssi <= -85 ? " · weak" : ""));

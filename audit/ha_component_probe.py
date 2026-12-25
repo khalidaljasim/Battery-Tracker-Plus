@@ -1026,6 +1026,7 @@ class Component(unittest.IsolatedAsyncioTestCase):
         result = await diagnostics.async_get_device_diagnostics(
             self.hass, self.a, device
         )
+        self.assertIn("last_failure_stage", result["link_diagnostics"])
         self.assertNotIn(private, json.dumps(result))
         self.assertIn("polling", result)
         self.assertFalse(result["hardware_validated"])

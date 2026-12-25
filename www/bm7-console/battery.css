@@ -444,3 +444,10 @@ select {
 .link-state[data-level="bad"] { border-color: #d56762; }
 .job { display:block; margin: .4rem 0; overflow-wrap:anywhere; }
 .job.error { color: var(--error-color, #c76352); }
+
+[data-status="Connected"] { color: #329b68; }
+[data-status="Reporting"] { color: var(--primary-color, #438dc7); }
+[data-status="Connecting"] { color: #bd9125; }
+[data-status="Retrying"] { color: #d88032; }
+[data-status="Unavailable"] { color: #d56762; }
+[data-status="Last known"] { color: var(--secondary-text-color, #909090); }
