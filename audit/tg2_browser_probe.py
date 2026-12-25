@@ -126,7 +126,7 @@ with sync_playwright() as pw:
     assert "22 °C" in cards.first.inner_text()
     assert "13.26" not in cards.last.inner_text()
     assert not page.evaluate("calls.length")
-    for width in (360, 1024):
+    for width in (320, 360, 390, 820, 1024):
         for dark in (True, False):
             page.set_viewport_size({"width": width, "height": 890})
             page.evaluate("value=>hass.themes={darkMode:value}", dark)
@@ -136,6 +136,15 @@ with sync_playwright() as pw:
             assert f.locator(".badge").first.evaluate(
                 "e=>parseFloat(getComputedStyle(e).fontSize)>=0.8*parseFloat(getComputedStyle(document.documentElement).fontSize)"
             )
+            for badge in cards.locator(".badge").all():
+                assert badge.evaluate("""e => {
+                    const range = document.createRange();
+                    range.selectNodeContents(e);
+                    const box = e.getBoundingClientRect();
+                    const card = e.closest('article').getBoundingClientRect();
+                    return range.getClientRects().length === 1 &&
+                        box.left >= card.left && box.right <= card.right;
+                }"""), (width, badge.inner_text())
             assert "AA:BB" not in f.locator("body").inner_text()
     page.set_viewport_size({"width": 390, "height": 890})
     if len(sys.argv) > 1:

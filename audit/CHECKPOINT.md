@@ -1,5 +1,9 @@
 # Battery Tracker Plus checkpoint
 
+## RC5 TG2 mobile hotfix
+
+Reported live backend b5d7720 remains installed. TG2 returned to RC4 URLs. Frontend build cab77d4bff3de4cf awaits guarded three-URL promotion only. Use a fresh isolated directory. Do not repeat backend installation. Physical groups remain 0/10.
+
 ## Active checkpoint · Android field writers
 
 [Reflection writer discovery](REFLECTION_BOUNDARY.md) progressed from 1/49 to 49/49 fields covering 62/62 field-fed calls. No additional vendor workflow bound. Semantic and relevance remain 155/176.
