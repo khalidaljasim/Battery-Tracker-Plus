@@ -1,13 +1,15 @@
 # Battery Tracker Plus checkpoint
 
-## Active checkpoint · RC5
+## Active checkpoint · Android replay teardown
+
+[Replay and empty-body handling](UPLOAD_IDENTITY.md) verified under FINAL. No remote retrieval established. Semantic and relevance remain 155/176.
+
+**Next APK task** P9-UI · resolve 13 generic resource sites outside the linked set using the saved UI disposition.
+
+## Independent RC5 handoff
 
 [Release evidence](RC5.md) and [installation](RC5_OPENCODE.md).
 Owner-controlled RC5 installation using RC5_OPENCODE.md pinned to b5d7720. Observe scheduled recovery independently per entry. No forced tracker operations.
-
-Android semantic and relevance totals remain 155/176. Resume P9-DISPOSE
-from the notes in UPLOAD_IDENTITY.md. Check the saved teardown operands
-and service list ownership before signing off. No additional vendor binding.
 
 ## Previous checkpoint · Android subscribers
 

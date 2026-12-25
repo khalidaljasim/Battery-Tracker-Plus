@@ -1,5 +1,7 @@
 # Primary-source audit in progress
 
+[Replay and empty-body handling](UPLOAD_IDENTITY.md) verified under FINAL. No remote retrieval established.
+
 [Subscriber checks](SUBSCRIBER_PATHS.md) verify three supporting paths under FINAL. No additional workflow closed. Semantic and relevance remain 155/176.
 
 **Phase 8 offline candidate** [RC4 offline release candidate](PHASE_8.md) resolves EVENT-04 and EVENT-05 in code. GitHub Actions run 51483315872 passed 4/4 jobs at 283b26c. Component 41/41 on both HA versions, Node 7/7, live 12/12, repository 27/27. No live install. Physical acceptance 0/10. Charging acquisition and related controls remain restricted. Semantic and relevance counts remain 155/176.

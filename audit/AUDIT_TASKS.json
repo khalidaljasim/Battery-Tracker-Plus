@@ -4911,6 +4911,36 @@
         "status": "verified_static",
         "uncertainties": "Runtime subscription lifetime and response delivery."
       }
+    ],
+    "replay_teardown": [
+      {
+        "id": "P9-DISPOSE",
+        "apk_reference": "18e5fc, 1c30b0, 40946c, 40ae88",
+        "dependencies": [
+          "SOURCE"
+        ],
+        "verified_behaviour": "Replay captures DAO lists independent of cleared service resources. Delayed writes can reopen the database. A failed head stops snapshot progression.",
+        "evidence": "UPLOAD_IDENTITY.md, replay_teardown_probe.py",
+        "ha_equivalent": "Isolate entry queues and preserve local records.",
+        "implementation_gaps": "No new local requirement established.",
+        "acceptance": "Verify register ownership, disposal, conditional reopen and queue exits.",
+        "status": "verified_static",
+        "uncertainties": "Process lifetime, timing and successful persistence."
+      },
+      {
+        "id": "P9-EMPTY",
+        "apk_reference": "D2 173430, ef10c, 1048dc, f2884 and D1 1c7b08",
+        "dependencies": [
+          "SOURCE"
+        ],
+        "verified_behaviour": "Empty HTTP 204/205 body can fail in observeOn and enter retry before acknowledgement.",
+        "evidence": "UPLOAD_IDENTITY.md, replay_teardown_probe.py",
+        "ha_equivalent": "No remote retry dependency.",
+        "implementation_gaps": "No new local requirement established.",
+        "acceptance": "Check non-fused queue null rejection, exception handlers and retry branches.",
+        "status": "verified_static",
+        "uncertainties": "Actual server responses and cancellations."
+      }
     ]
   }
 ]

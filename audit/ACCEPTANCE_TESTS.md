@@ -1,5 +1,7 @@
 # Offline baseline
 
+P9-DISPOSE and P9-EMPTY passed the build 29 replay teardown probe and both synthetic SQLite interleavings. No runtime delivery claim.
+
 RC5 offline checks at b5d7720. GitHub Actions 51728009715 passed 4/4 jobs. Component 41/41 per HA version, repository 27/27, simulated polling 17/17, Node 8/8, Chromium interaction and cache checks passed. Physical validation pending. See [RC5 evidence](RC5.md).
 
 Passed offline against build 29 with `python -B audit/subscriber_probe.py "$SOURCE"`. [Checks](SUBSCRIBER_PATHS.md) cover 33 observer handoffs, two alternate routes, builder defaults, shared logging and diagnostic null rejection. Runtime delivery remains untested.

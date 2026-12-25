@@ -695,5 +695,13 @@
       "hardware recovery after absence",
       "cause of observed post-connect failure"
     ]
-  }
+  },
+  "replay_teardown": {
+    "verified_static": [
+      "P9-DISPOSE",
+      "P9-EMPTY"
+    ],
+    "evidence": "UPLOAD_IDENTITY.md, replay_teardown_probe.py"
+  },
+  "next_apk_task": "P9-UI · resolve 13 generic resource sites outside the linked set using the saved UI disposition."
 }
