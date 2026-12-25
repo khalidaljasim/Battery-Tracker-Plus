@@ -1,5 +1,7 @@
 # Offline baseline
 
+Run python audit/static_progress_test.py for scoring invariants. These offline bookkeeping checks confer no semantic or physical credit.
+
 P10 named_methods_probe.py passed the pinned named queue, including 147 required view guards. For HA require older or equal cached merges never refresh Bluetooth success, same-month events remain distinct and label changes do not change sampling.
 
 P10-ALIGN · gauge_probe.py against the actual component passed five synthetic zero patterns, 39,612 voltage and 65,536 ripple comparisons. This exercises calculation helpers, not live UI.

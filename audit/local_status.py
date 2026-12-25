@@ -5,6 +5,8 @@ import subprocess
 from collections import Counter
 from pathlib import Path
 
+from static_progress import display
+
 root = Path(__file__).parent
 tasks = json.loads((root / "AUDIT_TASKS.json").read_text())
 coverage = json.loads((root / "COVERAGE.json").read_text())
@@ -24,7 +26,8 @@ for name, refs in groups.items():
     assert refs and set(refs) <= {
         t["id"] for t in tasks if name in t.get("local_groups", [])
     }
-print("APK", Counter(t["status"] for t in tasks))
+display(tasks, coverage)
+print("Legacy workflow ledger", Counter(t["status"] for t in tasks))
 for field in ("reconciled", "implemented"):
     print(field, len(set(local[field])), "/", len(groups))
 for field in ("open_defects", "acceptance", "hardware", "ready", "next_task"):

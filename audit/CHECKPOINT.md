@@ -1,5 +1,7 @@
 # Battery Tracker Plus checkpoint
 
+Report [static checklist v1](STATIC_PROGRESS.md) from python audit/static_progress.py. Initial baseline 49.944/100. Other linked methods lack a reconciled count. Preserve P10-RENDER and reuse existing evidence. Legacy workflow ratios are separate.
+
 ## Active checkpoint · Android named methods
 
 [Named application methods](NAMED_METHODS.md) · 639 bodies reviewed, 339 citation-only matches and 416 open. The local sync merge accepts equal timestamps. Semantic and relevance remain 155/176.

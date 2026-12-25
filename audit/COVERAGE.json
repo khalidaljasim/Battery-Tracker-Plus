@@ -14,6 +14,19 @@
     "existing_configuration_catalog": 43
   },
   "semantic_coverage": null,
+  "static_score_v1": {
+    "criteria": "STATIC_PROGRESS.md",
+    "named_ids_sha256": "e0eeb7d313f313deb8050191388d446bb5ebfc9aa661e49dcaf8265bde002e4e",
+    "other_ids_sha256": "87da07f220a882e539ba16c3837fccd7f75c379bb9490321c49b090bf9a0603e",
+    "other_linked": {},
+    "signoffs": {
+      "outside_scope": null,
+      "resources": null,
+      "dynamic": null,
+      "native": null,
+      "final": null
+    }
+  },
   "gate": false,
   "saved_scan_errors": 0,
   "verified_index_counts": {

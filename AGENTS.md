@@ -1,5 +1,7 @@
 Read audit/CHECKPOINT.md first. Run python audit/local_status.py and follow the next local task. Preserve partial work and update evidence, dependencies, coverage, tests and checkpoint together. Keep APKs, extracted code and personal data outside git. No structural rescan without a documented deficiency.
 
+Report static audit points and category deltas using audit/STATIC_PROGRESS.md and python audit/static_progress.py. Keep the legacy workflow ratio, runtime evidence and HA acceptance separate. Reconcile existing evidence before any new body review.
+
 Phase 4 uses action-first tracing. Start with a user or background trigger and trace handlers, predicates, inputs, outputs, failure, persistence and display. Then compare the path with HA and the 20 partial vendor declarations. Preserve unbound declarations without assuming use or exclusion.
 
 Current audit sequence supersedes concurrent development below. Freeze RC3 through phases 1–7. Follow audit/CHECKPOINT.md for the active phase. Keep prior release phase reports as historical evidence. No deployment or tracker operations.

@@ -1,5 +1,7 @@
 # Primary-source audit in progress
 
+Report [static checklist v1](STATIC_PROGRESS.md) from python audit/static_progress.py. Initial baseline 49.944/100. Other linked methods lack a reconciled count. Preserve P10-RENDER and reuse existing evidence. Legacy workflow ratios are separate.
+
 [Named application methods](NAMED_METHODS.md) · 639 bodies reviewed, 339 citation-only matches and 416 open. The local sync merge accepts equal timestamps.
 
 [Static review](PHASE_3.md) found no packaged implementation of the 37 abstract service methods. [Crank chart axes](ALGORITHM_REFERENCE.md) verified. Vendor binding evidence gates apply only to the affected workflows.
