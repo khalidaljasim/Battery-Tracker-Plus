@@ -1,5 +1,7 @@
 # Primary-source audit in progress
 
+[Named application methods](NAMED_METHODS.md) · 639 bodies reviewed, 339 citation-only matches and 416 open. The local sync merge accepts equal timestamps.
+
 [Static review](PHASE_3.md) found no packaged implementation of the 37 abstract service methods. [Crank chart axes](ALGORITHM_REFERENCE.md) verified. Vendor binding evidence gates apply only to the affected workflows.
 
 [P9 evidence stop](PHASE_3.md) closed the linked lifecycle and proxy alias checks. None bound a pending API.

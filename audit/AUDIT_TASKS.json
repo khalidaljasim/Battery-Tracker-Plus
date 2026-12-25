@@ -5119,6 +5119,64 @@
         "status": "verified_static",
         "uncertainties": "Physical cadence unknown."
       }
+    ],
+    "named_methods": [
+      {
+        "id": "P10-DIRECT",
+        "apk_reference": "NAMED_METHODS.tsv direct operations",
+        "dependencies": [
+          "SOURCE"
+        ],
+        "verified_behaviour": "588 direct field, redraw, empty and constructor bodies",
+        "evidence": "NAMED_METHODS.md and named_methods_probe.py",
+        "ha_equivalent": "See NAMED_METHODS.md per group. Preserve BLE freshness and independent identities.",
+        "implementation_gaps": "No new local requirement established.",
+        "acceptance": "Match exact operands and return sequences.",
+        "status": "verified_static",
+        "uncertainties": "Body-level scope. Caller reachability and device behavior are separate."
+      },
+      {
+        "id": "P10-LIST",
+        "apk_reference": "41268c and 1ad4b0",
+        "dependencies": [
+          "SOURCE"
+        ],
+        "verified_behaviour": "Local list sync permits timestamp equality. Reviewed 11 model, application and DAO bodies.",
+        "evidence": "NAMED_METHODS.md and named_methods_probe.py",
+        "ha_equivalent": "See NAMED_METHODS.md per group. Preserve BLE freshness and independent identities.",
+        "implementation_gaps": "No new local requirement established.",
+        "acceptance": "Verify merge guard, fields, category cases and DAO selectors.",
+        "status": "verified_static",
+        "uncertainties": "Body-level scope. Caller reachability and device behavior are separate."
+      },
+      {
+        "id": "P10-TIME",
+        "apk_reference": "2200c0, 22019c, 2201f0, 2afff4",
+        "dependencies": [
+          "SOURCE"
+        ],
+        "verified_behaviour": "10 address and timestamp wrappers format local values",
+        "evidence": "NAMED_METHODS.md and named_methods_probe.py",
+        "ha_equivalent": "See NAMED_METHODS.md per group. Preserve BLE freshness and independent identities.",
+        "implementation_gaps": "No new local requirement established.",
+        "acceptance": "Verify address and calendar delegates.",
+        "status": "verified_static",
+        "uncertainties": "Body-level scope. Caller reachability and device behavior are separate."
+      },
+      {
+        "id": "P10-DISPLAY",
+        "apk_reference": "4268a4, 427e0c, 21fc78",
+        "dependencies": [
+          "SOURCE"
+        ],
+        "verified_behaviour": "30 display bodies including 16 layouts, 9 gauge methods and 5 curve controls",
+        "evidence": "NAMED_METHODS.md and named_methods_probe.py",
+        "ha_equivalent": "See NAMED_METHODS.md per group. Preserve BLE freshness and independent identities.",
+        "implementation_gaps": "No new local requirement established.",
+        "acceptance": "Check all 147 null branches, gauge steps and axis arithmetic.",
+        "status": "verified_static",
+        "uncertainties": "Body-level scope. Caller reachability and device behavior are separate."
+      }
     ]
   }
 ]

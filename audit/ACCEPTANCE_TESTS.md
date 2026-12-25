@@ -1,5 +1,7 @@
 # Offline baseline
 
+P10 named_methods_probe.py passed the pinned named queue, including 147 required view guards. For HA require older or equal cached merges never refresh Bluetooth success, same-month events remain distinct and label changes do not change sampling.
+
 P10-ALIGN · gauge_probe.py against the actual component passed five synthetic zero patterns, 39,612 voltage and 65,536 ripple comparisons. This exercises calculation helpers, not live UI.
 
 P10-SERVICE and P10-AXES passed via static_scope_probe.py on both pinned DEX files. Future rendering tests should check fixed axes, the first point, clipping after 6 seconds, missing data and both voltage ranges.

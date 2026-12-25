@@ -1,6 +1,12 @@
 # Battery Tracker Plus checkpoint
 
-## Active checkpoint · Android static review
+## Active checkpoint · Android named methods
+
+[Named application methods](NAMED_METHODS.md) · 639 bodies reviewed, 339 citation-only matches and 416 open. The local sync merge accepts equal timestamps. Semantic and relevance remain 155/176.
+
+**Next APK task** P10-RENDER · select open 4232f8 and 422418 from NAMED_METHODS.tsv. Trace multi-series drawing, scaling and gap handling against HA history. Continue the open rows then validate citation-only matches. Do not rebuild the queue.
+
+## Previous checkpoint · Android static review
 
 [Static review](PHASE_3.md) found no packaged implementation of the 37 abstract service methods. [Crank chart axes](ALGORITHM_REFERENCE.md) verified. Vendor binding evidence gates apply only to the affected workflows. Semantic and relevance remain 155/176.
 

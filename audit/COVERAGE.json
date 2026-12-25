@@ -703,7 +703,7 @@
     ],
     "evidence": "UPLOAD_IDENTITY.md, replay_teardown_probe.py"
   },
-  "next_apk_task": "P10-METHODS · reconcile the 1,394 named executable methods in the saved P4 partition against existing workflow evidence. Prioritize uncovered app behavior. No new structural scan or vendor binding sweep.",
+  "next_apk_task": "P10-RENDER · select open 4232f8 and 422418 from NAMED_METHODS.tsv. Trace multi-series drawing, scaling and gap handling against HA history. Continue the open rows then validate citation-only matches. Do not rebuild the queue.",
   "ui_boundary": {
     "generic": 13,
     "platform_labelled": 131,
@@ -754,5 +754,12 @@
     "crank_chart_axes_verified": true,
     "method_resource_reconciliation": "open",
     "curve_alignment": "raw and presentation indices diverge with zeros"
+  },
+  "named_methods": {
+    "total": 1394,
+    "direct": 588,
+    "workflow_bodies": 51,
+    "citation_only": 339,
+    "open": 416
   }
 }

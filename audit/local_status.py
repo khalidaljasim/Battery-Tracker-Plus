@@ -107,3 +107,13 @@ assert writers["added_fields"] == baseline["remaining_field_sources"]
 assert writers["added_sites"] == baseline["remaining_field_sites"]
 assert writers["fields"] == baseline["checked_field_sources"] + writers["added_fields"]
 print("Reflection writer lookup only:", writers["fields"], "fields covering", writers["sites"], "sites")
+
+named = coverage["named_methods"]
+reviewed = named["direct"] + named["workflow_bodies"]
+with (root / "NAMED_METHODS.tsv").open() as stream:
+    next(stream)
+    kinds = Counter(line.strip().split("\t")[2].split(":")[0] for line in stream)
+assert kinds["ref"] == named["citation_only"] and kinds["open"] == named["open"]
+assert sum(kinds.values()) == named["total"] == reviewed + kinds["ref"] + kinds["open"]
+print("Named bodies reviewed", reviewed, "/", named["total"],
+      "citation only", kinds["ref"], "open", kinds["open"])
