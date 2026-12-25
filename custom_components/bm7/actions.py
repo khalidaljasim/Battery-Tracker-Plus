@@ -98,7 +98,7 @@ async def _calendar(manager, options, zone):
 
 async def _events(manager, options, zone):
     from .advanced_toolkit.history_view import historical_context
-    from .advanced_toolkit.presentation import assessment
+    from .advanced_toolkit.presentation import assessment, event_display
 
     context = historical_context(
         options.pop("nominal_voltage", None),
@@ -123,6 +123,10 @@ async def _events(manager, options, zone):
         )
     if "record" in result:
         result["record"].pop("capture", None)
+        result["record"]["display"] = event_display(result["record"])
+    else:
+        for row in result["records"]:
+            row["display"] = event_display(row)
     return result
 
 

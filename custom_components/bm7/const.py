@@ -6,7 +6,7 @@ from homeassistant.const import Platform, UnitOfTemperature
 
 NAME = "Battery Monitor BM7"
 DOMAIN = "bm7"
-VERSION = "1.0.5-rc.5"
+VERSION = "1.0.5-rc.6"
 MIN_REQUIRED_HA_VERSION = "2025.1.1"
 
 COMPONENT = "component"

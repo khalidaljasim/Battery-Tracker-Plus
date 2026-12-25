@@ -5,6 +5,7 @@ The APK non-24V branch includes 6V; we refuse 6V assessments because the
 """
 
 import math
+
 from .apk_parity import f32, ripple_progress
 
 
@@ -149,3 +150,50 @@ def assessment(nominal_voltage, battery_type, *, crank=None, charging=None):
             "status_raw": charging.get("status_raw"),
         }
     return result
+
+
+def event_display(row):
+    """Build compact archive gauges without consulting current device settings."""
+    data = row["decoded_summary"]
+    charging = row["kind"] == "charging_stage_3"
+    saved = (row.get("profile_context") or {}).get("settings")
+    profile = saved or row.get("review_context") or {}
+    volts, kind = profile.get("nominal_voltage"), profile.get("battery_type")
+    display = {"profile": None, "gauges": {}, "hardware_validated": False}
+    gauges = display["gauges"]
+    if charging:
+        ripple = ripple_progress(data["ripple_mv"])
+        gauges["ripple_mv"] = {
+            "percent": ripple["display_progress"],
+            "band": "high" if ripple["raw_above_80"] else "normal",
+        }
+    if (
+        type(volts) is not int
+        or volts not in (12, 24)
+        or type(kind) is not int
+        or kind not in (1, 2)
+        or profile.get("scene") == 7
+    ):
+        return display
+    display["profile"] = {
+        "nominal_voltage": volts,
+        "battery_type": kind,
+        "source": "capture" if saved else "comparison",
+    }
+    charge, crank = thresholds(volts, kind)
+    limits = charge if charging else crank
+    low, high = limits[:2]
+    for key in ("no_load_v", "load_v") if charging else ("voltage_v",):
+        value = _voltage(data[key])
+        progress = _apk_progress(value, limits, loaded=key == "load_v")
+        band = "normal"
+        if f32(value) < f32(low):
+            band = "low"
+        elif f32(value) >= f32(high):
+            band = "high"
+        gauges[key] = {
+            "percent": max(0, min(100, progress)),
+            "band": band,
+            "limits_v": [low, high],
+        }
+    return display
