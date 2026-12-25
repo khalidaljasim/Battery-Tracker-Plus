@@ -6,7 +6,7 @@ import {
   identity,
   navigate,
   viewPath,
-} from "./session.mjs?v=cab77d4bff3de4cf";
+} from "./session.mjs?v=5a33a4cfce0f9120";
 const $ = (id) => document.getElementById(id);
 const query = new URLSearchParams(location.search);
 const detail = document.body.dataset.page === "detail";
@@ -593,28 +593,151 @@ function calendar() {
   const out = output(body);
   day.onchange = series.onchange = () => out.replaceChildren();
 }
-function crankPlot(root, samples) {
+function crankPlot(root, decoded, profile) {
   root.replaceChildren();
+  const samples = decoded?.curve_samples_raw;
   const good = v => Number.isInteger(v) && v > 0 && v < 4095;
   const values = Array.isArray(samples) ? samples.filter(good) : [];
   if (values.length < 2) return note(root, "Insufficient stored samples.");
   const low = Math.min(...values), high = Math.max(...values);
-  const chart = svg(300, 100);
-  chart.classList.add("plot");
-  chart.setAttribute("aria-label", "Cranking voltage by sample");
-  let d = "", join = false;
-  samples.forEach((v, i) => {
-    if (!good(v)) { join = false; return; }
-    const x = 8 + i * 284 / (samples.length - 1);
-    const y = low === high ? 50 : 92 - 84 * (v - low) / (high - low);
-    d += (join ? "L" : "M") + x + " " + y + " ";
-    if (!join && !good(samples[i+1])) shape(chart, "circle", {cx:x,cy:y,r:2,fill:"currentColor"});
-    join = true;
-  });
-  shape(chart, "path", {d, stroke:"currentColor", "stroke-width":2, fill:"none"});
-  root.append(chart);
-  row(root, "Voltage range", low/100 + " – " + high/100 + " V");
-  note(root, "Sample order · " + values.length + " readings · missing values left blank");
+  const volts = profile?.nominal_voltage;
+  const canTime = [12,24].includes(volts) && Array.isArray(decoded.apk_curve_voltage_candidate_v);
+  const mode = canTime ? field(root, "Curve view", "select", [
+    ["app","App time scale"], ["raw","Original sample order"],
+  ]) : null;
+  const target = output(root);
+  const draw = () => {
+    target.replaceChildren();
+    const timed = mode?.value === "app";
+    // The Android getter removes one further zero from the stored copy.
+    const points = timed ? [...decoded.apk_curve_voltage_candidate_v] : samples.map(v => good(v) ? v/100 : null);
+    if (timed && points.includes(0)) points.splice(points.indexOf(0), 1);
+    const floor = timed ? (volts === 24 ? 8 : 0) : Math.max(0, Math.floor(low/100)-1);
+    const step = timed ? (volts === 24 ? 4 : 3) : Math.max(1, Math.ceil((high/100-floor)/6));
+    const chart = svg(336, 186);
+    chart.classList.add("plot","crank-chart");
+    chart.removeAttribute("aria-hidden");
+    chart.setAttribute("role","img");
+    chart.setAttribute("aria-label", timed ? "Cranking voltage on the Android 0 to 6 second display scale" : "Cranking voltage by original sample position");
+    const label = (x,y,text,anchor) => {
+      shape(chart,"text",{x,y,"text-anchor":anchor,fill:"currentColor","font-size":12});
+      chart.lastChild.textContent = text;
+    };
+    for (let n=0;n<=6;n++) {
+      const y=155-n*23, x=43+n*46;
+      shape(chart,"line",{x1:43,x2:319,y1:y,y2:y,stroke:"currentColor",opacity:.2});
+      shape(chart,"line",{x1:x,x2:x,y1:17,y2:155,stroke:"currentColor",opacity:.2});
+      label(36,y+4,(floor+step*n)+" V","end");
+      if (timed) label(x,175,n+"s","middle");
+    }
+    if (!timed) label(181,175,"Sample order","middle");
+    let path="", join=false, clipped=false;
+    const valid = v => Number.isFinite(v) && v > 0 && v < 40.95;
+    points.forEach((v,i) => {
+      if (!valid(v)) {join=false;return;}
+      const x=43+276*(timed ? Math.min(1,(i+1)/600) : i/(points.length-1));
+      const y=155-23*Math.max(0,Math.min(6,(v-floor)/step));
+      if (v<floor || v>floor+6*step || (timed && i>=600)) clipped=true;
+      path+=(join?"L":"M")+x+" "+y+" ";
+      if (!join && !valid(points[i+1])) shape(chart,"circle",{cx:x,cy:y,r:2,fill:"currentColor"});
+      join=true;
+    });
+    shape(chart,"path",{d:path,stroke:"currentColor","stroke-width":2,fill:"none"});
+    target.append(chart);
+    row(target,"Voltage range",low/100+" – "+high/100+" V");
+    note(target,timed ? "Android display spacing · 0.01 s per point. Physical timing unverified." : "Original positions · gaps left blank.");
+    if (clipped) note(target,"Values beyond the axes are clipped. See original sample order.");
+  };
+  if (mode) mode.onchange=draw;
+  draw();
+}
+function meter(root, title, value, unit, gauge) {
+  if (!Number.isFinite(value)) return row(root,title,"Unavailable");
+  const pane=el("div",null,"event-meter");
+  root.append(pane);
+  row(pane,title,value+" "+unit);
+  if (!Number.isFinite(gauge?.percent)) {
+    if (unit === "V" && value >= 0) {
+      const scale = Math.max(18, Math.ceil(value/18)*18);
+      const bar = el("div",null,"voltage-scale");
+      const mark = el("span");
+      mark.style.width = value/scale*100+"%";
+      bar.append(mark);
+      pane.append(bar,el("small","0–"+scale+" V · Measurement only"));
+    }
+    return;
+  }
+  pane.dataset.band=gauge.band;
+  const track=el("div",null,"meter-track");
+  track.setAttribute("aria-hidden","true");
+  const fill=el("div",null,"meter-fill");
+  fill.style.width=Math.max(0,Math.min(100,gauge.percent))+"%";
+  track.append(fill);
+  const bounds=gauge.limits_v;
+  if (bounds) track.append(el("span",null,"meter-range"));
+  pane.append(track);
+  const band={normal:"Normal",high:"High",low:"Low"}[gauge.band] || "Unknown";
+  pane.append(el("small",band+(bounds ? " · Standard range "+bounds[0]+" to below "+bounds[1]+" V" : " · App ripple scale")));
+}
+function eventCard(root,record,type,revision) {
+  const card=el("section",null,"event-card");
+  root.append(card);
+  const crank=type==="cranking";
+  const d=record.decoded_summary;
+  card.append(el("small","Received "+stamp(record.received_at)));
+  const verdict={voltage_ok:"OK",voltage_low:"low",voltage_high:"high"}[record.status_label_candidate];
+  const headline=el("h3",(crank?"Cranking":"Charging")+(verdict?" voltage "+verdict:" result"));
+  headline.dataset.verdict=verdict || "unknown";
+  card.append(headline);
+  if (record.conflicting_event_candidate) note(card,"Conflicting results · order unknown");
+  const report=output(card);
+  function paint(display) {
+    report.replaceChildren();
+    const profile=display?.profile, g=display?.gauges || {};
+    if (profile) report.append(el("small",(profile.source==="capture"?"Saved profile":"One-time comparison")+" · "+profile.nominal_voltage+" V "+(profile.battery_type===1?"Lead-acid":"LiFePO4")));
+    if (crank) {
+      row(report,"Duration",Number.isFinite(d.duration_ms)?d.duration_ms+" ms":null);
+      meter(report,"Cranking voltage",d.voltage_v,"V",g.voltage_v);
+      if (Number.isFinite(d.curve_min_v)) row(report,"Curve minimum",d.curve_min_v+" V");
+      if (record.device_timestamp_candidate_utc) row(report,"Device time candidate",stamp(record.device_timestamp_candidate_utc));
+      if (record.id && d.curve_raw_sample_count>1) {
+        const target=el("div");
+        button(report,"Show voltage curve",async send=>{
+          const detail=await send("test_history",{kind:type,record_id:record.id,...(revision?{revision}:{})});
+          if(detail.record?.id!==record.id) throw Error("Event changed.");
+          crankPlot(target,detail.record.decoded,profile);
+        });
+        report.append(target);
+      } else note(report,"No stored waveform.");
+    } else {
+      meter(report,"Idle charging voltage",d.no_load_v,"V",g.no_load_v);
+      meter(report,"High-speed charging voltage",d.load_v,"V",g.load_v);
+      meter(report,"Diode ripple",d.ripple_mv,"mV",g.ripple_mv);
+    }
+    if (!profile) note(report,"Voltage ranges need a supported test-time profile.");
+  }
+  paint(record.display);
+  if (!record.profile_context && record.id && record.display) {
+    const review=el("div",null,"event-review");
+    const toggle=el("button","Compare with historical profile");
+    toggle.onclick=()=>{review.hidden=!review.hidden;};
+    review.hidden=true;
+    card.append(toggle,review);
+    note(review,"Use only a known 12 V or 24 V vehicle profile at test time. This comparison is temporary.");
+    const setting=field(review,"Test-time profile","select",[
+      ["","Choose profile"],["12-2","12 V LiFePO4"],["12-1","12 V lead-acid"],["24-2","24 V LiFePO4"],["24-1","24 V lead-acid"],
+    ]);
+    const proof=field(review,"Profile evidence","text");
+    proof.maxLength=512;
+    button(review,"Compare ranges",async send=>{
+      if (!setting.value || !proof.value.trim()) throw Error("Choose a profile and enter its source.");
+      const [nominal_voltage,battery_type]=setting.value.split("-").map(Number);
+      const detail=await send("test_history",{kind:type,record_id:record.id,nominal_voltage,battery_type,profile_source:proof.value.trim(),...(revision?{revision}:{})});
+      if (detail.record?.id!==record.id || detail.record.display?.profile?.source!=="comparison") throw Error("Comparison unavailable.");
+      paint(detail.record.display);
+      review.hidden=true;
+    });
+  }
 }
 function events() {
   const body = section(
@@ -628,11 +751,12 @@ function events() {
   ]);
   const attempt = el("small");
   body.append(attempt);
-  redraw.push(() => {
+  const showAttempt = () => {
     const a = ha().states[pollEntity]?.attributes;
     attempt.textContent = a?.crank_attempt && kind.value === "cranking"
       ? (a.crank_scheduled ? "Scheduled crank request · " : "Last crank request · ") + stamp(a.crank_attempt) + " · " + crankSummary(a.crank_result, a.crank_frames, a.crank_header, a.crank_archive) : "";
-  });
+  };
+  redraw.push(showAttempt);
   const load = async (call, offset = 0, revision) => {
     const args = { kind: kind.value, offset, limit: 8 };
     if (revision) args.revision = revision;
@@ -640,38 +764,9 @@ function events() {
     out.replaceChildren();
     if (!page.records.length) note(out, kind.value === "cranking"
       ? "No stored results. This checks HA only. See Tracker reads for a stored crank request."
-      : "No stored results.");
-    for (const record of page.records) {
-      const d = record.decoded_summary;
-      out.append(el("h3", stamp(record.received_at)));
-      if (record.conflicting_event_candidate)
-        note(out, "Conflicting results · order unknown");
-      row(out, "Candidate", record.status_label_candidate);
-      const show = (label, key, unit) =>
-        row(out, label, Number.isFinite(d[key]) ? d[key] + " " + unit : null);
-      if (kind.value === "cranking") {
-        show("Cranking voltage", "voltage_v", "V");
-        show("Duration", "duration_ms", "ms");
-        show("Curve minimum", "curve_min_v", "V");
-        if (record.id && d.curve_raw_sample_count > 1) {
-          const target = output(out);
-          button(out, "Show voltage curve", async (send) => {
-            const detail = await send("test_history", {kind: "cranking", record_id: record.id});
-            if (detail.record?.id !== record.id) throw Error("Event changed.");
-            crankPlot(target, detail.record.decoded?.curve_samples_raw);
-          });
-        } else note(out, "No stored waveform.");
-        row(
-          out,
-          "Device time candidate",
-          stamp(record.device_timestamp_candidate_utc),
-        );
-      } else {
-        show("No load", "no_load_v", "V");
-        show("Loaded", "load_v", "V");
-        show("Ripple", "ripple_mv", "mV");
-      }
-    }
+      : "No stored results. Charging needs a saved final response. This view does not run a test.");
+    if (page.records.length) note(out,"Reported results and app ranges are unverified. They do not certify battery health.");
+    for (const record of page.records) eventCard(out,record,args.kind,page.revision);
     if (page.next_offset != null)
       button(out, "Older events", (c) =>
         load(c, page.next_offset, page.revision),
@@ -679,7 +774,7 @@ function events() {
   };
   button(body, "Show events", (c) => load(c));
   const out = output(body);
-  kind.onchange = () => out.replaceChildren();
+  kind.onchange = () => { out.replaceChildren(); showAttempt(); };
 }
 function confirmed(text) {
   // Native window.confirm may be suppressed in a sandboxed HA iframe.

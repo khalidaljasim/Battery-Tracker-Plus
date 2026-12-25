@@ -50,8 +50,13 @@ window.hass=document.querySelector("home-assistant").hass={
       case "pending_history":return {response:{schedule:{running:false},pending:[{pending_id:"sample1",can_anchor:true,outcome:"eligible",received_at:"2025-01-01T09:00:00Z"}]}};
       case "history_calendar":return {response:{days:[{date:data.day,eligible_count:1,excluded_count:0,low_voltage_candidate:false}],points:[{value:12.6,timestamp:"2025-01-05T09:01:00Z"}],timezone:"UTC"}};
       case "test_history":
-        if(data.record_id)return {response:{record:{id:"saved",decoded:{curve_samples_raw:[1290,1073,0,1100,1230]}}}};
-        return {response:{records:[{id:"saved",decoded_summary:{voltage_v:11.6,duration_ms:200,curve_raw_sample_count:5},conflicting_event_candidate:true}],next_offset:null}};
+        if(data.kind==="charging_stage_3"){
+          const ripple_mv={percent:6,band:"normal"};
+          if(data.record_id)return {response:{record:{id:"charge",display:{profile:{source:"comparison",nominal_voltage:data.nominal_voltage,battery_type:data.battery_type},gauges:{ripple_mv,no_load_v:{band:"normal",percent:69,limits_v:[13,14.7]},load_v:{band:"normal",percent:65,limits_v:[13,14.7]}}}}}};
+          return {response:{records:[{id:"charge",status_label_candidate:"voltage_ok",display:{profile:null,gauges:{ripple_mv}},decoded_summary:{no_load_v:13.83,load_v:13.5,ripple_mv:3}}],next_offset:null}};
+        }
+        if(data.record_id)return {response:{record:{id:"saved",decoded:{curve_samples_raw:[1290,1073,0,1100,1230],apk_curve_voltage_candidate_v:[12.9,10.73,11,12.3]}}}};
+        return {response:{records:[{id:"saved",display:{profile:{nominal_voltage:12,battery_type:2,source:"capture"},gauges:{voltage_v:{percent:69,limits_v:[8,16],band:"normal"}}},decoded_summary:{voltage_v:11.6,duration_ms:200,curve_raw_sample_count:5},conflicting_event_candidate:true}],next_offset:null}};
       case "review_history":return {response:{accepted:true,inserted:1,duplicates:0,persisted:data.action==="import"}};
       case "read_tracker":return {response:{outcome:"no_data_candidate"}};
       case "history_schedule":return {response:{running:true,interval_seconds:900}};
@@ -207,7 +212,29 @@ with sync_playwright() as pw:
     f.get_by_text("11.6 V").wait_for()
     click("Show voltage curve")
     f.get_by_text("10.73 – 12.9 V").wait_for()
+    assert f.locator(".crank-chart text").all_text_contents()[-1]=="6s"
+    assert "18 V" in f.locator(".crank-chart text").all_text_contents()
+    assert f.locator(".crank-chart path").get_attribute("d").startswith("M43.46 ")
+    f.get_by_label("Curve view").select_option("raw")
     assert f.locator(".plot path").get_attribute("d").count("M") == 2
+    f.locator('details[data-area="Cranking and charging"] select').first.select_option("charging_stage_3")
+    click("Show events")
+    f.get_by_text("Charging voltage OK").wait_for()
+    assert f.locator(".meter-track").count()==1
+    assert f.locator(".voltage-scale").count()==2
+    click("Compare with historical profile")
+    f.get_by_label("Test-time profile").select_option("12-2")
+    f.get_by_label("Profile evidence").fill("test fixture")
+    click("Compare ranges")
+    f.get_by_text("One-time comparison",exact=False).wait_for()
+    assert f.locator(".meter-track").count()==3
+    assert "13.83 V" in f.locator(".event-card").inner_text()
+    assert "13.5 V" in f.locator(".event-card").inner_text()
+    assert "3 mV" in f.locator(".event-card").inner_text()
+    for width in (320,390,820):
+        page.set_viewport_size({"width":width,"height":1100})
+        assert f.locator("body").evaluate("e=>e.scrollWidth<=innerWidth")
+    f.locator('details[data-area="Cranking and charging"] select').first.select_option("cranking")
     expand(2)
     click("Review inbox")
     f.get_by_label("Select a capture").select_option("sample1")

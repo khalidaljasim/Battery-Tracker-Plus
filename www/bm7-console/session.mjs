@@ -2,7 +2,7 @@
 export const contracts = {
   pending_history: [],
   history_calendar: ["month", "day", "series", "before"],
-  test_history: ["kind", "record_id", "offset", "revision", "limit"],
+  test_history: ["kind", "record_id", "offset", "revision", "limit", "nominal_voltage", "battery_type", "profile_source"],
   review_history: [
     "pending_id",
     "action",
