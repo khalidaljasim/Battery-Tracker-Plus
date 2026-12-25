@@ -1,6 +1,12 @@
 # Battery Tracker Plus checkpoint
 
-## Active checkpoint · Android event dispatch
+## Active checkpoint · Android field writers
+
+[Reflection writer discovery](REFLECTION_BOUNDARY.md) progressed from 1/49 to 49/49 fields covering 62/62 field-fed calls. No additional vendor workflow bound. Semantic and relevance remain 155/176.
+
+**Next APK task** P9-OBSERVER · check the annotation type at 1d64a8:71 against saved application observer bindings. Require a concrete receiver and API selection.
+
+## Previous checkpoint · Android event dispatch
 
 [Bus dispatch and reflection wrappers](REFLECTION_BOUNDARY.md) checked two callback arms and five forwarding sites without identifying an API selection. Semantic and relevance remain 155/176.
 

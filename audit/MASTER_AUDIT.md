@@ -1,5 +1,7 @@
 # Primary-source audit in progress
 
+[Reflection writer discovery](REFLECTION_BOUNDARY.md) progressed from 1/49 to 49/49 fields covering 62/62 field-fed calls. No additional vendor workflow bound.
+
 [Bus dispatch and reflection wrappers](REFLECTION_BOUNDARY.md) checked two callback arms and five forwarding sites without identifying an API selection.
 
 [Reflection review](REFLECTION_BOUNDARY.md) checked 249 additional sites. Three SDK version lookups leave api-13 partial.

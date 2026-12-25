@@ -218,6 +218,7 @@ def main(root):
     matched = set()
     residual = set()
     fields = set()
+    field_sites = Counter()
     operations = {
         r["apk_reference"]
         for r in json.loads(Path(__file__).with_name("AUDIT_TASKS.json").read_text())
@@ -253,6 +254,7 @@ def main(root):
                         d.typename(d.ins(item, 0x1A)[1]) == "Ljava/lang/reflect/Method;"
                     )
                 fields.add((name, owner, symbol))
+                field_sites[name, owner, symbol] += 1
                 if "--pending" in sys.argv:
                     print(name, hex(item), hex(pc), owner, symbol)
             else:
@@ -315,6 +317,7 @@ def main(root):
     print(len(fields), "distinct reflected method fields")
     assert constructors == 35 and len(sites) == 139 and sum(counts.values()) == 214
     print(constructors, len(sites), counts)
+    return field_sites
 
 
 if __name__ == "__main__":

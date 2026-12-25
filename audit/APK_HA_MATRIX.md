@@ -1,5 +1,7 @@
 # APK and Home Assistant reconciliation
 
+P9-FIELD-WRITERS · [Store evidence](REFLECTION_BOUNDARY.md) distinguishes framework callbacks from endpoint selection. Keep the 20 partial workflows open pending concrete bindings.
+
 [BusUtils dispatch](REFLECTION_BOUNDARY.md) has no verified tracker event tag or response consumer. Preserve the generic dispatch evidence without adding a new HA trigger.
 
 [Firmware reflection](REFLECTION_BOUNDARY.md) separates SDK version strings from serial-specific firmware retrieval. No change to local firmware handling.

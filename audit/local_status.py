@@ -100,3 +100,10 @@ if (root.parent / ".git").exists():
         if current != candidate[key]:
             print(directory, "changed since RC5 rehearsal")
             assert not local["ready"]
+
+writers = coverage["field_writers"]
+baseline = coverage["event_dispatch"]
+assert writers["added_fields"] == baseline["remaining_field_sources"]
+assert writers["added_sites"] == baseline["remaining_field_sites"]
+assert writers["fields"] == baseline["checked_field_sources"] + writers["added_fields"]
+print("Reflection writer lookup only:", writers["fields"], "fields covering", writers["sites"], "sites")

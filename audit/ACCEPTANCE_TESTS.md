@@ -1,5 +1,7 @@
 # Offline baseline
 
+P9-FIELD-WRITERS passed on pinned DEX via field_writer_probe.py. Runtime dispatch remains open.
+
 P9-FIELDS passed event_dispatch_probe.py on the original DEX and linked evidence. Registration and caller input at runtime remain unresolved.
 
 P9-REFLECT passed on both pinned DEX files, covering 214 invocation sites in 139 bodies and 35 constructor operands. Runtime dispatch remains open.

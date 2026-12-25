@@ -703,7 +703,7 @@
     ],
     "evidence": "UPLOAD_IDENTITY.md, replay_teardown_probe.py"
   },
-  "next_apk_task": "P9-FIELD-WRITERS · use reflect_boundary_probe.py --pending to select the remaining 48 fields (60 sites) excluding BusInfo.method. Start with Lrt1 and Ltx0. Check registration and concrete receiver inputs before assigning relevance.",
+  "next_apk_task": "P9-OBSERVER · check the annotation type at 1d64a8:71 against saved application observer bindings. Require a concrete receiver and API selection.",
   "ui_boundary": {
     "generic": 13,
     "platform_labelled": 131,
@@ -732,5 +732,11 @@
     "remaining_field_sites": 60,
     "wrapper_sites_checked": 5,
     "evidence": "REFLECTION_BOUNDARY.md P9-FIELDS, event_dispatch_probe.py"
+  },
+  "field_writers": {
+    "fields": 49,
+    "sites": 62,
+    "added_fields": 48,
+    "added_sites": 60
   }
 }

@@ -4989,6 +4989,22 @@
         "status": "verified_static",
         "uncertainties": "External registration, nonlinked callers and runtime arguments."
       }
+    ],
+    "field_writers": [
+      {
+        "id": "P9-FIELD-WRITERS",
+        "apk_reference": "REFLECTION_BOUNDARY.md P9-FIELD-WRITERS",
+        "dependencies": [
+          "SOURCE"
+        ],
+        "verified_behaviour": "Located stores for 48 additional field keys spanning 60 invocation sites. Separate module and SearchView assignments share a holder.",
+        "evidence": "field_writer_probe.py",
+        "ha_equivalent": "No endpoint mapping established.",
+        "implementation_gaps": "No new local requirement established.",
+        "acceptance": "Match all 49 field keys and 62 sites including BusInfo.",
+        "status": "verified_static",
+        "uncertainties": "Concrete observer, menu owner and accessor inputs remain dynamic."
+      }
     ]
   }
 ]

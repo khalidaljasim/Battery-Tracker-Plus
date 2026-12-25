@@ -91,3 +91,33 @@ guards the supplied method and receiver. The [probe](event_dispatch_probe.py)
 checks the linked calls for these four owner/member pairs and BusUtils.
 No match binds a vendor operation. Exact argument sources outside that
 join remain open. Avoid another search of the same linked caller file.
+
+## P9-FIELD-WRITERS
+
+[Offline replay](field_writer_probe.py) joins the 62 field-fed invocations to
+49 distinct DEX/owner/member keys. BusInfo was checked previously. Each of
+the 48 remaining keys now has at least one observed store. This measures
+writer discovery only. It does not prove exhaustive assignment or runtime
+dispatch. Offsets below are DEX code items in hex.
+
+* 2592e8 accepts three Methods. 1b16a0:7e feeds module, descriptor and name
+  lookups used for stack metadata. SearchView 2d705c independently fills
+  the same slots for before/after text changes and IME visibility. Do not
+  propagate either set of targets across instances.
+* 2a8f5c, 2a92dc and 2a98ec with 2a9864 construct font-family operations
+  for adding, freezing and aborting. 245228, 25701c, 1fe4dc, 222278,
+  1fcb64, 2b6d9c and 2c2c38 look up popup, selector, menu key, inset
+  and scroll operations. PlayerView 3ad0d4:23e stores setImageOutput.
+* 45b054 caches work accounting operations. 233200:23 caches getOAID.
+  5a174c, 5adc00 and 5b7450 look up crash identity, internal initialization
+  and SDK identity/version operations. 26d63c handles suppressed exceptions.
+  DEX 2 152aac/1528bc and 1544f0 supply trust lookup and TLS socket methods.
+* Gson 541598/541548, 541c80/541b58 and 548c78 handle access, allocation
+  and record reflection. 54570c:8a selects a field-dependent accessor
+  captured at 544dcc:4. No concrete endpoint follows from that selection.
+* 1d64a8:64–be enumerates declared methods and inspects annotations before
+  creating observer wrappers. 1d634c invokes by arity. 299238:58–5e
+  resolves and registers a menu click method on the owner. Those two
+  runtime inputs still need a concrete binding to establish app behavior.
+
+No new HA dependency or API disposition follows from these stores.
