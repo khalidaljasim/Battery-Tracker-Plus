@@ -774,5 +774,24 @@
     "workflow_bodies": 51,
     "citation_only": 339,
     "open": 416
+  },
+  "rc6": {
+    "commit": "f1df612470b1b2554c7ffe1bd88679c4efaeee1f",
+    "version": "1.0.5-rc.6",
+    "component_tree": "5253b8f2f78ebd63eb1a5045a5dd67c970fc9c03",
+    "web_tree": "a619ea6ba4351f709c300df54bc1662fa517ca42",
+    "frontend": "5a33a4cfce0f9120",
+    "physical_passed": 0,
+    "installed": false,
+    "resolved_offline": [
+      "BLE-ERROR-MASK",
+      "BLE-WAIT-LOSS"
+    ],
+    "evidence": "RC6.md",
+    "pending": [
+      "Live acceptance",
+      "Physical references per bike",
+      "Tracker retention and active charging evidence"
+    ]
   }
 }

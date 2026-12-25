@@ -5177,6 +5177,22 @@
         "status": "verified_static",
         "uncertainties": "Body-level scope. Caller reachability and device behavior are separate."
       }
+    ],
+    "rc6_checks": [
+      {
+        "id": "RC6-EVENTS",
+        "apk_reference": "1c3e68 and 296c1c, resources 7f120085/83/87",
+        "dependencies": [
+          "SOURCE"
+        ],
+        "verified_behaviour": "Android labels no-load as idle and load as high-speed. Stored type affects comparison.",
+        "evidence": "RC6.md, rc6_probe.py",
+        "ha_equivalent": "Event-time gauges and temporary profile comparison for unprofiled events.",
+        "implementation_gaps": "No new local requirement established.",
+        "acceptance": "Check stored data isolation, threshold edges and waveform gaps.",
+        "status": "verified_static",
+        "uncertainties": "Actual RPM, sampling and tracker retention pending."
+      }
     ]
   }
 ]

@@ -1,5 +1,7 @@
 # Pending on both trackers independently
 
+RC6 · Retain all ten pending groups. For each bike compare an independently matched crank waveform, test time, duration and status, then a final charging record with idle, high-speed and ripple references. Empty archives cannot pass these checks. No active operations authorized.
+
 RC5 · observe existing scheduled polls before and after a natural absence.
 Record failure stage, cleanup errors, reading age, rank, recovery time and
 peer continuity separately. A fresh valid response must clear the failure

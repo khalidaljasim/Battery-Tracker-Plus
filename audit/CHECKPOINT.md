@@ -1,5 +1,9 @@
 # Battery Tracker Plus checkpoint
 
+## RC6 paired candidate
+
+[Stored test visuals](RC6.md) · f1df612 component and frontend trees. Use [RC6 instructions](RC6_OPENCODE.md) with the full approved CI SHA. No live installation here. The Android audit resumes below. No score change for release work.
+
 Report [static checklist v1](STATIC_PROGRESS.md) from python audit/static_progress.py. Initial baseline 49.944/100. Other linked methods lack a reconciled count. Preserve P10-RENDER and reuse existing evidence. Legacy workflow ratios are separate.
 
 ## Active checkpoint · Android named methods

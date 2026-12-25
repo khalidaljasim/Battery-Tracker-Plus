@@ -1,5 +1,7 @@
 # Offline baseline
 
+RC6 · Both HA environments passed 41 component cases each. 32 boundary cases plus unsupported contexts, three default Android labels and stored type verified. Repository 27, mock live 17, Node 8 passed. Isolated Chromium passed event views, simulated actions, responsive layout and warm cache. RC6.md documents remaining limits.
+
 Run python audit/static_progress_test.py for scoring invariants. These offline bookkeeping checks confer no semantic or physical credit.
 
 P10 named_methods_probe.py passed the pinned named queue, including 147 required view guards. For HA require older or equal cached merges never refresh Bluetooth success, same-month events remain distinct and label changes do not change sampling.

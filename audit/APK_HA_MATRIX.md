@@ -1,5 +1,7 @@
 # APK and Home Assistant reconciliation
 
+[RC6](RC6.md) · Added archived cranking axes, charging gauges, status labels and temporary comparison without rewriting old records. Physical timestamp and acquisition parity remain open.
+
 [P10 named methods](NAMED_METHODS.md) · Preserve per-entry identity, GATT success time and independent archives. Android list merges and formatted month strings cannot stand in for these. Adapt gauge and history presentation separately. Retain the existing event display gap.
 
 P10-ALIGN · 1c4080:5a–9b takes complete triples of hex digits between markers, divides by 100 and removes the first zero. 412bcc removes another on presentation. RC5 advanced_toolkit/history.py preserves raw slots and the stored candidate separately. The presentation helper matches the two removals. TG2 crankPlot uses raw slots with zero gaps. For [0,1000,0,1100], Android places 10 V and 11 V at 0.01 and 0.02 s. TG2 uses indices 1 and 3 without joining across zero. Preserve raw evidence and distinguish the two coordinate systems. HA also rejects 4095 and nonzero trailing fragments. No hardware timing inference.

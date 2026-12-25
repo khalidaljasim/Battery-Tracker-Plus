@@ -1,6 +1,8 @@
 # Battery Tracker Plus · TG2 handoff
 
-Use [RC5 handoff](RC5_OPENCODE.md) for the owner-authorized RC5 operation. Earlier handoffs below are historical.
+Use [RC6 paired handoff](RC6_OPENCODE.md) for the authorized RC5 backend upgrade and three TG2 URLs. Prior procedures are historical.
+
+Previous [RC5 handoff](RC5_OPENCODE.md) retained for reference.
 
 Use [RC4 handoff](RC4_OPENCODE.md) only for a separately authorized shared backend upgrade and isolated TG2 refresh. Keep the RC3 frontend-only procedure as history.
 
