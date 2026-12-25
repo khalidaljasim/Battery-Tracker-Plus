@@ -1,5 +1,7 @@
 # Primary-source audit in progress
 
+[Bus dispatch and reflection wrappers](REFLECTION_BOUNDARY.md) checked two callback arms and five forwarding sites without identifying an API selection.
+
 [Reflection review](REFLECTION_BOUNDARY.md) checked 249 additional sites. Three SDK version lookups leave api-13 partial.
 
 [Direct UI references](PHASE_4.md) checked 144 additional resource operands. The scoped set outside the linked methods is now 151/151.

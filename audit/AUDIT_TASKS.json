@@ -4973,6 +4973,22 @@
         "status": "verified_static",
         "uncertainties": "49 field sources, general forwarders, runtime targets and constructor side effects."
       }
+    ],
+    "event_dispatch": [
+      {
+        "id": "P9-FIELDS",
+        "apk_reference": "3d7fc4, 3d81d8, 3d8208, 3d823c, 3f3154, 4b0568, 58757c, 5ad114",
+        "dependencies": [
+          "SOURCE"
+        ],
+        "verified_behaviour": "BusUtils initializer returns without registration. Two call arms use a cached member. Five wrapper sites consume caller arguments.",
+        "evidence": "REFLECTION_BOUNDARY.md P9-FIELDS, event_dispatch_probe.py",
+        "ha_equivalent": "Keep application event dispatch separate from HA updates.",
+        "implementation_gaps": "No new local requirement established.",
+        "acceptance": "Verify registry, method cache, both invocation arms and input register range at each forwarding site.",
+        "status": "verified_static",
+        "uncertainties": "External registration, nonlinked callers and runtime arguments."
+      }
     ]
   }
 ]

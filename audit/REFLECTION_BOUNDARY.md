@@ -62,3 +62,32 @@ Next check field writers by owner and helper inputs. Prioritize the
 two BusInfo invocations and forwarding helpers. Avoid repeating the 214
 site search. This probe checks direct operation selection only. It does
 not exclude any library, establish dead code or demonstrate device behavior.
+
+## P9-FIELDS · BusInfo and forwarding methods
+
+The separate BusUtils registry is distinct from the event subscriber
+dispatch in D2 7d2a0. The constructor creates the tag map at 3d7fc4:3–8
+and calls 3d81d8 at 1f. That initializer is a single return. Registration
+is possible through 3d88c8:d and 3d887c:11–19. At 3d8494:2–8 the tag
+selects the list. An absent list returns by 2f. No concrete application
+event tag for this route was recovered.
+
+3d8208:0–d resolves missing BusInfo.method by class and member name with
+zero or one declared parameter (3d7f0c:d–2c), stops if resolution fails
+and caches a successful lookup. 3d82f0:51–75 supports inline, UI and pool
+dispatch. 3d865c collects registered target instances by subclass name
+or adds the supplied instance. 3d823c:2–30 iterates these receivers and
+invokes the cached member with no arguments or one posted value. The two
+exception arms at 31 and 36 print and exit. The inspected path does not
+consume a subscription result. Keep the missing runtime registration and
+target identity open. No HA event bridge follows.
+
+At all five forwarding sites the Method, receiver and arguments come from
+input registers. 3f30e4:0–20 resolves by argument types and exact or similar
+method, passing the stored object to 3f3154. Its b arm wraps the receiver
+for void and 13 wraps the return value. 4b0568:7 examines a thrown cause,
+58757c:4–16 adjusts accessibility and prints failures, and 5ad114:0–4
+guards the supplied method and receiver. The [probe](event_dispatch_probe.py)
+checks the linked calls for these four owner/member pairs and BusUtils.
+No match binds a vendor operation. Exact argument sources outside that
+join remain open. Avoid another search of the same linked caller file.

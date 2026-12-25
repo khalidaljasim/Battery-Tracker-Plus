@@ -1,5 +1,7 @@
 # APK and Home Assistant reconciliation
 
+[BusUtils dispatch](REFLECTION_BOUNDARY.md) has no verified tracker event tag or response consumer. Preserve the generic dispatch evidence without adding a new HA trigger.
+
 [Firmware reflection](REFLECTION_BOUNDARY.md) separates SDK version strings from serial-specific firmware retrieval. No change to local firmware handling.
 
 [P9-UI](PHASE_4.md) maps label lookup, accessibility and layout selection to native HA presentation. No operation or library excluded on naming alone.

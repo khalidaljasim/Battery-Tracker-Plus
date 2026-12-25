@@ -20,6 +20,8 @@ print(
             and not t.get("blocked_on_evidence")
             and done.issuperset(t["dependencies"])
         ),
-        "No ready tasks. Review evidence blockers and audit gate.",
+        json.loads(Path(__file__).with_name("COVERAGE.json").read_text()).get(
+            "next_apk_task", "No ready tasks. Review evidence blockers and audit gate."
+        ),
     )
 )

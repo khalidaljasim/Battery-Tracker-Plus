@@ -703,7 +703,7 @@
     ],
     "evidence": "UPLOAD_IDENTITY.md, replay_teardown_probe.py"
   },
-  "next_apk_task": "P9-FIELDS · start with both BusInfo.method uses from the saved reflection partition. Trace field initialization, receiver and event identity. Then resolve the five generic forwarding sites by caller input.",
+  "next_apk_task": "P9-FIELD-WRITERS · use reflect_boundary_probe.py --pending to select the remaining 48 fields (60 sites) excluding BusInfo.method. Start with Lrt1 and Ltx0. Check registration and concrete receiver inputs before assigning relevance.",
   "ui_boundary": {
     "generic": 13,
     "platform_labelled": 131,
@@ -725,5 +725,12 @@
     "other_sources": 19,
     "forwarding_sites": 5,
     "evidence": "REFLECTION_BOUNDARY.md, reflect_boundary_probe.py"
+  },
+  "event_dispatch": {
+    "checked_field_sources": 1,
+    "remaining_field_sources": 48,
+    "remaining_field_sites": 60,
+    "wrapper_sites_checked": 5,
+    "evidence": "REFLECTION_BOUNDARY.md P9-FIELDS, event_dispatch_probe.py"
   }
 }

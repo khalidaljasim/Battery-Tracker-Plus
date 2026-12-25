@@ -1,6 +1,12 @@
 # Battery Tracker Plus checkpoint
 
-## Active checkpoint · Android reflection boundary
+## Active checkpoint · Android event dispatch
+
+[Bus dispatch and reflection wrappers](REFLECTION_BOUNDARY.md) checked two callback arms and five forwarding sites without identifying an API selection. Semantic and relevance remain 155/176.
+
+**Next APK task** P9-FIELD-WRITERS · use reflect_boundary_probe.py --pending to select the remaining 48 fields (60 sites) excluding BusInfo.method. Start with Lrt1 and Ltx0. Check registration and concrete receiver inputs before assigning relevance.
+
+## Previous checkpoint · Android reflection boundary
 
 [Reflection review](REFLECTION_BOUNDARY.md) checked 249 additional sites. Three SDK version lookups leave api-13 partial. Semantic and relevance remain 155/176.
 
