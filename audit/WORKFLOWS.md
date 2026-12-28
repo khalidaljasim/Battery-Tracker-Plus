@@ -145,6 +145,27 @@ Multi-view 1bc6d8 binds listeners and voltage axes. 1bc61c forwards long press t
 
 297464 opens help or requires a non-null Lnf with d true before passing mac to StepActivity. Failure shows a toast. Event 6 updates connection presentation (29756c,297678). Event 8 matches address ignoring case before rendering 296c1c. On resume 2975e8 schedules IO and returns to main. 297544 unregisters.
 
+### Charging page triggers · Android 1.4.4 build 29
+
+The base APK layouts fragment_step1 through fragment_step3 (7f0d007b–7f0d007d)
+each have a Test control 7f0a03f5 with text 7f1202a2. The respective inflation
+sites 293564/293868/293b38 look it up at PC 0008. The three setup methods
+293614/293918/293be8 bind their own fragment at 001b. DEX class data for
+Lql1/Lrl1/Lsl1 identifies the sends below as onClick handlers. Page advance
+alone does not send the next command. Each stage has its own user action.
+
+| Default content ID | Condition described to the user | Click handler | Command |
+|---|---|---|---|
+| 7f12028f | Idle with electrical loads on | 293664 | D1550401 |
+| 7f120292 | Loads off, engine at 2500–3000 RPM | 293968 | D1550402 |
+| 7f120295 | Idle with loads off for ripple | 293c38 | D1550403 |
+
+These are prompts in the default resources. The click handlers do not measure
+RPM or check electrical loads. Do not infer a motorcycle-specific operating
+procedure or successful measurement from navigation. A reproduction test
+must pause on each new page without a click, verify no next send on timer
+expiry and distinguish leaving the last page from saving a stage 03 result.
+
 293664/293968/293c38 require an activity and send D1550401/02/03 with Lrx.g flag false. Each starts interval(0,1,SECONDS).take(7), mapped by 1c2734 to 6 minus tick. 2934dc stores the observer disposable in g. On zero, 293394 advances to page 1, page 2 or finishes. This is independent of packet receipt. Event 6 only changes connection styling via 293754/2937e8, 293a5c or 293d2c. Stops 2937c0/293b10/293de0 unregister. View destruction 29371c/293a24/293cf4 disposes the current live g. No cancellation of a prior overwritten g is implied. Late responses still require the separate service parser in PROTOCOL_SPECIFICATION.md.
 
 ### Location callbacks and map lock

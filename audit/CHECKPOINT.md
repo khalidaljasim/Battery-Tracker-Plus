@@ -1,5 +1,9 @@
 # Battery Tracker Plus checkpoint
 
+## Android event path clarification
+
+[Charging page triggers](WORKFLOWS.md#charging-page-triggers--android-144-build-29) links the three default prompts to individual Test clicks. Verified against base APK layouts, resources and classes.dex. Bluetooth dependency and action path probes passed. No workflow score change. Keep P10-RENDER as the general queue head.
+
 ## RC6 paired candidate
 
 [Stored test visuals](RC6.md) · f1df612 component and frontend trees. Use [RC6 instructions](RC6_OPENCODE.md) with the full approved CI SHA. No live installation here. The Android audit resumes below. No score change for release work.
