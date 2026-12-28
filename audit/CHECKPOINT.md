@@ -1,5 +1,9 @@
 # Battery Tracker Plus checkpoint
 
+## Android cranking and charging · phases 3–6
+
+[Evidence and RC6 reconciliation](EVENT_ROUTES.md) · six named bodies, 72 prefix routes and synthetic mixed traffic verified. No HA changes. Tracker retention and session dependency unproved. No active device operations. General next task P10-RENDER, 4232f8 then 422418.
+
 ## Android event path clarification
 
 [Charging page triggers](WORKFLOWS.md#charging-page-triggers--android-144-build-29) links the three default prompts to individual Test clicks. Verified against base APK layouts, resources and classes.dex. Bluetooth dependency and action path probes passed. No workflow score change. Keep P10-RENDER as the general queue head.
@@ -8,11 +12,11 @@
 
 [Stored test visuals](RC6.md) · f1df612 component and frontend trees. Use [RC6 instructions](RC6_OPENCODE.md) with the full approved CI SHA. No live installation here. The Android audit resumes below. No score change for release work.
 
-Report [static checklist v1](STATIC_PROGRESS.md) from python audit/static_progress.py. Initial baseline 49.944/100. Other linked methods lack a reconciled count. Preserve P10-RENDER and reuse existing evidence. Legacy workflow ratios are separate.
+Report [static checklist v1](STATIC_PROGRESS.md) from python audit/static_progress.py. Initial baseline 49.944/100. [Android event routes](EVENT_ROUTES.md) bring this to 50.030/100. Other linked methods lack a reconciled count. Preserve P10-RENDER and reuse existing evidence. Legacy workflow ratios are separate.
 
 ## Active checkpoint · Android named methods
 
-[Named application methods](NAMED_METHODS.md) · 639 bodies reviewed, 339 citation-only matches and 416 open. The local sync merge accepts equal timestamps. Semantic and relevance remain 155/176.
+[Named application methods](NAMED_METHODS.md) · 645 bodies reviewed, 334 citation-only matches and 415 open. The local sync merge accepts equal timestamps. Semantic and relevance remain 155/176.
 
 **Next APK task** P10-RENDER · select open 4232f8 and 422418 from NAMED_METHODS.tsv. Trace multi-series drawing, scaling and gap handling against HA history. Continue the open rows then validate citation-only matches. Do not rebuild the queue.
 

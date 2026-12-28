@@ -197,8 +197,8 @@ M-classes.dex-24266	0x40be94	ref:EVENT_DEPENDENCIES.md
 M-classes.dex-24267	0x40bf10	ref:RECOVERY_PATHS.md
 M-classes.dex-24268	0x40c084	ref:EVENT_DEPENDENCIES.md
 M-classes.dex-24269	0x40c17c	ref:EVENT_DEPENDENCIES.md
-M-classes.dex-24271	0x40bf9c	ref:EVENT_DEPENDENCIES.md
-M-classes.dex-24272	0x40c2c0	ref:EVENT_DEPENDENCIES.md
+M-classes.dex-24271	0x40bf9c	dao
+M-classes.dex-24272	0x40c2c0	dao
 M-classes.dex-24273	0x40c3fc	ref:STORAGE.md
 M-classes.dex-24274	0x40c4dc	open
 M-classes.dex-24275	0x40c4fc	object-init
@@ -209,9 +209,9 @@ M-classes.dex-24278	0x40c514	ref:EVENT_DEPENDENCIES.md
 M-classes.dex-24279	0x40c590	ref:RECOVERY_PATHS.md
 M-classes.dex-24280	0x40c82c	ref:EVENT_DEPENDENCIES.md
 M-classes.dex-24281	0x40c924	ref:EVENT_DEPENDENCIES.md
-M-classes.dex-24283	0x40c744	ref:EVENT_DEPENDENCIES.md
+M-classes.dex-24283	0x40c744	dao
 M-classes.dex-24284	0x40c600	ref:STORAGE.md
-M-classes.dex-24285	0x40ca88	ref:CHECKPOINT.md
+M-classes.dex-24285	0x40ca88	dao
 M-classes.dex-24286	0x40cbc4	ref:STORAGE.md
 M-classes.dex-24287	0x40cca4	open
 M-classes.dex-24288	0x40ccc4	object-init
@@ -955,9 +955,9 @@ M-classes.dex-25029	0x41b15c	open
 M-classes.dex-25030	0x41b0e8	ref:WORKFLOWS.md
 M-classes.dex-25031	0x41b174	ref:WORKFLOWS.md
 M-classes.dex-25032	0x41b1cc	ref:WORKFLOWS.md
-M-classes.dex-25033	0x41b27c	open
+M-classes.dex-25033	0x41b27c	application
 M-classes.dex-25034	0x41b208	layout
-M-classes.dex-25035	0x41b2a4	ref:WORKFLOWS.md
+M-classes.dex-25035	0x41b2a4	application
 M-classes.dex-25036	0x41b3a8	open
 M-classes.dex-25037	0x41b35c	open
 M-classes.dex-25038	0x41b3c0	ref:WORKFLOWS.md

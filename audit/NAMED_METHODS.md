@@ -3,10 +3,25 @@
 The [queue](NAMED_METHODS.tsv) joins 1,394 saved P4 named records by DEX,
 method ID and code item. Run named_methods_probe.py with the private files
 root to replay. Keep this snapshot and update only the affected lines.
-The 339 ref entries are candidate offset citations in the pre-batch reports.
+The 334 remaining ref entries are candidate offset citations in the pre-batch reports.
 Check their context before granting semantic credit. A hex match alone can
 be incidental. Of the 1,055 without such citations, 588 exact instruction
-patterns and 51 targeted bodies were reviewed. 416 still need inspection.
+patterns and 52 targeted bodies were reviewed. 415 still need inspection.
+Five former citations now have direct body review as well.
+
+## Event routes
+
+[DEX checks](event_routes_probe.py) and [reconciliation](EVENT_ROUTES.md).
+41b27c constructs a fresh list i after activity initialization. 41b2a4 sets
+the title, appends ql1, rl1 and sl1 in order, binds the adapter, sets page
+limit three, disables swiping and stores the intent mac in h. No send here.
+40bf9c and 40c744 reject empty addresses, select data or databean for
+the MAC ordered by descending test_time, move once and deserialize.
+No fallback to the second row on a caught decode error. The cursor closes
+at 0060. 40c2c0 and 40ca88 ignore null beans, serialize the full object,
+include MAC, both time fields, upload flag, type and battery voltage in
+ContentValues and ignore the SQLite replacement return. Exceptions in the
+caught path are logged. HA should retain explicit archive outcomes.
 These are method-level findings within FINAL, not additional workflow tasks.
 
 ## Direct operations
