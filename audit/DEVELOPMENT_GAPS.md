@@ -160,3 +160,7 @@ Replayed the unchanged five-file legacy comparison against the production toolki
 - Automatic import and implicit selection conflict with independently anchored, explicitly selected history. Retain both safeguards. See test_manual_selection_required and test_history_inbox_and_calendar.
 - The legacy configuration API is absent. test_interrupted_profile_upgrade preserves the intent and marks interrupted state unknown. Never replay the submission on startup.
 - The two guided sequence tests require active charging. test_legacy_requests_stop_before_transport covers all three guided commands, invalid HA requests and legacy opt-in rejection with zero connection attempts. test_active_guard checks capture-level rejection. These tests verify refusal only. Guided acquisition and physical profile application remain unresolved.
+
+## [Local event review](EVENT_REVIEW.md)
+
+RC6 differences include signed Android timestamp overflow, independent first-marker searches, partial-triple truncation and the local replacement key. Preserve stricter validation. Physical acquisition remains open.

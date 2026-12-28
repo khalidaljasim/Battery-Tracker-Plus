@@ -8,6 +8,7 @@ from pathlib import Path
 
 from action_path_probe import packed
 import event_routes_probe
+import event_scope_probe
 from vendor_contract_probe import ROOT
 from vendor_dispatch_probe import Code
 
@@ -68,6 +69,7 @@ LAYOUTS = {
 }
 WORK.update(dict.fromkeys(LAYOUTS, "layout"))
 WORK.update(event_routes_probe.BODIES)
+WORK.update(event_scope_probe.BODIES)
 WORK[0x407518] = "application"
 
 WORK.update(dict.fromkeys([0x427238, 0x4271C0, 0x427D10, 0x427DF4, 0x427E0C], "curve"))
@@ -318,6 +320,7 @@ def check(root):
         named = [r for r in map(json.loads, f) if r["scope"] == "named_application"]
     assert len(named) == len({r["id"] for r in named}) == 1394
     dex = {n: Code(root, n) for n in ("classes.dex", "classes2.dex")}
+    event_scope_probe.checks(dex["classes.dex"])
     event_routes_probe.bodies(dex["classes.dex"])
     gauge(dex["classes.dex"])
     model(dex["classes.dex"])

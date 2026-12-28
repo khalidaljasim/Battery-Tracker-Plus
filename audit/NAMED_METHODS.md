@@ -3,11 +3,13 @@
 The [queue](NAMED_METHODS.tsv) joins 1,394 saved P4 named records by DEX,
 method ID and code item. Run named_methods_probe.py with the private files
 root to replay. Keep this snapshot and update only the affected lines.
-The 334 remaining ref entries are candidate offset citations in the pre-batch reports.
+The 306 remaining ref entries are candidate offset citations in the pre-batch reports.
 Check their context before granting semantic credit. A hex match alone can
 be incidental. Of the 1,055 without such citations, 588 exact instruction
-patterns and 52 targeted bodies were reviewed. 415 still need inspection.
-Five former citations now have direct body review as well.
+patterns and 61 targeted bodies were reviewed. 406 still need inspection.
+33 former citations now have direct body review as well.
+See [local event body accounting](EVENT_REVIEW.md#method-accounting-and-local-storage)
+for the latest 37 additions.
 
 ## Event routes
 

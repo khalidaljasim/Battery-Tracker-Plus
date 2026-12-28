@@ -352,3 +352,7 @@ HA 2025.1.4 and 2026.12.2 passed rc2_upgrade_probe.py from c7c70ef to packaged R
 RC2 → RC3 retained 48 sensor identities on each HA version. Packaged HA 2025.1.4 and 2026.12.2 each passed 40/40, loader, storage and Beta 13 upgrade probes. Protocol 27/27, synthetic live 12/12, Node 6/6, warm cache and mocked Chromium including dropped and delayed replies, stale callbacks, independent controls, waveform gaps and both bike routes passed. No new hardware sign-off.
 
 [Event routing](EVENT_ROUTES.md) · 72 DEX dispatch cases, five request encodings, synthetic mixed-frame capture and six named bodies passed. Hardware pending.
+
+## [Local event review](EVENT_REVIEW.md)
+
+Run event_scope_probe.py, event_parser_probe.py and event_sequence_probe.py with the private files root. Passed nine synthetic parser vectors, interruption, two-device lookup, no-result handling, timer cancellation, late final delivery and same-second replacement. No Android runtime or physical radio used.

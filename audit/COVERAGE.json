@@ -771,9 +771,9 @@
   "named_methods": {
     "total": 1394,
     "direct": 588,
-    "workflow_bodies": 57,
-    "citation_only": 334,
-    "open": 415
+    "workflow_bodies": 94,
+    "citation_only": 306,
+    "open": 406
   },
   "rc6": {
     "commit": "f1df612470b1b2554c7ffe1bd88679c4efaeee1f",

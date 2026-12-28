@@ -443,3 +443,7 @@ RC2 carries MONITOR-01. Only configuration form validation and version fields ch
 RC2 was visible in owner screenshots. The reported stuck request and empty archive do not demonstrate a device fault. RC3 limits browser waits and isolates section controls. It graphs existing crank samples by index. The paired component reports per-entry link state, passive sightings and last crank attempt, bounds reads, backs off after poll failures, handles a brief opt-in crank conflict and saves a simple local profile. No automatic opt-in or new protocol claims.
 
 [Android event routing and RC6 gaps](EVENT_ROUTES.md) supersedes older event comparisons for this release. Keep active charging disabled.
+
+## [Local event review](EVENT_REVIEW.md)
+
+Keep strict curve framing, timestamp provenance, per-entry isolation and operation serialization. Alert toggles do not determine acquisition in the traced Android branch. No live capability signoff.
