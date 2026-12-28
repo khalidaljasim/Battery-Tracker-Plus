@@ -356,3 +356,13 @@ RC2 → RC3 retained 48 sensor identities on each HA version. Packaged HA 2025.1
 ## [Local event review](EVENT_REVIEW.md)
 
 Run event_scope_probe.py, event_parser_probe.py and event_sequence_probe.py with the private files root. Passed nine synthetic parser vectors, interruption, two-device lookup, no-result handling, timer cancellation, late final delivery and same-second replacement. No Android runtime or physical radio used.
+
+### Event follow-up
+
+Run event_sender_probe.py (Androguard), named_methods_probe.py (includes
+event_lifecycle_probe), event_comparison_probe.py, event_sequence_probe.py,
+event_dependency_probe.py, event_routes_probe.py and event_parser_probe.py
+with the private files root. Passed 77 reference checks, service/version
+checks, four scheduler/manual cases and three active-stage refusals,
+plus the previous parser, storage and interruption gates. See
+[offline scope](EVENT_FOLLOWUP.md). Physical validation unchanged.

@@ -1,5 +1,7 @@
 # APK and Home Assistant reconciliation
 
+[Event follow-up](EVENT_FOLLOWUP.md) · RC6 gates automatic crank on alerts and opens a separate session. Manual reads bypass both history and alerts. Active charging stays disabled. Physical FF cause open.
+
 [RC6](RC6.md) · Added archived cranking axes, charging gauges, status labels and temporary comparison without rewriting old records. Physical timestamp and acquisition parity remain open.
 
 [P10 named methods](NAMED_METHODS.md) · Preserve per-entry identity, GATT success time and independent archives. Android list merges and formatted month strings cannot stand in for these. Adapt gauge and history presentation separately. Retain the existing event display gap.
