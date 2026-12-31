@@ -61,7 +61,7 @@ async def setup_manager(coordinator):
         notification_sink=lambda event: deliver(coordinator, event),
     )
     try:
-        await manager.load()
+        await manager.load(initial_sync=coordinator.config_entry.data.get("initial_sync") is True)
     except Exception as exc:
         # Never overwrite a previously saved archive when loading fails.
         raise ConfigEntryNotReady("Unable to load local tracker storage") from exc

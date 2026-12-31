@@ -7,6 +7,7 @@
                 "description": "Basic device configuration parameters.",
                 "data": {
                     "device_address": "Name/address BM7",
+                    "initial_sync": "Sync history and stored cranking every 15 minutes (keep last 96 scheduled captures)",
                     "state_algorithm": "Battery calculation algorithm",
                     "update_interval": "Data update interval",
                     "voltage_offset": "Voltage correction",

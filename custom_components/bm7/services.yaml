@@ -144,6 +144,12 @@ history_schedule:
       required: true
       selector:
         boolean: {}
+    automatic_sync:
+      name: Automatic synchronization
+      description: When starting, enable stored crank reads and keep the newest 96 scheduled captures separately from manual captures. No automatic date assignment.
+      default: false
+      selector:
+        boolean: {}
     interval_seconds:
       name: Seconds between reads
       required: false

@@ -106,6 +106,7 @@ async def build_schema(
         # _LOGGER.debug("Bluetooth scanners: %s", scaners)
         if not is_options_flow:
             schema_fields[vol.Required(CONF_DEVICE_ADDRESS)] = vol.In(devices)
+            schema_fields[vol.Required("initial_sync", default=True)] = bool
         schema_fields.update(
             {
                 vol.Required(

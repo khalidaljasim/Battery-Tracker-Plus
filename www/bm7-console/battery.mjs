@@ -6,7 +6,7 @@ import {
   identity,
   navigate,
   viewPath,
-} from "./session.mjs?v=9010ec3ea5076c77";
+} from "./session.mjs?v=4f686f2c2364e51b";
 const $ = (id) => document.getElementById(id);
 const query = new URLSearchParams(location.search);
 const detail = document.body.dataset.page === "detail";
@@ -915,7 +915,7 @@ function inbox() {
       ["", "Choose…"],
       ...result.pending.map((r, i) => [
         r.pending_id,
-        i + 1 + " · " + stamp(r.received_at) + " · " + display(r.outcome),
+        (r.rolling ? "Scheduled · " : "") + (i + 1) + " · " + stamp(r.received_at) + " · " + display(r.outcome),
       ]),
     ]);
     const pane = output(out);
@@ -1093,7 +1093,19 @@ function controls() {
     const last = data.latest_scheduled_attempt;
     if (last) row(out, "Scheduled read · " + stamp(last.crank_attempt),
       crankSummary(last.crank_result, last.crank_frames, last.crank_header, last.crank_archive));
-    note(out, "Enable scheduled reads in Notifications and SOC alarms and start the history schedule. Abnormal alerts are optional.");
+    if (data.rolling_supported) {
+      row(out, "Scheduled captures", data.rolling_count + " / " + data.rolling_limit);
+      if (data.running) row(out, "Storage", data.rolling ? "Rolling · oldest scheduled capture expires first" : "Manual inbox");
+      if (data.manual_inbox_full) note(out, "Manual inbox full. Automatic sync uses separate storage.");
+      note(out, "Automatic sync reads history, then checks for stored cranking results on supported profiles. Alerts are optional. Calendar dates still require review.");
+    } else {
+      note(out, "Enable scheduled reads in Notifications and SOC alarms and start the history schedule. Abnormal alerts are optional.");
+    }
+    const mode = data.rolling_supported && !data.running
+      ? field(out, "Schedule mode", "select", [
+          ["sync", "Automatic sync · history and cranking"],
+          ["manual", "Manual inbox · keep existing crank setting"],
+        ]) : null;
     const interval = field(out, "Interval in seconds · 900–86400", "number");
     interval.min = 900;
     interval.max = 86400;
@@ -1103,12 +1115,15 @@ function controls() {
       data.running ? "Stop schedule" : "Start schedule",
       async (call) => {
         const enabled = !data.running;
+        const sync = mode?.value === "sync";
         if (enabled && (!interval.value || !interval.checkValidity()))
           throw Error("Check the interval.");
         if (
           !(await confirmed(
             enabled
-              ? "Enable recurring Bluetooth reads across restarts?"
+              ? sync
+                ? "Enable recurring history and stored crank reads across restarts? Only the newest 96 automatic captures are kept. Existing manual captures and saved tests stay intact."
+                : "Enable recurring Bluetooth reads across restarts?"
               : "Stop recurring reads?",
           ))
         )
@@ -1116,7 +1131,8 @@ function controls() {
         const current = (await call("pending_history")).schedule;
         if (
           current.running !== data.running ||
-          current.interval_seconds !== data.interval_seconds
+          current.interval_seconds !== data.interval_seconds ||
+          current.crank_enabled !== data.crank_enabled || current.rolling_supported !== data.rolling_supported
         ) {
           update(current);
           return "Schedule changed. Review its current state.";
@@ -1125,7 +1141,7 @@ function controls() {
           await call(
             "history_schedule",
             enabled
-              ? { enabled, interval_seconds: +interval.value }
+              ? { enabled, interval_seconds: +interval.value, ...(sync ? {automatic_sync:true} : {}) }
               : { enabled },
           ),
         );

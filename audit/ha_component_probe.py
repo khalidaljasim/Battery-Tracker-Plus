@@ -127,13 +127,14 @@ class Component(unittest.IsolatedAsyncioTestCase):
         self.enterContext(patch("homeassistant.helpers.storage.Store", Store))
         self.a = await self.setup_entry("a")
 
-    async def setup_entry(self, key):
+    async def setup_entry(self, key, **settings):
         entry = SimpleNamespace(
             entry_id=key,
             async_on_unload=MagicMock(),
             add_update_listener=MagicMock(),
             data={
                 "device_address": key,
+                **settings,
                 "state_algorithm": "by_device",
                 "temperature_unit": "°C",
                 "voltage_offset": 0,
@@ -1111,6 +1112,103 @@ class Component(unittest.IsolatedAsyncioTestCase):
             )
         self.assertEqual(len(self.client.sent), 3)
         self.assertFalse(manager.history_candidate)
+
+    async def test_sync_setup_and_stop_survive_restart(self):
+        first = await self.setup_entry("b", initial_sync=True)
+        m = first.runtime_data.coordinator.advanced_manager
+        self.assertTrue(m.history_schedule_status()["crank_ready"])
+        self.assertTrue(m.rolling_sync)
+        self.assertFalse(self.a.runtime_data.coordinator.advanced_manager.rolling_sync)
+        await m.configure_notifications(scheduled_crank_enabled=False)
+        await m.close()
+        second = await self.setup_entry("b", initial_sync=True)
+        m = second.runtime_data.coordinator.advanced_manager
+        self.assertTrue(m.rolling_sync)
+        self.assertFalse(m.history_schedule_status()["crank_enabled"])
+        await m.stop_history_schedule()
+        await m.close()
+        third = await self.setup_entry("b", initial_sync=True)
+        self.assertFalse(third.runtime_data.coordinator.advanced_manager.history_schedule_status()["running"])
+        self.assertFalse(self.client.sent)
+
+    async def test_sync_rolls_only_automatic_captures(self):
+        m = self.a.runtime_data.coordinator.advanced_manager
+        for _ in range(8):
+            await self.acquire(m)
+        manual = deepcopy(m.pending_history)
+        now = datetime.fromisoformat("2025-01-01T00:00:00+00:00")
+        original = self.client.write_gatt_char
+        sessions = []
+        @asynccontextmanager
+        async def connect():
+            sessions.append(len(self.client.sent))
+            self.assertTrue(m.lock.locked())
+            yield self.client
+
+        async def respond(char, data, *, response):
+            if protocol.decrypt_notification(data).startswith(bytes.fromhex("d15503")):
+                self.client.frames = [protocol.encrypt_command(bytes.fromhex("d15503ff"))]
+            await original(char, data, response=response)
+        async def ticks():
+            for _ in range(4):
+                self.client.frames = [
+                    protocol.encrypt_command(bytes.fromhex("d155050001")),
+                    protocol.encrypt_command(bytes.fromhex("50032140fffefe")),
+                ]
+                await m._history_tick(now, now)
+        with patch.object(m, "connect", connect), patch.object(m, "_history_loop", ticks), patch.object(
+            self.client, "write_gatt_char", respond
+        ), patch("custom_components.bm7.advanced_toolkit.manager.MAX_ROLLING", 2):
+            status = await self.action("history_schedule", enabled=True, automatic_sync=True)
+            self.assertTrue(status["crank_ready"])
+            self.assertFalse(status["crank_alerts_enabled"])
+            await asyncio.wait_for(m._history_task, 5)
+            self.assertEqual(len(self.client.sent), 16)
+            self.assertEqual(sessions, [8, 10, 12, 14])
+            self.assertEqual(m.history_schedule_status()["rolling_count"], 2)
+            self.assertEqual(m.latest["cranking"]["capture"]["outcome"], "no_data_candidate")
+            self.assertFalse(m.history_candidate)
+            self.assertEqual({k: m.pending_history[k] for k in manual}, manual)
+            await m.close()
+            restored = (await self.setup_entry("a")).runtime_data.coordinator.advanced_manager
+            self.assertEqual(restored.pending_history, m.pending_history)
+            self.assertTrue(restored.history_schedule_status()["crank_ready"])
+
+    async def test_sync_empty_history_positive_crank_then_lost_link(self):
+        m = self.a.runtime_data.coordinator.advanced_manager
+        now = datetime.fromisoformat("2025-01-01T00:00:00+00:00")
+        original = self.client.write_gatt_char
+        body = bytes.fromhex("d1550302044c012c6553f100fffffe38438efffefe")
+
+        async def respond(char, data, *, response):
+            command = protocol.decrypt_notification(data)
+            payload = body if command.startswith(bytes.fromhex("d15503")) else bytes.fromhex("d155050000")
+            self.client.frames = [
+                protocol.encrypt_command(payload[i:i+16]) for i in range(0, len(payload), 16)
+            ]
+            await original(char, data, response=response)
+
+        async def ticks():
+            await m._history_tick(now, now)
+            self.assertEqual(len(m.test_archive), 1)
+            self.client.is_connected = False
+            await m._history_tick(now, now)
+
+        with patch.object(m, "_history_loop", ticks), patch.object(self.client, "write_gatt_char", respond):
+            await self.action("history_schedule", enabled=True, automatic_sync=True)
+            await asyncio.wait_for(m._history_task, 5)
+        self.assertEqual(len(self.client.sent), 3)
+        self.assertEqual(m.history_schedule_status()["last_scheduled_crank"], "link_lost")
+        self.assertEqual(len(m.test_archive), 1)
+        self.assertFalse(m.pending_history)
+
+    async def test_sync_failed_start_is_atomic(self):
+        m = self.a.runtime_data.coordinator.advanced_manager
+        with patch.object(m, "_save", side_effect=OSError):
+            with self.assertRaises(OSError):
+                await m.start_history_schedule(enable=True, persist=True, rolling=True)
+        status = m.history_schedule_status()
+        self.assertFalse(status["crank_enabled"] or status["rolling"] or status["running"])
 
     async def test_history_progress_and_capacity(self):
         m = self.a.runtime_data.coordinator.advanced_manager

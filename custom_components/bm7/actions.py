@@ -133,7 +133,8 @@ async def _events(manager, options, zone):
 async def _schedule(manager, options, zone):
     if options["enabled"]:
         return await manager.start_history_schedule(
-            enable=True, persist=True, interval_seconds=options["interval_seconds"]
+            enable=True, persist=True, interval_seconds=options["interval_seconds"],
+            rolling=options.get("automatic_sync", False),
         )
     return await manager.stop_history_schedule()
 
@@ -210,6 +211,7 @@ ACTIONS = {
         _schedule,
         {
             vol.Required("enabled"): bool,
+            vol.Optional("automatic_sync", default=False): bool,
             vol.Optional("interval_seconds", default=900): vol.All(
                 vol.Coerce(int), vol.Range(min=900, max=86400)
             ),

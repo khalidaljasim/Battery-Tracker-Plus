@@ -47,7 +47,7 @@ window.hass=document.querySelector("home-assistant").hass={
     calls.push(q);
     const data=q.service_data;
     switch(q.service){
-      case "pending_history":return {response:{schedule:{running:false,crank_enabled:true,crank_alerts_enabled:false},pending:[{pending_id:"sample1",can_anchor:true,outcome:"eligible",received_at:"2025-01-01T09:00:00Z"}]}};
+      case "pending_history":return {response:{schedule:{rolling_supported:true,rolling_count:0,rolling_limit:96,running:false,crank_enabled:true,crank_alerts_enabled:false},pending:[{pending_id:"sample1",can_anchor:true,outcome:"eligible",received_at:"2025-01-01T09:00:00Z"}]}};
       case "history_calendar":return {response:{days:[{date:data.day,eligible_count:1,excluded_count:0,low_voltage_candidate:false}],points:[{value:12.6,timestamp:"2025-01-05T09:01:00Z"}],timezone:"UTC"}};
       case "test_history":
         if(window.delayArchive)return new Promise(resolve=>window.releaseArchive=resolve);
@@ -304,6 +304,7 @@ with sync_playwright() as pw:
     f.get_by_text("Paused · history schedule stopped", exact=True).wait_for()
     f.get_by_text("Abnormal crank alerts", exact=True).wait_for()
     assert page.evaluate("calls.at(-1).service") == "pending_history"
+    assert f.get_by_label("Schedule mode").input_value() == "sync"
     click("Start schedule")
     click("Confirm")
     expand(5)
@@ -312,6 +313,7 @@ with sync_playwright() as pw:
     click("Import local result")
     click("Confirm")
     calls = page.evaluate("calls")
+    assert next(c for c in calls if c["service"] == "history_schedule")["service_data"]["automatic_sync"] is True
     assert {c["service"] for c in calls} == set(SCHEMAS)
     assert all(c["service_data"]["entry_id"] == "A" for c in calls)
     assert [

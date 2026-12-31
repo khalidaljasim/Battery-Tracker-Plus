@@ -3,6 +3,7 @@
 import asyncio
 import json
 import logging
+from contextlib import nullcontext
 from copy import deepcopy
 from datetime import UTC, datetime, timedelta
 from itertools import pairwise
@@ -20,6 +21,7 @@ from .report import replay
 from .result_archive import digest, stamp
 
 MAX_PENDING = 8
+MAX_ROLLING = 96
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -84,8 +86,6 @@ class AdvancedManager:
     def __init__(
         self, lock, connect, storage, *, settle_seconds=0, notification_sink=None
     ):
-        from contextlib import nullcontext
-
         self.radio_session = lambda kind, deadline: nullcontext()
         self.report_radio = lambda **fields: None
         self.lock = lock
@@ -140,8 +140,14 @@ class AdvancedManager:
         self._guided_next = 1
         self._guided_deadline = 0.0
 
-    async def load(self):
+    async def load(self, *, initial_sync=False):
         data = await self.storage.async_load()
+        # Only a newly configured tracker can seed the schedule. A stopped
+        # schedule in an existing store must survive every subsequent reload.
+        if data is None and initial_sync:
+            self.notification_settings["scheduled_crank_enabled"] = True
+            self._history_schedule_saved = {"interval_seconds": 900, "rolling": True}
+            await self._save()
         if isinstance(data, dict):
             self.persistent_alerts = data.get("persistent_alerts") is True
             from .alarms import validate_settings
@@ -303,15 +309,20 @@ class AdvancedManager:
             self._history_ledger_dirty = False
             self._history_ledger_save_error = None
             pending = data.get("pending_history", {})
-            if not isinstance(pending, dict) or len(pending) > MAX_PENDING:
+            if not isinstance(pending, dict) or len(pending) > MAX_PENDING + MAX_ROLLING:
                 raise ValueError("Invalid pending history store")
             for key, item in pending.items():
                 if (
                     not isinstance(item, dict)
                     or item.get("purpose") != "ordinary"
+                    or type(item.get("rolling", False)) is not bool
+                    or (item.get("rolling") and item.get("samples_imported"))
                     or digest(item) != key
                 ):
                     raise ValueError("Pending history needs review")
+            rolling_count = sum(item.get("rolling", False) for item in pending.values())
+            if rolling_count > MAX_ROLLING or len(pending) - rolling_count > MAX_PENDING:
+                raise ValueError("Invalid history queue sizes")
             self.pending_history = pending
             if "pending_history" not in data:
                 # Keep one previously retained ordinary capture when migrating.
@@ -386,6 +397,7 @@ class AdvancedManager:
         history_start_offset=0,
         scheduled_crank=False,
         raw_offset_probe=False,
+        _sync_client=None,
     ):
         if not enable:
             raise PermissionError("Experimental capture requires explicit opt-in")
@@ -406,7 +418,13 @@ class AdvancedManager:
         capture_request(
             kind, history_records, history_start_offset=history_start_offset
         )
-        async with self.lock:
+        shared = _sync_client is not None
+        if shared and not (
+            self.rolling_sync and asyncio.current_task() is self._history_task
+            and self.lock.locked() and (kind == "history" or scheduled_crank)
+        ):
+            raise PermissionError("Shared session requires the active synchronization task")
+        async with nullcontext() if shared else self.lock:
             if self._closed:
                 raise RuntimeError("Capture manager is closed")
             if raw_offset_probe and self.guided_status()["next_stage"] != 1:
@@ -442,7 +460,8 @@ class AdvancedManager:
             ordinary = (
                 kind == "history" and not raw_offset_probe and not history_start_offset
             )
-            if ordinary and len(self.pending_history) >= MAX_PENDING:
+            rolling = ordinary and self.rolling_sync and asyncio.current_task() is self._history_task
+            if ordinary and not rolling and self.manual_full:
                 raise RuntimeError("Review pending history before another acquisition")
             if ordinary:
                 self._progress("acquiring", 0)
@@ -450,7 +469,9 @@ class AdvancedManager:
             session_error = None
             cancelled = None
             try:
-                async with self.radio_session(kind, 55 + timeout), self.connect() as client:
+                radio = nullcontext() if shared else self.radio_session(kind, 55 + timeout)
+                connection = nullcontext(_sync_client) if shared else self.connect()
+                async with radio, connection as client:
                     capture = await capture_session(
                         client,
                         kind,
@@ -513,7 +534,7 @@ class AdvancedManager:
                 return record
             previous_pending = self.pending_history
             if ordinary:
-                self._retain_history(record)
+                self._retain_history(record, rolling=rolling)
                 self._progress(
                     "pending_review" if "pending_id" in record else "no_import",
                     self.history_progress["bytes_received"],
@@ -1038,7 +1059,15 @@ class AdvancedManager:
         ):
             self.notify()
 
-    def _retain_history(self, record):
+    @property
+    def rolling_sync(self):
+        return (self._history_schedule_saved or {}).get("rolling") is True
+
+    @property
+    def manual_full(self):
+        return sum(not row.get("rolling") for row in self.pending_history.values()) >= MAX_PENDING
+
+    def _retain_history(self, record, *, rolling=False):
         from .sync import ordinary_history_span
 
         cap = record.get("capture", {})
@@ -1060,6 +1089,10 @@ class AdvancedManager:
             eligible = False
         if cap.get("outcome") == "no_data_candidate":
             return
+        if rolling and not self._clean_history(record):
+            # Keep the failed attempt in latest and the ledger. It must
+            # never evict a previously complete automatic capture.
+            return
         item = {
             "capture": cap,
             "received_at": record["received_at"],
@@ -1069,8 +1102,16 @@ class AdvancedManager:
         }
         if record.get("decode_error"):
             item["decode_error"] = record["decode_error"]
+        if rolling:
+            item["rolling"] = True
         key = digest(item)
-        self.pending_history = {**self.pending_history, key: item}
+        pending = {**self.pending_history, key: item}
+        if rolling:
+            # Persisted insertion order is receipt order, independent of clock corrections.
+            recent = [k for k, row in pending.items() if row.get("rolling")]
+            if len(recent) > MAX_ROLLING:
+                del pending[recent[0]]
+        self.pending_history = pending
         record["pending_id"] = key
 
     @staticmethod
@@ -1101,6 +1142,7 @@ class AdvancedManager:
         cap = item["capture"]
         return {
             "pending_id": key,
+            "rolling": item.get("rolling", False),
             "received_at": item["received_at"],
             "can_anchor": item["eligible"] or mixed,
             "samples_only": mixed,
@@ -1189,6 +1231,8 @@ class AdvancedManager:
             if not result["inserted"] and not result["duplicates"]:
                 accepted = False
             if accepted and commit:
+                if samples_only and record.get("rolling") and self.manual_full:
+                    raise ValueError("Make room for retained event evidence before importing")
                 previous_pending = self.pending_history
                 self.pending_history = {
                     k: v for k, v in self.pending_history.items() if k != pending_id
@@ -1201,6 +1245,7 @@ class AdvancedManager:
                         "samples_imported": True,
                         "sample_anchor": reference.isoformat(),
                     }
+                    held.pop("rolling", None)
                     retained_id = digest(held)
                     self.pending_history[retained_id] = held
                     result["retained_pending_id"] = retained_id
@@ -1520,9 +1565,14 @@ class AdvancedManager:
             "scheduled_attempts_dropped": self.scheduled_attempts_dropped,
             "scheduled_attempts_save_error": self._history_ledger_save_error,
             "crank_enabled": self.notification_settings.get("scheduled_crank_enabled", False),
-            "crank_ready": self.scheduled_crank_allowed() and len(self.pending_history) < MAX_PENDING,
+            "rolling_supported": True,
+            "rolling": self.rolling_sync,
+            "rolling_count": sum(bool(x.get("rolling")) for x in self.pending_history.values()),
+            "rolling_limit": MAX_ROLLING,
+            "crank_ready": self.scheduled_crank_allowed() and (self.rolling_sync or not self.manual_full),
             "crank_alerts_enabled": self.notification_settings["abnormal_enabled"],
-            "history_inbox_full": len(self.pending_history) >= MAX_PENDING,
+            "manual_inbox_full": self.manual_full,
+            "history_inbox_full": self.manual_full and not self.rolling_sync,
             "crank_profile": self.crank_profile(),
             "last_scheduled_crank": self._scheduled_crank_result or (
                 attempt["crank_result"] if attempt else None
@@ -1544,6 +1594,8 @@ class AdvancedManager:
         persist=False,
         auto_import=False,
         reference_timezone=None,
+        rolling=False,
+        _restoring=False,
     ):
         from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
@@ -1555,6 +1607,8 @@ class AdvancedManager:
             raise ValueError("Interval must be 900 to 86400 seconds")
         if type(persist) is not bool or type(auto_import) is not bool:
             raise ValueError("Schedule options must be boolean")
+        if type(rolling) is not bool or (rolling and (not persist or auto_import)):
+            raise ValueError("Rolling synchronization requires persistent capture-only history")
         zone = None
         if auto_import:
             if not reference_timezone or interval_seconds != 900:
@@ -1571,9 +1625,13 @@ class AdvancedManager:
             if self._history_task is not None and not self._history_task.done():
                 raise RuntimeError("History schedule already running")
             previous = self._history_schedule_saved
+            previous_settings = self.notification_settings
+            if rolling and not _restoring:
+                self.notification_settings = {**previous_settings, "scheduled_crank_enabled": True}
             self._history_schedule_saved = (
                 {
                     "interval_seconds": interval_seconds,
+                    **({"rolling": True} if rolling else {}),
                     "auto_import": auto_import,
                     "reference_timezone": reference_timezone,
                 }
@@ -1581,10 +1639,11 @@ class AdvancedManager:
                 else None
             )
             try:
-                if previous != self._history_schedule_saved:
+                if previous != self._history_schedule_saved or previous_settings != self.notification_settings:
                     await self._save()
             except BaseException:
                 self._history_schedule_saved = previous
+                self.notification_settings = previous_settings
                 raise
             self._history_interval = interval_seconds
             self._history_auto_import = auto_import
@@ -1596,7 +1655,7 @@ class AdvancedManager:
     async def restore_history_schedule(self):
         if self._history_schedule_saved is not None:
             return await self.start_history_schedule(
-                enable=True, persist=True, **self._history_schedule_saved
+                enable=True, persist=True, _restoring=True, **self._history_schedule_saved
             )
 
     async def stop_history_schedule(self, *, preserve=False):
@@ -1639,7 +1698,19 @@ class AdvancedManager:
             and self.guided_status()["next_stage"] == 1
         )
 
-    async def _scheduled_crank_after_history(self, history_record):
+    @staticmethod
+    def _clean_history(history_record):
+        cap = history_record.get("capture", {})
+        return not (
+            history_record.get("decode_error")
+            or history_record.get("session_error")
+            or cap.get("transport_error")
+            or cap.get("notification_cleanup_error")
+            or cap.get("invalid_frames")
+            or cap.get("outcome") not in ("end_marker_candidate", "no_data_candidate")
+        )
+
+    async def _scheduled_crank_after_history(self, history_record, *, client=None):
         """One optional existing D15503 request after a successful scheduled history read.
 
         Uses the shared operation lock via run; no advertisement dependency, no
@@ -1650,17 +1721,10 @@ class AdvancedManager:
                     and self.notification_settings.get("scheduled_crank_enabled")):
                 self._scheduled_crank_result = "profile_ineligible"
             return
-        cap = history_record.get("capture", {})
-        if (
-            history_record.get("session_error")
-            or cap.get("transport_error")
-            or cap.get("notification_cleanup_error")
-            or cap.get("invalid_frames")
-            or cap.get("outcome") not in ("end_marker_candidate", "no_data_candidate")
-        ):
+        if not self._clean_history(history_record):
             self._scheduled_crank_result = "history_not_clean_skipped"
             return
-        if self.lock.locked():
+        if client is None and self.lock.locked():
             # Wait once for a short overlapping poll. Never queue another BLE
             # read behind a long operation or resurrect a stopped schedule.
             try:
@@ -1674,7 +1738,13 @@ class AdvancedManager:
                 self._scheduled_crank_result = "disabled_or_busy"
                 return
         try:
-            record = await self.run("cranking", enable=True, scheduled_crank=True)
+            if client is not None and getattr(client, "is_connected", True) is False:
+                self._scheduled_crank_result = "link_lost"
+                return
+            record = await self.run(
+                "cranking", enable=True, scheduled_crank=True,
+                **({"_sync_client": client} if client is not None else {}),
+            )
             capture = record["capture"]
             if (
                 record.get("session_error")
@@ -1722,9 +1792,10 @@ class AdvancedManager:
         # A busy tick is not a measurement and does not initiate a connection.
         count = None
         record = None
+        paired = self.rolling_sync and asyncio.current_task() is self._history_task
         if self._closed:
             self._history_result = "closed_skipped"
-        elif len(self.pending_history) >= MAX_PENDING:
+        elif self.manual_full and not self.rolling_sync:
             self._history_result = "inbox_full"
         elif self.lock.locked():
             self._history_result = "busy_skipped"
@@ -1744,12 +1815,26 @@ class AdvancedManager:
                     ]
                     plan = recent_recovery_plan(now, timestamps, cap=60)
                     count = plan["requested_count"]
-                record = await self.run("history", enable=True, history_records=count)
+                if paired:
+                    # One bounded connection. Each stage disarms its callback and
+                    # persists its result before the next stage can start.
+                    self._scheduled_crank_result = (
+                        "history_not_completed" if self.scheduled_crank_allowed() else "disabled_or_ineligible"
+                    )
+                    async with self.lock, self.radio_session("history", 180), self.connect() as client:
+                        record = await self.run(
+                            "history", enable=True, history_records=count, _sync_client=client
+                        )
+                        await self._scheduled_crank_after_history(record, client=client)
+                else:
+                    record = await self.run("history", enable=True, history_records=count)
                 if self._history_auto_import:
                     self._history_result = await self._import_scheduled_record(record)
                 else:
                     self._history_result = (
-                        "session_error"
+                        "decode_error"
+                        if record.get("decode_error")
+                        else "session_error"
                         if record.get("session_error")
                         else "cleanup_or_transport_error"
                         if (
@@ -1777,7 +1862,7 @@ class AdvancedManager:
         async with self.lock:
             await self._flush_history_attempts_locked()
         self.notify()
-        if record is not None:
+        if record is not None and not paired:
             await self._scheduled_crank_after_history(record)
 
     async def _history_loop(self):

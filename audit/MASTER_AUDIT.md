@@ -1,5 +1,7 @@
 # Primary-source audit in progress
 
+[RC7 automatic synchronization](RC72.md) · Android history and crank continuation reused from EVENT_ROUTES.md. No change to legacy or static APK counts.
+
 [Separate TG2 test views](RC71_TG2.md) · The owner confirmed selection precedes result display. This presentation evidence adds no APK semantic, static or hardware credit.
 
 [RC7](RC7.md) · Pin 8bbafc9d0829be2e6637605bfb7dc9762fc9f477. [Installation prompt](RC7_INSTALL_PROMPT.md) requires owner execution. Four CI jobs passed. Read opt-in and alert delivery are independent. Retain clean scheduled history, per-entry locks and disabled active charging. Physical checks 0/10. No live change. General audit resumes at P10-PAINT.

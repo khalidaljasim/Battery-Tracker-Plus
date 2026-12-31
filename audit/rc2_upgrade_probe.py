@@ -33,6 +33,8 @@ print(VERSION, 'verified')
 
 def main():
     rc3 = git("show", "HEAD:custom_components/bm7/manifest.json")
+    if json.loads(rc3)["version"] == "1.0.5-rc.7+sync.2":
+        return rehearse("8bbafc9d0829be2e6637605bfb7dc9762fc9f477", "1.0.5-rc.7", "1.0.5-rc.7+sync.2")
     if json.loads(rc3)["version"] == "1.0.5-rc.7":
         return rehearse("dc59fe0161b2f69fa9c234e631707a23c0a111ff", "1.0.5-rc.6", "1.0.5-rc.7")
     if json.loads(rc3)["version"] == "1.0.5-rc.6":
@@ -75,7 +77,12 @@ def rehearse(base, expected_old, expected_new):
         original = json.loads((package / "manifest.json").read_text())["version"]
         candidate = build(root)["version"]
         assert original == expected_old and candidate == expected_new
-        assert AwesomeVersion(original) < AwesomeVersion(candidate)
+        if candidate == "1.0.5-rc.7+sync.2":
+            # Pinned maintenance build. SemVer metadata has no upgrade precedence.
+            assert original == candidate.split("+")[0]
+            assert AwesomeVersion(candidate) < AwesomeVersion("1.0.5-rc.8")
+        else:
+            assert AwesomeVersion(original) < AwesomeVersion(candidate)
         for version in (original, candidate):
             if version == candidate:
                 package.rename(root / "rc1")

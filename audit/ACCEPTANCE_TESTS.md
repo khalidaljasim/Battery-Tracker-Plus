@@ -1,5 +1,7 @@
 # Offline baseline
 
+[RC7 automatic synchronization](RC72.md) · Offline cases include stop persistence, full manual inbox, automatic rollover, shared connection, positive reply and lost link. Physical checks remain 0/10.
+
 [Separate TG2 test views](RC71_TG2.md) · Chromium fixtures passed selection, automatic waveform loading, older and newer results, delayed replies after Back, empty views and warm cache. Live navigation and physical results remain pending.
 
 RC6 · Both HA environments passed 41 component cases each. 32 boundary cases plus unsupported contexts, three default Android labels and stored type verified. Repository 27, mock live 17, Node 8 passed. Isolated Chromium passed event views, simulated actions, responsive layout and warm cache. RC6.md documents remaining limits.

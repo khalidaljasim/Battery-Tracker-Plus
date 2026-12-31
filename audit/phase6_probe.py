@@ -126,7 +126,7 @@ async def check():
     assert m.scheduled_crank_allowed()
     await m._scheduled_crank_after_history({"capture": {"outcome": "timeout"}})
     assert m._scheduled_crank_result == "history_not_clean_skipped"
-    m.pending_history = dict.fromkeys(range(manager.MAX_PENDING))
+    m.pending_history = {i: {"purpose": "ordinary"} for i in range(manager.MAX_PENDING)}
     assert not m.history_schedule_status()["crank_ready"]
     m.pending_history.clear()
     await m.configure_notifications(scheduled_crank_enabled=False, abnormal_enabled=True)

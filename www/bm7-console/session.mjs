@@ -12,7 +12,7 @@ export const contracts = {
     "battery_type",
     "profile_source",
   ],
-  history_schedule: ["enabled", "interval_seconds"],
+  history_schedule: ["enabled", "interval_seconds", "automatic_sync"],
   import_charge: ["encrypted_frame", "received_at"],
   read_tracker: ["kind"],
 };

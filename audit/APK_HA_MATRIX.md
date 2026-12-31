@@ -1,5 +1,7 @@
 # APK and Home Assistant reconciliation
 
+[RC7 automatic synchronization](RC72.md) · Single-session periodic history and conditional D15503 with rolling storage. Android chart, trip and second history transfers differ. Unanchored dates remain excluded.
+
 [Separate TG2 test views](RC71_TG2.md) · The separate Cranking test and Charging test choices open local test_history for the selected bike. The waveform requires saved samples. Device acquisition and active charging remain unchanged.
 
 [RC7](RC7.md) · Pin 8bbafc9d0829be2e6637605bfb7dc9762fc9f477. [Installation prompt](RC7_INSTALL_PROMPT.md) requires owner execution. Four CI jobs passed. Read opt-in and alert delivery are independent. Retain clean scheduled history, per-entry locks and disabled active charging. Physical checks 0/10. No live change. General audit resumes at P10-PAINT.
