@@ -1,5 +1,26 @@
 # RC7 cranking and charging candidate
 
+## Current correction at 81812b1
+
+The source now supersedes 04e8582. Frontend and version label are unchanged.
+The DEX comparison pins list insertion at 1c4378 +0208, HistoryDao.replaceAll
+at +053f, getLatestHisTime at 1c5d78 +0016 and the per-address maximum
+timeline query at 40d68c +000d. The sync planner uses the later local time.
+Validated mixed transfers containing qualifying ordinary samples alongside
+start or stop events now retain an estimated request reference for planning.
+This is an HA adaptation of the APK timeline lookup. The calendar remains
+unchanged. Existing captures without a cursor may require one full read.
+Gaps, unknown markers and incomplete extensions do not advance this cursor.
+
+The six-word fixture changed from two maximum requests to 51,840 then 10
+across JSON reload. Repository 50/50, component 47/47 in each environment,
+both simulated trackers over 100 cycles, 72 DEX routing cases and package
+checksums passed. Earlier upgrade tests below applied to 04e8582 only.
+The Android conditional setup sequence in EVENT_ROUTES.md remains distinct
+from the local version handshake. No motorcycle failure is attributed to it.
+
+## Previous candidate
+
 The paired source is `04e85820c5769b7f615e7519ca33382f67b26da0`. The backend
 retains `1.0.5-rc.7+sync.4`. The version string also appears on the earlier
 preview-only commit. Check the Git SHA, the package inventory and web build

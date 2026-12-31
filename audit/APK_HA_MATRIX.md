@@ -1,5 +1,7 @@
 # APK and Home Assistant reconciliation
 
+[RC7 mixed history](RC7_EVENTS.md) · Use an entry-specific mixed-history cursor for recognized start and stop records with valid measurements. Calendar import still requires independent attribution.
+
 [RC7 event correction](RC7_EVENTS.md) · This supersedes the earlier P2-03 and staged charging restrictions for the local candidate. Guided charging and conditional history-to-crank are implemented. Setup writes, app runtime state and hardware evidence remain separate.
 
 [RC7 local sync.4](RC74.md) · Isolate late finals outside the history and crank payloads. Three tap-driven preview stages, zero charging sends. First-sync maximum exercised only with a simulated client.

@@ -770,11 +770,11 @@
     ],
     "open_defects": [],
     "hardware": "0/10 candidate checks, two trackers",
-    "acceptance": "Local RC7 04e8582. Repository 48/48, simulated polling 18/18, packaged HA 47/47 per environment, Node 10/10, eight simulated actions and warm cache passed. No CI or hardware credit.",
+    "acceptance": "Local RC7 81812b1. Repository 50/50, HA component 47/47 in each environment, mixed reload and simulated dual cycles passed. No CI or hardware credit.",
     "automated_suites": {
       "repository": [
-        48,
-        48
+        50,
+        50
       ],
       "live": [
         18,
@@ -1312,9 +1312,9 @@
   },
   "rc7_events": {
     "implemented_since_phase5": {"charging": "CHARGE-GUIDED-STAGES"},
-    "commit": "04e85820c5769b7f615e7519ca33382f67b26da0",
+    "commit": "81812b15106d4680fd4dca44f7e0385dd331e622",
     "version": "1.0.5-rc.7+sync.4",
-    "component_tree": "9b0669f0076a391973c031ed31ae0b6884b08458",
+    "component_tree": "157424b0685fa3db1656baec0a55830d0267fb5f",
     "web_tree": "e20ced7c77c30a6dfae9cbcec70b5966bedbf669",
     "frontend": "ef0d9d9e617cbb2a",
     "physical_passed": 0,
@@ -1325,6 +1325,7 @@
       "SYNC-SECOND-TRANSFER",
       "CHARGE-PASSIVE-FINAL",
       "CHARGE-TRAILING-HISTORY",
+      "SYNC-MIXED-CURSOR",
       "SYNC-FIRST-COUNT",
       "SYNC-MANUAL-SEQUENCE",
       "CHARGE-GUIDED-STAGES"

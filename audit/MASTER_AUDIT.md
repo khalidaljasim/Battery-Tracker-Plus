@@ -1,5 +1,7 @@
 # Primary-source audit in progress
 
+[RC7 mixed history](RC7_EVENTS.md) · Existing DEX evidence now pins HistoryDao.replaceAll and getLatestHisTime. Audit totals unchanged.
+
 [RC7 event correction](RC7_EVENTS.md) · Four of four modeled preflight-to-crank sequences matched offline. Guided stages now reach the mock transport. No new DEX bodies or legacy classifications. Static 52.621% and legacy 155/176 remain unchanged.
 
 [RC7 local sync.4](RC74.md) · Three DEX step transitions and 21 countdown values matched the local preview. No change to the static checklist or legacy workflow totals.
