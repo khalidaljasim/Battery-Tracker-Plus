@@ -53,7 +53,14 @@ if (root.parent / ".git").exists():
         print("Component changed since the last Phase 5 rehearsal")
         assert not local["ready"]
 remaining = set(groups) - set(local["implemented"])
-assert set(phase["blocked_groups"]) == remaining
+candidate = coverage["rc7_events"]
+# Keep the original rehearsal intact and account for each subsequent closure.
+closures = candidate["implemented_since_phase5"]
+assert set(closures) <= set(local["implemented"])
+assert set(closures.values()) <= set(candidate["resolved_offline"])
+assert set(phase["blocked_groups"]) == remaining | set(closures)
+assert (root / candidate["evidence"]).is_file()
+print("Remaining local implementation groups", sorted(remaining))
 if remaining or local["open_defects"] or phase["candidate"] == "held":
     assert not local["ready"]
 print(
@@ -86,7 +93,6 @@ print(
     "local areas (frozen baseline)",
 )
 
-candidate = coverage["rc74"]
 checks = coverage["phase7"]["checks"]
 assert len(checks) == 10
 assert list(checks.values()).count("passed") == candidate["physical_passed"]

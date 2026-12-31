@@ -1,5 +1,7 @@
 # Battery Tracker Plus · TG2 handoff
 
+[RC7 event correction](RC7_EVENTS.md) · Use Cranking test for Sync cranking result or Enable automatic sync on a stopped entry. Charging test offers Start testing and a separate offline preview. Web build ef0d9d9e617cbb2a requires the matching eight-action backend at 04e8582. Earlier install prompts remain historical.
+
 [RC7 local sync.4](RC74.md) · Preview charging steps is local only. No simulated measurement is saved. Previous install prompts refer to older builds.
 
 [RC7 sync and charging](RC73.md) · Local candidate only. No authorization to install. Earlier prompts reference prior builds.

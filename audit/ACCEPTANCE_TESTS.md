@@ -1,5 +1,7 @@
 # Offline baseline
 
+[RC7 event correction](RC7_EVENTS.md) · Repository 43 → 48, HA components 45 → 47 in each environment, simulated polling 18/18, Node 10/10. Eight simulated actions and warm cache passed. Hardware 0/10. See the candidate report for the exact evidence boundary.
+
 [RC7 local sync.4](RC74.md) · Repository 42 → 43, Node 9 → 10, polling 18/18, components 45/45 in both HA environments. Two simulated bikes completed 100 ticks each with independent state and 96 retained snapshots per bike. Hardware 0/10.
 
 [RC7 sync and charging](RC73.md) · Repository 36 → 42 including 12 sync tests. Simulated live 17 → 18. Both packaged component runs 45/45. RC7 and sync.2 upgrade identity checks passed in both environments. Node 9/9, browser interactions and warm cache passed. Full synthetic size test passed. Physical 0/10.
