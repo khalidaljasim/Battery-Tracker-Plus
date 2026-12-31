@@ -1,5 +1,7 @@
 # RC7 authorization decision
 
+[RC7 supported diagnostics](RC7_DIAGNOSTICS.md) · Use HA diagnostics for saved replies. The direct file approach below is superseded for this installation.
+
 Source `fcab35354cc93fda578432cf6670c53afc2c03f5` and TG2 `95074d22d9912ec9` supersede 710e42e. Hold publication and installation. The earlier candidate accepted an unrequested status after a clock write. Do not use it for profile setup.
 
 ## What the Android code establishes

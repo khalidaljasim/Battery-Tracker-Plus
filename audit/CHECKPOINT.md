@@ -1,5 +1,7 @@
 # Battery Tracker Plus checkpoint
 
+[RC7 supported diagnostics](RC7_DIAGNOSTICS.md) · c2dc4ab adds HA entry diagnostics. Direct file access unavailable. Hardware evaluation and publication held.
+
 [RC7 authorization](RC7_AUTHORIZATION.md) · fcab353 supersedes 710e42e. Next check existing per-entry saved replies. Hold publication.
 
 [RC7 startup](RC7_STARTUP.md) · Candidate 710e42e. Hold publication pending evidence of the authorization reply and independent hardware checks.

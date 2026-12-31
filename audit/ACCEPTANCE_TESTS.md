@@ -1,5 +1,7 @@
 # Offline baseline
 
+[RC7 supported diagnostics](RC7_DIAGNOSTICS.md) · 64/64 repository, 50/50 packaged per HA version, 18/18 polling. Synthetic sync.2 replay passed. Physical 0/10.
+
 [RC7 authorization](RC7_AUTHORIZATION.md) · 61/61 repository, 49/49 packaged per HA version, 18/18 polling and 10/10 Node. Physical 0/10.
 
 [RC7 startup](RC7_STARTUP.md) · Repository 57/57, polling 18/18, HA 48/48 in each environment, Node 10/10 and nine browser actions. Physical 0/10.

@@ -651,7 +651,7 @@
   "local_release": {
     "ready": false,
     "scope": "APK_HA_MATRIX.md#approved-comprehensive-local-release",
-    "next_task": "Check existing saved version and crank replies per entry offline. See RC7_AUTHORIZATION.md. Hold publication.",
+    "next_task": "Use supported HA entry diagnostics in a separately authorized evaluation. See RC7_DIAGNOSTICS.md. Hold publication.",
     "protocol-0": "Read action, per-entry retention and diagnostic sensor linked.",
     "existing_configuration_catalog-40": "U06 excluded from local release. Full APK review partial.",
     "protocol-8": "LIVE-01/02 passed offline. Physical timing and motion units pending.",
@@ -770,19 +770,19 @@
     ],
     "open_defects": [],
     "hardware": "0/10 candidate checks, two trackers",
-    "acceptance": "Local RC7 fcab353. Repository 61/61, polling 18/18, packaged HA 49/49 per environment and Node 10/10. No CI or hardware credit.",
+    "acceptance": "Local RC7 c2dc4ab. Repository 64/64, polling 18/18, packaged HA 50/50 per environment. No CI or hardware credit.",
     "automated_suites": {
       "repository": [
-        61,
-        61
+        64,
+        64
       ],
       "live": [
         18,
         18
       ],
       "component": [
-        49,
-        49
+        50,
+        50
       ],
       "staged_08": [
         84,
@@ -1312,9 +1312,9 @@
   },
   "rc7_events": {
     "implemented_since_phase5": {"charging": "CHARGE-GUIDED-STAGES"},
-    "commit": "fcab35354cc93fda578432cf6670c53afc2c03f5",
+    "commit": "c2dc4ab1b5f9418031cbb3751a2aeb036ad9c59f",
     "version": "1.0.5-rc.7+sync.4",
-    "component_tree": "08a45cbdc5045e340803ef9bc085f6a668b43244",
+    "component_tree": "f334973ab0d6bfc2dac8fb436231378ba66afa04",
     "web_tree": "d2432d8ab9b01c23e29480eac7d50a09f22613d9",
     "frontend": "95074d22d9912ec9",
     "physical_passed": 0,
@@ -1333,9 +1333,11 @@
       "CHARGE-GUIDED-STAGES",
       "SETUP-CLOCK-ENCODING",
       "SETUP-PROFILE-RESPONSE-GATE",
-      "SETUP-UNSOLICITED-STATUS"
+      "SETUP-UNSOLICITED-STATUS",
+      "DIAGNOSTICS-SAVED-REPLAY",
+      "DIAGNOSTICS-SYNC-ISOLATION"
     ],
-    "evidence": "RC7_AUTHORIZATION.md",
+    "evidence": "RC7_DIAGNOSTICS.md",
     "pending": [
       "Vendor authorization, real D15502 origin, tracker readback and app-only triggers",
       "Per-bike delivery, timing and independent event matches",

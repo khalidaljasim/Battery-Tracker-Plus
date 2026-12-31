@@ -1,5 +1,7 @@
 # APK and Home Assistant reconciliation
 
+[RC7 supported diagnostics](RC7_DIAGNOSTICS.md) · Authorization and profile observations are passive. Each sync attempt reports only its own outcomes.
+
 [RC7 authorization](RC7_AUTHORIZATION.md) · Startup is conditional. Neither event handler repeats the vendor decision. Firmware dependencies remain unverified.
 
 [RC7 startup](RC7_STARTUP.md) · D15509 and conditional D15508 have a reviewed HA path. No vendor lock or unlock. No proof that either device emits D15502 independently.

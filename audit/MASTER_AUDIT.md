@@ -1,5 +1,7 @@
 # Primary-source audit in progress
 
+[RC7 supported diagnostics](RC7_DIAGNOSTICS.md) · Separate saved reply replay and same-attempt sync evidence. No new Android audit credit.
+
 [RC7 authorization](RC7_AUTHORIZATION.md) · Authorization branch checks add no Android audit credit.
 
 [RC7 startup](RC7_STARTUP.md) · Clock and profile branches exercised offline. Vendor authorization remains external. No Android workflow reclassification.
