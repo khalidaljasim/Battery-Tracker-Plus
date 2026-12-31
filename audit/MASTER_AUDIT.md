@@ -1,5 +1,7 @@
 # Primary-source audit in progress
 
+[RC7 authorization](RC7_AUTHORIZATION.md) · Authorization branch checks add no Android audit credit.
+
 [RC7 startup](RC7_STARTUP.md) · Clock and profile branches exercised offline. Vendor authorization remains external. No Android workflow reclassification.
 
 [RC7 reconciliation](RC7_RECONCILIATION.md) · Rechecked the startup predicates and two live-return sites using the existing pinned DEX pair. No inventory or static score changes.

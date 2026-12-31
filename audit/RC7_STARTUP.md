@@ -1,5 +1,7 @@
 # RC7 startup review
 
+[RC7 authorization](RC7_AUTHORIZATION.md) · Superseded. Do not install 710e42e. Profile review now stays local without a supported authorization provider.
+
 Offline candidate `710e42e3a792a4f654e59147f2f8d5866f3e7592` pairs 73 backend files with five TG2 files at `eb83e38db41bd1ea`. The version string is shared with earlier candidates. Publication and installation remain on hold. This updates the startup rows of [the earlier comparison](RC7_RECONCILIATION.md).
 
 ## Decision by operation

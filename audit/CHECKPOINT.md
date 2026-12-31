@@ -1,5 +1,7 @@
 # Battery Tracker Plus checkpoint
 
+[RC7 authorization](RC7_AUTHORIZATION.md) · fcab353 supersedes 710e42e. Next check existing per-entry saved replies. Hold publication.
+
 [RC7 startup](RC7_STARTUP.md) · Candidate 710e42e. Hold publication pending evidence of the authorization reply and independent hardware checks.
 
 [RC7 reconciliation](RC7_RECONCILIATION.md) · Candidate 07b57c3 verifies live data after cranking and labels guided charging receipts. Startup differences remain explicit. Publication held pending controlled validation.

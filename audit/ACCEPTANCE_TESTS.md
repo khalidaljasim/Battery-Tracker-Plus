@@ -1,5 +1,7 @@
 # Offline baseline
 
+[RC7 authorization](RC7_AUTHORIZATION.md) · 61/61 repository, 49/49 packaged per HA version, 18/18 polling and 10/10 Node. Physical 0/10.
+
 [RC7 startup](RC7_STARTUP.md) · Repository 57/57, polling 18/18, HA 48/48 in each environment, Node 10/10 and nine browser actions. Physical 0/10.
 
 [RC7 reconciliation](RC7_RECONCILIATION.md) · 51/51 repository tests, 18/18 simulated polling, 47/47 packaged HA tests per environment. Validate stale and unrelated replies separately from the saved crank outcome.
