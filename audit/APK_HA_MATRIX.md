@@ -1,5 +1,7 @@
 # APK and Home Assistant reconciliation
 
+[RC7 dependency gate](RC7_GATE.md) · Development held. 110 adaptation IDs grouped by 13 areas. 20 vendor selectors genuinely incomplete. No score or runtime change. Offline boundary cases added at 4266657, execution unconfirmed. Next check the address lookup at 1f7728 and 1f77a8 against setup and teardown using the private DEX, then resume P10-RENDER. Preserve the parked draft separately.
+
 [Event follow-up](EVENT_FOLLOWUP.md) · RC6 gates automatic crank on alerts and opens a separate session. Manual reads bypass both history and alerts. Active charging stays disabled. Physical FF cause open.
 
 [RC6](RC6.md) · Added archived cranking axes, charging gauges, status labels and temporary comparison without rewriting old records. Physical timestamp and acquisition parity remain open.

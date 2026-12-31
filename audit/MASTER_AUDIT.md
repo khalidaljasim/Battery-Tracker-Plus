@@ -1,5 +1,7 @@
 # Primary-source audit in progress
 
+[RC7 dependency gate](RC7_GATE.md) · Development held. 110 adaptation IDs grouped by 13 areas. 20 vendor selectors genuinely incomplete. No score or runtime change. Offline boundary cases added at 4266657, execution unconfirmed. Next check the address lookup at 1f7728 and 1f77a8 against setup and teardown using the private DEX, then resume P10-RENDER. Preserve the parked draft separately.
+
 Report [static checklist v1](STATIC_PROGRESS.md) from python audit/static_progress.py. Initial baseline 49.944/100. [Event follow-up](EVENT_FOLLOWUP.md) advances 50.561 to 50.776/100. Other linked methods lack a reconciled count. Preserve P10-RENDER and reuse existing evidence. Legacy workflow ratios are separate.
 
 [Named application methods](NAMED_METHODS.md) · 697 bodies reviewed, 293 citation-only matches and 404 open. The local sync merge accepts equal timestamps.
