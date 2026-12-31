@@ -1,12 +1,12 @@
 import {
-  bounded, presence, pollSummary, quarterHours, crankSummary,
+  bounded, presence, pollSummary, quarterHours, crankSummary, crankSchedule,
   groupSensors,
   loaded,
   request,
   identity,
   navigate,
   viewPath,
-} from "./session.mjs?v=5a33a4cfce0f9120";
+} from "./session.mjs?v=9d6b1f987a2034fa";
 const $ = (id) => document.getElementById(id);
 const query = new URLSearchParams(location.search);
 const detail = document.body.dataset.page === "detail";
@@ -743,7 +743,7 @@ function events() {
   const body = section(
     "history",
     "Cranking and charging",
-    "Stored candidates by receipt time · unverified",
+    "Saved in Home Assistant · ordered by receipt time",
   );
   const kind = field(body, "Event", "select", [
     ["cranking", "Cranking"],
@@ -763,8 +763,8 @@ function events() {
     const page = await call("test_history", args);
     out.replaceChildren();
     if (!page.records.length) note(out, kind.value === "cranking"
-      ? "No stored results. This checks HA only. See Tracker reads for a stored crank request."
-      : "No stored results. Charging needs a saved final response. This view does not run a test.");
+      ? "No stored results. A graph needs a saved waveform. Show events checks Home Assistant only. Use Tracker reads for a manual read or History schedule to check automatic reads."
+      : "No stored results. Charging gauges need a saved final response. This view does not run a test or download phone records.");
     if (page.records.length) note(out,"Reported results and app ranges are unverified. They do not certify battery health.");
     for (const record of page.records) eventCard(out,record,args.kind,page.revision);
     if (page.next_offset != null)
@@ -968,6 +968,8 @@ function controls() {
       r.error || r.invalid_frames ? "incomplete" : r.outcome, r.frames, r.header_seen, r.archive
     ) : r.outcome);
     row(receipt, "Receipt", stamp(r.received_at));
+    if (crank && !r.error && !r.invalid_frames && r.outcome === "no_data_candidate")
+      note(receipt, "The tracker replied without a crank record. A phone may still show an earlier saved result. Existing HA records are unchanged.");
     if (!crank && r.archive) row(receipt, "Archive", r.archive);
     if (!crank && !r.error && !r.invalid_frames && r.outcome === "no_data_candidate")
       note(receipt, "No records in this response.");
@@ -996,13 +998,15 @@ function controls() {
     out.replaceChildren();
     row(out, "Schedule", data.running ? "Running" : "Stopped");
     if (data.running) row(out, "Interval", data.interval_seconds + " s");
-    row(out, "Automatic crank reads", data.crank_profile === "ineligible" ? "Unavailable for this battery profile" : data.crank_enabled == null ? "Unknown" : data.crank_ready ? "Ready after clean history" :
-      data.crank_enabled ? "Waiting for schedule or idle tracker" : "Off");
+    row(out, "Automatic crank reads", crankSchedule(data));
+    if (typeof data.crank_alerts_enabled === "boolean")
+      row(out, "Abnormal crank alerts", data.crank_alerts_enabled ? "On" : "Off");
+    if (data.last_result) row(out, "Last history outcome", data.last_result);
     if (data.last_scheduled_crank) row(out, "Schedule outcome", data.last_scheduled_crank);
     const last = data.latest_scheduled_attempt;
     if (last) row(out, "Scheduled read · " + stamp(last.crank_attempt),
       crankSummary(last.crank_result, last.crank_frames, last.crank_header, last.crank_archive));
-    note(out, "Requires a running schedule and both abnormal alerts and scheduled crank reads in Notifications and SOC alarms.");
+    note(out, "Enable scheduled reads in Notifications and SOC alarms and start the history schedule. Abnormal alerts are optional.");
     const interval = field(out, "Interval in seconds · 900–86400", "number");
     interval.min = 900;
     interval.max = 86400;

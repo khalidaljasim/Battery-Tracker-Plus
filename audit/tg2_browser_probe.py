@@ -47,7 +47,7 @@ window.hass=document.querySelector("home-assistant").hass={
     calls.push(q);
     const data=q.service_data;
     switch(q.service){
-      case "pending_history":return {response:{schedule:{running:false},pending:[{pending_id:"sample1",can_anchor:true,outcome:"eligible",received_at:"2025-01-01T09:00:00Z"}]}};
+      case "pending_history":return {response:{schedule:{running:false,crank_enabled:true,crank_alerts_enabled:false},pending:[{pending_id:"sample1",can_anchor:true,outcome:"eligible",received_at:"2025-01-01T09:00:00Z"}]}};
       case "history_calendar":return {response:{days:[{date:data.day,eligible_count:1,excluded_count:0,low_voltage_candidate:false}],points:[{value:12.6,timestamp:"2025-01-05T09:01:00Z"}],timezone:"UTC"}};
       case "test_history":
         if(data.kind==="charging_stage_3"){
@@ -273,6 +273,8 @@ with sync_playwright() as pw:
     click("Confirm")
     expand(4)
     click("Check schedule")
+    f.get_by_text("Paused · history schedule stopped", exact=True).wait_for()
+    f.get_by_text("Abnormal crank alerts", exact=True).wait_for()
     assert page.evaluate("calls.at(-1).service") == "pending_history"
     click("Start schedule")
     click("Confirm")

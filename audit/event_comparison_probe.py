@@ -57,7 +57,7 @@ async def compare(d, positive, alert=True, manual=False):
     unit = manager.AdvancedManager(asyncio.Lock(), connect, AsyncMock())
     unit.report_radio = Mock()
     unit._history_task = asyncio.current_task()
-    unit.notification_settings.update(
+    await unit.configure_notifications(
         abnormal_enabled=alert, scheduled_crank_enabled=True
     )
     if manual:
@@ -74,14 +74,13 @@ async def compare(d, positive, alert=True, manual=False):
             raise AssertionError("active charging allowed")
     page = await unit.read_test_archive(kind="cranking", offset=0, limit=8)
     expected = [] if manual else [["d15505"]]
-    if manual or alert:
-        expected.append(["d15503"])
+    expected.append(["d15503"])
     assert sessions == expected, (
         sessions,
         unit._history_result,
         unit._scheduled_crank_result,
     )
-    assert len(page["records"]) == int(positive and (manual or alert))
+    assert len(page["records"]) == int(positive)
     if page["records"]:
         decoded = page["records"][0]["decoded_summary"]
         assert decoded["duration_ms"] == row["duration"]

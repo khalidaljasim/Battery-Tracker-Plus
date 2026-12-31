@@ -799,11 +799,6 @@ class AdvancedManager:
             previous = self.notification_settings
             # An omitted field is not consent to change an existing preference.
             merged = {**previous, **options}
-            if (
-                options.get("abnormal_enabled") is False
-                and "scheduled_crank_enabled" not in options
-            ):
-                merged["scheduled_crank_enabled"] = False
             cfg = settings(**merged)
             self.notification_settings = cfg
             try:
@@ -1525,7 +1520,9 @@ class AdvancedManager:
             "scheduled_attempts_dropped": self.scheduled_attempts_dropped,
             "scheduled_attempts_save_error": self._history_ledger_save_error,
             "crank_enabled": self.notification_settings.get("scheduled_crank_enabled", False),
-            "crank_ready": self.scheduled_crank_allowed(),
+            "crank_ready": self.scheduled_crank_allowed() and len(self.pending_history) < MAX_PENDING,
+            "crank_alerts_enabled": self.notification_settings["abnormal_enabled"],
+            "history_inbox_full": len(self.pending_history) >= MAX_PENDING,
             "crank_profile": self.crank_profile(),
             "last_scheduled_crank": self._scheduled_crank_result or (
                 attempt["crank_result"] if attempt else None
@@ -1638,7 +1635,6 @@ class AdvancedManager:
             and task is not None
             and not task.done()
             and self.crank_profile() != "ineligible"
-            and self.notification_settings["abnormal_enabled"]
             and self.notification_settings.get("scheduled_crank_enabled", False)
             and self.guided_status()["next_stage"] == 1
         )

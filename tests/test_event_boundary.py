@@ -1,4 +1,4 @@
-"""Offline RC6 characterization for the RC7 review. No HA instance or radio."""
+"""Offline RC7 regression for the RC7 review. No HA instance or radio."""
 
 import asyncio
 import sys
@@ -19,6 +19,7 @@ class EventBoundary(unittest.IsolatedAsyncioTestCase):
     async def test_schedule_boundary(self):
         for alarm, opt_in, history, expected in (
             (True, True, "d155050000", True),
+            (False, True, "d155050000", True),
             (True, False, "d155050000", False),
             (False, False, "d155050000", False),
             (True, True, "d15505000b", False),
@@ -38,12 +39,13 @@ class EventBoundary(unittest.IsolatedAsyncioTestCase):
                 if history.endswith("0b"):
                     self.assertEqual(unit._scheduled_crank_result, "history_not_clean_skipped")
 
-    async def test_rc6_configuration_rejects_read_without_alarm(self):
+    async def test_options_do_not_start_reads_or_change_alerts(self):
         radio = ScriptedRadio()
         unit = radio.unit()
-        with self.assertRaisesRegex(ValueError, "abnormal"):
-            await unit.configure_notifications(abnormal_enabled=False, scheduled_crank_enabled=True)
-        self.assertFalse(unit.notification_settings["scheduled_crank_enabled"])
+        await unit.configure_notifications(scheduled_crank_enabled=True)
+        self.assertTrue(unit.notification_settings["scheduled_crank_enabled"])
+        self.assertFalse(unit.notification_settings["abnormal_enabled"])
+        self.assertFalse(unit.scheduled_crank_allowed())
         self.assertEqual(radio.calls, [])
 
     async def test_stale_callback_and_other_client_failure(self):

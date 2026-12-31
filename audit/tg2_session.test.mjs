@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import {
   groupSensors,
   crankSummary,
+  crankSchedule,
   request,
   contracts,
 } from "../www/bm7-console/session.mjs";
@@ -170,4 +171,14 @@ test("recovery labels and stale reading suppression are independent per entry", 
   assert.equal(pollSummary(b,true,now+610000).status,"Last known");
   assert.equal(pollSummary(b,true,now+610000).reporting,false);
   assert.equal(pollSummary(a,false,now).status,"HA offline");
+});
+
+test("scheduled reads distinguish alerts, stopped and blocked schedules", () => {
+  const data = {running:true, crank_enabled:true, crank_ready:true, crank_alerts_enabled:false};
+  assert.match(crankSchedule(data), /Ready/);
+  assert.match(crankSchedule({...data,running:false}), /stopped/);
+  assert.match(crankSchedule({...data,history_inbox_full:true}), /pending history/);
+  assert.match(crankSchedule({...data,crank_profile:"ineligible"}), /Unavailable/);
+  assert.equal(crankSchedule({...data,crank_enabled:false,crank_alerts_enabled:true}), "Off");
+  assert.equal(crankSchedule({}), "Unknown");
 });

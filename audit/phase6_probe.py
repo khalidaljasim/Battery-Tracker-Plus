@@ -11,7 +11,7 @@ from unittest.mock import AsyncMock, Mock
 ROOT = Path(__file__).resolve().parents[1]
 BM = ROOT / "custom_components/bm7"
 sys.path.insert(0, str(BM))
-from advanced_toolkit import manager, protocol
+from advanced_toolkit import manager, notifications, protocol
 
 
 def isolated(file, name, owner=None):
@@ -102,6 +102,36 @@ async def check():
         assert connect.call_count == before
         print(label, outcome, frames, expected)
     assert len(restored.test_archive) == 1
+    # RC7 opt-in survives independent alert changes and reload.
+    option_store = AsyncMock()
+    m = manager.AdvancedManager(asyncio.Lock(), connect, option_store)
+    before = connect.call_count
+    await m.save_app_alerts(
+        daily_enabled=False, daily_hours=9, abnormal_enabled=False,
+        abnormal_hours=9, scheduled_crank_enabled=True, alarm_enabled=False,
+        lower_threshold=20, upper_threshold=50,
+    )
+    assert not m.scheduled_crank_allowed()
+    await m.configure_notifications(abnormal_enabled=True)
+    await m.configure_notifications(abnormal_enabled=False)
+    option_store.async_load.return_value = option_store.async_save.await_args.args[0]
+    restored_settings = manager.AdvancedManager(asyncio.Lock(), connect, option_store)
+    await restored_settings.load()
+    m = restored_settings
+    assert m.notification_settings["scheduled_crank_enabled"]
+    assert not m.history_schedule_status()["crank_alerts_enabled"]
+    event = {"status_raw": 2, "voltage_v": 8, "timestamp_raw": 1}
+    assert notifications.abnormal(m.notification_settings, {}, event, 100000) == ([], {})
+    m._history_task = asyncio.current_task()
+    assert m.scheduled_crank_allowed()
+    await m._scheduled_crank_after_history({"capture": {"outcome": "timeout"}})
+    assert m._scheduled_crank_result == "history_not_clean_skipped"
+    m.pending_history = dict.fromkeys(range(manager.MAX_PENDING))
+    assert not m.history_schedule_status()["crank_ready"]
+    m.pending_history.clear()
+    await m.configure_notifications(scheduled_crank_enabled=False, abnormal_enabled=True)
+    await m._scheduled_crank_after_history({"capture": {"outcome":"no_data_candidate"}})
+    assert connect.call_count == before
     # Compare known Android filter cases against the same RC3 entry points.
     body = "d15503ff"
     for voltage, scene in [(12, 1), (6, 1), (12, 7), (24, 7), (24, 3)]:
@@ -118,7 +148,7 @@ async def check():
             assert not blocked
         unit._history_task = asyncio.current_task()
         unit.notification_settings.update(
-            abnormal_enabled=True, scheduled_crank_enabled=True
+            abnormal_enabled=False, scheduled_crank_enabled=True
         )
         await unit._scheduled_crank_after_history(
             {"capture": {"outcome": "no_data_candidate"}}

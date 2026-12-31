@@ -37,8 +37,6 @@ def settings(
         type(x) is not int or x not in INTERVALS for x in (daily_hours, abnormal_hours)
     ):
         raise ValueError("Unsupported notification interval")
-    if scheduled_crank_enabled and not abnormal_enabled:
-        raise ValueError("Scheduled crank reads require abnormal notifications enabled")
     return dict(
         daily_enabled=daily_enabled,
         daily_hours=daily_hours,

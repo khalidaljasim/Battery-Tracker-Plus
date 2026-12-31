@@ -256,3 +256,12 @@ export function pollSummary(poll, online, now = Date.now()) {
   const reason = failed && (failureLabels[a.last_failure_stage] || "Last poll failed");
   return {status, ageText, reason, reporting};
 }
+
+export function crankSchedule(data) {
+  if (data.crank_profile === "ineligible") return "Unavailable for this battery profile";
+  if (data.crank_enabled == null) return "Unknown";
+  if (!data.crank_enabled) return "Off";
+  if (!data.running) return "Paused · history schedule stopped";
+  if (data.history_inbox_full) return "Paused · review pending history";
+  return data.crank_ready ? "Ready after clean history" : "Waiting for tracker availability";
+}

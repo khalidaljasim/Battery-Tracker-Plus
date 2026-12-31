@@ -145,14 +145,14 @@
             },
             "app_alerts": {
                 "title": "Notifications and SOC alarms",
-                "description": "Local events use fresh device SOC and status. Leave 20 points between new thresholds. Optional cranking reads require abnormal alerts and a running history schedule.",
+                "description": "Local events use fresh device SOC and status. Leave 20 points between new thresholds. Scheduled crank reads require a running history schedule. Abnormal alerts are independent. To stop crank reads, turn off scheduled reads.",
                 "data": {
                     "persistent_alerts": "Also show persistent Home Assistant notifications",
                     "daily_enabled": "Periodic battery notification",
                     "daily_hours": "Periodic notification interval",
                     "abnormal_enabled": "Abnormal cranking notification",
                     "abnormal_hours": "Abnormal notification interval",
-                    "scheduled_crank_enabled": "Allow scheduled read-only crank acquisition",
+                    "scheduled_crank_enabled": "Read stored cranking results after scheduled history",
                     "alarm_enabled": "Enable SOC alarms",
                     "lower_threshold": "Lower SOC threshold (%)",
                     "upper_threshold": "Upper SOC threshold (%)"
