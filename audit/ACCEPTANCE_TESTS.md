@@ -366,3 +366,7 @@ with the private files root. Passed 77 reference checks, service/version
 checks, four scheduler/manual cases and three active-stage refusals,
 plus the previous parser, storage and interruption gates. See
 [offline scope](EVENT_FOLLOWUP.md). Physical validation unchanged.
+
+### RC7 dependency review on RC6
+
+Run tests/test_event_boundary.py through unittest discovery. Check closed callbacks, overlapping independent trackers, simulated write failure and recovery, schedule gates and over-limit history. A simulated busy transport does not identify another real client. No active charging or live operations. CI result pending at introduction.
