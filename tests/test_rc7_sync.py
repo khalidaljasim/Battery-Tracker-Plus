@@ -130,6 +130,22 @@ class SyncTests(unittest.IsolatedAsyncioTestCase):
                 await m.run(f"charging_stage_{stage}", enable=True)
         self.assertEqual(link.commands, [10, "crank"])
 
+    async def test_charge_after_history_terminator_does_not_block_crank(self):
+        final = "d155040301056705460003"
+        for stage in ("history", "followup", "crank"):
+            with self.subTest(stage=stage):
+                link = Link(POSITIVE, CRANK)
+                setattr(link, stage, getattr(link, stage) + (final, final))
+                await link.cycle()
+                self.assertEqual(link.commands, [10, 60, "crank"])
+                self.assertEqual(len(link.manager.pending_history), 1)
+                self.assertCountEqual(
+                    [r["kind"] for r in link.manager.test_archive.values()],
+                    ["charging_stage_3", "cranking"],
+                )
+                self.assertEqual(link.manager.latest["history"]["capture"]["invalid_frames"], 0)
+                self.assertEqual(link.manager.history_schedule_status()["last_result"], "end_marker_candidate")
+
     async def test_reject_stage_noise_and_embedded_header(self):
         for frames in [
             ("d1550401", "d1550402", "d1550403ff", *ZERO),

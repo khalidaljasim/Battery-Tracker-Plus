@@ -5,6 +5,8 @@ The DEX stays private. Reuse the hash-checked routing model and DEX operands.
 The projection ends at the crank request, skip or trip handoff.
 """
 import asyncio
+import json
+import subprocess
 import sys
 from unittest.mock import patch
 from datetime import timedelta
@@ -36,9 +38,39 @@ def check_operands(d):
     assert d.field(d.ins(0x1C5F70, 0x1D3)[1])[2] == "CMD_START_DATA"
 
 
+def check_preview(d):
+    """Compare actual frontend progression with the three DEX timer observers."""
+    program = """
+      import {chargingPreview} from './www/bm7-console/session.mjs';
+      const flow = chargingPreview();
+      const steps = [];
+      for (let page = 1; page <= 3; page++) {
+        const before = flow.tick();
+        const countdown = [flow.tap().remaining];
+        for (let n = 0; n < 6; n++) countdown.push(flow.tick().remaining);
+        steps.push([before.step, before.remaining, countdown]);
+      }
+      console.log(JSON.stringify([steps, flow.snapshot().step]));
+    """
+    output = subprocess.check_output(
+        ["node", "--input-type=module", "-e", program],
+        cwd=Path(__file__).resolve().parents[1], text=True,
+    )
+    steps, end = json.loads(output)
+    device = Device(d, None, "fixture")
+    device.connect()
+    device.start_test()
+    for page, remaining, countdown in steps:
+        assert remaining is None and page == device.page
+        assert countdown == device.tap_and_tick()
+    assert device.page is None and end == 4
+    print("PASS three TG2 stage transitions and 21 DEX countdown values")
+
+
 async def compare(root):
     d = Code(root, "classes.dex")
     check_operands(d)
+    check_preview(d)
     device = Device(d, None, "fixture")
     for status, idle, load, ripple in [(1, 1383, 1350, 3), (2, 1520, 1580, 42), (3, 1199, 1240, 201)]:
         packet = f"D1550403{status:02X}{idle:04X}{load:04X}{ripple:04X}"

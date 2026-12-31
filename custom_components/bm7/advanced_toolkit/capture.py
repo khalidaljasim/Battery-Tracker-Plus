@@ -283,9 +283,12 @@ async def capture_session(
         # or waveform payload. Only accept independent notifications.
         if (kind in ("history", "cranking") and len(data) == 16
                 and (not capture._started or capture.outcome != "pending")
-                and len(charge_finals) < 4
                 and decrypt_notification(data).startswith(REQUESTS["charging_stage_3"])):
-            charge_finals.setdefault(bytes(data).hex(), datetime.now(UTC).isoformat())
+            # A standalone final has its own receipt and archive. Appending
+            # it after the history terminator also made a valid count fail.
+            if len(charge_finals) < 4:
+                charge_finals.setdefault(bytes(data).hex(), datetime.now(UTC).isoformat())
+            return
         capture.feed(bytes(data), round((time.monotonic() - started) * 1000))
         if progress is not None:
             count = capture.advertised_count

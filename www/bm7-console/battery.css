@@ -541,3 +541,7 @@ main:has(.test-pane) > :is(#cards,#toolbar,#status),
   background-size:16.66% 25%; border:1px solid var(--line); border-radius:8px;
 }
 .event-nav { justify-content:space-between; flex-wrap:wrap; }
+
+.test-pane [hidden] { display:none; }
+.charge-preview strong { display:block; color:var(--accent); text-align:center; font-size:2rem; }
+.charge-preview button { margin:6px 6px 0 0; }

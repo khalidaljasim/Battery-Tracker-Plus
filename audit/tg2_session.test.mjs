@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
-  groupSensors,
+  groupSensors, chargingPreview,
   crankSummary,
   crankSchedule,
   request,
@@ -181,4 +181,23 @@ test("scheduled reads distinguish alerts, stopped and blocked schedules", () => 
   assert.match(crankSchedule({...data,crank_profile:"ineligible"}), /Unavailable/);
   assert.equal(crankSchedule({...data,crank_enabled:false,crank_alerts_enabled:true}), "Off");
   assert.equal(crankSchedule({}), "Unknown");
+});
+
+test("charging preview waits for each tap, counts 6 to 0 and never creates a result", () => {
+  const flow = chargingPreview();
+  const other = chargingPreview();
+  for (let step = 1; step <= 3; step++) {
+    assert.deepEqual(flow.tick(), {step, remaining:null});
+    assert.equal(flow.tap().remaining, 6);
+    assert.equal(flow.tick().remaining, 5);
+    assert.equal(flow.tap().remaining, 5);
+    assert.deepEqual(Array.from({length:5}, () => flow.tick().remaining), [4,3,2,1,0]);
+    assert.deepEqual(other.snapshot(), {step:1, remaining:null});
+  }
+  assert.deepEqual(flow.tap(), {step:4, remaining:null});
+  flow.cancel();
+  flow.tap();
+  flow.tick();
+  flow.cancel();
+  assert.deepEqual(flow.tick(), {step:1, remaining:null});
 });

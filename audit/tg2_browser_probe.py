@@ -239,15 +239,28 @@ with sync_playwright() as pw:
     f.get_by_text("Received during a Bluetooth connection.", exact=False).wait_for()
     assert f.locator(".meter-track").count()==1
     assert f.locator(".voltage-scale").count()==2
+    before_preview = page.evaluate("calls.length")
+    click("Preview charging steps")
+    click("Preview step 1")
+    click("Close preview")
+    click("Preview charging steps")
+    for stage in range(1, 4):
+        f.get_by_role("button", name=f"Preview step {stage}").wait_for(timeout=10000)
+        click(f"Preview step {stage}")
+        f.get_by_text("6 s", exact=True).wait_for()
+    f.get_by_text("Preview finished", exact=True).wait_for(timeout=10000)
+    click("Close preview")
+    assert page.evaluate("calls.length") == before_preview
+    f.get_by_text("Charging voltage OK").wait_for()
     click("Compare with historical profile")
     f.get_by_label("Test-time profile").select_option("12-2")
     f.get_by_label("Profile evidence").fill("test fixture")
     click("Compare ranges")
     f.get_by_text("One-time comparison",exact=False).wait_for()
     assert f.locator(".meter-track").count()==3
-    assert "13.83 V" in f.locator(".event-card").inner_text()
-    assert "13.5 V" in f.locator(".event-card").inner_text()
-    assert "3 mV" in f.locator(".event-card").inner_text()
+    assert "13.83 V" in f.locator(".event-card:visible").inner_text()
+    assert "13.5 V" in f.locator(".event-card:visible").inner_text()
+    assert "3 mV" in f.locator(".event-card:visible").inner_text()
     if len(sys.argv) > 1:
         f.locator(".test-pane").screenshot(path=str(Path(sys.argv[1]).with_name("charge.png")))
     for width in (320,390,820):
@@ -261,6 +274,12 @@ with sync_playwright() as pw:
         assert f.locator(".meter-track").count()==count
         assert not f.locator(".meter-fill").count()
         assert f.locator(".empty-wave").count()==int(count==1)
+        if count == 3:
+            click("Preview charging steps")
+            click("Preview step 1")
+            assert not f.get_by_text("No saved result",exact=True).is_visible()
+        else:
+            assert not f.get_by_text("Preview charging steps").count()
         click("‹ Back to overview")
     page.evaluate("window.emptyArchive=false")
     assert page.evaluate("calls.every(q=>['history_calendar','test_history'].includes(q.service))")

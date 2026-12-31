@@ -1,12 +1,12 @@
 import {
   bounded, presence, pollSummary, quarterHours, crankSummary, crankSchedule,
-  groupSensors,
+  groupSensors, chargingPreview,
   loaded,
   request,
   identity,
   navigate,
   viewPath,
-} from "./session.mjs?v=d4cacae8ee9baa11";
+} from "./session.mjs?v=0e7fd1562f6feda9";
 const $ = (id) => document.getElementById(id);
 const query = new URLSearchParams(location.search);
 const detail = document.body.dataset.page === "detail";
@@ -768,6 +768,70 @@ function emptyTest(root, crank) {
   }
 }
 
+function addChargePreview(pane, results, current) {
+  const flow = chargingPreview();
+  const stages = [
+    ["Idle charging voltage", "Idle with electrical loads on"],
+    ["High-speed charging voltage", "Electrical loads off · 2,500–3,000 RPM"],
+    ["Diode ripple voltage", "Idle with electrical loads off"],
+  ];
+  const open = el("button", "Preview charging steps");
+  const panel = el("section", null, "event-card charge-preview");
+  panel.hidden = true;
+  const status = output(panel);
+  const action = el("button");
+  const cancel = el("button", "Close preview");
+  panel.append(action, cancel);
+  pane.append(open, panel);
+  let timer;
+  function close() {
+    clearInterval(timer);
+    flow.cancel();
+    panel.hidden = true;
+    results.hidden = open.hidden = false;
+    if (current()) open.focus();
+  }
+  function paint() {
+    const {step, remaining} = flow.snapshot();
+    const stage = stages[step - 1];
+    status.replaceChildren(el("small", "Offline preview · No tracker commands"));
+    action.hidden = !stage || remaining !== null;
+    if (!stage) {
+      status.append(el("h3", "Preview finished"));
+      note(status, "No test ran. Saved results are unchanged.");
+      cancel.focus();
+      return;
+    }
+    status.append(el("h3", step + " of 3 · " + stage[0]));
+    note(status, "App prompt · " + stage[1]);
+    note(status, "Leave the bike off. This preview only demonstrates the countdown.");
+    if (remaining !== null) {
+      status.append(el("strong", remaining + " s"));
+    } else {
+      action.textContent = "Preview step " + step;
+      action.focus();
+    }
+  }
+  open.onclick = () => {
+    if (!current()) return;
+    results.hidden = open.hidden = true;
+    panel.hidden = false;
+    paint();
+  };
+  action.onclick = () => {
+    if (!current() || action.hidden || panel.hidden) return;
+    flow.tap();
+    paint();
+    timer = setInterval(() => {
+      if (!current()) return close();
+      if (flow.tick().remaining === 0) clearInterval(timer);
+      paint();
+    }, 1000);
+  };
+  cancel.onclick = close;
+  return close;
+}
+
 function events() {
   const choices = el("div", null, "test-choices");
   $("tools").append(choices);
@@ -805,14 +869,17 @@ function events() {
       $("tools").append(pane);
       back.focus();
       back.scrollIntoView({block:"start"});
+      let disposePreview;
       back.onclick = () => {
         pane.remove();
+        disposePreview?.();
         choices.after(attempt);
         pick.focus();
         pick.scrollIntoView({block:"center"});
       };
       const current = () => pane.isConnected && selected === id &&
         ha()?.user?.is_admin && window.frameElement !== null;
+      if (!crank) disposePreview = addChargePreview(pane, out, current);
       async function load(offset = 0, revision) {
         const pageView = el("div");
         out.replaceChildren(pageView);

@@ -265,3 +265,30 @@ export function crankSchedule(data) {
   if (data.history_inbox_full) return "Paused · review pending history";
   return data.crank_ready ? "Ready after clean history" : "Waiting for tracker availability";
 }
+
+// Android 1.4.4 step observers emit 6 through 0. This local preview has
+// no HA session, device command, result store or measurement callback.
+export function chargingPreview() {
+  let step = 1, remaining = null;
+  const snapshot = () => ({ step, remaining });
+  return {
+    snapshot,
+    tap() {
+      if (step <= 3 && remaining === null) remaining = 6;
+      return snapshot();
+    },
+    tick() {
+      if (remaining !== null && --remaining === 0) {
+        remaining = null;
+        step++;
+        return { step, remaining: 0 };
+      }
+      return snapshot();
+    },
+    cancel() {
+      step = 1;
+      remaining = null;
+      return snapshot();
+    },
+  };
+}

@@ -33,12 +33,12 @@ print(VERSION, 'verified')
 
 def main():
     rc3 = git("show", "HEAD:custom_components/bm7/manifest.json")
-    if json.loads(rc3)["version"] == "1.0.5-rc.7+sync.3":
+    if json.loads(rc3)["version"] == "1.0.5-rc.7+sync.4":
         for revision, previous in (
             ("8bbafc9d0829be2e6637605bfb7dc9762fc9f477", "1.0.5-rc.7"),
             ("8aa61c1b843203856c773ebcfc4ea4c8fbdbe1e1", "1.0.5-rc.7+sync.2"),
         ):
-            rehearse(revision, previous, "1.0.5-rc.7+sync.3")
+            rehearse(revision, previous, "1.0.5-rc.7+sync.4")
         return
     if json.loads(rc3)["version"] == "1.0.5-rc.7+sync.2":
         return rehearse("8bbafc9d0829be2e6637605bfb7dc9762fc9f477", "1.0.5-rc.7", "1.0.5-rc.7+sync.2")
@@ -84,7 +84,7 @@ def rehearse(base, expected_old, expected_new):
         original = json.loads((package / "manifest.json").read_text())["version"]
         candidate = build(root)["version"]
         assert original == expected_old and candidate == expected_new
-        if candidate in ("1.0.5-rc.7+sync.2", "1.0.5-rc.7+sync.3"):
+        if candidate in ("1.0.5-rc.7+sync.2", "1.0.5-rc.7+sync.4"):
             # Pinned maintenance build. SemVer metadata has no upgrade precedence.
             assert original.split("+")[0] == candidate.split("+")[0]
             assert AwesomeVersion(candidate) < AwesomeVersion("1.0.5-rc.8")
