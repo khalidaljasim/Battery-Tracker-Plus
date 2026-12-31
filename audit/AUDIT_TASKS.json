@@ -2542,7 +2542,7 @@
       "SOURCE"
     ],
     "verified_behaviour": "A stored cranking request selects FF no-data or an accumulator that excludes live and history prefixes. Both delimiters precede parsing of voltage, time, duration and packed curve fields. Both outcomes return Android to live data.",
-    "evidence": "experimental/beta14_audit/workflow_register.json#/protocol/2 and PROTOCOL_SPECIFICATION.md 19a258 +046f, PROTOCOL_SPECIFICATION.md, ha_component_probe.py, gauge_probe.py, PROTOCOL_SPECIFICATION.md Recovery dependencies, VENDOR_WORKFLOWS.md 1c3804/1c37c4, CONFIGURATION_REFERENCE.md, protocol_probe.py and ha_component_probe.py, EVENT_ROUTES.md and event_routes_probe.py, EVENT_REVIEW.md and event_sequence_probe.py, EVENT_FOLLOWUP.md, ADDRESS_RENDER.md",
+    "evidence": "experimental/beta14_audit/workflow_register.json#/protocol/2 and PROTOCOL_SPECIFICATION.md 19a258 +046f, PROTOCOL_SPECIFICATION.md, ha_component_probe.py, gauge_probe.py, PROTOCOL_SPECIFICATION.md Recovery dependencies, VENDOR_WORKFLOWS.md 1c3804/1c37c4, CONFIGURATION_REFERENCE.md, protocol_probe.py and ha_component_probe.py, EVENT_ROUTES.md and event_routes_probe.py, EVENT_REVIEW.md and event_sequence_probe.py, EVENT_FOLLOWUP.md, ADDRESS_RENDER.md, RC7_GATE.md and RC7.md",
     "ha_equivalent": "Explicit local read and bounded event archive, preserve raw mixed frames, no extra automatic live request.",
     "implementation_gaps": "No open static gap in this row. See hardware and release registers.",
     "acceptance": "Verify direction, payload, sequencing and rejection",

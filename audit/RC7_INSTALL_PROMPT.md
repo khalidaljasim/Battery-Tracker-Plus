@@ -1,0 +1,7 @@
+# OpenCode prompt · submit only when ready to install
+
+I authorize a controlled RC7 installation on live Home Assistant. Upgrade only the shared BM7 backend and the existing three Battery Tracker iframe URLs on testing-ground-2. Keep MiCasa, the Batteries overview and every other dashboard unchanged.
+
+Use khalidaljasim/Battery-Tracker-Plus branch feature/antigravity-support, pinned to 8bbafc9d0829be2e6637605bfb7dc9762fc9f477. Verify successful Antigravity protocol tests push run 52906598596 for that SHA. Follow audit/RC7_OPENCODE.md from that exact checkout. Verify both packages, 1.0.5-rc.7 and frontend 9d6b1f987a2034fa. Stop on drift, unsafe backup or failed checks. Require a fresh verified full backup and matching rollback files. Allow one Core restart only if needed to activate the backend. Never roll back code alone.
+
+Preserve both entries, all IDs, profiles, archives, notification settings and schedules. Do not enable any options, force reads, import records, start tests, contact vendor services, flash firmware or write tracker settings. Use existing scheduled activity and local views for validation. Report both bikes separately with before and after versions, normal polls, schedule, crank opt-in, alerts, inbox and last outcome, mobile and tablet results, outstanding physical checks and private recovery location. No secrets or raw data. Do not claim fresh crank capture without new independent evidence.

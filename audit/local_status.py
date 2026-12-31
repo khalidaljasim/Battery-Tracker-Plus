@@ -86,12 +86,12 @@ print(
     "local areas (frozen baseline)",
 )
 
-candidate = coverage["rc6"]
+candidate = coverage["rc7"]
 checks = coverage["phase7"]["checks"]
 assert len(checks) == 10
 assert list(checks.values()).count("passed") == candidate["physical_passed"]
 assert not set(local["open_defects"]).intersection(candidate["resolved_offline"])
-print("RC6", candidate["version"], candidate["commit"][:7], "offline candidate")
+print("RC7", candidate["version"], candidate["commit"][:7], "offline candidate")
 if (root.parent / ".git").exists():
     for directory, key in (
         ("custom_components/bm7", "component_tree"),
@@ -101,7 +101,7 @@ if (root.parent / ".git").exists():
             ["git", "rev-parse", "HEAD:" + directory], cwd=root.parent, text=True
         ).strip()
         if current != candidate[key]:
-            print(directory, "changed since RC6 rehearsal")
+            print(directory, "changed since RC7 rehearsal")
             assert not local["ready"]
 
 writers = coverage["field_writers"]

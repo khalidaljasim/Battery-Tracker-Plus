@@ -374,3 +374,14 @@ Run tests/test_event_boundary.py through unittest discovery. Check closed callba
 RC6 boundary tests passed 3/3 on the recovered workspace. The four comparison vectors, six scoring invariants and pinned address, scope and rendering checks passed. See [address selection and history display](ADDRESS_RENDER.md). No hardware credit.
 
 RC7 entry gate passed on RC6. rc7_gate_probe.py verified Android order and 110 assignments across 13 areas. P10-AXIS verified two bodies. Hardware unchanged.
+
+### RC7 · 8bbafc9
+
+[CI](https://github.com/khalidaljasim/Battery-Tracker-Plus/actions/runs/52906598596)
+passed protocol, both component jobs and paired packaging. Local suites passed
+30 repository, 17 mock live, 9 Node, 41 component cases per HA version
+(2025.1.4 and 2026.12.2), seven simulated browser actions and warm cache.
+Both RC6 upgrade rehearsals preserved 2 × 24 sensor IDs. All pair checksums
+passed. Four event comparisons include successful alert-off capture and FF.
+No hardware credit. The older Beta 13 downgrade rehearsal still shows
+state loss on code-only rollback. Preserve matching stores and configuration.
