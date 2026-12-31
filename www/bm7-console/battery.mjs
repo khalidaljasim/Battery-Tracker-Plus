@@ -6,7 +6,7 @@ import {
   identity,
   navigate,
   viewPath,
-} from "./session.mjs?v=0e7fd1562f6feda9";
+} from "./session.mjs?v=ef0d9d9e617cbb2a";
 const $ = (id) => document.getElementById(id);
 const query = new URLSearchParams(location.search);
 const detail = document.body.dataset.page === "detail";
@@ -140,7 +140,7 @@ function button(root, label, action) {
     try {
       const result = await action(async (name, data) => {
         if (!current()) throw Error("View changed.");
-        job.until = Date.now() + (name === "read_tracker" ? 155000 : 50000);
+        job.until = Date.now() + (name === "read_tracker" ? (data?.synchronize ? 1130000 : 155000) : 50000);
         const response = await request(ha(), id, name, data, current);
         if (!current()) throw Error("View changed.");
         return response;
@@ -756,19 +756,19 @@ function emptyTest(root, crank) {
   root.append(card);
   card.append(el("h3", "No saved result"));
   note(card, "Home Assistant has no saved " + (crank ? "cranking" : "charging") +
-    " result for this tracker. This view only reads the local archive.");
+    " result for this tracker.");
   if (crank) {
     row(card, "Cranking time", "—");
     meter(card, "Cranking voltage", null, "V");
     card.append(el("div", "No saved waveform", "empty-wave"));
   } else {
-    note(card, "Home Assistant can save a final response received while connected. It cannot start a charging test or retrieve tests saved on your phone.");
+    note(card, "Start a guided test to collect a new response. Tests saved only on your phone are unavailable here.");
     for (const title of ["Idle charging voltage", "High-speed charging voltage", "Diode ripple voltage"])
       meter(card, title, null, title.startsWith("Diode") ? "mV" : "V");
   }
 }
 
-function addChargePreview(pane, results, current) {
+function addCharging(pane, results, current, id, reload) {
   const flow = chargingPreview();
   const stages = [
     ["Idle charging voltage", "Idle with electrical loads on"],
@@ -776,50 +776,83 @@ function addChargePreview(pane, results, current) {
     ["Diode ripple voltage", "Idle with electrical loads off"],
   ];
   const open = el("button", "Preview charging steps");
+  const start = el("button", "Start testing", "primary");
+  start.dataset.profileBlocked = String(ha().states[pollEntity]?.attributes?.crank_profile === "ineligible");
   const panel = el("section", null, "event-card charge-preview");
   panel.hidden = true;
   const status = output(panel);
   const action = el("button");
   const cancel = el("button", "Close preview");
+  const feedback = el("small");
   panel.append(action, cancel);
-  pane.append(open, panel);
-  let timer;
+  pane.append(start, open, feedback, panel);
+  let timer, token, live, sending, generation = 0;
+  function release(key) {
+    if (key) request(ha(), id, "charging_test", {action:"stop", token:key}).catch(() => {});
+  }
   function close() {
+    generation++;
     clearInterval(timer);
     flow.cancel();
+    release(token);
+    token = null;
+    sending = false;
     panel.hidden = true;
-    results.hidden = open.hidden = false;
-    if (current()) open.focus();
+    results.hidden = open.hidden = start.hidden = false;
+    if (current()) (live ? start : open).focus();
   }
   function paint() {
     const {step, remaining} = flow.snapshot();
     const stage = stages[step - 1];
-    status.replaceChildren(el("small", "Offline preview · No tracker commands"));
-    action.hidden = !stage || remaining !== null;
+    status.replaceChildren(el("small", live ? "Guided test · " + (token ? "Tracker session" : "Connecting…") : "Offline preview · No tracker commands"));
+    action.hidden = !stage || remaining !== null || sending;
     if (!stage) {
-      status.append(el("h3", "Preview finished"));
-      note(status, "No test ran. Saved results are unchanged.");
+      status.append(el("h3", live ? "Waiting for the final response…" : "Preview finished"));
+      if (!live) note(status, "No test ran. Saved results are unchanged.");
       cancel.focus();
       return;
     }
     status.append(el("h3", step + " of 3 · " + stage[0]));
-    note(status, "App prompt · " + stage[1]);
-    note(status, "Leave the bike off. This preview only demonstrates the countdown.");
-    if (remaining !== null) {
-      status.append(el("strong", remaining + " s"));
-    } else {
-      action.textContent = "Preview step " + step;
+    note(status, stage[1]);
+    if (!live) note(status, "Leave the bike off. This preview only demonstrates the countdown.");
+    if (remaining !== null) status.append(el("strong", remaining + " s"));
+    else if (!sending) {
+      action.textContent = (live ? "Test step " : "Preview step ") + step;
       action.focus();
     }
   }
-  open.onclick = () => {
-    if (!current()) return;
-    results.hidden = open.hidden = true;
+  async function begin(real) {
+    if (!current() || !panel.hidden || document.querySelector(".confirm")) return;
+    if (real && !await confirmed("Connect for a supervised charging test? Follow the motorcycle manual. Keep the bike stationary in a ventilated area. Each Test button sends one command.")) return;
+    if (!current() || !panel.hidden) return;
+    const ticket = ++generation;
+    live = real;
+    sending = real;
+    cancel.textContent = real ? "Stop test" : "Close preview";
+    feedback.textContent = "";
+    results.hidden = open.hidden = start.hidden = true;
     panel.hidden = false;
     paint();
-  };
-  action.onclick = () => {
-    if (!current() || action.hidden || panel.hidden) return;
+    if (!real) return;
+    try {
+      const ready = await request(ha(), id, "charging_test", {action:"connect"}, () => current() && ticket === generation);
+      if (ticket !== generation || !current()) return release(ready.token);
+      if (!ready.token || ready.next_stage !== 1) throw Error("Tracker unavailable");
+      token = ready.token;
+      sending = false;
+      paint();
+    } catch (e) {
+      if (ticket !== generation) return;
+      close();
+      feedback.textContent = e.message || "Unable to connect.";
+    }
+  }
+  open.onclick = () => begin(false);
+  start.onclick = () => begin(true);
+  action.onclick = async () => {
+    if (!current() || action.hidden || panel.hidden || sending) return;
+    const ticket = generation, step = flow.snapshot().step;
+    sending = live;
     flow.tap();
     paint();
     timer = setInterval(() => {
@@ -827,11 +860,41 @@ function addChargePreview(pane, results, current) {
       if (flow.tick().remaining === 0) clearInterval(timer);
       paint();
     }, 1000);
+    if (!live) return;
+    try {
+      const result = await request(ha(), id, "charging_test", {action:"step_" + step, token}, () => current() && ticket === generation);
+      if (ticket !== generation || !current()) return;
+      if (step < 3) {
+        if (result.next_stage !== step + 1) throw Error("Unexpected test stage");
+        sending = false;
+        paint();
+        return;
+      }
+      token = null;
+      close();
+      feedback.textContent = result.state === "archived_candidate" ?
+        "Final response saved. Check the readings below." :
+        "No new result saved · " + display(result.state) + ". Earlier readings are unchanged.";
+      await reload();
+    } catch (e) {
+      if (ticket !== generation) return;
+      close();
+      feedback.textContent = (e.message || "Test interrupted.") + " Check saved results before retrying.";
+    }
   };
   cancel.onclick = close;
-  return close;
+  const observer = new MutationObserver(() => {
+    if (!pane.isConnected) dispose();
+  });
+  function dispose() {
+    observer.disconnect();
+    window.removeEventListener("pagehide", dispose);
+    close();
+  }
+  observer.observe($("tools"), {childList:true});
+  window.addEventListener("pagehide", dispose);
+  return dispose;
 }
-
 function events() {
   const choices = el("div", null, "test-choices");
   $("tools").append(choices);
@@ -879,7 +942,37 @@ function events() {
       };
       const current = () => pane.isConnected && selected === id &&
         ha()?.user?.is_admin && window.frameElement !== null;
-      if (!crank) disposePreview = addChargePreview(pane, out, current);
+      let showSchedule;
+      if (!crank) disposePreview = addCharging(pane, out, current, id, load);
+      else {
+        const sync = button(pane, "Sync cranking result", async call => {
+          if (!await confirmed("Read history and the stored cranking result on one Bluetooth connection? Initial synchronization can take several minutes.")) return "Read cancelled.";
+          const r = await call("read_tracker", {kind:"cranking", synchronize:true});
+          if (current()) {
+            await load();
+            summary.textContent = crankSummary(r.error || r.invalid_frames ? "incomplete" : r.outcome, r.frames, r.header_seen, r.archive);
+            if (r.live_return_error) summary.textContent += " · Return to live telemetry failed.";
+          }
+          return summary.textContent;
+        });
+        const summary = el("small");
+        const state = el("small");
+        pane.append(summary, state);
+        const enable = button(pane, "Enable automatic sync", async call => {
+          if (!await confirmed("Sync history and stored cranking every 15 minutes for this bike? This persists across restarts and keeps the latest 96 sync captures.")) return "No changes saved.";
+          const result = await call("history_schedule", {enabled:true, automatic_sync:true, interval_seconds:900});
+          showSchedule(result);
+          return "Automatic sync enabled.";
+        });
+        enable.hidden = true;
+        showSchedule = schedule => {
+          if (!schedule) return;
+          state.textContent = "Automatic cranking · " + crankSchedule(schedule);
+          enable.hidden = !schedule.rolling_supported || schedule.running || schedule.crank_profile === "ineligible";
+        };
+        sync.classList.add("primary");
+        sync.dataset.profileBlocked = String(ha().states[pollEntity]?.attributes?.crank_profile === "ineligible");
+      }
       async function load(offset = 0, revision) {
         const pageView = el("div");
         out.replaceChildren(pageView);
@@ -892,6 +985,7 @@ function events() {
           if (!Array.isArray(page.records) || (revision && revision !== page.revision))
             throw Error("Archive changed.");
           pageView.replaceChildren();
+          showSchedule?.(page.schedule);
           if (!page.records.length) return emptyTest(pageView, crank);
           const record = page.records[0];
           pageView.append(el("small", offset ? "Earlier result · ordered by receipt" : "Latest saved result · by receipt"));
@@ -1115,12 +1209,12 @@ function controls() {
   radio.append(reason);
   const requestButton = button(radio, "Request from tracker", async (call) => {
     const requested = kind.value;
-    if (!(await confirmed("Send this Bluetooth read request?")))
+    if (!(await confirmed(requested === "cranking" ? "Read history before the stored cranking result? This can take several minutes." : "Send this Bluetooth read request?")))
       return "Read cancelled.";
     receipt.replaceChildren();
     if (kind.value !== requested || requestButton.dataset.profileBlocked === "true")
       return "Read cancelled. Check the selected profile.";
-    const r = await call("read_tracker", { kind: requested });
+    const r = await call("read_tracker", requested === "cranking" ? {kind:requested, synchronize:true} : {kind:requested});
     const crank = requested === "cranking";
     row(receipt, "Outcome", crank ? crankSummary(
       r.error || r.invalid_frames ? "incomplete" : r.outcome, r.frames, r.header_seen, r.archive

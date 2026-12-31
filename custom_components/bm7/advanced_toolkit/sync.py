@@ -345,7 +345,7 @@ def recent_recovery_plan(now, timestamps, *, cap=10):
 
 
 def after_preflight(count, now, latest=None, *, busy=False, chart=False,
-                    suppress=False, trip=False, cap=60):
+                    suppress=False, trip=False, cap=MAX_HISTORY_RECORDS):
     """Android mode 1, after a clean ten-point preflight (EVENT_ROUTES.md).
 
     Caller owns the entry lock. A chart request sets suppression only via

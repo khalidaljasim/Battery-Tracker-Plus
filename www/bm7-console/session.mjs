@@ -14,7 +14,8 @@ export const contracts = {
   ],
   history_schedule: ["enabled", "interval_seconds", "automatic_sync"],
   import_charge: ["encrypted_frame", "received_at"],
-  read_tracker: ["kind"],
+  read_tracker: ["kind", "synchronize"],
+  charging_test: ["action", "token"],
 };
 
 export function groupSensors(rows) {
@@ -56,7 +57,7 @@ export function presence(poll, online, now = Date.now()) {
     return {link: "Unknown", label: online ? "Unknown" : "HA offline"};
   const age = (stamp) => (now - Date.parse(stamp)) / 1000;
   const elapsed = age(a.operation_started);
-  const busy = Boolean(a.operation) && elapsed >= -5 && elapsed < 185;
+  const busy = Boolean(a.operation) && elapsed >= -5 && elapsed < ({history_sync:1105, charging:485}[a.operation] || 185);
   const link = a.operation && !busy ? "Unknown" : ({
     disconnected: "Connection lost", idle: "Disconnected · idle", connecting: "Connecting", connected: "Connected",
     disconnecting: "Disconnecting",
@@ -96,6 +97,10 @@ export async function request(hass, id, service, data = {}, active = () => true)
     !["version", "history", "cranking"].includes(data.kind)
   )
     throw Error("Unsupported tracker read.");
+  if (service === "charging_test" &&
+      (!["connect", "step_1", "step_2", "step_3", "stop"].includes(data.action) ||
+       (data.action === "connect" ? data.token != null : !/^[0-9a-f]{32}$/.test(data.token))))
+    throw Error("Invalid charging action or session.");
   await loaded(hass, id);
   const schema = (await bounded(hass.callWS({ type: "get_services" }))).bm7?.[service];
   const body = { ...data, entry_id: id };
@@ -113,7 +118,7 @@ export async function request(hass, id, service, data = {}, active = () => true)
     service,
     service_data: body,
     return_response: true,
-  }), service === "read_tracker" ? 125000 : 20000);
+  }), service === "charging_test" ? 85000 : service === "read_tracker" ? (data.synchronize ? 1120000 : 125000) : 20000);
   if (!result?.response || typeof result.response !== "object")
     throw Error("Missing HA response.");
   return result.response;

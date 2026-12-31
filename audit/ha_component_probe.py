@@ -46,6 +46,9 @@ class Client:
 
     async def write_gatt_char(self, char, data, *, response):
         self.sent.append(protocol.decrypt_notification(data))
+        if self.sent[-1][:3].hex() in ("d15501", "d15507") and getattr(self, "handshake", False):
+            self.callback(None, protocol.encrypt_command(self.sent[-1][:3]))
+            return
         for frame in self.frames:
             self.callback(None, frame)
 
@@ -270,7 +273,7 @@ class Component(unittest.IsolatedAsyncioTestCase):
                 c.link_lost(client)
                 self.assertEqual(c.radio["ble_state"], "disconnected")
                 with self.assertRaises(HomeAssistantError):
-                    await self.action("read_tracker", kind="cranking")
+                    await self.action("read_tracker", kind="cranking", synchronize=False)
                 await asyncio.sleep(1)
         self.assertFalse(c.operation_lock.locked())
         self.assertIsNone(c.radio["operation"])
@@ -641,6 +644,61 @@ class Component(unittest.IsolatedAsyncioTestCase):
             )
         )
 
+    async def test_guided_actions_require_individual_owner_taps(self):
+        from homeassistant.exceptions import HomeAssistantError
+        from custom_components.bm7.advanced_toolkit import charging
+
+        m = self.a.runtime_data.coordinator.advanced_manager
+        self.client.handshake = True
+        with self.assertRaises(HomeAssistantError):
+            await self.action("charging_test", admin=False, action="connect")
+        self.assertFalse(self.client.sent)
+        token = (await self.action("charging_test", action="connect"))["token"]
+        self.assertTrue(m.lock.locked())
+        for wrong in ({"action":"step_1", "token":"0" * 32},
+                      {"action":"step_2", "token":token}, {"action":"connect"}):
+            with self.assertRaises(HomeAssistantError):
+                await self.action("charging_test", **wrong)
+        with self.assertRaises(RuntimeError):
+            await m.charging.request("other", "step_1", token)
+        self.assertEqual(len(self.client.sent), 1)
+        await self.action("charging_test", action="step_1", token=token)
+        with self.assertRaises(HomeAssistantError):
+            await self.action("charging_test", action="step_2", token=token)
+        await self.action("charging_test", action="stop", token=token)
+        self.assertFalse(m.lock.locked())
+        self.assertFalse(m.test_archive)
+        with patch.object(charging, "STEP_SECONDS", 0):
+            fresh = (await self.action("charging_test", action="connect"))["token"]
+            self.assertNotEqual(fresh, token)
+            for n in (1, 2, 3):
+                if n == 3:
+                    self.client.frames = [protocol.encrypt_command(bytes.fromhex("d155040301056705460003"))] * 2
+                result = await self.action("charging_test", action=f"step_{n}", token=fresh)
+        self.assertEqual(result["state"], "archived_candidate")
+        self.assertFalse(m.lock.locked())
+        self.assertEqual([x[:4].hex() for x in self.client.sent[-3:]],
+                         ["d1550401","d1550402","d1550403"])
+        self.assertEqual(len(m.test_archive), 1)
+        record, = (await self.action("test_history", kind="charging_stage_3"))["records"]
+        self.assertEqual(record["decoded_summary"]["ripple_mv"], 3)
+        self.assertEqual(record["source"], "guided_notification")
+        self.assertFalse(result["hardware_validated"])
+
+    async def test_manual_crank_sync_no_schedule(self):
+        self.client.handshake = True
+        original = self.client.write_gatt_char
+        async def respond(char, data, *, response):
+            command = protocol.decrypt_notification(data)
+            reply = "d15503ff" if command[2] == 3 else "d155050000"
+            self.client.frames = [protocol.encrypt_command(bytes.fromhex(reply))]
+            await original(char, data, response=response)
+        with patch.object(self.client, "write_gatt_char", respond):
+            result = await self.action("read_tracker", kind="cranking")
+        self.assertEqual([x[2] for x in self.client.sent], [1, 5, 3, 7])
+        self.assertEqual(result["outcome"], "no_data_candidate")
+        self.assertFalse(self.a.runtime_data.coordinator.advanced_manager.test_archive)
+
     async def test_restricted_actions(self):
         import voluptuous as vol
         from homeassistant.exceptions import HomeAssistantError
@@ -707,7 +765,7 @@ class Component(unittest.IsolatedAsyncioTestCase):
         await m.save_named_profile(**opts, commit=True)
         self.assertEqual(c.radio["crank_profile"], "ineligible")
         with self.assertRaisesRegex(HomeAssistantError, "profile"):
-            await self.action("read_tracker", kind="cranking")
+            await self.action("read_tracker", kind="cranking", synchronize=False)
         self.assertFalse(self.client.sent)
         await m.save_named_profile(nominal_voltage=12, scene=1, profile="agm", commit=True)
         self.client.frames = [protocol.encrypt_command(bytes.fromhex("d15503ff"))]
@@ -748,7 +806,7 @@ class Component(unittest.IsolatedAsyncioTestCase):
                 protocol.encrypt_command(body[i : i + 16])
                 for i in range(0, len(body), 16)
             ]
-            out = await self.action("read_tracker", kind="cranking")
+            out = await self.action("read_tracker", kind="cranking", synchronize=False)
             self.assertEqual(out["archive"], "archived_candidate")
 
         await acquire(0, 911)
@@ -908,10 +966,10 @@ class Component(unittest.IsolatedAsyncioTestCase):
             for i in range(0, len(crank), 16)
         ]
         for outcome in ("archived_candidate", "duplicate"):
-            result = await self.action("read_tracker", kind="cranking")
+            result = await self.action("read_tracker", kind="cranking", synchronize=False)
             self.assertEqual(result["archive"], outcome)
         self.client.frames = [protocol.encrypt_command(bytes.fromhex("d15503ff"))]
-        await self.action("read_tracker", kind="cranking")
+        await self.action("read_tracker", kind="cranking", synchronize=False)
         self.assertEqual(sensors["cranking_duration_raw"].native_value, 300)
         self.assertEqual(
             sensors["cranking_duration_raw"].native_unit_of_measurement, "ms"
@@ -1005,8 +1063,8 @@ class Component(unittest.IsolatedAsyncioTestCase):
                 protocol.encrypt_command(crank[i : i + 16])
                 for i in range(0, len(crank), 16)
             ]
-            await self.action("read_tracker", kind="cranking")
-            await self.action("read_tracker", kind="cranking")
+            await self.action("read_tracker", kind="cranking", synchronize=False)
+            await self.action("read_tracker", kind="cranking", synchronize=False)
             self.assertEqual(bus.call_count, 3)
             self.assertEqual(
                 bus.call_args.args[1]["kind"], "abnormal_cranking_candidate"
@@ -1132,6 +1190,7 @@ class Component(unittest.IsolatedAsyncioTestCase):
         self.assertFalse(self.client.sent)
 
     async def test_sync_rolls_only_automatic_captures(self):
+        self.client.handshake = True
         m = self.a.runtime_data.coordinator.advanced_manager
         for _ in range(8):
             await self.acquire(m)
@@ -1163,8 +1222,8 @@ class Component(unittest.IsolatedAsyncioTestCase):
             self.assertTrue(status["crank_ready"])
             self.assertFalse(status["crank_alerts_enabled"])
             await asyncio.wait_for(m._history_task, 5)
-            self.assertEqual(len(self.client.sent), 20)
-            self.assertEqual(sessions, [8, 11, 14, 17])
+            self.assertEqual(len(self.client.sent), 28)
+            self.assertEqual(sessions, [8, 13, 18, 23])
             self.assertEqual(m.history_schedule_status()["rolling_count"], 2)
             self.assertEqual(m.latest["cranking"]["capture"]["outcome"], "no_data_candidate")
             self.assertFalse(m.history_candidate)
@@ -1175,6 +1234,7 @@ class Component(unittest.IsolatedAsyncioTestCase):
             self.assertTrue(restored.history_schedule_status()["crank_ready"])
 
     async def test_sync_empty_history_positive_crank_then_lost_link(self):
+        self.client.handshake = True
         m = self.a.runtime_data.coordinator.advanced_manager
         now = datetime.fromisoformat("2025-01-01T00:00:00+00:00")
         original = self.client.write_gatt_char
@@ -1197,7 +1257,7 @@ class Component(unittest.IsolatedAsyncioTestCase):
         with patch.object(m, "_history_loop", ticks), patch.object(self.client, "write_gatt_char", respond):
             await self.action("history_schedule", enabled=True, automatic_sync=True)
             await asyncio.wait_for(m._history_task, 5)
-        self.assertEqual(len(self.client.sent), 3)
+        self.assertEqual(len(self.client.sent), 4)
         self.assertEqual(m.history_schedule_status()["last_scheduled_crank"], "link_lost")
         self.assertEqual(len(m.test_archive), 1)
         self.assertFalse(m.pending_history)

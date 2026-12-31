@@ -185,7 +185,7 @@ class Capture:
             # Preserve empty markers and all raw frames. Do not silently drop
             # potential data or assert that an entire transfer is empty.
             pass
-        if END in self.payload:
+        if END in self.payload[-(len(plain) + len(END) - 1):]:
             if self.kind == "cranking" and CRANK_CURVE_START not in self.payload:
                 return
             self.outcome = "end_marker_candidate"
@@ -241,8 +241,8 @@ async def capture_session(
     if kind not in REQUESTS:
         raise ValueError("Unsupported experimental request")
     if kind.startswith("charging_stage_") or allow_active_test:
-        raise PermissionError("Active charging tests are disabled")
-    if not 0 < timeout <= 120 or not 16 <= max_bytes <= 1048576:
+        raise PermissionError("Use the guided charging action for test stages")
+    if not 0 < timeout <= (900 if kind == "history" else 120) or not 16 <= max_bytes <= 1048576:
         raise ValueError("Capture limits out of range")
     if not 0 <= settle_seconds <= 5:
         raise ValueError("Invalid observation settling time")
@@ -276,7 +276,10 @@ async def capture_session(
 
     charge_finals = {}
 
+    last_frame = 0.0
+
     def callback(_sender, data):
+        nonlocal last_frame
         if not armed:
             return
         # Never peel a header-like byte sequence from an open history
@@ -289,6 +292,7 @@ async def capture_session(
             if len(charge_finals) < 4:
                 charge_finals.setdefault(bytes(data).hex(), datetime.now(UTC).isoformat())
             return
+        last_frame = time.monotonic()
         capture.feed(bytes(data), round((time.monotonic() - started) * 1000))
         if progress is not None:
             count = capture.advertised_count
@@ -329,7 +333,7 @@ async def capture_session(
                 if getattr(client, "is_connected", True) is False:
                     capture.outcome = "remote_disconnect"
                     break
-                remaining = deadline - time.monotonic()
+                remaining = min(deadline, (last_frame or started) + 45) - time.monotonic()
                 if remaining <= 0:
                     raise TimeoutError
                 try:

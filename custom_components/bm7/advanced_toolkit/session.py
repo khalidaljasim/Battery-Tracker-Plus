@@ -1,0 +1,106 @@
+"""One entry, one FFF4 subscription. See audit/EVENT_ROUTES.md."""
+
+import asyncio
+from contextlib import asynccontextmanager
+from datetime import UTC, datetime
+
+from .capture import REQUESTS
+from .protocol import decrypt_notification, encrypt_command
+
+
+class Session:
+    """Dispatch notifications to the current read, including synchronous replies."""
+
+    def __init__(self, client):
+        self.client = client
+        self.services = client.services
+        self.receiver = None
+        self.active = False
+        self.arrival = asyncio.Event()
+        self.finals = {}
+        self.final_ready = asyncio.Event()
+        self.guided_final = False
+
+    @property
+    def is_connected(self):
+        return self.active and getattr(self.client, "is_connected", True) is not False
+
+    def notify(self, sender, data):
+        if not self.active:
+            return
+        self.arrival.set()
+        if len(data) == 16 and decrypt_notification(data).startswith(bytes.fromhex("d15507")):
+            # Live packets wake a wait but bypass every payload accumulator.
+            return
+        if self.receiver is not None:
+            self.receiver(sender, data)
+        elif len(data) == 16 and len(self.finals) < 4:
+            if decrypt_notification(data).startswith(REQUESTS["charging_stage_3"]):
+                self.finals.setdefault(bytes(data), datetime.now(UTC).isoformat())
+                self.final_ready.set()
+
+    async def start_notify(self, name, receiver):
+        if name != "FFF4" or self.receiver is not None or not self.is_connected:
+            raise ConnectionError("FFF4 unavailable")
+        self.receiver = receiver
+
+    async def stop_notify(self, name):
+        self.receiver = None
+
+    async def write_gatt_char(self, char, data, *, response):
+        # The app's wait path wakes on any notification. Matching and
+        # decoding still belong to the active receiver. Never retry a write
+        # exception or a charging stage.
+        for _ in range(4):
+            if not self.is_connected:
+                raise ConnectionError("Tracker disconnected")
+            self.arrival.clear()
+            await self.client.write_gatt_char(char, data, response=response)
+            try:
+                await asyncio.wait_for(self.arrival.wait(), 0.99)
+                return
+            except TimeoutError:
+                continue
+        raise TimeoutError("No FFF4 notification")
+
+    async def send(self, command, *, wait=False):
+        if not self.is_connected:
+            raise ConnectionError("Tracker disconnected")
+        char = self.services.get_characteristic("FFF3")
+        if char is None or not {"write", "write-without-response"}.intersection(char.properties):
+            raise ConnectionError("FFF3 unavailable")
+        write = self.write_gatt_char if wait else self.client.write_gatt_char
+        async with asyncio.timeout(10):
+            await write(char, encrypt_command(command), response="write" in char.properties)
+
+
+@asynccontextmanager
+async def connected(manager):
+    async with manager.connect() as client:
+        link = Session(client)
+        await asyncio.wait_for(client.start_notify("FFF4", link.notify), 10)
+        link.active = True
+        try:
+            # Read-only version handshake. No tracker clock, account or
+            # profile mutation. Do not treat a wakeup as a version response.
+            version = asyncio.Event()
+
+            def on_version(sender, data):
+                if len(data) == 16 and decrypt_notification(data).startswith(REQUESTS["version"]):
+                    version.set()
+                elif len(data) == 16 and len(link.finals) < 4 and decrypt_notification(data).startswith(REQUESTS["charging_stage_3"]):
+                    link.finals.setdefault(bytes(data), datetime.now(UTC).isoformat())
+
+            link.receiver = on_version
+            await link.send(REQUESTS["version"], wait=True)
+            await asyncio.wait_for(version.wait(), 5)
+            link.receiver = None
+            yield link
+        finally:
+            link.active = False
+            link.receiver = None
+            try:
+                await asyncio.wait_for(client.stop_notify("FFF4"), 10)
+            finally:
+                if link.finals:
+                    await manager.receive_charge_locked(link.finals, guided=link.guided_final)

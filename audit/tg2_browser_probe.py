@@ -60,8 +60,9 @@ window.hass=document.querySelector("home-assistant").hass={
           return {response:{records:[{id:"charge",source:"passive_notification",status_label_candidate:"voltage_ok",display:{profile:null,gauges:{ripple_mv}},decoded_summary:{no_load_v:13.83,load_v:13.5,ripple_mv:3}}],next_offset:null}};
         }
         if(data.record_id)return {response:{record:{id:"saved",decoded:{curve_samples_raw:[1290,1073,0,1100,1230],apk_curve_voltage_candidate_v:[12.9,10.73,11,12.3]}}}};
-        return {response:{revision:"r1",records:[{id:"saved",display:{profile:{nominal_voltage:12,battery_type:2,source:"capture"},gauges:{voltage_v:{percent:69,limits_v:[8,16],band:"normal"}}},decoded_summary:{voltage_v:11.6,duration_ms:200,curve_raw_sample_count:5},conflicting_event_candidate:true}],next_offset:1}};
+        return {response:{schedule:{running:false,rolling_supported:true,crank_enabled:false},revision:"r1",records:[{id:"saved",display:{profile:{nominal_voltage:12,battery_type:2,source:"capture"},gauges:{voltage_v:{percent:69,limits_v:[8,16],band:"normal"}}},decoded_summary:{voltage_v:11.6,duration_ms:200,curve_raw_sample_count:5},conflicting_event_candidate:true}],next_offset:1}};
       case "review_history":return {response:{accepted:true,inserted:1,duplicates:0,persisted:data.action==="import"}};
+      case "charging_test":return {response:{token:"a".repeat(32),next_stage:({connect:1,step_1:2,step_2:3})[data.action],state:data.action==="step_3"?"archived_candidate":"ready"}};
       case "read_tracker":return {response:{outcome:"no_data_candidate"}};
       case "history_schedule":return {response:{running:true,interval_seconds:900}};
       case "import_charge":return {response:{outcome:"duplicate"}};
@@ -283,6 +284,31 @@ with sync_playwright() as pw:
         click("‹ Back to overview")
     page.evaluate("window.emptyArchive=false")
     assert page.evaluate("calls.every(q=>['history_calendar','test_history'].includes(q.service))")
+    click("Charging test")
+    click("Start testing")
+    click("Confirm")
+    f.get_by_role("button", name="Test step 1").wait_for()
+    click("Stop test")
+    page.wait_for_function("calls.at(-1).service_data.action === 'stop'")
+    click("Start testing")
+    click("Confirm")
+    for step in range(1, 4):
+        f.get_by_role("button", name=f"Test step {step}").wait_for(timeout=10000)
+        click(f"Test step {step}")
+        if step < 3:
+            f.get_by_text("6 s", exact=True).wait_for()
+    f.get_by_text("Final response saved.", exact=False).wait_for()
+    assert page.evaluate("calls.filter(q=>q.service==='charging_test').map(q=>q.service_data.action)") == [
+        "connect", "stop", "connect", "step_1", "step_2", "step_3"]
+    click("‹ Back to overview")
+    click("Cranking test")
+    click("Enable automatic sync")
+    click("Confirm")
+    click("Sync cranking result")
+    click("Confirm")
+    f.locator(".test-pane").get_by_text("No event in this response", exact=False).wait_for()
+    assert page.evaluate("calls.find(q=>q.service==='read_tracker').service_data.synchronize")
+    click("‹ Back to overview")
     expand(2)
     click("Review inbox")
     f.get_by_label("Select a capture").select_option("sample1")
@@ -405,4 +431,4 @@ with sync_playwright() as pw:
     assert not cards.count()
     assert not errors, errors
     browser.close()
-    print("TG2 overview, detail and all seven simulated HA actions passed")
+    print("TG2 overview, detail and all eight simulated HA actions passed")

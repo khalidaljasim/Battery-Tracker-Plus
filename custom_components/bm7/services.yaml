@@ -1,6 +1,6 @@
 read_tracker:
   name: Read tracker
-  description: Request one version, stored cranking result or ordinary history capture.
+  description: Read a version, history or stored cranking result. Cranking synchronizes history first by default.
     This initiates Bluetooth communication. History waits for a separate timestamp
     source.
   fields:
@@ -19,6 +19,11 @@ read_tracker:
           - version
           - cranking
           - history
+    synchronize:
+      name: Synchronize history before reading cranking
+      required: false
+      selector:
+        boolean:
     records:
       name: History record limit (default 10)
       required: false
@@ -255,3 +260,25 @@ import_charge:
       name: Original receipt time in ISO 8601 with UTC offset
       required: true
       selector: *id001
+
+charging_test:
+  name: Guided charging test
+  description: Connect to one tracker, then request each stage separately. Stop closes the connection. Only a final response can create a saved result.
+  fields:
+    entry_id:
+      name: Battery tracker
+      required: true
+      selector:
+        config_entry:
+          integration: bm7
+    action:
+      name: Test action
+      required: true
+      selector:
+        select:
+          options: [connect, step_1, step_2, step_3, stop]
+    token:
+      name: Session token from connect
+      required: false
+      selector:
+        text:

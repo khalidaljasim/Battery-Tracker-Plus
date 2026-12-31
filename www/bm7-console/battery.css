@@ -511,7 +511,7 @@ select {
   .test-choices button { min-height:60px; }
 }
 main:has(.test-pane) > :is(#cards,#toolbar,#status),
-#tools:has(.test-pane) > :not(.test-pane) { display:none; }
+#tools:has(.test-pane) > :not(.test-pane,.confirm) { display:none; }
 .test-pane { max-width:680px; margin:auto; padding:8px 3px 32px; }
 .test-pane > small { display:block; margin-top:12px; }
 .test-pane h2 { margin:4px 0 18px; }
@@ -545,3 +545,14 @@ main:has(.test-pane) > :is(#cards,#toolbar,#status),
 .test-pane [hidden] { display:none; }
 .charge-preview strong { display:block; color:var(--accent); text-align:center; font-size:2rem; }
 .charge-preview button { margin:6px 6px 0 0; }
+.test-pane > button:not(.test-back) {
+  display:block;
+  width:100%;
+  margin-top:12px;
+  min-height:48px;
+}
+.test-pane > button.primary, .charge-preview button:first-of-type {
+  background:#08794c;
+  color:white;
+}
+.test-pane > button[hidden] { display:none; }

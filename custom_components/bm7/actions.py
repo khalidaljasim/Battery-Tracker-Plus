@@ -36,8 +36,14 @@ async def _read(manager, options, zone):
     if manager.lock.locked():
         raise HomeAssistantError("Tracker busy. Check status before requesting again.")
     try:
-        async with asyncio.timeout(115):
-            record = await manager.run(kind, enable=True, history_records=count)
+        if options.get("synchronize", kind == "cranking"):
+            if kind != "cranking" or "records" in options:
+                raise ValueError("Synchronization is for stored cranking results")
+            async with asyncio.timeout(1110):
+                record = await manager.synchronize_crank()
+        else:
+            async with asyncio.timeout(115):
+                record = await manager.run(kind, enable=True, history_records=count)
     except TimeoutError as exc:
         raise HomeAssistantError("Tracker request timed out. Check stored results.") from exc
     data = record["capture"]
@@ -54,6 +60,7 @@ async def _read(manager, options, zone):
         "hardware_validated": False,
     }
     if kind == "cranking":
+        result["live_return_error"] = record.get("live_return_error")
         result["frames"] = len(data.get("frames_hex", []))
         result["header_seen"] = (data.get("candidate_payload_hex") or "").lower().startswith("d15503")
     return result
@@ -125,6 +132,8 @@ async def _events(manager, options, zone):
         result["record"].pop("capture", None)
         result["record"]["display"] = event_display(result["record"])
     else:
+        if options.get("kind") == "cranking":
+            result["schedule"] = manager.history_schedule_status()
         for row in result["records"]:
             row["display"] = event_display(row)
     return result
@@ -158,11 +167,25 @@ def _choice(*values):
     return validate
 
 
+async def _guided(manager, options, zone):
+    return await manager.charging.request(
+        options["_owner"], options["action"], options.get("token")
+    )
+
+
 ACTIONS = {
+    "charging_test": (
+        _guided,
+        {
+            vol.Required("action"): vol.In(("connect", "step_1", "step_2", "step_3", "stop")),
+            vol.Optional("token"): vol.All(str, vol.Match(r"^[a-f0-9]{32}\Z")),
+        },
+    ),
     "read_tracker": (
         _read,
         {
             vol.Required("kind"): vol.In(("history", "cranking", "version")),
+            vol.Optional("synchronize"): bool,
             vol.Optional("records"): vol.All(
                 vol.Coerce(int), vol.Range(min=1, max=51840)
             ),
@@ -234,11 +257,13 @@ def register_actions(hass):
         manager = await _manager(hass, call)
         options = dict(call.data)
         options.pop("entry_id")
+        if call.service == "charging_test":
+            options["_owner"] = call.context.user_id
         try:
             return await ACTIONS[call.service][0](
                 manager, options, hass.config.time_zone
             )
-        except (ValueError, OverflowError, RuntimeError, ZoneInfoNotFoundError) as exc:
+        except (ValueError, OverflowError, RuntimeError, OSError, ZoneInfoNotFoundError) as exc:
             raise HomeAssistantError(str(exc)) from exc
 
     for name, (_, fields) in ACTIONS.items():

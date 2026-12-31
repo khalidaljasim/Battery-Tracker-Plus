@@ -61,7 +61,7 @@ test("fail closed before dispatch", async () => {
     /Administrator/,
   );
   assert.equal(sent, 0);
-  assert.equal(Object.keys(contracts).length, 7);
+  assert.equal(Object.keys(contracts).length, 8);
 });
 
 test("TG2 names and routes never depend on address titles or registry order", async () => {

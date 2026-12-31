@@ -59,13 +59,18 @@ class Link:
     async def write_gatt_char(self, char, data, *, response):
         assert char is self and response
         raw = protocol.decrypt_notification(data)
+        if raw[:3].hex() in ("d15501", "d15507"):
+            self.trace.append(raw[:3].hex())
+            reply = "d155010201" if raw[2] == 1 else "d15507"
+            self.callbacks[-1](None, protocol.encrypt_command(bytes.fromhex(reply)))
+            return
         if raw.startswith(bytes.fromhex("d15505")):
             cmd = int.from_bytes(raw[6:9], "big")
-            frames = self.history if self.trace[-2] == "open" else self.followup
+            frames = self.history if self.trace[-1] == "d15501" else self.followup
         elif raw.startswith(bytes.fromhex("d15503")):
             cmd, frames = "crank", self.crank
-            # Delayed callback from previous subscription must be inert.
-            self.callbacks[0](None, protocol.encrypt_command(bytes.fromhex("d15503ff")))
+            if len(self.callbacks) > 1:
+                self.callbacks[-2](None, protocol.encrypt_command(bytes.fromhex("d15503ff")))
         else:
             raise AssertionError(raw.hex())
         self.trace.append(cmd)
@@ -98,10 +103,9 @@ class SyncTests(unittest.IsolatedAsyncioTestCase):
                 link = Link(history)
                 await link.cycle()
                 self.assertEqual(link.trace, [
-                    "open", "subscribe", 10, "unsubscribe",
-                    *(["subscribe", 60, "unsubscribe"] if history == POSITIVE else []),
-                    "subscribe",
-                    "crank", "unsubscribe", "close",
+                    "open", "subscribe", "d15501", 10,
+                    *([51840] if history == POSITIVE else []),
+                    "crank", "d15507", "unsubscribe", "close",
                 ])
                 self.assertFalse(link.manager.test_archive)
                 self.assertEqual(link.manager.history_schedule_status()["last_scheduled_crank"],
@@ -137,7 +141,7 @@ class SyncTests(unittest.IsolatedAsyncioTestCase):
                 link = Link(POSITIVE, CRANK)
                 setattr(link, stage, getattr(link, stage) + (final, final))
                 await link.cycle()
-                self.assertEqual(link.commands, [10, 60, "crank"])
+                self.assertEqual(link.commands, [10, 51840, "crank"])
                 self.assertEqual(len(link.manager.pending_history), 1)
                 self.assertCountEqual(
                     [r["kind"] for r in link.manager.test_archive.values()],
@@ -176,28 +180,28 @@ class SyncTests(unittest.IsolatedAsyncioTestCase):
 
         with patch.object(link, "write_gatt_char", interrupt):
             await link.cycle()
-        self.assertEqual(link.commands, [10, 60])
+        self.assertEqual(link.commands, [10, 51840])
         self.assertEqual(link.trace[-2:], ["unsubscribe", "close"])
         self.assertFalse(link.manager.pending_history)
         self.assertEqual(link.manager.history_schedule_status()["last_scheduled_crank"],
                          "history_not_clean_skipped")
         link.fail = None
         await link.cycle()
-        self.assertEqual(link.commands, [10, 60, 10, 60, "crank"])
+        self.assertEqual(link.commands, [10, 51840, 10, 51840, "crank"])
 
     async def test_second_transfer_gates_crank(self):
-        for reply in (ZERO, ("d15505003d",), ("d155050002", "50032140fffefe")):
+        for reply in (ZERO, ("d15505ca81",), ("d155050002", "50032140fffefe")):
             link = Link(POSITIVE)
             link.followup = reply
             await link.cycle()
-            self.assertEqual(link.commands, [10, 60] + (["crank"] if reply == ZERO else []))
+            self.assertEqual(link.commands, [10, 51840] + (["crank"] if reply == ZERO else []))
             self.assertFalse(link.manager.pending_history)
 
     async def test_persistence_duplicate_and_timestamps(self):
         link = Link(POSITIVE, CRANK)
         await link.cycle(repeat=2)
         m = link.manager
-        self.assertEqual(link.commands, [10, 60, "crank"] * 2)
+        self.assertEqual(link.commands, [10, 51840, "crank", 10, 10, "crank"])
         self.assertEqual(len(m.test_archive), 1)
         self.assertEqual(m.latest["cranking"]["test_archive_outcome"], "duplicate")
         self.assertFalse(m.history_candidate)
@@ -211,7 +215,7 @@ class SyncTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(m.storage.async_save.call_args.args[0]["test_archive"], m.test_archive)
 
     async def test_failed_or_over_limit_history_does_not_send_crank(self):
-        for failure in ("subscribe", "write", "unsubscribe", "bound"):
+        for failure in ("subscribe", "write", "bound"):
             with self.subTest(failure=failure):
                 link = Link(("d15505000b",) if failure == "bound" else POSITIVE, fail=failure)
                 await link.cycle()
@@ -268,7 +272,7 @@ class SyncTests(unittest.IsolatedAsyncioTestCase):
             with self.assertRaises(ValueError):
                 sync.after_preflight(count, NOW)
         plan, _ = sync.after_preflight(1, NOW)
-        self.assertEqual((plan["desired_count_candidate"], plan["requested_count"]), (51840, 60))
+        self.assertEqual((plan["desired_count_candidate"], plan["requested_count"]), (51840, 51840))
 
     def test_planner_boundary_counts(self):
         for minutes, expected in [(None, 51840), (0, 10), (1, 10), (2, 11), (30, 25), (110000, 51840)]:

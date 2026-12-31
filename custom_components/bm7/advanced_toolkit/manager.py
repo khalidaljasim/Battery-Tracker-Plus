@@ -16,6 +16,8 @@ from .capture import (
     validate_raw_offset_probe,
 )
 from .protocol import MAX_HISTORY_RECORDS
+from .session import connected
+from .charging import Charging
 from .reconcile import attributed, attributed_view, merge_ordinary
 from .report import replay
 from .result_archive import digest, stamp
@@ -90,6 +92,8 @@ class AdvancedManager:
         self.report_radio = lambda **fields: None
         self.lock = lock
         self.connect = connect
+        self._sync_owner = None
+        self.charging = Charging(self)
         self.storage = storage
         self.settle_seconds = settle_seconds
         self.notification_sink = notification_sink
@@ -139,8 +143,6 @@ class AdvancedManager:
 
         self.notification_settings = dict(DEFAULTS)
         self.notification_state = {}
-        self._guided_next = 1
-        self._guided_deadline = 0.0
 
     async def load(self, *, initial_sync=False):
         data = await self.storage.async_load()
@@ -363,9 +365,8 @@ class AdvancedManager:
                     self._history_auto_import,
                     self._history_zone,
                 )
+        await self.charging.close()
         self._closed = True
-        self._guided_next = 1
-        self._guided_deadline = 0.0
 
         await self.stop_history_schedule(preserve=True)
         # Wait for an active capture to release its connection. Pending
@@ -407,7 +408,7 @@ class AdvancedManager:
         if kind not in REQUESTS:
             raise ValueError("Unsupported capture")
         if kind.startswith("charging_stage_") or allow_active_test:
-            raise PermissionError("Active charging tests are disabled")
+            raise PermissionError("Use the guided charging action for each test stage")
         if not 0 < timeout <= 120:
             raise ValueError("Invalid timeout")
         if type(raw_offset_probe) is not bool:
@@ -425,14 +426,14 @@ class AdvancedManager:
         if _preflight and not (shared and kind == "history" and history_records == 10):
             raise ValueError("Preflight requires the scheduled ten-point request")
         if shared and not (
-            self.rolling_sync and asyncio.current_task() is self._history_task
-            and self.lock.locked() and (kind == "history" or scheduled_crank)
+            self._sync_owner == (asyncio.current_task(), _sync_client)
+            and self.lock.locked() and kind in ("history", "cranking")
         ):
             raise PermissionError("Shared session requires the active synchronization task")
         async with nullcontext() if shared else self.lock:
             if self._closed:
                 raise RuntimeError("Capture manager is closed")
-            if raw_offset_probe and self.guided_status()["next_stage"] != 1:
+            if raw_offset_probe and self.charging.active:
                 raise RuntimeError("Guided charging sequence in progress")
             if kind == "cranking" and self.crank_profile() == "ineligible":
                 raise ValueError("Crank reads unavailable for a 6 V or energy storage profile")
@@ -465,7 +466,7 @@ class AdvancedManager:
             ordinary = (
                 kind == "history" and not raw_offset_probe and not history_start_offset
             )
-            rolling = ordinary and self.rolling_sync and asyncio.current_task() is self._history_task
+            rolling = ordinary and shared
             if ordinary and not rolling and self.manual_full:
                 raise RuntimeError("Review pending history before another acquisition")
             if ordinary:
@@ -483,8 +484,8 @@ class AdvancedManager:
                         explicitly_enabled=True,
                         progress=self._progress if ordinary else None,
                         allow_active_test=allow_active_test,
-                        timeout=timeout,
-                        settle_seconds=self.settle_seconds,
+                        timeout=900 if rolling and history_records > 120 else timeout,
+                        settle_seconds=0 if shared else self.settle_seconds,
                         history_records=history_records,
                         history_start_offset=history_start_offset,
                         raw_offset_probe=raw_offset_probe,
@@ -523,7 +524,8 @@ class AdvancedManager:
             }
             try:
                 if capture["frames_hex"]:
-                    record["report"] = replay(capture)
+                    record["report"] = (await asyncio.to_thread(replay, capture)
+                                        if rolling else replay(capture))
             except (ValueError, KeyError, TypeError) as exc:
                 record["decode_error"] = type(exc).__name__
             if raw_offset_probe:
@@ -544,10 +546,14 @@ class AdvancedManager:
             if rolling and self._clean_history(record) and capture["outcome"] == "end_marker_candidate":
                 from .sync import _counted_span
 
-                if _counted_span(capture) is None:
+                if await asyncio.to_thread(_counted_span, capture) is None:
                     record["decode_error"] = "history_count_mismatch"
             if ordinary and not _preflight:
-                self._retain_history(record, rolling=rolling)
+                if rolling:
+                    prepared = await asyncio.to_thread(self._prepare_history, record, rolling=True)
+                    self._retain_history(record, rolling=True, prepared=prepared)
+                else:
+                    self._retain_history(record)
                 self._progress(
                     "pending_review" if "pending_id" in record else "no_import",
                     self.history_progress["bytes_received"],
@@ -667,7 +673,7 @@ class AdvancedManager:
             }
         )
 
-    async def receive_charge_locked(self, finals):
+    async def receive_charge_locked(self, finals, *, guided=False):
         """Handle independent FFF4 finals while the entry operation owns the lock."""
         from . import result_archive as tests
 
@@ -691,7 +697,7 @@ class AdvancedManager:
             if row is None:
                 self.last_passive_charge = "invalid_response"
                 continue
-            row["source"] = "passive_notification"
+            row["source"] = "guided_notification" if guided else "passive_notification"
             updated, self.last_passive_charge = tests.add(updated, row)
         if updated is previous:
             return
@@ -761,9 +767,10 @@ class AdvancedManager:
             return tests.page(self.test_archive, **options)
 
     def guided_status(self):
-        remaining = max(0, self._guided_deadline - asyncio.get_running_loop().time())
+        remaining = max(0, self.charging.deadline - asyncio.get_running_loop().time())
         return {
-            "next_stage": self._guided_next if remaining else 1,
+            "active": self.charging.active,
+            "next_stage": self.charging.step if self.charging.active else 1,
             "expires_in_seconds": int(remaining),
             "app_countdown_emissions": 7,
             "automatic_execution": False,
@@ -772,10 +779,8 @@ class AdvancedManager:
         }
 
     async def reset_guided_charging(self):
-        async with self.lock:
-            self._guided_next = 1
-            self._guided_deadline = 0.0
-            return self.guided_status()
+        await self.charging.close()
+        return self.guided_status()
 
     async def configure_alarms(
         self,
@@ -1125,7 +1130,7 @@ class AdvancedManager:
     def manual_full(self):
         return sum(not row.get("rolling") for row in self.pending_history.values()) >= MAX_PENDING
 
-    def _retain_history(self, record, *, rolling=False):
+    def _prepare_history(self, record, *, rolling):
         from .sync import ordinary_history_span
 
         cap = record.get("capture", {})
@@ -1170,7 +1175,14 @@ class AdvancedManager:
                 if samples:
                     item["newest_candidate_utc"] = samples[0].timestamp.isoformat()
                     item["oldest_candidate_utc"] = samples[-1].timestamp.isoformat()
-        key = digest(item)
+        return digest(item), item
+
+    def _retain_history(self, record, *, rolling=False, prepared=None):
+        if not rolling:
+            prepared = self._prepare_history(record, rolling=False)
+        if not prepared:
+            return
+        key, item = prepared
         pending = {**self.pending_history, key: item}
         if rolling:
             # Persisted insertion order is receipt order, independent of clock corrections.
@@ -1765,7 +1777,7 @@ class AdvancedManager:
             and not task.done()
             and self.crank_profile() != "ineligible"
             and self.notification_settings.get("scheduled_crank_enabled", False)
-            and self.guided_status()["next_stage"] == 1
+            and not self.charging.active
         )
 
     @staticmethod
@@ -1825,6 +1837,7 @@ class AdvancedManager:
                 self._scheduled_crank_result = "capture_error"
                 return
             self._scheduled_crank_result = crank_outcome(record)
+            return record
         except ValueError:
             self._scheduled_crank_result = (
                 "profile_ineligible" if self.crank_profile() == "ineligible" else "capture_error"
@@ -1872,9 +1885,70 @@ class AdvancedManager:
                 continue
             if sample <= now and (latest is None or sample > latest):
                 latest = sample
+        # APK keeps its newest ordinary reading as the next cursor. Use the
+        # estimated slot only for overlap, never for calendar attribution.
+        for item in self.pending_history.values():
+            if item.get("rolling") and item.get("eligible") and item.get("newest_candidate_utc"):
+                sample = stamp(item["newest_candidate_utc"])
+                if sample <= now and (latest is None or sample > latest):
+                    latest = sample
         # Rolling sync has no Android chart or pending trip context. Keep
         # those predicates separate from HA calendar browsing (local only).
         return after_preflight(record["capture"]["advertised_count_candidate"], now, latest)
+
+    async def _sync_cycle(self, *, scheduled):
+        """One version, preflight, optional ordinary read, crank and live return."""
+        if self.lock.locked() or self.charging.active or self._closed:
+            raise RuntimeError("Tracker busy or unloading")
+        if not scheduled and self.crank_profile() == "ineligible":
+            raise ValueError("Profile does not support cranking")
+        self._sync_plan = None
+        count = 10
+        crank = None
+        try:
+            async with self.lock, self.radio_session("history_sync", 1100), connected(self) as client:
+                self._sync_owner = (asyncio.current_task(), client)
+                record = await self.run(
+                    "history", enable=True, history_records=count,
+                    _sync_client=client, _preflight=True,
+                )
+                route = "crank"
+                if self._clean_history(record):
+                    plan, route = self._plan_after_preflight(record)
+                    if plan:
+                        self._sync_plan = {k: plan[k] for k in (
+                            "desired_count_candidate", "requested_count", "limited_by_cap"
+                        )}
+                        count = plan["requested_count"]
+                        record = await self.run(
+                            "history", enable=True, history_records=count, _sync_client=client
+                        )
+                if scheduled:
+                    if route == "crank":
+                        crank = await self._scheduled_crank_after_history(record, client=client)
+                    else:
+                        self._scheduled_crank_result = route
+                elif route != "crank" or not self._clean_history(record):
+                    raise RuntimeError("History incomplete. Crank read skipped.")
+                else:
+                    crank = await self.run("cranking", enable=True, _sync_client=client)
+                if not self._closed and crank and crank_outcome(crank) in ("end_marker_candidate", "no_data_candidate"):
+                    try:
+                        await client.send(bytes.fromhex("d15507"), wait=True)
+                    except OSError as exc:
+                        # A failed return to live data must not erase or retry a crank.
+                        crank = {**crank, "live_return_error": type(exc).__name__}
+                return record, count, crank
+        except ConnectionError:
+            if scheduled and crank is None:
+                self._scheduled_crank_result = "link_lost"
+            raise
+        finally:
+            self._sync_owner = None
+
+    async def synchronize_crank(self):
+        _, _, result = await self._sync_cycle(scheduled=False)
+        return result
 
     async def _history_tick(self, window_start, window_end):
         # A busy tick is not a measurement and does not initiate a connection.
@@ -1887,12 +1961,12 @@ class AdvancedManager:
             self._history_result = "inbox_full"
         elif self.lock.locked():
             self._history_result = "busy_skipped"
-        elif self.guided_status()["next_stage"] != 1:
+        elif self.charging.active:
             self._history_result = "guided_skipped"
         else:
             try:
                 # A saved recovery preference may expand the read, never authorize import.
-                # Rolling sync starts with ten records, then plans a bounded ordinary transfer.
+                # Rolling sync starts with ten records and follows the APK count.
                 count = 10
                 if self._history_auto_import and self.history_candidate:
                     from .sync import recent_recovery_plan
@@ -1910,30 +1984,7 @@ class AdvancedManager:
                         "history_not_completed" if self.scheduled_crank_allowed() else "disabled_or_ineligible"
                     )
                     self._sync_plan = None
-                    async with self.lock, self.radio_session("history", 180), self.connect() as client:
-                        record = await self.run(
-                            "history", enable=True, history_records=10,
-                            _sync_client=client, _preflight=True,
-                        )
-                        route = "crank"
-                        if self._clean_history(record):
-                            plan, route = self._plan_after_preflight(record)
-                            self._sync_plan = (
-                                {k: plan[k] for k in ("desired_count_candidate", "requested_count", "limited_by_cap")}
-                                if plan else None
-                            )
-                            if plan:
-                                if getattr(client, "is_connected", True) is False:
-                                    self._scheduled_crank_result = "link_lost"
-                                    raise ConnectionError("Disconnected after preflight")
-                                count = plan["requested_count"]
-                                record = await self.run(
-                                    "history", enable=True, history_records=count, _sync_client=client
-                                )
-                        if route == "crank":
-                            await self._scheduled_crank_after_history(record, client=client)
-                        else:
-                            self._scheduled_crank_result = route
+                    record, count, _ = await self._sync_cycle(scheduled=True)
                 else:
                     record = await self.run("history", enable=True, history_records=count)
                 if self._history_auto_import:

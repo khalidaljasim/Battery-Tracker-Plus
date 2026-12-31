@@ -117,9 +117,8 @@ async def compare(root):
         with patch("advanced_toolkit.manager.datetime", wraps=type(NOW)) as clock:
             clock.now.return_value = NOW
             await link.cycle()
-        bounded = [10, 60, "crank"] if apk == [10, 51840, "crank"] else apk
-        assert link.commands == bounded, (link.commands, bounded)
-        print("MATCH" if apk == link.commands else "BOUNDED", "model", apk, "HA", link.commands)
+        assert link.commands == apk, (link.commands, apk)
+        print("MATCH", "model", apk, "HA", link.commands)
     for count, chart, trip in product((0, 2), (False, True), (False, True)):
         device.connect()
         result = device.synchronize(0, True, count, chart, trip)

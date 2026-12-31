@@ -73,7 +73,7 @@ async def check():
         ("late FF", "d15503ff", "no_data_candidate", 1),
     ]:
         client.is_connected = label != "link loss"
-        receipt = await read(unit, {"kind": "cranking"}, None)
+        receipt = await read(unit, {"kind": "cranking", "synchronize": False}, None)
         cap = unit.latest["cranking"]["capture"]
         assert receipt["outcome"] == outcome and len(cap["frames_hex"]) == frames, (
             label,
@@ -141,7 +141,7 @@ async def check():
         before = connect.call_count
         blocked = voltage == 6 or scene == 7
         try:
-            await read(unit, {"kind": "cranking"}, None)
+            await read(unit, {"kind": "cranking", "synchronize": False}, None)
         except ValueError as exc:
             assert blocked and "profile" in str(exc)
         else:
@@ -199,7 +199,7 @@ async def check():
             continue
         raise AssertionError("Active charging permitted")
     assert connect.call_count == before
-    print("All three charging sends blocked")
+    print("All three unsequenced charging sends blocked")
 
 
 if __name__ == "__main__":

@@ -1,4 +1,4 @@
-"""Local read-only manager. No vendor or active test actions."""
+"""Local Bluetooth sessions and per-entry storage. No vendor API."""
 
 import asyncio
 from contextlib import asynccontextmanager
