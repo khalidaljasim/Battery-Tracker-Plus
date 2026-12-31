@@ -1,5 +1,7 @@
 # Battery Tracker Plus checkpoint
 
+[RC7 reconciliation](RC7_RECONCILIATION.md) · Candidate 07b57c3 verifies live data after cranking and labels guided charging receipts. Startup differences remain explicit. Publication held pending controlled validation.
+
 [RC7 mixed history](RC7_EVENTS.md) · 81812b1 corrects the repeated maximum request on validated mixed history. Deployment remains held. See the current evidence and initialization difference below.
 
 [RC7 event correction](RC7_EVENTS.md) · Source 04e8582, web ef0d9d9e617cbb2a. Manual and rolling crank sync use the APK history count and a shared connection. Guided charging sends require three separate actions. Publication held. Next compare per-bike initialization, delivery and timing evidence.

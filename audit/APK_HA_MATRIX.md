@@ -1,5 +1,7 @@
 # APK and Home Assistant reconciliation
 
+[RC7 reconciliation](RC7_RECONCILIATION.md) · Both D15507 return sites map to the fresh telemetry check. Android clock, authorization and profile submission are outside the local read path. The startup sequences differ.
+
 [RC7 mixed history](RC7_EVENTS.md) · Use an entry-specific mixed-history cursor for recognized start and stop records with valid measurements. Calendar import still requires independent attribution.
 
 [RC7 event correction](RC7_EVENTS.md) · This supersedes the earlier P2-03 and staged charging restrictions for the local candidate. Guided charging and conditional history-to-crank are implemented. Setup writes, app runtime state and hardware evidence remain separate.
