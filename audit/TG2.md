@@ -1,5 +1,7 @@
 # Battery Tracker Plus · TG2 handoff
 
+[RC7 startup](RC7_STARTUP.md) · Build eb83e38db41bd1ea requires the nine-action backend at 710e42e. Tracker setup is optional and can change device settings. Installation held.
+
 [RC7 reconciliation](RC7_RECONCILIATION.md) · Frontend aca88fb0145896d9 distinguishes guided, passive and imported charging responses and displays post-crank telemetry status. Pair with 07b57c3. Older installation prompts target previous builds.
 
 [RC7 event correction](RC7_EVENTS.md) · Use Cranking test for Sync cranking result or Enable automatic sync on a stopped entry. Charging test offers Start testing and a separate offline preview. Web build ef0d9d9e617cbb2a requires the matching eight-action backend at 04e8582. Earlier install prompts remain historical.

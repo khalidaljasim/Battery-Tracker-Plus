@@ -60,7 +60,8 @@ or cross-device corruption is established.
    manual path clears p (40967c:00b1). D15508 at 041e gates on p before
    setting d=-1, e=false, f=1 and starting preflight at 042d–0435.
    This is one observed route. It does not prove a device requires these
-   writes. Do not reproduce authorization, time or profile writes in HA.
+   writes. Keep these operations out of automatic HA reads. The separate
+   [RC7 setup](RC7_STARTUP.md) excludes vendor lock and unlock commands.
 2. 1c5ed0:0001–0044 arms j and requests ten preflight points. Header
    19a258:055e–05a9 takes a nonpositive count straight to Lbg.k, before
    copying any later suppression flag. With positive count and j, it clears

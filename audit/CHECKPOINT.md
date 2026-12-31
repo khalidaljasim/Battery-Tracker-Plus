@@ -1,5 +1,7 @@
 # Battery Tracker Plus checkpoint
 
+[RC7 startup](RC7_STARTUP.md) · Candidate 710e42e. Hold publication pending evidence of the authorization reply and independent hardware checks.
+
 [RC7 reconciliation](RC7_RECONCILIATION.md) · Candidate 07b57c3 verifies live data after cranking and labels guided charging receipts. Startup differences remain explicit. Publication held pending controlled validation.
 
 [RC7 mixed history](RC7_EVENTS.md) · 81812b1 corrects the repeated maximum request on validated mixed history. Deployment remains held. See the current evidence and initialization difference below.

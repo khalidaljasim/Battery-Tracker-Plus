@@ -1,5 +1,7 @@
 # APK and Home Assistant reconciliation
 
+[RC7 startup](RC7_STARTUP.md) · D15509 and conditional D15508 have a reviewed HA path. No vendor lock or unlock. No proof that either device emits D15502 independently.
+
 [RC7 reconciliation](RC7_RECONCILIATION.md) · Both D15507 return sites map to the fresh telemetry check. Android clock, authorization and profile submission are outside the local read path. The startup sequences differ.
 
 [RC7 mixed history](RC7_EVENTS.md) · Use an entry-specific mixed-history cursor for recognized start and stop records with valid measurements. Calendar import still requires independent attribution.

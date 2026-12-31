@@ -651,7 +651,7 @@
   "local_release": {
     "ready": false,
     "scope": "APK_HA_MATRIX.md#approved-comprehensive-local-release",
-    "next_task": "Hold publication. Compare per-entry initialization and history counts with a fresh crank event and independently match charging final values. See RC7_RECONCILIATION.md.",
+    "next_task": "Hold publication. Resolve the origin of the D15502 reply before physical setup. See RC7_STARTUP.md.",
     "protocol-0": "Read action, per-entry retention and diagnostic sensor linked.",
     "existing_configuration_catalog-40": "U06 excluded from local release. Full APK review partial.",
     "protocol-8": "LIVE-01/02 passed offline. Physical timing and motion units pending.",
@@ -770,19 +770,19 @@
     ],
     "open_defects": [],
     "hardware": "0/10 candidate checks, two trackers",
-    "acceptance": "Local RC7 07b57c3. Repository 51/51, polling 18/18, packaged HA 47/47 per environment and Node 10/10. No CI or hardware credit.",
+    "acceptance": "Local RC7 710e42e. Repository 57/57, polling 18/18, packaged HA 48/48 per environment and Node 10/10. No CI or hardware credit.",
     "automated_suites": {
       "repository": [
-        51,
-        51
+        57,
+        57
       ],
       "live": [
         18,
         18
       ],
       "component": [
-        47,
-        47
+        48,
+        48
       ],
       "staged_08": [
         84,
@@ -1312,11 +1312,11 @@
   },
   "rc7_events": {
     "implemented_since_phase5": {"charging": "CHARGE-GUIDED-STAGES"},
-    "commit": "07b57c33abeedd2042fedc5ebe4d1ecbbbaffa2d",
+    "commit": "710e42e3a792a4f654e59147f2f8d5866f3e7592",
     "version": "1.0.5-rc.7+sync.4",
-    "component_tree": "4419877a696c4190a968d0aa1b51c7b0adcce4c5",
-    "web_tree": "109c08fe13065b0de9755943832f6e033f0f9c1f",
-    "frontend": "aca88fb0145896d9",
+    "component_tree": "ad11a687816f2986db7f3f0a8ecbc42b6f6cfc75",
+    "web_tree": "57c92b25ccccd84cba05f53eaf8ac3702cd4001f",
+    "frontend": "eb83e38db41bd1ea",
     "physical_passed": 0,
     "installed": false,
     "resolved_offline": [
@@ -1330,11 +1330,13 @@
       "SYNC-MANUAL-SEQUENCE",
       "LIVE-RETURN-MATCH",
       "CHARGE-GUIDED-LABEL",
-      "CHARGE-GUIDED-STAGES"
+      "CHARGE-GUIDED-STAGES",
+      "SETUP-CLOCK-ENCODING",
+      "SETUP-PROFILE-RESPONSE-GATE"
     ],
-    "evidence": "RC7_RECONCILIATION.md",
+    "evidence": "RC7_STARTUP.md",
     "pending": [
-      "Conditional Android initialization and app-only triggers",
+      "Vendor authorization, real D15502 origin, tracker readback and app-only triggers",
       "Per-bike delivery, timing and independent event matches",
       "Historical charge retrieval unproven"
     ]

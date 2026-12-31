@@ -1,5 +1,7 @@
 # Offline baseline
 
+[RC7 startup](RC7_STARTUP.md) · Repository 57/57, polling 18/18, HA 48/48 in each environment, Node 10/10 and nine browser actions. Physical 0/10.
+
 [RC7 reconciliation](RC7_RECONCILIATION.md) · 51/51 repository tests, 18/18 simulated polling, 47/47 packaged HA tests per environment. Validate stale and unrelated replies separately from the saved crank outcome.
 
 [RC7 mixed history](RC7_EVENTS.md) · Repository 50/50 and HA component 47/47 in each environment. Synthetic mixed input now requests 51,840 then 10 after reload.
