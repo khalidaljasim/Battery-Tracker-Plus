@@ -651,7 +651,7 @@
   "local_release": {
     "ready": false,
     "scope": "APK_HA_MATRIX.md#approved-comprehensive-local-release",
-    "next_task": "Verify RC7 sync CI before owner-controlled installation using RC72_OPENCODE.md. Physical acceptance remains separate.",
+    "next_task": "Hold RC7 publication. Verify tracker delivery and timing from independent captures before changing sync bounds. Hardware evidence remains separate. See RC73.md.",
     "protocol-0": "Read action, per-entry retention and diagnostic sensor linked.",
     "existing_configuration_catalog-40": "U06 excluded from local release. Full APK review partial.",
     "protocol-8": "LIVE-01/02 passed offline. Physical timing and motion units pending.",
@@ -769,19 +769,19 @@
     ],
     "open_defects": [],
     "hardware": "0/10 candidate checks, two trackers",
-    "acceptance": "RC5 offline checks at b5d7720. GitHub Actions 51728009715 passed 4/4 jobs. Component 41/41 per HA version, repository 27/27, simulated polling 17/17, Node 8/8, Chromium interaction and cache checks passed. Physical validation pending.",
+    "acceptance": "Local RC7 sync.3 fba0e54. Repository 42/42, simulated live 18/18, HA components 45/45 per environment, Node 9/9, Chromium interaction and cache checks passed. No CI or physical acceptance.",
     "automated_suites": {
       "repository": [
-        27,
-        27
+        42,
+        42
       ],
       "live": [
-        12,
-        12
+        18,
+        18
       ],
       "component": [
-        41,
-        41
+        45,
+        45
       ],
       "staged_08": [
         84,
@@ -1263,6 +1263,28 @@
       "Tracker retention and session dependency",
       "Trusted calendar anchors",
       "Active charging disabled"
+    ]
+  },
+  "rc73": {
+    "commit": "fba0e54d7f7303968da91dcdbb3d3c01608daf62",
+    "version": "1.0.5-rc.7+sync.3",
+    "component_tree": "1bc036020c70da5640138c0f9b2e5f63c57e2716",
+    "web_tree": "0883befa320530e33a0f16728f794096b5893080",
+    "frontend": "d4cacae8ee9baa11",
+    "physical_passed": 0,
+    "installed": false,
+    "resolved_offline": [
+      "CRANK-ALERT-GATE",
+      "SYNC-MANUAL-CAPACITY",
+      "SYNC-SECOND-TRANSFER",
+      "CHARGE-PASSIVE-FINAL"
+    ],
+    "evidence": "RC73.md",
+    "pending": [
+      "No automatic active test or old charge download",
+      "No-anchor read bounded to 60",
+      "Device retention and fresh per-bike acceptance",
+      "Physical history time anchors"
     ]
   }
 }

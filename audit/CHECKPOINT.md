@@ -1,6 +1,6 @@
 # Battery Tracker Plus checkpoint
 
-[RC7 sync and charging](RC73.md) · Local only. Verify packages and both upgrade baselines. Hold push and installation. Active charging remains disabled. See scope limits.
+[RC7 sync and charging](RC73.md) · Local fba0e54 only. Both package checks and four upgrade rehearsals passed. Hold push and installation. Next obtain independent evidence for charging delivery, actual BLE throughput and per-bike cranking before claiming parity. Active sends remain disabled.
 
 [RC7 offline comparison](RC7_SYNC_COMPARE.md) · Hold parity sign-off. Next exercise a distinct second history transfer offline, including busy, interrupted and suppression branches. No HA changes.
 
