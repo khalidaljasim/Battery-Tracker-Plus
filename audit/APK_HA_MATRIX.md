@@ -1,5 +1,7 @@
 # APK and Home Assistant reconciliation
 
+[RC7 offline comparison](RC7_SYNC_COMPARE.md) · RC7 rolling sync omits the second transfer and has no chart or trip inputs. No device conclusion follows.
+
 [RC7 automatic synchronization](RC72.md) · Single-session periodic history and conditional D15503 with rolling storage. Android chart, trip and second history transfers differ. Unanchored dates remain excluded.
 
 [Separate TG2 test views](RC71_TG2.md) · The separate Cranking test and Charging test choices open local test_history for the selected bike. The waveform requires saved samples. Device acquisition and active charging remain unchanged.

@@ -1,5 +1,7 @@
 # Primary-source audit in progress
 
+[RC7 offline comparison](RC7_SYNC_COMPARE.md) · Existing DEX evidence reused. One empty path matched through crank dispatch. Three positive paths diverged. Original and static metrics unchanged.
+
 [RC7 automatic synchronization](RC72.md) · Android history and crank continuation reused from EVENT_ROUTES.md. No change to legacy or static APK counts.
 
 [Separate TG2 test views](RC71_TG2.md) · The owner confirmed selection precedes result display. This presentation evidence adds no APK semantic, static or hardware credit.

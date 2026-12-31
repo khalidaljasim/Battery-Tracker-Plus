@@ -1,5 +1,7 @@
 # Offline baseline
 
+[RC7 offline comparison](RC7_SYNC_COMPARE.md) · Repository 30 → 36 passed. Mock live 17 passed. Four targeted sync tests passed in each HA environment. Three command-order gaps remain.
+
 [RC7 automatic synchronization](RC72.md) · Offline cases include stop persistence, full manual inbox, automatic rollover, shared connection, positive reply and lost link. Physical checks remain 0/10.
 
 [Separate TG2 test views](RC71_TG2.md) · Chromium fixtures passed selection, automatic waveform loading, older and newer results, delayed replies after Back, empty views and warm cache. Live navigation and physical results remain pending.
