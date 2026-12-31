@@ -645,6 +645,19 @@ class Component(unittest.IsolatedAsyncioTestCase):
             )
         )
 
+    async def test_authorization_review_has_no_device_effect(self):
+        from homeassistant.exceptions import HomeAssistantError
+
+        manager = self.a.runtime_data.coordinator.advanced_manager
+        await manager.save_named_profile(nominal_voltage=12, profile="lifepo4", scene=1, commit=True)
+        review = await self.action("tracker_setup", action="review", mode="profile")
+        self.assertFalse(review["can_apply"])
+        self.assertIsNone(review["token"])
+        with self.assertRaises(HomeAssistantError):
+            await self.action("tracker_setup", action="apply", mode="profile", token="a" * 32)
+        self.assertFalse(self.client.sent)
+        self.assertIsNone(manager.configuration_attempt)
+
     async def test_setup_admin_review_once(self):
         from homeassistant.exceptions import HomeAssistantError
 

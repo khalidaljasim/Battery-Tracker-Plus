@@ -37,6 +37,7 @@ async def async_get_config_entry_diagnostics(hass, entry: BM7ConfigEntry) -> dic
         "last_update_success": c.last_update_success,
         "last_exception": type(c.last_exception).__name__ if c.last_exception else None,
         "update_interval_seconds": c.update_interval.total_seconds(),
+        "tracker_startup": m.startup.observations(),
         "firmware_candidate_present": bool(m.read("version", candidate=True)),
         "firmware_requires_review": m.version_legacy_review is not None,
         "configuration_requires_review": (m.configuration_attempt or {}).get("outcome")

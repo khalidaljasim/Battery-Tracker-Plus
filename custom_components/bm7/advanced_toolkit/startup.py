@@ -30,7 +30,24 @@ def _profile(manager):
 class Startup:
     def __init__(self, manager):
         self.manager = manager
+        self.last_session = None
+        # No supported vendor provider is bundled. This is never an action argument.
+        self._provider = None
         self.review = None
+
+    def observations(self):
+        """Report a branch input separately from the most recent session."""
+        record = self.manager.read("version", candidate=True) or {}
+        decoded = (record.get("report") or {}).get("decoded") or {}
+        flag = "unknown"
+        try:
+            raw = bytes.fromhex(decoded.get("version_response_raw_hex", ""))
+            if len(raw) == 16 and raw.startswith(bytes.fromhex("d15501")):
+                flag = "zero" if raw[5] == 0 else "nonzero"
+        except (TypeError, ValueError):
+            pass
+        return {"cached_version_byte_5": flag, "last_session": self.last_session,
+                "provider_available": self._provider is not None}
 
     async def request(self, owner, action, mode, token=None):
         m = self.manager
@@ -43,15 +60,19 @@ class Startup:
         if action == "review" and token is None:
             if profile and m.crank_profile() == "ineligible":
                 raise ValueError("Profile does not support cranking")
-            key = secrets.token_hex(16)
-            self.review = (identity, key, time.monotonic() + 90)
+            available = not profile or self._provider is not None
+            key = secrets.token_hex(16) if available else None
+            self.review = (identity, key, time.monotonic() + 90) if available else None
             return {
-                "token": key, "mode": mode,
+                "token": key, "mode": mode, "can_apply": available,
+                "observations": self.observations(),
                 "profile": profile and {k: profile[k] for k in (
                     "nominal_voltage", "application_label", "profile_label", "effective_curve_v", "custom_curve_payload_branch"
                 )},
                 "last_attempt": (m.configuration_attempt or {}).get("outcome"),
             }
+        if profile and self._provider is None:
+            raise ValueError("No supported authorization provider. No tracker changes.")
         if action != "apply" or not self.review:
             raise ValueError("Review this tracker first")
         expected, key, expires = self.review
@@ -90,17 +111,23 @@ class Startup:
 
     async def _submit(self, link, profile):
         # Android Lo7.run 02eb and Llv1.l. No automatic retries of state changes.
-        link.setup_active = True
-        link.auth_status = None
-        link.auth_ready.clear()
+        if profile is not None and self._provider is None:
+            return "authorization_unavailable"
         await link.send(bytes.fromhex("d15509") + int(time.time()).to_bytes(4, "big"))
         if profile is None:
             return "clock_sent_unverified"
         try:
-            await asyncio.wait_for(link.auth_ready.wait(), RESPONSE_SECONDS)
+            async with asyncio.timeout(RESPONSE_SECONDS):
+                # Neither a cached status nor a clock reply is an authorization.
+                link.auth_status = None
+                link.auth_ready.clear()
+                link.setup_active = True
+                if await self._provider(link) is not True:
+                    return "authorization_denied"
+                await link.auth_ready.wait()
         except TimeoutError:
             return "authorization_missing"
-        if link.auth_status != 0:
+        if link.auth_status != 0 or self.manager._closed:
             return "authorization_denied"
         packets = [bytes.fromhex(value) for value in profile["payload_preview_hex"]]
         if len(packets) == 2:

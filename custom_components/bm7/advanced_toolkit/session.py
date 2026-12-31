@@ -19,6 +19,8 @@ class Session:
         self.arrival = asyncio.Event()
         self.live = asyncio.Event()
         self.setup_active = False
+        self.version_flag = "unknown"
+        self.auth_seen = "none"
         self.auth_status = None
         self.auth_ready = asyncio.Event()
         self.profile_ready = asyncio.Event()
@@ -35,6 +37,13 @@ class Session:
             return
         self.arrival.set()
         plain = decrypt_notification(data) if len(data) == 16 else b""
+        if plain.startswith(bytes.fromhex("d15502")):
+            # Observation alone can never establish permission for setup.
+            status = "zero" if plain[3] == 0 else "nonzero"
+            if self.auth_seen == "none":
+                self.auth_seen = status
+            elif self.auth_seen != status:
+                self.auth_seen = "mixed"
         if self.setup_active and plain.startswith(bytes.fromhex("d15502")):
             # A negative response wins over a later duplicate success.
             if self.auth_status in (None, 0):
@@ -114,6 +123,8 @@ async def connected(manager):
 
             def on_version(sender, data):
                 if len(data) == 16 and decrypt_notification(data).startswith(REQUESTS["version"]):
+                    if not version.is_set():
+                        link.version_flag = "zero" if decrypt_notification(data)[5] == 0 else "nonzero"
                     version.set()
                 elif len(data) == 16 and len(link.finals) < 4 and decrypt_notification(data).startswith(REQUESTS["charging_stage_3"]):
                     link.finals.setdefault(bytes(data), datetime.now(UTC).isoformat())
@@ -125,6 +136,11 @@ async def connected(manager):
             yield link
         finally:
             link.active = False
+            manager.startup.last_session = {
+                "finished_at": datetime.now(UTC).isoformat(),
+                "version_byte_5": link.version_flag,
+                "authorization_status_seen": link.auth_seen,
+            }
             link.receiver = None
             try:
                 await asyncio.wait_for(client.stop_notify("FFF4"), 10)

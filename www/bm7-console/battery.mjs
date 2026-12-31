@@ -6,7 +6,7 @@ import {
   identity,
   navigate,
   viewPath,
-} from "./session.mjs?v=eb83e38db41bd1ea";
+} from "./session.mjs?v=95074d22d9912ec9";
 const $ = (id) => document.getElementById(id);
 const query = new URLSearchParams(location.search);
 const detail = document.body.dataset.page === "detail";
@@ -1351,15 +1351,30 @@ function controls() {
     return "Import outcome · " + display(r.outcome);
   });
   const setup = section("gear", "Tracker setup", "One-time changes to this tracker");
-  note(setup, "Optional. Normal polling and scheduled reads leave tracker settings alone. Profile setup requires a new authorization response and may stop after setting the clock.");
+  note(setup, "Profile review stays in Home Assistant. Setting the clock is a separate device change. Neither action enables scheduled reads.");
   const choice = field(setup, "Device change", "select", [
-    ["clock", "Set clock only"], ["profile", "Set clock, apply saved profile and sync"],
+    ["profile", "Review profile and authorization"], ["clock", "Set clock only"],
   ]);
   button(setup, "Review tracker setup", async (call) => {
     const mode = choice.value;
     const review = await call("tracker_setup", {action:"review", mode});
     const p = review.profile;
     if (review.mode !== mode || (mode === "profile" && !p)) throw Error("Review unavailable.");
+    setupOutput.replaceChildren();
+    if (p && review.can_apply !== true) {
+      const obs = review.observations || {};
+      row(setupOutput, "Saved profile", p.nominal_voltage + " V · " + p.profile_label + " · " + p.application_label);
+      row(setupOutput, "Cached version flag", obs.cached_version_byte_5 || "unknown");
+      if (obs.last_session) {
+        row(setupOutput, "Last session", obs.last_session.finished_at);
+        row(setupOutput, "Session version flag", obs.last_session.version_byte_5);
+        row(setupOutput, "Authorization response", obs.last_session.authorization_status_seen);
+      }
+      note(setupOutput, "These flags do not establish authorization. Use the official app for device setup.");
+      note(setupOutput, "Profile preview only. No supported vendor authorization. Tracker unchanged.");
+      return "Profile review finished.";
+    }
+    if (review.can_apply !== true || !review.token) throw Error("Setup unavailable.");
     const detail = p ? " Apply " + p.nominal_voltage + " V · " + p.profile_label +
       " · " + p.application_label + (p.custom_curve_payload_branch ?
       " · curve in volts " + p.effective_curve_v.join(", ") : "") +

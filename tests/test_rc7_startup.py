@@ -29,8 +29,7 @@ class SetupLink(Link):
         self.trace.append(opcode)
         self.changes.append(plain)
         if opcode == "d15509":
-            for frame in self.auth:
-                self.emit(frame)
+            self.emit("d1550200")  # unsolicited, clock alone must never authorize
         elif self.reject:
             return False
         elif self.respond or len(self.changes) == 2:
@@ -42,6 +41,15 @@ class StartupTests(unittest.IsolatedAsyncioTestCase):
         self.link = SetupLink()
         self.m = self.link.manager
         self.request = self.m.startup.request
+
+        async def simulated_provider(link):
+            self.assertIs(link.client, self.link)
+            self.link.trace.append("authorization")
+            for frame in self.link.auth:
+                self.link.emit(frame)
+            return True
+
+        self.m.startup._provider = simulated_provider
         await self.save("lifepo4")
         for attr, value in (("RESPONSE_SECONDS", .03), ("SEGMENT_DELAY", .01)):
             replacement = patch.object(startup, attr, value)
@@ -95,7 +103,7 @@ class StartupTests(unittest.IsolatedAsyncioTestCase):
             result = await self.apply()
             self.assertEqual(result["outcome"], "profile_response_sync_finished", result)
             self.assertFalse(result["configuration_verified"])
-            self.assertEqual(self.link.trace, ["open", "subscribe", "d15501", "d15509"] +
+            self.assertEqual(self.link.trace, ["open", "subscribe", "d15501", "d15509", "authorization"] +
                              ["d15508"] * count + [10, "crank", "d15507", "unsubscribe", "close"])
 
     async def test_custom_early_response_does_not_release_history(self):
@@ -108,5 +116,45 @@ class StartupTests(unittest.IsolatedAsyncioTestCase):
         await self.save("lithium_custom_intelligent")
         self.link.reject = True
         self.assertEqual((await self.apply())["outcome"], "setup_interrupted_state_unknown")
+        self.assertEqual(self.link.trace.count("d15508"), 1)
+        self.assertFalse(self.link.commands)
+
+    async def test_unavailable_provider_never_changes_clock_or_profile(self):
+        self.m.startup._provider = None
+        review = await self.request("a", "review", "profile")
+        self.assertFalse(review["can_apply"])
+        self.assertIsNone(review["token"])
+        with self.assertRaises(ValueError):
+            await self.request("a", "apply", "profile", "a" * 32)
+        self.assertFalse(self.link.trace)
+
+    async def test_provider_refusal_wins_over_zero_reply(self):
+        async def refuse(link):
+            self.link.emit("d1550200")
+            return False
+        self.m.startup._provider = refuse
+        self.assertEqual((await self.apply())["outcome"], "authorization_denied")
+        self.assertNotIn("d15508", self.link.trace)
+        self.assertFalse(self.link.commands)
+
+    async def test_observations_never_grant_permission(self):
+        self.m.startup._provider = None
+        await self.apply("clock")
+        raw = "d15501020101" + "00" * 10
+        self.m.last_candidate["version"] = {"report":{"decoded":{"version_response_raw_hex":raw}}}
+        review = await self.request("a", "review", "profile")
+        self.assertFalse(review["can_apply"])
+        obs = review["observations"]
+        self.assertEqual(obs["cached_version_byte_5"], "nonzero")
+        self.assertEqual(obs["last_session"]["version_byte_5"], "zero")
+        self.assertEqual(obs["last_session"]["authorization_status_seen"], "zero")
+        self.assertNotIn(raw, str(obs))
+
+    async def test_contradictory_status_stops_custom_continuation(self):
+        await self.save("lithium_custom_intelligent")
+        async def revoked(_):
+            self.link.emit("d1550201")
+        with patch.object(startup.asyncio, "sleep", revoked):
+            self.assertEqual((await self.apply())["outcome"], "authorization_lost")
         self.assertEqual(self.link.trace.count("d15508"), 1)
         self.assertFalse(self.link.commands)

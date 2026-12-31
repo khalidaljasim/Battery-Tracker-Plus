@@ -285,7 +285,7 @@ charging_test:
 
 tracker_setup:
   name: Review or apply tracker setup once
-  description: Review is local. Apply changes the device clock. Profile mode also requires a fresh tracker authorization response before sending the saved configuration and requesting history and cranking.
+  description: Review is local. Clock mode can set device time after review. Profile mode is preview-only until a supported vendor authorization provider is available.
   fields:
     entry_id:
       name: Battery tracker
