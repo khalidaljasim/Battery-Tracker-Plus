@@ -30,6 +30,13 @@ def check_operands(d):
     assert d.ins(second, 4) == (0x138, 12)
     assert d.ins(second, 15, "H")[0] == 0xE
     assert d.field(d.ins(second, 16)[1]) == ("Lbg;", "Z", "v")
+    dao = "com/dc/bm7_tracker/db/dao/HistoryDao"
+    d.call(0x1C4378, 0x208, "java/util/ArrayList", "add")
+    d.call(0x1C4378, 0x53F, dao, "replaceAll")
+    d.call(second, 0x16, dao, "getLatestHisTime")
+    op, ref = d.ins(0x40D68C, 0xD)
+    assert op & 255 == 0x1A
+    assert d.string(ref) == "SELECT max (CAST(timeline AS LONG)) AS timeline FROM History WHERE mac =?"
     d.call(second, 0x1A, "java/lang/Math", "max")
     assert d.ins(second, 0x7C, "HI")[1] == 120000
     assert d.ins(second, 0x81) == (0xBD8, 0xA0B)

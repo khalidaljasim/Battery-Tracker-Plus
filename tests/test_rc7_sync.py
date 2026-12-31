@@ -97,6 +97,33 @@ class Link:
 
 
 class SyncTests(unittest.IsolatedAsyncioTestCase):
+    async def test_mixed_history_cursor_survives_reload_without_calendar_import(self):
+        import json
+        link = Link(POSITIVE)
+        link.followup = ("d155050006", "4b0321404b0321440002000750032658", "4b0321424b132140fffefe")
+        await link.cycle()
+        self.assertEqual(link.commands, [10, 51840, "crank"])
+        saved = json.loads(json.dumps(link.manager.storage.async_save.call_args.args[0]))
+        other = Link(POSITIVE)
+        other.manager.storage.async_load.return_value = saved
+        await other.manager.load()
+        item, = other.manager.pending_history.values()
+        self.assertFalse(item["eligible"])
+        self.assertIn("mixed_sync_reference_utc", item)
+        self.assertNotIn("newest_candidate_utc", item)
+        await other.cycle()
+        self.assertEqual(other.commands, [10, 10, "crank"])
+        self.assertFalse(other.manager.history_candidate)
+
+    async def test_gap_and_truncated_event_do_not_advance_cursor(self):
+        for tail in ("4b032141", "4b032144", "4b032146", "00000000"):
+            link = Link(POSITIVE)
+            link.followup = ("d155050002", "4b032140" + tail + "fffefe")
+            await link.cycle(repeat=2)
+            self.assertEqual(link.commands.count(51840), 2)
+            self.assertFalse(any("mixed_sync_reference_utc" in row
+                                 for row in link.manager.pending_history.values()))
+
     async def test_zero_and_positive_scheduled_traces(self):
         for history in (ZERO, POSITIVE):
             with self.subTest(history=history):

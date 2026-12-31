@@ -1175,6 +1175,19 @@ class AdvancedManager:
                 if samples:
                     item["newest_candidate_utc"] = samples[0].timestamp.isoformat()
                     item["oldest_candidate_utc"] = samples[-1].timestamp.isoformat()
+            elif not eligible and cap.get("command_started_at"):
+                # Lbg.d stores qualifying event rows as well as ordinary
+                # samples. The first accepted slot is the request reference.
+                # Keep this cursor separate from manual calendar evidence.
+                from .sync import apk_request_reference, mixed_sample_slots
+
+                try:
+                    mixed_sample_slots(cap)
+                    reference = apk_request_reference(stamp(cap["command_started_at"]))
+                except (KeyError, TypeError, ValueError, OverflowError):
+                    pass  # Unknown markers and gaps cannot advance this cursor.
+                else:
+                    item["mixed_sync_reference_utc"] = reference.isoformat()
         return digest(item), item
 
     def _retain_history(self, record, *, rolling=False, prepared=None):
@@ -1888,8 +1901,11 @@ class AdvancedManager:
         # APK keeps its newest ordinary reading as the next cursor. Use the
         # estimated slot only for overlap, never for calendar attribution.
         for item in self.pending_history.values():
-            if item.get("rolling") and item.get("eligible") and item.get("newest_candidate_utc"):
-                sample = stamp(item["newest_candidate_utc"])
+            if not item.get("rolling"):
+                continue
+            key = "newest_candidate_utc" if item.get("eligible") else "mixed_sync_reference_utc"
+            if item.get(key):
+                sample = stamp(item[key])
                 if sample <= now and (latest is None or sample > latest):
                     latest = sample
         # Rolling sync has no Android chart or pending trip context. Keep
