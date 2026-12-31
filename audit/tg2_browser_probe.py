@@ -57,12 +57,12 @@ window.hass=document.querySelector("home-assistant").hass={
         if(data.kind==="charging_stage_3"){
           const ripple_mv={percent:6,band:"normal"};
           if(data.record_id)return {response:{record:{id:"charge",display:{profile:{source:"comparison",nominal_voltage:data.nominal_voltage,battery_type:data.battery_type},gauges:{ripple_mv,no_load_v:{band:"normal",percent:69,limits_v:[13,14.7]},load_v:{band:"normal",percent:65,limits_v:[13,14.7]}}}}}};
-          return {response:{records:[{id:"charge",source:"passive_notification",status_label_candidate:"voltage_ok",display:{profile:null,gauges:{ripple_mv}},decoded_summary:{no_load_v:13.83,load_v:13.5,ripple_mv:3}}],next_offset:null}};
+          return {response:{records:[{id:"charge",source:window.guided?"guided_notification":"passive_notification",status_label_candidate:"voltage_ok",display:{profile:null,gauges:{ripple_mv}},decoded_summary:{no_load_v:13.83,load_v:13.5,ripple_mv:3}}],next_offset:null}};
         }
         if(data.record_id)return {response:{record:{id:"saved",decoded:{curve_samples_raw:[1290,1073,0,1100,1230],apk_curve_voltage_candidate_v:[12.9,10.73,11,12.3]}}}};
         return {response:{schedule:{running:false,rolling_supported:true,crank_enabled:false},revision:"r1",records:[{id:"saved",display:{profile:{nominal_voltage:12,battery_type:2,source:"capture"},gauges:{voltage_v:{percent:69,limits_v:[8,16],band:"normal"}}},decoded_summary:{voltage_v:11.6,duration_ms:200,curve_raw_sample_count:5},conflicting_event_candidate:true}],next_offset:1}};
       case "review_history":return {response:{accepted:true,inserted:1,duplicates:0,persisted:data.action==="import"}};
-      case "charging_test":return {response:{token:"a".repeat(32),next_stage:({connect:1,step_1:2,step_2:3})[data.action],state:data.action==="step_3"?"archived_candidate":"ready"}};
+      case "charging_test":if(data.action==="step_3")window.guided=true;return {response:{token:"a".repeat(32),next_stage:({connect:1,step_1:2,step_2:3})[data.action],state:data.action==="step_3"?"archived_candidate":"ready"}};
       case "read_tracker":return {response:{outcome:"no_data_candidate"}};
       case "history_schedule":return {response:{running:true,interval_seconds:900}};
       case "import_charge":return {response:{outcome:"duplicate"}};
@@ -298,6 +298,7 @@ with sync_playwright() as pw:
         if step < 3:
             f.get_by_text("6 s", exact=True).wait_for()
     f.get_by_text("Final response saved.", exact=False).wait_for()
+    f.get_by_text("Guided charging test · Final response", exact=False).wait_for()
     assert page.evaluate("calls.filter(q=>q.service==='charging_test').map(q=>q.service_data.action)") == [
         "connect", "stop", "connect", "step_1", "step_2", "step_3"]
     click("‹ Back to overview")

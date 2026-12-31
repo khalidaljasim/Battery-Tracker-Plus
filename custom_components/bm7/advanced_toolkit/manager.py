@@ -124,6 +124,7 @@ class AdvancedManager:
         self._history_interval = None
         self._history_result = None
         self.last_passive_charge = None
+        self.last_live_return = None
         self._sync_plan = None
         self.scheduled_attempts = []
         self.scheduled_attempts_dropped = 0
@@ -1661,6 +1662,7 @@ class AdvancedManager:
             "rolling_supported": True,
             "last_history_plan": dict(self._sync_plan) if self._sync_plan else None,
             "last_passive_charge": self.last_passive_charge,
+            "last_live_return": self.last_live_return,
             "rolling": self.rolling_sync,
             "rolling_count": sum(bool(x.get("rolling")) for x in self.pending_history.values()),
             "rolling_limit": MAX_ROLLING,
@@ -1921,6 +1923,7 @@ class AdvancedManager:
         self._sync_plan = None
         count = 10
         crank = None
+        self.last_live_return = None
         try:
             async with self.lock, self.radio_session("history_sync", 1100), connected(self) as client:
                 self._sync_owner = (asyncio.current_task(), client)
@@ -1950,8 +1953,10 @@ class AdvancedManager:
                     crank = await self.run("cranking", enable=True, _sync_client=client)
                 if not self._closed and crank and crank_outcome(crank) in ("end_marker_candidate", "no_data_candidate"):
                     try:
-                        await client.send(bytes.fromhex("d15507"), wait=True)
-                    except OSError as exc:
+                        await client.return_to_live()
+                        self.last_live_return = "measurement_received"
+                    except Exception as exc:
+                        self.last_live_return = type(exc).__name__
                         # A failed return to live data must not erase or retry a crank.
                         crank = {**crank, "live_return_error": type(exc).__name__}
                 return record, count, crank

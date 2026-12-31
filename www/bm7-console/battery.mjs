@@ -6,7 +6,7 @@ import {
   identity,
   navigate,
   viewPath,
-} from "./session.mjs?v=ef0d9d9e617cbb2a";
+} from "./session.mjs?v=aca88fb0145896d9";
 const $ = (id) => document.getElementById(id);
 const query = new URLSearchParams(location.search);
 const detail = document.body.dataset.page === "detail";
@@ -691,6 +691,7 @@ function eventCard(root,record,type,revision) {
   const crank=type==="cranking";
   const d=record.decoded_summary;
   card.append(el("small","Received "+stamp(record.received_at)));
+  if (record.source === "guided_notification") note(card, "Guided charging test · Final response received during the ripple step. The time shown is when Home Assistant received it.");
   if (record.source === "passive_notification") note(card, "Received during a Bluetooth connection. Test time and completion are unverified.");
   if (record.source === "imported_response") note(card, "Imported final response. The date shown is the receipt time.");
   const verdict={voltage_ok:"OK",voltage_low:"low",voltage_high:"high"}[record.status_label_candidate];
@@ -1258,6 +1259,7 @@ function controls() {
       const plan = data.last_history_plan;
       row(out, "Follow-up history request", plan.requested_count + " records" + (plan.limited_by_cap ? " · limited" : ""));
     }
+    if (data.last_live_return) row(out, "Live reading after cranking", data.last_live_return === "measurement_received" ? "Received" : "Unavailable · " + display(data.last_live_return));
     if (data.last_passive_charge) row(out, "Last charging response", display(data.last_passive_charge));
     if (data.last_scheduled_crank) row(out, "Schedule outcome", data.last_scheduled_crank);
     const last = data.latest_scheduled_attempt;

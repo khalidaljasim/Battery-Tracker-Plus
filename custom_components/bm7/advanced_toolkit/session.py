@@ -5,7 +5,7 @@ from contextlib import asynccontextmanager
 from datetime import UTC, datetime
 
 from .capture import REQUESTS
-from .protocol import decrypt_notification, encrypt_command
+from .protocol import decrypt_notification, encrypt_command, telemetry
 
 
 class Session:
@@ -17,6 +17,7 @@ class Session:
         self.receiver = None
         self.active = False
         self.arrival = asyncio.Event()
+        self.live = asyncio.Event()
         self.finals = {}
         self.final_ready = asyncio.Event()
         self.guided_final = False
@@ -29,7 +30,14 @@ class Session:
         if not self.active:
             return
         self.arrival.set()
-        if len(data) == 16 and decrypt_notification(data).startswith(bytes.fromhex("d15507")):
+        plain = decrypt_notification(data) if len(data) == 16 else b""
+        if plain.startswith(bytes.fromhex("d15507")):
+            try:
+                reading = telemetry(plain)
+            except ValueError:
+                return
+            if reading["voltage_v"] > 0:
+                self.live.set()
             # Live packets wake a wait but bypass every payload accumulator.
             return
         if self.receiver is not None:
@@ -62,6 +70,12 @@ class Session:
             except TimeoutError:
                 continue
         raise TimeoutError("No FFF4 notification")
+
+    async def return_to_live(self):
+        """Require a fresh, valid measurement before releasing this session."""
+        self.live.clear()
+        await self.send(bytes.fromhex("d15507"), wait=True)
+        await asyncio.wait_for(self.live.wait(), 5)
 
     async def send(self, command, *, wait=False):
         if not self.is_connected:

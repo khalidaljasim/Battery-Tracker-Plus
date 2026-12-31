@@ -47,7 +47,8 @@ class Client:
     async def write_gatt_char(self, char, data, *, response):
         self.sent.append(protocol.decrypt_notification(data))
         if self.sent[-1][:3].hex() in ("d15501", "d15507") and getattr(self, "handshake", False):
-            self.callback(None, protocol.encrypt_command(self.sent[-1][:3]))
+            reply = bytes.fromhex("d155070015005e0532") if self.sent[-1][2] == 7 else bytes.fromhex("d155010201")
+            self.callback(None, protocol.encrypt_command(reply))
             return
         for frame in self.frames:
             self.callback(None, frame)

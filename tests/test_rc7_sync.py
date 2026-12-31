@@ -61,7 +61,7 @@ class Link:
         raw = protocol.decrypt_notification(data)
         if raw[:3].hex() in ("d15501", "d15507"):
             self.trace.append(raw[:3].hex())
-            reply = "d155010201" if raw[2] == 1 else "d15507"
+            reply = "d155010201" if raw[2] == 1 else "d155070015005e053200000000000000"
             self.callbacks[-1](None, protocol.encrypt_command(bytes.fromhex(reply)))
             return
         if raw.startswith(bytes.fromhex("d15505")):
@@ -123,6 +123,27 @@ class SyncTests(unittest.IsolatedAsyncioTestCase):
             self.assertEqual(link.commands.count(51840), 2)
             self.assertFalse(any("mixed_sync_reference_utc" in row
                                  for row in link.manager.pending_history.values()))
+
+    async def test_live_return_requires_fresh_telemetry(self):
+        from advanced_toolkit.session import Session
+        link = Link(ZERO)
+        session = Session(link)
+        session.active = True
+        def feed(frame):
+            session.notify(None, protocol.encrypt_command(bytes.fromhex(frame)))
+        feed("d155070015005e0532")
+        async def unrelated(*args, **kwargs):
+            for frame in ("d15507", "d15507ff", "d15503ff", "d15507001500ff0532"):
+                feed(frame)
+        with patch.object(session, "send", unrelated), self.assertRaises(TimeoutError):
+            await asyncio.wait_for(session.return_to_live(), 0.03)
+        await link.cycle()
+        self.assertEqual(link.manager.last_live_return, "measurement_received")
+        with patch.object(Session, "return_to_live", side_effect=TimeoutError):
+            result = await link.manager.synchronize_crank()
+        self.assertEqual(result["live_return_error"], "TimeoutError")
+        self.assertEqual(result["capture"]["outcome"], "no_data_candidate")
+        self.assertEqual(link.commands.count("crank"), 2)
 
     async def test_zero_and_positive_scheduled_traces(self):
         for history in (ZERO, POSITIVE):
