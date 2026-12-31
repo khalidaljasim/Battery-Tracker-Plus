@@ -15,6 +15,7 @@ export const contracts = {
   history_schedule: ["enabled", "interval_seconds", "automatic_sync"],
   import_charge: ["encrypted_frame", "received_at"],
   read_tracker: ["kind", "synchronize"],
+  tracker_setup: ["action", "mode", "token"],
   charging_test: ["action", "token"],
 };
 
@@ -97,6 +98,11 @@ export async function request(hass, id, service, data = {}, active = () => true)
     !["version", "history", "cranking"].includes(data.kind)
   )
     throw Error("Unsupported tracker read.");
+  if (service === "tracker_setup" &&
+      (!["clock", "profile"].includes(data.mode) || !["review", "apply"].includes(data.action) ||
+       (data.action === "review" ? Object.hasOwn(data, "token") :
+        typeof data.token !== "string" || !/^[0-9a-f]{32}$/.test(data.token))))
+    throw Error("Invalid tracker setup request.");
   if (service === "charging_test" &&
       (!["connect", "step_1", "step_2", "step_3", "stop"].includes(data.action) ||
        (data.action === "connect" ? data.token != null : !/^[0-9a-f]{32}$/.test(data.token))))
@@ -118,7 +124,7 @@ export async function request(hass, id, service, data = {}, active = () => true)
     service,
     service_data: body,
     return_response: true,
-  }), service === "charging_test" ? 85000 : service === "read_tracker" ? (data.synchronize ? 1120000 : 125000) : 20000);
+  }), service === "tracker_setup" && data.action === "apply" ? 1120000 : service === "charging_test" ? 85000 : service === "read_tracker" ? (data.synchronize ? 1120000 : 125000) : 20000);
   if (!result?.response || typeof result.response !== "object")
     throw Error("Missing HA response.");
   return result.response;

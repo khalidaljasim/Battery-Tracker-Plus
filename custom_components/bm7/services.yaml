@@ -282,3 +282,31 @@ charging_test:
       required: false
       selector:
         text:
+
+tracker_setup:
+  name: Review or apply tracker setup once
+  description: Review is local. Apply changes the device clock. Profile mode also requires a fresh tracker authorization response before sending the saved configuration and requesting history and cranking.
+  fields:
+    entry_id:
+      name: Battery tracker
+      required: true
+      selector:
+        config_entry:
+          integration: bm7
+    action:
+      name: Setup action
+      required: true
+      selector:
+        select:
+          options: [review, apply]
+    mode:
+      name: Settings
+      required: true
+      selector:
+        select:
+          options: [clock, profile]
+    token:
+      name: Single-use token from review
+      required: false
+      selector:
+        text:

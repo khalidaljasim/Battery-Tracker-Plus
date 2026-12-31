@@ -53,7 +53,7 @@ def profile_settings(
         stored if stored is not None else list(default_soc_curve(nominal_voltage))
     )
     custom_branch = target & 15 not in (1, 2, 5, 8, 9, 12)
-    # Preview exactly the payload branch used by the app. Never submit it.
+    # Local settings only preview the payload. Separate setup requires fresh review.
     packets = configuration_payloads(
         nominal_voltage,
         battery_type,

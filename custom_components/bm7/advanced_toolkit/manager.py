@@ -18,6 +18,7 @@ from .capture import (
 from .protocol import MAX_HISTORY_RECORDS
 from .session import connected
 from .charging import Charging
+from .startup import Startup
 from .reconcile import attributed, attributed_view, merge_ordinary
 from .report import replay
 from .result_archive import digest, stamp
@@ -94,6 +95,7 @@ class AdvancedManager:
         self.connect = connect
         self._sync_owner = None
         self.charging = Charging(self)
+        self.startup = Startup(self)
         self.storage = storage
         self.settle_seconds = settle_seconds
         self.notification_sink = notification_sink
@@ -366,6 +368,7 @@ class AdvancedManager:
                     self._history_auto_import,
                     self._history_zone,
                 )
+        self.startup.review = None
         await self.charging.close()
         self._closed = True
 
@@ -1920,50 +1923,55 @@ class AdvancedManager:
             raise RuntimeError("Tracker busy or unloading")
         if not scheduled and self.crank_profile() == "ineligible":
             raise ValueError("Profile does not support cranking")
+        try:
+            async with self.lock, self.radio_session("history_sync", 1100), connected(self) as client:
+                return await self._sync_on_link(client, scheduled=scheduled)
+        except ConnectionError:
+            if scheduled:
+                self._scheduled_crank_result = "link_lost"
+            raise
+
+    async def _sync_on_link(self, client, *, scheduled):
+        """Run mode 1 while the caller owns the same entry lock and subscription."""
         self._sync_plan = None
         count = 10
         crank = None
         self.last_live_return = None
         try:
-            async with self.lock, self.radio_session("history_sync", 1100), connected(self) as client:
-                self._sync_owner = (asyncio.current_task(), client)
-                record = await self.run(
-                    "history", enable=True, history_records=count,
-                    _sync_client=client, _preflight=True,
-                )
-                route = "crank"
-                if self._clean_history(record):
-                    plan, route = self._plan_after_preflight(record)
-                    if plan:
-                        self._sync_plan = {k: plan[k] for k in (
-                            "desired_count_candidate", "requested_count", "limited_by_cap"
-                        )}
-                        count = plan["requested_count"]
-                        record = await self.run(
-                            "history", enable=True, history_records=count, _sync_client=client
-                        )
-                if scheduled:
-                    if route == "crank":
-                        crank = await self._scheduled_crank_after_history(record, client=client)
-                    else:
-                        self._scheduled_crank_result = route
-                elif route != "crank" or not self._clean_history(record):
-                    raise RuntimeError("History incomplete. Crank read skipped.")
+            self._sync_owner = (asyncio.current_task(), client)
+            record = await self.run(
+                "history", enable=True, history_records=count,
+                _sync_client=client, _preflight=True,
+            )
+            route = "crank"
+            if self._clean_history(record):
+                plan, route = self._plan_after_preflight(record)
+                if plan:
+                    self._sync_plan = {k: plan[k] for k in (
+                        "desired_count_candidate", "requested_count", "limited_by_cap"
+                    )}
+                    count = plan["requested_count"]
+                    record = await self.run(
+                        "history", enable=True, history_records=count, _sync_client=client
+                    )
+            if scheduled:
+                if route == "crank":
+                    crank = await self._scheduled_crank_after_history(record, client=client)
                 else:
-                    crank = await self.run("cranking", enable=True, _sync_client=client)
-                if not self._closed and crank and crank_outcome(crank) in ("end_marker_candidate", "no_data_candidate"):
-                    try:
-                        await client.return_to_live()
-                        self.last_live_return = "measurement_received"
-                    except Exception as exc:
-                        self.last_live_return = type(exc).__name__
-                        # A failed return to live data must not erase or retry a crank.
-                        crank = {**crank, "live_return_error": type(exc).__name__}
-                return record, count, crank
-        except ConnectionError:
-            if scheduled and crank is None:
-                self._scheduled_crank_result = "link_lost"
-            raise
+                    self._scheduled_crank_result = route
+            elif route != "crank" or not self._clean_history(record):
+                raise RuntimeError("History incomplete. Crank read skipped.")
+            else:
+                crank = await self.run("cranking", enable=True, _sync_client=client)
+            if not self._closed and crank and crank_outcome(crank) in ("end_marker_candidate", "no_data_candidate"):
+                try:
+                    await client.return_to_live()
+                    self.last_live_return = "measurement_received"
+                except Exception as exc:
+                    self.last_live_return = type(exc).__name__
+                    # A failed return to live data must not erase or retry a crank.
+                    crank = {**crank, "live_return_error": type(exc).__name__}
+            return record, count, crank
         finally:
             self._sync_owner = None
 

@@ -65,6 +65,7 @@ window.hass=document.querySelector("home-assistant").hass={
       case "charging_test":if(data.action==="step_3")window.guided=true;return {response:{token:"a".repeat(32),next_stage:({connect:1,step_1:2,step_2:3})[data.action],state:data.action==="step_3"?"archived_candidate":"ready"}};
       case "read_tracker":return {response:{outcome:"no_data_candidate"}};
       case "history_schedule":return {response:{running:true,interval_seconds:900}};
+      case "tracker_setup":return {response:data.action==="review"?{mode:data.mode,token:"a".repeat(32),profile:{nominal_voltage:12,profile_label:"Lithium",application_label:"MotorCycle"}}:{outcome:"authorization_missing"}};
       case "import_charge":return {response:{outcome:"duplicate"}};
       default:throw Error("Unexpected service");
     }
@@ -359,6 +360,15 @@ with sync_playwright() as pw:
     f.get_by_label("Original receipt").fill("2025-01-01T08:30:00Z")
     click("Import local result")
     click("Confirm")
+    expand(6)
+    f.get_by_label("Device change").select_option("profile")
+    click("Review tracker setup")
+    click("Cancel")
+    assert page.evaluate("calls.at(-1).service_data.action") == "review"
+    click("Review tracker setup")
+    click("Confirm")
+    f.get_by_text("Clock sent. No authorization reply. Profile withheld.", exact=True).first.wait_for()
+    assert page.evaluate("calls.at(-1).service_data.action") == "apply"
     calls = page.evaluate("calls")
     assert next(c for c in calls if c["service"] == "history_schedule")["service_data"]["automatic_sync"] is True
     assert {c["service"] for c in calls} == set(SCHEMAS)
@@ -432,4 +442,4 @@ with sync_playwright() as pw:
     assert not cards.count()
     assert not errors, errors
     browser.close()
-    print("TG2 overview, detail and all eight simulated HA actions passed")
+    print("TG2 overview, detail and all nine simulated HA actions passed")

@@ -645,6 +645,21 @@ class Component(unittest.IsolatedAsyncioTestCase):
             )
         )
 
+    async def test_setup_admin_review_once(self):
+        from homeassistant.exceptions import HomeAssistantError
+
+        self.client.handshake = True
+        with self.assertRaises(HomeAssistantError):
+            await self.action("tracker_setup", admin=False, action="review", mode="clock")
+        review = await self.action("tracker_setup", action="review", mode="clock")
+        self.assertFalse(self.client.sent)
+        apply = dict(action="apply", mode="clock", token=review["token"])
+        result = await self.action("tracker_setup", **apply)
+        self.assertEqual(result["outcome"], "clock_sent_unverified")
+        with self.assertRaises(HomeAssistantError):
+            await self.action("tracker_setup", **apply)
+        self.assertEqual([v[:3].hex() for v in self.client.sent], ["d15501", "d15509"])
+
     async def test_guided_actions_require_individual_owner_taps(self):
         from homeassistant.exceptions import HomeAssistantError
         from custom_components.bm7.advanced_toolkit import charging

@@ -18,6 +18,10 @@ class Session:
         self.active = False
         self.arrival = asyncio.Event()
         self.live = asyncio.Event()
+        self.setup_active = False
+        self.auth_status = None
+        self.auth_ready = asyncio.Event()
+        self.profile_ready = asyncio.Event()
         self.finals = {}
         self.final_ready = asyncio.Event()
         self.guided_final = False
@@ -31,6 +35,15 @@ class Session:
             return
         self.arrival.set()
         plain = decrypt_notification(data) if len(data) == 16 else b""
+        if self.setup_active and plain.startswith(bytes.fromhex("d15502")):
+            # A negative response wins over a later duplicate success.
+            if self.auth_status in (None, 0):
+                self.auth_status = plain[3]
+            self.auth_ready.set()
+            return
+        if self.setup_active and plain.startswith(bytes.fromhex("d15508")):
+            self.profile_ready.set()
+            return
         if plain.startswith(bytes.fromhex("d15507")):
             try:
                 reading = telemetry(plain)
@@ -85,7 +98,8 @@ class Session:
             raise ConnectionError("FFF3 unavailable")
         write = self.write_gatt_char if wait else self.client.write_gatt_char
         async with asyncio.timeout(10):
-            await write(char, encrypt_command(command), response="write" in char.properties)
+            if await write(char, encrypt_command(command), response="write" in char.properties) is False:
+                raise ConnectionError("Tracker write rejected")
 
 
 @asynccontextmanager
@@ -95,8 +109,7 @@ async def connected(manager):
         await asyncio.wait_for(client.start_notify("FFF4", link.notify), 10)
         link.active = True
         try:
-            # Read-only version handshake. No tracker clock, account or
-            # profile mutation. Do not treat a wakeup as a version response.
+            # Require the version response before yielding to any operation.
             version = asyncio.Event()
 
             def on_version(sender, data):

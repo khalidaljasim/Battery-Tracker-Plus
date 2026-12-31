@@ -61,7 +61,9 @@ test("fail closed before dispatch", async () => {
     /Administrator/,
   );
   assert.equal(sent, 0);
-  assert.equal(Object.keys(contracts).length, 8);
+  for (const data of [{action:"apply",mode:"clock"}, {action:"review",mode:"profile",token:"bad"}, {action:"review",mode:"unlock"}])
+    await assert.rejects(request(hass, "a", "tracker_setup", data), /Invalid tracker setup/);
+  assert.equal(Object.keys(contracts).length, 9);
 });
 
 test("TG2 names and routes never depend on address titles or registry order", async () => {

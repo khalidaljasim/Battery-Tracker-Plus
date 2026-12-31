@@ -6,7 +6,7 @@ import {
   identity,
   navigate,
   viewPath,
-} from "./session.mjs?v=aca88fb0145896d9";
+} from "./session.mjs?v=eb83e38db41bd1ea";
 const $ = (id) => document.getElementById(id);
 const query = new URLSearchParams(location.search);
 const detail = document.body.dataset.page === "detail";
@@ -140,7 +140,7 @@ function button(root, label, action) {
     try {
       const result = await action(async (name, data) => {
         if (!current()) throw Error("View changed.");
-        job.until = Date.now() + (name === "read_tracker" ? (data?.synchronize ? 1130000 : 155000) : 50000);
+        job.until = Date.now() + (name === "tracker_setup" ? (data.action === "apply" ? 1130000 : 90000) : name === "read_tracker" ? (data?.synchronize ? 1130000 : 155000) : 50000);
         const response = await request(ha(), id, name, data, current);
         if (!current()) throw Error("View changed.");
         return response;
@@ -1350,6 +1350,36 @@ function controls() {
     frame.value = when.value = "";
     return "Import outcome · " + display(r.outcome);
   });
+  const setup = section("gear", "Tracker setup", "One-time changes to this tracker");
+  note(setup, "Optional. Normal polling and scheduled reads leave tracker settings alone. Profile setup requires a new authorization response and may stop after setting the clock.");
+  const choice = field(setup, "Device change", "select", [
+    ["clock", "Set clock only"], ["profile", "Set clock, apply saved profile and sync"],
+  ]);
+  button(setup, "Review tracker setup", async (call) => {
+    const mode = choice.value;
+    const review = await call("tracker_setup", {action:"review", mode});
+    const p = review.profile;
+    if (review.mode !== mode || (mode === "profile" && !p)) throw Error("Review unavailable.");
+    const detail = p ? " Apply " + p.nominal_voltage + " V · " + p.profile_label +
+      " · " + p.application_label + (p.custom_curve_payload_branch ?
+      " · curve in volts " + p.effective_curve_v.join(", ") : "") +
+      " if authorized, then request history and cranking? This may change battery percentage readings." : "";
+    if (!await confirmed("Set the tracker clock from HA?" + detail +
+      " Changes may persist and cannot be verified automatically." +
+      (review.last_attempt ? " Previous attempt · " + display(review.last_attempt) : "")))
+      return "Setup cancelled.";
+    if (choice.value !== mode) throw Error("Selection changed.");
+    const result = await call("tracker_setup", {action:"apply", mode, token:review.token});
+    const message = ({
+      clock_sent_unverified: "Clock sent. Tracker time unverified.",
+      authorization_missing: "Clock sent. No authorization reply. Profile withheld.",
+      authorization_denied: "Clock sent. Authorization refused. Profile withheld.",
+      profile_response_sync_finished: "Profile response received. Settings unverified. Cranking · " + display(result.crank_outcome),
+    })[result.outcome] || "Setup incomplete · " + display(result.outcome) + ". Check the tracker before retrying.";
+    setupOutput.textContent = message;
+    return message;
+  });
+  const setupOutput = output(setup);
 }
 function render() {
   const hass = ha();

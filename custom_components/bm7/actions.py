@@ -173,7 +173,21 @@ async def _guided(manager, options, zone):
     )
 
 
+async def _setup_tracker(manager, options, zone):
+    return await manager.startup.request(
+        options["_owner"], options["action"], options["mode"], options.get("token")
+    )
+
+
 ACTIONS = {
+    "tracker_setup": (
+        _setup_tracker,
+        {
+            vol.Required("action"): vol.In(("review", "apply")),
+            vol.Required("mode"): vol.In(("clock", "profile")),
+            vol.Optional("token"): vol.All(str, vol.Match(r"^[a-f0-9]{32}\Z")),
+        },
+    ),
     "charging_test": (
         _guided,
         {
@@ -257,7 +271,7 @@ def register_actions(hass):
         manager = await _manager(hass, call)
         options = dict(call.data)
         options.pop("entry_id")
-        if call.service == "charging_test":
+        if call.service in ("charging_test", "tracker_setup"):
             options["_owner"] = call.context.user_id
         try:
             return await ACTIONS[call.service][0](
