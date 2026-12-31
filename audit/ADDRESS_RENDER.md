@@ -62,3 +62,11 @@ Object constructors, two constant field clears and one setter with redraw.
 The register keys distinguish equal offsets across DEX files. Credit is
 limited to those bodies. No SDK namespace, caller or dependency chain was
 excluded on name alone. 4,551 remain without credit.
+
+### P10-AXIS
+
+42214c registers the surface callback, prepares paints and paths, measures
+text, allocates six labels at +8f and seeds time and palette state.
+422358 loops over labels. The first x coordinate adds half its measured
+width, the last subtracts half, and interior labels stay centered on their
+positions. These positions are unrelated to crank waveform sampling.

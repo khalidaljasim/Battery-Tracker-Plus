@@ -372,3 +372,5 @@ plus the previous parser, storage and interruption gates. See
 Run tests/test_event_boundary.py through unittest discovery. Check closed callbacks, overlapping independent trackers, simulated write failure and recovery, schedule gates and over-limit history. A simulated busy transport does not identify another real client. No active charging or live operations. CI result pending at introduction.
 
 RC6 boundary tests passed 3/3 on the recovered workspace. The four comparison vectors, six scoring invariants and pinned address, scope and rendering checks passed. See [address selection and history display](ADDRESS_RENDER.md). No hardware credit.
+
+RC7 entry gate passed on RC6. rc7_gate_probe.py verified Android order and 110 assignments across 13 areas. P10-AXIS verified two bodies. Hardware unchanged.

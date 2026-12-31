@@ -1,6 +1,6 @@
 # Battery Tracker Plus checkpoint
 
-[Address and history display](ADDRESS_RENDER.md) · RC6 boundary tests 3/3 passed offline. Same-address replacement is possible. Session necessity remains open. RC7 held. Next P10-AXIS at 42214c and 422358.
+[Address and history display](ADDRESS_RENDER.md) · RC6 boundary tests 3/3 passed offline. Same-address replacement is possible. Session necessity remains open. [Scoped RC7 decision](RC7_GATE.md) passed for opt-in and display only. Next general queue P10-PAINT.
 
 [APK-01 through APK-12](EVENT_FOLLOWUP.md) complete offline. No direct erase found. Manual empty result cause unresolved. Resume P10-RENDER at 4232f8 and 422418. RC6 unchanged.
 
@@ -20,25 +20,25 @@
 
 [Stored test visuals](RC6.md) · f1df612 component and frontend trees. Use [RC6 instructions](RC6_OPENCODE.md) with the full approved CI SHA. No live installation here. The Android audit resumes below. No score change for release work.
 
-Report [static checklist v1](STATIC_PROGRESS.md) from python audit/static_progress.py. Initial baseline 49.944/100. [Event follow-up](EVENT_FOLLOWUP.md) advances 50.561 to 50.776/100. Address and rendering checks bring the score to 52.592/100. Other linked bodies 431/4,982. Legacy workflow ratios are separate.
+Report [static checklist v1](STATIC_PROGRESS.md) from python audit/static_progress.py. Initial baseline 49.944/100. [Event follow-up](EVENT_FOLLOWUP.md) advances 50.561 to 50.776/100. Address and rendering checks bring the score to 52.621/100. Other linked bodies 431/4,982. Legacy workflow ratios are separate.
 
 ## Active checkpoint · Android named methods
 
-[Named application methods](NAMED_METHODS.md) · 703 bodies reviewed, 292 citation-only matches and 399 open. The local sync merge accepts equal timestamps. Semantic and relevance remain 155/176.
+[Named application methods](NAMED_METHODS.md) · 705 bodies reviewed, 292 citation-only matches and 397 open. The local sync merge accepts equal timestamps. Semantic and relevance remain 155/176.
 
-**Next APK task** P10-AXIS · trace CurveSurfaceView constructor 42214c and canvas helper 422358 for label placement, scaling and redraw. Earlier P10-RENDER checkpoints are superseded.
+**Next APK task** P10-PAINT · inspect 42283c and 4227c8 for paint and measurement.
 
 ## Previous checkpoint · Android static review
 
 [Static review](PHASE_3.md) found no packaged implementation of the 37 abstract service methods. [Crank chart axes](ALGORITHM_REFERENCE.md) verified. Vendor binding evidence gates apply only to the affected workflows. Semantic and relevance remain 155/176.
 
-**Next APK task** P10-METHODS · reconcile the 1,394 named executable methods in the saved P4 partition against existing workflow evidence. Prioritize uncovered app behavior. No new structural scan or vendor binding sweep.
+**Next APK task** P10-PAINT · inspect 42283c and 4227c8 for paint and measurement.
 
 ## Previous checkpoint · Android binding review
 
 [P9 evidence stop](PHASE_3.md) closed the linked lifecycle and proxy alias checks. None bound a pending API. Semantic and relevance remain 155/176.
 
-**Next APK task** BLOCKED · no ready APK row. Reopen only the matching workflow on new binding evidence per PHASE_3.md P9 evidence stop. Skip generic sweeps.
+**Next APK task** P10-PAINT · inspect 42283c and 4227c8 for paint and measurement.
 
 ## RC5 TG2 mobile hotfix
 
@@ -48,31 +48,31 @@ Reported live backend b5d7720 remains installed. TG2 returned to RC4 URLs. Front
 
 [Reflection writer discovery](REFLECTION_BOUNDARY.md) progressed from 1/49 to 49/49 fields covering 62/62 field-fed calls. No additional vendor workflow bound. Semantic and relevance remain 155/176.
 
-**Next APK task** P9-OBSERVER · check the annotation type at 1d64a8:71 against saved application observer bindings. Require a concrete receiver and API selection.
+**Next APK task** P10-PAINT · inspect 42283c and 4227c8 for paint and measurement.
 
 ## Previous checkpoint · Android event dispatch
 
 [Bus dispatch and reflection wrappers](REFLECTION_BOUNDARY.md) checked two callback arms and five forwarding sites without identifying an API selection. Semantic and relevance remain 155/176.
 
-**Next APK task** P9-FIELD-WRITERS · use reflect_boundary_probe.py --pending to select the remaining 48 fields (60 sites) excluding BusInfo.method. Start with Lrt1 and Ltx0. Check registration and concrete receiver inputs before assigning relevance.
+**Next APK task** P10-PAINT · inspect 42283c and 4227c8 for paint and measurement.
 
 ## Previous checkpoint · Android reflection boundary
 
 [Reflection review](REFLECTION_BOUNDARY.md) checked 249 additional sites. Three SDK version lookups leave api-13 partial. Semantic and relevance remain 155/176.
 
-**Next APK task** P9-FIELDS · start with both BusInfo.method uses from the saved reflection partition. Trace field initialization, receiver and event identity. Then resolve the five generic forwarding sites by caller input.
+**Next APK task** P10-PAINT · inspect 42283c and 4227c8 for paint and measurement.
 
 ## Previous checkpoint · Android ui boundary
 
 [Direct UI references](PHASE_4.md) checked 144 additional resource operands. The scoped set outside the linked methods is now 151/151. Semantic and relevance remain 155/176.
 
-**Next APK task** P9-REFLECT · distinguish reflective method invocations from constructors in the 249 outstanding sites. Prioritize possible API dispatch.
+**Next APK task** P10-PAINT · inspect 42283c and 4227c8 for paint and measurement.
 
 ## Previous checkpoint · Android replay teardown
 
 [Replay and empty-body handling](UPLOAD_IDENTITY.md) verified under FINAL. No remote retrieval established. Semantic and relevance remain 155/176.
 
-**Next APK task** P9-UI · resolve 13 generic resource sites outside the linked set using the saved UI disposition.
+**Next APK task** P10-PAINT · inspect 42283c and 4227c8 for paint and measurement.
 
 ## Independent RC5 handoff
 
@@ -86,7 +86,7 @@ build 29. All 35 indexed sites lead to 17 known operations. api-22/23/17/18
 still need bound retrieval paths. Semantic and relevance remain 155/176.
 No integration or hardware changes.
 
-**Next APK task** P9-DISPOSE — trace ownership and disposal of Lvf replay subscriptions from 40a360 and 40a1b8 through BleService teardown. Determine whether a late success can reach the DAO after cleanup. Reuse UPLOAD_IDENTITY.md.
+**Next APK task** P10-PAINT · inspect 42283c and 4227c8 for paint and measurement.
 
 ## Independent handoff · Phase 8 offline candidate
 

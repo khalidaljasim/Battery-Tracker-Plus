@@ -1148,7 +1148,7 @@
     ],
     "evidence": "UPLOAD_IDENTITY.md, replay_teardown_probe.py"
   },
-  "next_apk_task": "P10-AXIS · trace 42214c and 422358 against CurveSurfaceView label and axis handling. Keep RC7 held.",
+  "next_apk_task": "P10-PAINT · inspect 42283c and 4227c8 for paint and measurement. RC7 hardware validation remains separate.",
   "ui_boundary": {
     "generic": 13,
     "platform_labelled": 131,
@@ -1203,9 +1203,9 @@
   "named_methods": {
     "total": 1394,
     "direct": 588,
-    "workflow_bodies": 115,
+    "workflow_bodies": 117,
     "citation_only": 292,
-    "open": 399
+    "open": 397
   },
   "rc6": {
     "commit": "f1df612470b1b2554c7ffe1bd88679c4efaeee1f",

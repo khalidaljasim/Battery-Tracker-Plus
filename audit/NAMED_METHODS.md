@@ -6,10 +6,10 @@ root to replay. Keep this snapshot and update only the affected lines.
 The 292 remaining ref entries are candidate offset citations in the pre-batch reports.
 Check their context before granting semantic credit. A hex match alone can
 be incidental. Of the 1,055 without such citations, 588 exact instruction
-patterns and 68 targeted bodies were reviewed. 399 still need inspection.
+patterns and 70 targeted bodies were reviewed. 397 still need inspection.
 47 former citations now have direct body review as well.
 See [local event body accounting](EVENT_REVIEW.md#method-accounting-and-local-storage)
-for 37 additions and [service and version checks](EVENT_FOLLOWUP.md) for 15 more. [History display](ADDRESS_RENDER.md) adds six.
+for 37 additions and [service and version checks](EVENT_FOLLOWUP.md) for 15 more. [History display](ADDRESS_RENDER.md) adds eight.
 
 ## Event routes
 

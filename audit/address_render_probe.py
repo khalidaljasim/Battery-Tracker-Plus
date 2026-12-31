@@ -11,12 +11,28 @@ from vendor_dispatch_probe import Code
 
 ROOT = Path(__file__).parent
 BODIES = {
-    i: "curve" for i in (0x422418, 0x4232F8, 0x4220D0, 0x422A90, 0x4088AC, 0x408888)
+    i: "curve"
+    for i in (
+        0x422418,
+        0x4232F8,
+        0x4220D0,
+        0x422A90,
+        0x4088AC,
+        0x408888,
+        0x42214C,
+        0x422358,
+    )
 }
 ADDRESS = {0x1F7728, 0x1F77A8, 0x1F796C, 0x1F7A44, 0x1F7C8C, 0x2AFB50}
 
 
 def checks(d):
+    d.call(0x42214C, 0x17, "android/view/SurfaceHolder", "addCallback")
+    assert d.ins(0x42214C, 0x8F) == (0x6812, 0x8823)
+    for pc in (0x22, 0x3F, 0x51):
+        d.call(0x422358, pc, "android/graphics/Canvas", "drawText")
+    assert d.ins(0x422358, 0x1D, "H")[0] == 0x65C6
+    assert d.ins(0x422358, 0x3A, "H")[0] == 0x56C7
     table = "java/util/HashMap"
     for item, pc in [(0x1F7728, 0), (0x1F796C, 0), (0x1F7A44, 0x60), (0x1F7C8C, 2)]:
         op, index = d.ins(item, pc)

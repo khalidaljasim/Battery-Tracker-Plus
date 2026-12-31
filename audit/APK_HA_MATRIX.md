@@ -1,6 +1,6 @@
 # APK and Home Assistant reconciliation
 
-[Address and history display](ADDRESS_RENDER.md) · RC6 boundary tests 3/3 passed offline. Same-address replacement is possible. Session necessity remains open. RC7 held. Next P10-AXIS at 42214c and 422358.
+[Address and history display](ADDRESS_RENDER.md) · RC6 boundary tests 3/3 passed offline. Same-address replacement is possible. Session necessity remains open. [Scoped RC7 decision](RC7_GATE.md) passed for opt-in and display only. Next general queue P10-PAINT.
 
 [Event follow-up](EVENT_FOLLOWUP.md) · RC6 gates automatic crank on alerts and opens a separate session. Manual reads bypass both history and alerts. Active charging stays disabled. Physical FF cause open.
 

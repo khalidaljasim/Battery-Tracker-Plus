@@ -132,12 +132,19 @@ Keep the original partial statuses. Reopen each only with new evidence below.
 | api-31 | uploadPark | Missing ApiStores.uploadPark binding, dispatch trigger and result/error subscriber. ParkBean construction and uploadParkClock do not select this operation. |
 | api-33 | uploadParkImg | Missing ApiStores.uploadParkImg binding, dispatch trigger and result/error subscriber. ParkBean construction and uploadParkClock do not select this operation. |
 
-## Independent check outstanding
+## Scoped decision
 
-The crosswalk verifies the primary assignment of 110 IDs. It does not certify
-every dependency or runtime path. Check against the pinned private DEX and
-the RC6 comparison independently before development. First validate the
-address lookup at 1f7728 and 1f77a8 against setup and disconnect, including
-replacement of the same address. Then check 4232f8 and 422418 for display
-gaps. Keep the 4,982 linked candidates separate and give no credit for
-namespace or a bare offset citation. Do not change releases or run hardware.
+Independent opcode checks in rc7_gate_probe.py confirm the stored crank
+request, FF to live, parser to DAO before alert evaluation, and the three
+distinct user-stage dispatches. The 110 primary assignments across 13
+groups match the saved ledger. [Address review](ADDRESS_RENDER.md) checks
+replacement, teardown and chart behavior independently of the Device model.
+The RC6 manager comparison distinguishes the injected alert-off state from
+normal options validation. Both gates block automatic retrieval in RC6.
+
+Proceed only with independent opt-in, status and empty-state presentation.
+Retain explicit schedule, clean history, per-entry locking and profile guards.
+Preserve manual requests, existing graphs and active test prohibition.
+No evidence supports adding device setup writes, assuming consumption,
+repeating FF, or requiring one physical connection. These hardware questions
+and the unrelated application-wide audit stay open.
