@@ -6,7 +6,7 @@ import {
   identity,
   navigate,
   viewPath,
-} from "./session.mjs?v=9d6b1f987a2034fa";
+} from "./session.mjs?v=9010ec3ea5076c77";
 const $ = (id) => document.getElementById(id);
 const query = new URLSearchParams(location.search);
 const detail = document.body.dataset.page === "detail";
@@ -103,19 +103,19 @@ function radioBusy() {
   return presence(ha()?.states?.[pollEntity], ha()?.connected !== false).busy;
 }
 function gates() {
-  for (const panel of document.querySelectorAll("details[data-area]")) {
+  for (const panel of document.querySelectorAll("[data-area]")) {
     const key = selected + "/" + panel.dataset.area;
     const job = pending.get(key);
     if (job && job.until < Date.now()) pending.delete(key);
     const blocked = pending.has(key) || (panel.dataset.area === "Tracker reads" && radioBusy());
-    for (const e of panel.querySelectorAll("input,select,button")) e.disabled = blocked || e.dataset.profileBlocked === "true";
+    for (const e of panel.querySelectorAll("input,select,button")) e.disabled = (blocked && !e.classList.contains("test-back")) || e.dataset.profileBlocked === "true";
   }
   $("refresh").disabled = updating;
 }
 function button(root, label, action) {
   const b = el("button", label);
   b.onclick = async () => {
-    const id = selected, panel = b.closest("details"), area = panel.dataset.area;
+    const id = selected, panel = b.closest("[data-area]"), area = panel.dataset.area;
     const key = id + "/" + area;
     if (document.querySelector(".confirm") || !id || pending.has(key) || updating || (area === "Tracker reads" && radioBusy())) return;
     const job = {until: Date.now() + 70000}, token = ++serial;
@@ -652,9 +652,15 @@ function crankPlot(root, decoded, profile) {
   draw();
 }
 function meter(root, title, value, unit, gauge) {
-  if (!Number.isFinite(value)) return row(root,title,"Unavailable");
+
   const pane=el("div",null,"event-meter");
   root.append(pane);
+  pane.dataset.tone = unit === "mV" ? "orange" : title.startsWith("High-speed") ? "green" : "blue";
+  if (!Number.isFinite(value)) {
+    row(pane, title, "—");
+    pane.append(el("div", null, "meter-track"));
+    return;
+  }
   row(pane,title,value+" "+unit);
   if (!Number.isFinite(gauge?.percent)) {
     if (unit === "V" && value >= 0) {
@@ -691,28 +697,31 @@ function eventCard(root,record,type,revision) {
   card.append(headline);
   if (record.conflicting_event_candidate) note(card,"Conflicting results · order unknown");
   const report=output(card);
+  let waveform, drawCurve;
   function paint(display) {
     report.replaceChildren();
     const profile=display?.profile, g=display?.gauges || {};
     if (profile) report.append(el("small",(profile.source==="capture"?"Saved profile":"One-time comparison")+" · "+profile.nominal_voltage+" V "+(profile.battery_type===1?"Lead-acid":"LiFePO4")));
     if (crank) {
-      row(report,"Duration",Number.isFinite(d.duration_ms)?d.duration_ms+" ms":null);
+      row(report,"Cranking time",Number.isFinite(d.duration_ms)?d.duration_ms+" ms":null);
+      report.lastChild.classList.add("crank-time");
       meter(report,"Cranking voltage",d.voltage_v,"V",g.voltage_v);
       if (Number.isFinite(d.curve_min_v)) row(report,"Curve minimum",d.curve_min_v+" V");
       if (record.device_timestamp_candidate_utc) row(report,"Device time candidate",stamp(record.device_timestamp_candidate_utc));
       if (record.id && d.curve_raw_sample_count>1) {
         const target=el("div");
-        button(report,"Show voltage curve",async send=>{
-          const detail=await send("test_history",{kind:type,record_id:record.id,...(revision?{revision}:{})});
-          if(detail.record?.id!==record.id) throw Error("Event changed.");
-          crankPlot(target,detail.record.decoded,profile);
-        });
+        drawCurve = () => {
+          if (waveform === undefined) target.textContent = "Loading waveform…";
+          else if (!waveform) target.textContent = "Waveform unavailable. Reopen the result to retry.";
+          else crankPlot(target, waveform, profile);
+        };
+        drawCurve();
         report.append(target);
       } else note(report,"No stored waveform.");
     } else {
       meter(report,"Idle charging voltage",d.no_load_v,"V",g.no_load_v);
       meter(report,"High-speed charging voltage",d.load_v,"V",g.load_v);
-      meter(report,"Diode ripple",d.ripple_mv,"mV",g.ripple_mv);
+      meter(report,"Diode ripple voltage",d.ripple_mv,"mV",g.ripple_mv);
     }
     if (!profile) note(report,"Voltage ranges need a supported test-time profile.");
   }
@@ -738,43 +747,121 @@ function eventCard(root,record,type,revision) {
       review.hidden=true;
     });
   }
+  return drawCurve && (data => { waveform = data; drawCurve(); });
 }
+function emptyTest(root, crank) {
+  const card = el("section", null, "event-card");
+  root.append(card);
+  card.append(el("h3", "No saved result"));
+  note(card, "Home Assistant has no saved " + (crank ? "cranking" : "charging") +
+    " result for this tracker. This view only reads the local archive.");
+  if (crank) {
+    row(card, "Cranking time", "—");
+    meter(card, "Cranking voltage", null, "V");
+    card.append(el("div", "No saved waveform", "empty-wave"));
+  } else {
+    for (const title of ["Idle charging voltage", "High-speed charging voltage", "Diode ripple voltage"])
+      meter(card, title, null, title.startsWith("Diode") ? "mV" : "V");
+  }
+}
+
 function events() {
-  const body = section(
-    "history",
-    "Cranking and charging",
-    "Saved in Home Assistant · ordered by receipt time",
-  );
-  const kind = field(body, "Event", "select", [
-    ["cranking", "Cranking"],
-    ["charging_stage_3", "Charging"],
-  ]);
+  const choices = el("div", null, "test-choices");
+  $("tools").append(choices);
   const attempt = el("small");
-  body.append(attempt);
-  const showAttempt = () => {
+  choices.after(attempt);
+  redraw.push(() => {
     const a = ha().states[pollEntity]?.attributes;
-    attempt.textContent = a?.crank_attempt && kind.value === "cranking"
-      ? (a.crank_scheduled ? "Scheduled crank request · " : "Last crank request · ") + stamp(a.crank_attempt) + " · " + crankSummary(a.crank_result, a.crank_frames, a.crank_header, a.crank_archive) : "";
-  };
-  redraw.push(showAttempt);
-  const load = async (call, offset = 0, revision) => {
-    const args = { kind: kind.value, offset, limit: 8 };
-    if (revision) args.revision = revision;
-    const page = await call("test_history", args);
-    out.replaceChildren();
-    if (!page.records.length) note(out, kind.value === "cranking"
-      ? "No stored results. A graph needs a saved waveform. Show events checks Home Assistant only. Use Tracker reads for a manual read or History schedule to check automatic reads."
-      : "No stored results. Charging gauges need a saved final response. This view does not run a test or download phone records.");
-    if (page.records.length) note(out,"Reported results and app ranges are unverified. They do not certify battery health.");
-    for (const record of page.records) eventCard(out,record,args.kind,page.revision);
-    if (page.next_offset != null)
-      button(out, "Older events", (c) =>
-        load(c, page.next_offset, page.revision),
-      );
-  };
-  button(body, "Show events", (c) => load(c));
-  const out = output(body);
-  kind.onchange = () => { out.replaceChildren(); showAttempt(); };
+    attempt.textContent = a?.crank_attempt
+      ? (a.crank_scheduled ? "Scheduled crank request · " : "Last crank request · ") +
+        stamp(a.crank_attempt) + " · " +
+        crankSummary(a.crank_result, a.crank_frames, a.crank_header, a.crank_archive)
+      : "";
+  });
+  for (const [kind, title, icon] of [
+    ["cranking", "Cranking test", "M13 2 4 14h7l-1 8 10-13h-8Z"],
+    ["charging_stage_3", "Charging test", paths.battery],
+  ]) {
+    const pick = el("button");
+    pick.setAttribute("aria-label", title);
+    const symbol = svg(24, 24);
+    shape(symbol, "path", {d: icon, stroke:"currentColor", "stroke-width":1.8, fill:"none", "stroke-linejoin":"round"});
+    pick.append(symbol, el("span", title));
+    choices.append(pick);
+    pick.onclick = () => {
+      if (updating || !selected || document.querySelector(".confirm")) return;
+      const id = selected, crank = kind === "cranking";
+      const pane = el("section", null, "test-pane");
+      pane.dataset.area = title;
+      const back = el("button", "‹ Back to overview", "test-back");
+      const heading = el("h2", title);
+      const name = $("cards").querySelector("h2")?.textContent;
+      const out = output(pane);
+      pane.prepend(back, el("small", name), heading);
+      if (crank) pane.append(attempt);
+      $("tools").append(pane);
+      back.focus();
+      back.scrollIntoView({block:"start"});
+      back.onclick = () => {
+        pane.remove();
+        choices.after(attempt);
+        pick.focus();
+        pick.scrollIntoView({block:"center"});
+      };
+      const current = () => pane.isConnected && selected === id &&
+        ha()?.user?.is_admin && window.frameElement !== null;
+      async function load(offset = 0, revision) {
+        const pageView = el("div");
+        out.replaceChildren(pageView);
+        const active = () => current() && pageView.isConnected;
+        const read = args => request(ha(), id, "test_history", {kind, ...args}, active);
+        note(pageView, "Loading saved result…");
+        try {
+          const page = await read({offset, limit:1, ...(revision ? {revision} : {})});
+          if (!active()) return;
+          if (!Array.isArray(page.records) || (revision && revision !== page.revision))
+            throw Error("Archive changed.");
+          pageView.replaceChildren();
+          if (!page.records.length) return emptyTest(pageView, crank);
+          const record = page.records[0];
+          pageView.append(el("small", offset ? "Earlier result · ordered by receipt" : "Latest saved result · by receipt"));
+          const curve = eventCard(pageView, record, kind, page.revision);
+          const nav = el("nav", null, "event-nav");
+          const go = (label, index) => {
+            const control = el("button", label);
+            control.onclick = () => {
+              back.focus();
+              back.scrollIntoView({block:"start"});
+              load(index, page.revision);
+            };
+            nav.append(control);
+          };
+          if (offset) go("Newer result", offset - 1);
+          if (page.next_offset != null) go("Previous result", page.next_offset);
+          pageView.append(nav);
+          note(pageView, "Saved readings and app ranges are unverified. They do not certify battery health.");
+          if (curve) {
+            try {
+              const detail = await read({record_id:record.id, revision:page.revision});
+              if (!active()) return;
+              if (detail.record?.id !== record.id) throw Error("Event changed.");
+              curve(detail.record.decoded);
+            } catch {
+              if (active()) curve(null);
+            }
+          }
+        } catch {
+          if (!active()) return;
+          pageView.replaceChildren();
+          note(pageView, "Could not load this saved result. Check Home Assistant or reload the archive.");
+          const retry = el("button", "Reload latest");
+          retry.onclick = () => load();
+          pageView.append(retry);
+        }
+      }
+      load();
+    };
+  }
 }
 function confirmed(text) {
   // Native window.confirm may be suppressed in a sandboxed HA iframe.

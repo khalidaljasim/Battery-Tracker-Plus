@@ -1,5 +1,7 @@
 # Battery Tracker Plus · TG2 handoff
 
+[Separate TG2 test views](RC71_TG2.md) · Use this frontend-only handoff for an existing RC7 backend. Earlier paired installation instructions below are historical.
+
 Use [RC6 paired handoff](RC6_OPENCODE.md) for the authorized RC5 backend upgrade and three TG2 URLs. Prior procedures are historical.
 
 Previous [RC5 handoff](RC5_OPENCODE.md) retained for reference.

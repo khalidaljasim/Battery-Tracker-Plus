@@ -50,13 +50,17 @@ window.hass=document.querySelector("home-assistant").hass={
       case "pending_history":return {response:{schedule:{running:false,crank_enabled:true,crank_alerts_enabled:false},pending:[{pending_id:"sample1",can_anchor:true,outcome:"eligible",received_at:"2025-01-01T09:00:00Z"}]}};
       case "history_calendar":return {response:{days:[{date:data.day,eligible_count:1,excluded_count:0,low_voltage_candidate:false}],points:[{value:12.6,timestamp:"2025-01-05T09:01:00Z"}],timezone:"UTC"}};
       case "test_history":
+        if(window.delayArchive)return new Promise(resolve=>window.releaseArchive=resolve);
+        if(window.emptyArchive)return {response:{records:[],next_offset:null}};
+        if(data.offset===1 && data.revision==="r1")
+          return {response:{revision:"r1",records:[{id:"older",decoded_summary:{voltage_v:10.73,duration_ms:710}}],next_offset:null}};
         if(data.kind==="charging_stage_3"){
           const ripple_mv={percent:6,band:"normal"};
           if(data.record_id)return {response:{record:{id:"charge",display:{profile:{source:"comparison",nominal_voltage:data.nominal_voltage,battery_type:data.battery_type},gauges:{ripple_mv,no_load_v:{band:"normal",percent:69,limits_v:[13,14.7]},load_v:{band:"normal",percent:65,limits_v:[13,14.7]}}}}}};
           return {response:{records:[{id:"charge",status_label_candidate:"voltage_ok",display:{profile:null,gauges:{ripple_mv}},decoded_summary:{no_load_v:13.83,load_v:13.5,ripple_mv:3}}],next_offset:null}};
         }
         if(data.record_id)return {response:{record:{id:"saved",decoded:{curve_samples_raw:[1290,1073,0,1100,1230],apk_curve_voltage_candidate_v:[12.9,10.73,11,12.3]}}}};
-        return {response:{records:[{id:"saved",display:{profile:{nominal_voltage:12,battery_type:2,source:"capture"},gauges:{voltage_v:{percent:69,limits_v:[8,16],band:"normal"}}},decoded_summary:{voltage_v:11.6,duration_ms:200,curve_raw_sample_count:5},conflicting_event_candidate:true}],next_offset:null}};
+        return {response:{revision:"r1",records:[{id:"saved",display:{profile:{nominal_voltage:12,battery_type:2,source:"capture"},gauges:{voltage_v:{percent:69,limits_v:[8,16],band:"normal"}}},decoded_summary:{voltage_v:11.6,duration_ms:200,curve_raw_sample_count:5},conflicting_event_candidate:true}],next_offset:1}};
       case "review_history":return {response:{accepted:true,inserted:1,duplicates:0,persisted:data.action==="import"}};
       case "read_tracker":return {response:{outcome:"no_data_candidate"}};
       case "history_schedule":return {response:{running:true,interval_seconds:900}};
@@ -120,6 +124,7 @@ with sync_playwright() as pw:
     browser = pw.chromium.launch(executable_path=which("chromium"))
     page = browser.new_page(viewport={"width": 390, "height": 890})
     page.set_default_timeout(3000)
+    page.set_default_navigation_timeout(20000)
     page.route("**/*", route)
     errors = []
     page.on("pageerror", lambda e: errors.append(str(e)))
@@ -175,11 +180,11 @@ with sync_playwright() as pw:
     assert f.locator("main").evaluate(
         "e=>parseFloat(getComputedStyle(e).paddingBottom)>=110"
     )
-    f.locator("summary").nth(3).click()
+    f.locator("summary").nth(2).click()
     assert "hci0" in f.locator("body").inner_text()
     assert "AA:BB" not in f.locator("body").inner_text()
     assert "1183" in f.locator("body").inner_text()
-    f.locator("summary").nth(3).click()
+    f.locator("summary").nth(2).click()
     for width in [340, 840]:
         page.set_viewport_size({"width": width, "height": 1100})
         assert f.locator("body").evaluate("e=>e.scrollWidth<=innerWidth")
@@ -198,7 +203,7 @@ with sync_playwright() as pw:
         f.get_by_role("button", name=label, exact=True).click()
 
     def expand(index):
-        f.locator("summary").nth(index if index < 2 else index + 2).click()
+        f.locator("summary").nth(index if index == 0 else index + 1).click()
 
     if len(sys.argv) > 1:
         page.screenshot(
@@ -207,18 +212,29 @@ with sync_playwright() as pw:
     expand(0)
     click("Show day")
     f.get_by_text("12.6 – 12.6 V").wait_for()
-    expand(1)
-    click("Show events")
+    assert page.evaluate("calls.every(q=>q.service!=='test_history')")
+    click("Cranking test")
     f.get_by_text("11.6 V").wait_for()
-    click("Show voltage curve")
     f.get_by_text("10.73 – 12.9 V").wait_for()
+    if len(sys.argv) > 1:
+        f.locator(".test-pane").screenshot(path=str(Path(sys.argv[1]).with_name("crank.png")))
     assert f.locator(".crank-chart text").all_text_contents()[-1]=="6s"
     assert "18 V" in f.locator(".crank-chart text").all_text_contents()
     assert f.locator(".crank-chart path").get_attribute("d").startswith("M43.46 ")
     f.get_by_label("Curve view").select_option("raw")
     assert f.locator(".plot path").get_attribute("d").count("M") == 2
-    f.locator('details[data-area="Cranking and charging"] select').first.select_option("charging_stage_3")
-    click("Show events")
+    click("Previous result")
+    f.get_by_text("710 ms").wait_for()
+    click("Newer result")
+    f.locator(".crank-chart").wait_for()
+    click("‹ Back to overview")
+    page.evaluate("window.delayArchive=true")
+    click("Cranking test")
+    page.wait_for_function("!!window.releaseArchive")
+    click("‹ Back to overview")
+    page.evaluate("window.delayArchive=false")
+    click("Charging test")
+    page.evaluate("releaseArchive({response:{records:[]}})")
     f.get_by_text("Charging voltage OK").wait_for()
     assert f.locator(".meter-track").count()==1
     assert f.locator(".voltage-scale").count()==2
@@ -231,10 +247,22 @@ with sync_playwright() as pw:
     assert "13.83 V" in f.locator(".event-card").inner_text()
     assert "13.5 V" in f.locator(".event-card").inner_text()
     assert "3 mV" in f.locator(".event-card").inner_text()
+    if len(sys.argv) > 1:
+        f.locator(".test-pane").screenshot(path=str(Path(sys.argv[1]).with_name("charge.png")))
     for width in (320,390,820):
         page.set_viewport_size({"width":width,"height":1100})
         assert f.locator("body").evaluate("e=>e.scrollWidth<=innerWidth")
-    f.locator('details[data-area="Cranking and charging"] select').first.select_option("cranking")
+    click("‹ Back to overview")
+    page.evaluate("window.emptyArchive=true")
+    for label, count in [("Cranking test",1),("Charging test",3)]:
+        click(label)
+        f.get_by_text("No saved result",exact=True).wait_for()
+        assert f.locator(".meter-track").count()==count
+        assert not f.locator(".meter-fill").count()
+        assert f.locator(".empty-wave").count()==int(count==1)
+        click("‹ Back to overview")
+    page.evaluate("window.emptyArchive=false")
+    assert page.evaluate("calls.every(q=>['history_calendar','test_history'].includes(q.service))")
     expand(2)
     click("Review inbox")
     f.get_by_label("Select a capture").select_option("sample1")
@@ -259,7 +287,7 @@ with sync_playwright() as pw:
     f.get_by_text("Crank reads are unavailable",exact=False).wait_for()
     f.get_by_text("Partial response timed out",exact=False).wait_for()
     assert f.get_by_text("Request from tracker", exact=True).is_disabled()
-    assert f.get_by_text("Show events",exact=True).is_enabled()
+    assert f.get_by_text("Cranking test",exact=True).is_enabled()
     reads.select_option("version")
     assert f.get_by_text("Request from tracker",exact=True).is_enabled()
     page.evaluate("id => hass.states[id].attributes.crank_profile='eligible'",poll)
@@ -299,7 +327,7 @@ with sync_playwright() as pw:
     click("Confirm")
     page.wait_for_function("!!window.finishRead")
     assert f.get_by_text("Refresh", exact=True).is_enabled()
-    assert f.get_by_text("Show events", exact=True).is_enabled()
+    assert f.get_by_text("Cranking test", exact=True).is_enabled()
     assert f.get_by_text("Request from tracker", exact=True).is_disabled()
     click("Refresh")
     expand(3)
@@ -312,7 +340,7 @@ with sync_playwright() as pw:
         {operation:"cranking",operation_started:new Date().toISOString(),ble_state:"connected"})""")
     f.get_by_text("Connected", exact=True).wait_for()
     assert f.get_by_text("Request from tracker", exact=True).is_disabled()
-    assert f.get_by_text("Show events", exact=True).is_enabled()
+    assert f.get_by_text("Cranking test", exact=True).is_enabled()
     page.evaluate("""Object.assign(hass.states["sensor.ducati_panigale_v4_speciale_poll_outcome"].attributes,
         {operation:null,ble_state:"idle"})""")
     f.get_by_text("Disconnected · idle", exact=True).wait_for()

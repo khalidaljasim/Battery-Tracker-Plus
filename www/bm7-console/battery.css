@@ -484,3 +484,60 @@ select {
 .event-review { padding: 4px 0; }
 .voltage-scale { height: 10px; border-radius: 8px; margin: 12px 0; background: var(--line); }
 .voltage-scale span { display: block; height: 100%; background: var(--accent); border-radius: inherit; }
+
+/* RC7.1 · choose a saved test before loading its result. */
+.test-choices {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:10px;
+  margin:12px 0;
+}
+.test-choices button {
+  display:flex;
+  align-items:center;
+  gap:10px;
+  min-height:76px;
+  border-radius:18px;
+  text-align:left;
+  color:var(--text);
+  background:var(--card);
+  font-size:16px;
+}
+.test-choices svg { width:26px; flex:none; color:var(--accent); }
+.test-choices button::after { content:"›"; margin-left:auto; color:var(--muted); font-size:22px; }
+.test-choices button:hover { background:var(--wash); }
+@container (max-width:410px) {
+  .test-choices { grid-template-columns:1fr; }
+  .test-choices button { min-height:60px; }
+}
+main:has(.test-pane) > :is(#cards,#toolbar,#status),
+#tools:has(.test-pane) > :not(.test-pane) { display:none; }
+.test-pane { max-width:680px; margin:auto; padding:8px 3px 32px; }
+.test-pane > small { display:block; margin-top:12px; }
+.test-pane h2 { margin:4px 0 18px; }
+.test-pane .event-card { background:var(--card); }
+.test-pane h3 { text-align:center; font-size:1.2rem; }
+.test-pane [data-verdict="OK"]::before { content:"✓ "; }
+.test-pane .crank-time, .test-pane .event-meter {
+  --ink:light-dark(#166cb5,#78c8ff);
+  padding:14px;
+  margin-block:14px;
+  border-radius:14px;
+  background:color-mix(in srgb,var(--ink) 9%,var(--card));
+}
+.test-pane .crank-time { --ink:light-dark(#7044bd,#cca9ff); }
+.test-pane [data-tone="green"] { --ink:light-dark(#08794c,#5ee2ae); }
+.test-pane [data-tone="orange"] { --ink:light-dark(#ac5500,#ffb358); }
+.test-pane :is(.crank-time,.event-meter) b { color:var(--ink); font-size:1.25rem; }
+.test-pane .event-meter .row { flex-wrap:wrap; gap:6px; }
+.test-pane .meter-track, .test-pane .voltage-scale {
+  height:18px; border-radius:12px; margin:16px 0;
+  background:color-mix(in srgb,var(--ink) 19%,transparent);
+}
+.test-pane .meter-fill, .test-pane .voltage-scale span { background:var(--ink); }
+.empty-wave {
+  display:grid; place-items:center; min-height:150px; color:var(--muted);
+  background:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);
+  background-size:16.66% 25%; border:1px solid var(--line); border-radius:8px;
+}
+.event-nav { justify-content:space-between; flex-wrap:wrap; }
