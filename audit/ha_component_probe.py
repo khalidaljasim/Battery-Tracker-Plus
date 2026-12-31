@@ -1108,6 +1108,23 @@ class Component(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(m.alarm_sent, loaded.alarm_sent)
         self.assertEqual(m.notification_state, loaded.notification_state)
 
+    async def test_diagnostics_replays_captured_data_without_radio(self):
+        from custom_components.bm7 import diagnostics
+        from custom_components.bm7.advanced_toolkit.capture import Capture
+
+        m = self.a.runtime_data.coordinator.advanced_manager
+        for kind, reply in [("version", "d15501020101"), ("cranking", "d15503ff")]:
+            cap = Capture(kind)
+            cap.feed(protocol.encrypt_command(bytes.fromhex(reply)), 0)
+            m.latest[kind] = {"capture": cap.export()}
+        result = await diagnostics.async_get_config_entry_diagnostics(self.hass, self.a)
+        replayed = result["retained_reply_replay"]
+        self.assertEqual(replayed["latest_version"]["byte_5"], "nonzero")
+        self.assertEqual(replayed["latest_crank"]["state"], "empty_header_ff")
+        self.assertEqual(result["recent_syncs_since_load"], [])
+        self.assertNotIn("frames_hex", str(result))
+        self.assertFalse(self.client.sent)
+
     async def test_diagnostics(self):
         import json
 

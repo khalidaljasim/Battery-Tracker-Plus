@@ -21,6 +21,8 @@ class Session:
         self.setup_active = False
         self.version_flag = "unknown"
         self.auth_seen = "none"
+        self.profile_seen = False
+        self.trace = None
         self.auth_status = None
         self.auth_ready = asyncio.Event()
         self.profile_ready = asyncio.Event()
@@ -50,9 +52,11 @@ class Session:
                 self.auth_status = plain[3]
             self.auth_ready.set()
             return
-        if self.setup_active and plain.startswith(bytes.fromhex("d15508")):
-            self.profile_ready.set()
-            return
+        if plain.startswith(bytes.fromhex("d15508")):
+            self.profile_seen = True
+            if self.setup_active:
+                self.profile_ready.set()
+                return
         if plain.startswith(bytes.fromhex("d15507")):
             try:
                 reading = telemetry(plain)
@@ -112,9 +116,12 @@ class Session:
 
 
 @asynccontextmanager
-async def connected(manager):
+async def connected(manager, *, trace=None):
     async with manager.connect() as client:
         link = Session(client)
+        link.trace = trace
+        if trace is not None:
+            trace["stage"] = "subscribe"
         await asyncio.wait_for(client.start_notify("FFF4", link.notify), 10)
         link.active = True
         try:
@@ -130,6 +137,8 @@ async def connected(manager):
                     link.finals.setdefault(bytes(data), datetime.now(UTC).isoformat())
 
             link.receiver = on_version
+            if trace is not None:
+                trace["stage"] = "version"
             await link.send(REQUESTS["version"], wait=True)
             await asyncio.wait_for(version.wait(), 5)
             link.receiver = None
@@ -141,6 +150,10 @@ async def connected(manager):
                 "version_byte_5": link.version_flag,
                 "authorization_status_seen": link.auth_seen,
             }
+            if trace is not None:
+                trace.update(version_byte_5=link.version_flag,
+                             authorization_status_seen=link.auth_seen,
+                             profile_header_seen=link.profile_seen)
             link.receiver = None
             try:
                 await asyncio.wait_for(client.stop_notify("FFF4"), 10)

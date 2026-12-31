@@ -2,7 +2,10 @@
 
 from __future__ import annotations
 
+import asyncio
 from typing import TYPE_CHECKING
+
+from .advanced_toolkit.sync_diagnostics import saved_replies
 
 if TYPE_CHECKING:
     from . import BM7ConfigEntry
@@ -12,6 +15,10 @@ async def async_get_config_entry_diagnostics(hass, entry: BM7ConfigEntry) -> dic
     c = entry.runtime_data.coordinator
     m = c.advanced_manager
     radio = getattr(c, "radio", {})
+    recent = list(m.recent_syncs)
+    saved = await asyncio.to_thread(
+        saved_replies, m.read("version", candidate=True), m.read("version"), m.read("cranking")
+    )
     return {
         "link_diagnostics": {
             key: radio.get(key)
@@ -37,6 +44,8 @@ async def async_get_config_entry_diagnostics(hass, entry: BM7ConfigEntry) -> dic
         "last_update_success": c.last_update_success,
         "last_exception": type(c.last_exception).__name__ if c.last_exception else None,
         "update_interval_seconds": c.update_interval.total_seconds(),
+        "retained_reply_replay": saved,
+        "recent_syncs_since_load": recent,
         "tracker_startup": m.startup.observations(),
         "firmware_candidate_present": bool(m.read("version", candidate=True)),
         "firmware_requires_review": m.version_legacy_review is not None,
