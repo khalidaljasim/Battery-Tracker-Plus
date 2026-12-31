@@ -1,10 +1,10 @@
 # Primary-source audit in progress
 
-[RC7 dependency gate](RC7_GATE.md) · Development held. 110 adaptation IDs grouped by 13 areas. 20 vendor selectors genuinely incomplete. No score or runtime change. Offline boundary cases added at 4266657, execution unconfirmed. Next check the address lookup at 1f7728 and 1f77a8 against setup and teardown using the private DEX, then resume P10-RENDER. Preserve the parked draft separately.
+[Address and history display](ADDRESS_RENDER.md) · RC6 boundary tests 3/3 passed offline. Same-address replacement is possible. Session necessity remains open. RC7 held. Next P10-AXIS at 42214c and 422358.
 
-Report [static checklist v1](STATIC_PROGRESS.md) from python audit/static_progress.py. Initial baseline 49.944/100. [Event follow-up](EVENT_FOLLOWUP.md) advances 50.561 to 50.776/100. Other linked methods lack a reconciled count. Preserve P10-RENDER and reuse existing evidence. Legacy workflow ratios are separate.
+Report [static checklist v1](STATIC_PROGRESS.md) from python audit/static_progress.py. Initial baseline 49.944/100. [Event follow-up](EVENT_FOLLOWUP.md) advances 50.561 to 50.776/100. Address and rendering checks bring the score to 52.592/100. Other linked bodies 431/4,982. Legacy workflow ratios are separate.
 
-[Named application methods](NAMED_METHODS.md) · 697 bodies reviewed, 293 citation-only matches and 404 open. The local sync merge accepts equal timestamps.
+[Named application methods](NAMED_METHODS.md) · 703 bodies reviewed, 292 citation-only matches and 399 open. The local sync merge accepts equal timestamps.
 
 [Static review](PHASE_3.md) found no packaged implementation of the 37 abstract service methods. [Crank chart axes](ALGORITHM_REFERENCE.md) verified. Vendor binding evidence gates apply only to the affected workflows.
 

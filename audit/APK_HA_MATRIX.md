@@ -1,6 +1,6 @@
 # APK and Home Assistant reconciliation
 
-[RC7 dependency gate](RC7_GATE.md) · Development held. 110 adaptation IDs grouped by 13 areas. 20 vendor selectors genuinely incomplete. No score or runtime change. Offline boundary cases added at 4266657, execution unconfirmed. Next check the address lookup at 1f7728 and 1f77a8 against setup and teardown using the private DEX, then resume P10-RENDER. Preserve the parked draft separately.
+[Address and history display](ADDRESS_RENDER.md) · RC6 boundary tests 3/3 passed offline. Same-address replacement is possible. Session necessity remains open. RC7 held. Next P10-AXIS at 42214c and 422358.
 
 [Event follow-up](EVENT_FOLLOWUP.md) · RC6 gates automatic crank on alerts and opens a separate session. Manual reads bypass both history and alerts. Active charging stays disabled. Physical FF cause open.
 

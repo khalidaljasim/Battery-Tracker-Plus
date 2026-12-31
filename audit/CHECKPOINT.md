@@ -1,6 +1,6 @@
 # Battery Tracker Plus checkpoint
 
-[RC7 dependency gate](RC7_GATE.md) · Development held. 110 adaptation IDs grouped by 13 areas. 20 vendor selectors genuinely incomplete. No score or runtime change. Offline boundary cases added at 4266657, execution unconfirmed. Next check the address lookup at 1f7728 and 1f77a8 against setup and teardown using the private DEX, then resume P10-RENDER. Preserve the parked draft separately.
+[Address and history display](ADDRESS_RENDER.md) · RC6 boundary tests 3/3 passed offline. Same-address replacement is possible. Session necessity remains open. RC7 held. Next P10-AXIS at 42214c and 422358.
 
 [APK-01 through APK-12](EVENT_FOLLOWUP.md) complete offline. No direct erase found. Manual empty result cause unresolved. Resume P10-RENDER at 4232f8 and 422418. RC6 unchanged.
 
@@ -20,13 +20,13 @@
 
 [Stored test visuals](RC6.md) · f1df612 component and frontend trees. Use [RC6 instructions](RC6_OPENCODE.md) with the full approved CI SHA. No live installation here. The Android audit resumes below. No score change for release work.
 
-Report [static checklist v1](STATIC_PROGRESS.md) from python audit/static_progress.py. Initial baseline 49.944/100. [Event follow-up](EVENT_FOLLOWUP.md) advances 50.561 to 50.776/100. Other linked methods lack a reconciled count. Preserve P10-RENDER and reuse existing evidence. Legacy workflow ratios are separate.
+Report [static checklist v1](STATIC_PROGRESS.md) from python audit/static_progress.py. Initial baseline 49.944/100. [Event follow-up](EVENT_FOLLOWUP.md) advances 50.561 to 50.776/100. Address and rendering checks bring the score to 52.592/100. Other linked bodies 431/4,982. Legacy workflow ratios are separate.
 
 ## Active checkpoint · Android named methods
 
-[Named application methods](NAMED_METHODS.md) · 697 bodies reviewed, 293 citation-only matches and 404 open. The local sync merge accepts equal timestamps. Semantic and relevance remain 155/176.
+[Named application methods](NAMED_METHODS.md) · 703 bodies reviewed, 292 citation-only matches and 399 open. The local sync merge accepts equal timestamps. Semantic and relevance remain 155/176.
 
-**Next APK task** P10-RENDER · select open 4232f8 and 422418 from NAMED_METHODS.tsv. Trace multi-series drawing, scaling and gap handling against HA history. Continue the open rows then validate citation-only matches. Do not rebuild the queue.
+**Next APK task** P10-AXIS · trace CurveSurfaceView constructor 42214c and canvas helper 422358 for label placement, scaling and redraw. Earlier P10-RENDER checkpoints are superseded.
 
 ## Previous checkpoint · Android static review
 

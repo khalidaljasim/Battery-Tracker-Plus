@@ -118,9 +118,9 @@ M-classes.dex-24185	0x40899c	ref:ALGORITHM_REFERENCE.md
 M-classes.dex-24186	0x4089c4	open
 M-classes.dex-24187	0x408824	ref:ALGORITHM_REFERENCE.md
 M-classes.dex-24189	0x408858	open
-M-classes.dex-24190	0x408888	open
+M-classes.dex-24190	0x408888	curve
 M-classes.dex-24191	0x408bcc	read
-M-classes.dex-24192	0x4088ac	ref:ALGORITHM_REFERENCE.md
+M-classes.dex-24192	0x4088ac	curve
 M-classes.dex-24195	0x4090e0	application
 M-classes.dex-24196	0x409154	application
 M-classes.dex-24198	0x408f8c	ref:ACCEPTANCE_TESTS.md
@@ -1085,8 +1085,8 @@ M-classes.dex-25196	0x421fe0	write
 M-classes.dex-25197	0x421ff8	write
 M-classes.dex-25198	0x42214c	open
 M-classes.dex-25199	0x422358	open
-M-classes.dex-25200	0x422418	open
-M-classes.dex-25201	0x4220d0	open
+M-classes.dex-25200	0x422418	curve
+M-classes.dex-25201	0x4220d0	curve
 M-classes.dex-25202	0x42283c	open
 M-classes.dex-25203	0x42211c	read
 M-classes.dex-25204	0x422134	read
@@ -1098,9 +1098,9 @@ M-classes.dex-25209	0x4229a4	clear
 M-classes.dex-25210	0x422b0c	open
 M-classes.dex-25211	0x422f74	open
 M-classes.dex-25212	0x423034	open
-M-classes.dex-25213	0x422a90	open
+M-classes.dex-25213	0x422a90	curve
 M-classes.dex-25214	0x4229bc	open
-M-classes.dex-25215	0x4232f8	open
+M-classes.dex-25215	0x4232f8	curve
 M-classes.dex-25216	0x422af4	read
 M-classes.dex-25217	0x422adc	read
 M-classes.dex-25218	0x423284	open

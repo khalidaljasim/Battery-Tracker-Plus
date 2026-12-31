@@ -76,7 +76,7 @@
       "INIT"
     ],
     "verified_behaviour": "Service entry and teardown, adapter receiver, all 14 dispatcher cases and watchdogs mapped.",
-    "evidence": "MASTER_AUDIT.md 409370,408ec4,409198,40967c,40946c",
+    "evidence": "MASTER_AUDIT.md 409370,408ec4,409198,40967c,40946c, ADDRESS_RENDER.md",
     "ha_equivalent": "bm7_connect.py",
     "implementation_gaps": "Lifecycle and cancellation tests needed",
     "acceptance": "Map start, bind, reconnect, timeout and teardown",
@@ -108,7 +108,7 @@
       "BLE"
     ],
     "verified_behaviour": "Independent FFF4 response and FEE1 write flags. Recursive retry does not propagate success.",
-    "evidence": "PROTOCOL_SPECIFICATION.md 1c1024,1c19b0,1c1fe8,1c230c",
+    "evidence": "PROTOCOL_SPECIFICATION.md 1c1024,1c19b0,1c1fe8,1c230c, ADDRESS_RENDER.md",
     "ha_equivalent": "bm7_connect.py",
     "implementation_gaps": "Correlate expected replies and isolate sessions",
     "acceptance": "Map writes, acknowledgments, retries and terminal states",
@@ -138,7 +138,7 @@
       "SOURCE"
     ],
     "verified_behaviour": "Plain ordinary voltage >=3.00 accepted. Smaller samples skip day and time index increment.",
-    "evidence": "ALGORITHM_REFERENCE.md 1c4378 0206, history_probe.py, HIST-MIX in ALGORITHM_REFERENCE.md, tests/test_mixed_history.py and audit/ha_component_probe.py",
+    "evidence": "ALGORITHM_REFERENCE.md 1c4378 0206, history_probe.py, HIST-MIX in ALGORITHM_REFERENCE.md, tests/test_mixed_history.py and audit/ha_component_probe.py, ADDRESS_RENDER.md",
     "ha_equivalent": "advanced_toolkit/reconcile.py Explicit mixed sample recovery preserves event evidence and requires an independent ordinary anchor.",
     "implementation_gaps": "Confirm physical count units and event timing on each tracker. Unknown markers and gaps are held.",
     "acceptance": "Establish boundary and index with raw opcode and reproduce mismatches. Fix and pass cases in development phase.",
@@ -2542,7 +2542,7 @@
       "SOURCE"
     ],
     "verified_behaviour": "A stored cranking request selects FF no-data or an accumulator that excludes live and history prefixes. Both delimiters precede parsing of voltage, time, duration and packed curve fields. Both outcomes return Android to live data.",
-    "evidence": "experimental/beta14_audit/workflow_register.json#/protocol/2 and PROTOCOL_SPECIFICATION.md 19a258 +046f, PROTOCOL_SPECIFICATION.md, ha_component_probe.py, gauge_probe.py, PROTOCOL_SPECIFICATION.md Recovery dependencies, VENDOR_WORKFLOWS.md 1c3804/1c37c4, CONFIGURATION_REFERENCE.md, protocol_probe.py and ha_component_probe.py, EVENT_ROUTES.md and event_routes_probe.py, EVENT_REVIEW.md and event_sequence_probe.py, EVENT_FOLLOWUP.md",
+    "evidence": "experimental/beta14_audit/workflow_register.json#/protocol/2 and PROTOCOL_SPECIFICATION.md 19a258 +046f, PROTOCOL_SPECIFICATION.md, ha_component_probe.py, gauge_probe.py, PROTOCOL_SPECIFICATION.md Recovery dependencies, VENDOR_WORKFLOWS.md 1c3804/1c37c4, CONFIGURATION_REFERENCE.md, protocol_probe.py and ha_component_probe.py, EVENT_ROUTES.md and event_routes_probe.py, EVENT_REVIEW.md and event_sequence_probe.py, EVENT_FOLLOWUP.md, ADDRESS_RENDER.md",
     "ha_equivalent": "Explicit local read and bounded event archive, preserve raw mixed frames, no extra automatic live request.",
     "implementation_gaps": "No open static gap in this row. See hardware and release registers.",
     "acceptance": "Verify direction, payload, sequencing and rejection",
