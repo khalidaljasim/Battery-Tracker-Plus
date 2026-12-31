@@ -1,5 +1,7 @@
 # Battery Tracker Plus checkpoint
 
+[RC7 local sync.4](RC74.md) · Local 0fedf0e. No push or live change. Next require independent tracker evidence for delivery, timing and calendar anchoring. Offline previews cannot establish these.
+
 [RC7 sync and charging](RC73.md) · Local fba0e54 only. Both package checks and four upgrade rehearsals passed. Hold push and installation. Next obtain independent evidence for charging delivery, actual BLE throughput and per-bike cranking before claiming parity. Active sends remain disabled.
 
 [RC7 offline comparison](RC7_SYNC_COMPARE.md) · Hold parity sign-off. Next exercise a distinct second history transfer offline, including busy, interrupted and suppression branches. No HA changes.

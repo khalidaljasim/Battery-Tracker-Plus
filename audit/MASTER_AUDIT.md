@@ -1,5 +1,7 @@
 # Primary-source audit in progress
 
+[RC7 local sync.4](RC74.md) · Three DEX step transitions and 21 countdown values matched the local preview. No change to the static checklist or legacy workflow totals.
+
 [RC7 sync and charging](RC73.md) · Same evidence and audit scores. Three status codes matched DEX charging parser fields. Three exact command traces and one capped follow-up.
 
 [RC7 offline comparison](RC7_SYNC_COMPARE.md) · Existing DEX evidence reused. One empty path matched through crank dispatch. Three positive paths diverged. Original and static metrics unchanged.

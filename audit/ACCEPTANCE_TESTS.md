@@ -1,5 +1,7 @@
 # Offline baseline
 
+[RC7 local sync.4](RC74.md) · Repository 42 → 43, Node 9 → 10, polling 18/18, components 45/45 in both HA environments. Two simulated bikes completed 100 ticks each with independent state and 96 retained snapshots per bike. Hardware 0/10.
+
 [RC7 sync and charging](RC73.md) · Repository 36 → 42 including 12 sync tests. Simulated live 17 → 18. Both packaged component runs 45/45. RC7 and sync.2 upgrade identity checks passed in both environments. Node 9/9, browser interactions and warm cache passed. Full synthetic size test passed. Physical 0/10.
 
 [RC7 offline comparison](RC7_SYNC_COMPARE.md) · Repository 30 → 36 passed. Mock live 17 passed. Four targeted sync tests passed in each HA environment. Three command-order gaps remain.

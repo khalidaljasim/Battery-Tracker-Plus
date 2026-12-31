@@ -651,7 +651,7 @@
   "local_release": {
     "ready": false,
     "scope": "APK_HA_MATRIX.md#approved-comprehensive-local-release",
-    "next_task": "Hold RC7 publication. Verify tracker delivery and timing from independent captures before changing sync bounds. Hardware evidence remains separate. See RC73.md.",
+    "next_task": "Hold RC7 publication. Next verify independent physical delivery, elapsed transfer time and sample timestamps on both trackers without enabling charging sends. See RC74.md.",
     "protocol-0": "Read action, per-entry retention and diagnostic sensor linked.",
     "existing_configuration_catalog-40": "U06 excluded from local release. Full APK review partial.",
     "protocol-8": "LIVE-01/02 passed offline. Physical timing and motion units pending.",
@@ -769,11 +769,11 @@
     ],
     "open_defects": [],
     "hardware": "0/10 candidate checks, two trackers",
-    "acceptance": "Local RC7 sync.3 fba0e54. Repository 42/42, simulated live 18/18, HA components 45/45 per environment, Node 9/9, Chromium interaction and cache checks passed. No CI or physical acceptance.",
+    "acceptance": "Local RC7 sync.4 0fedf0e. Repository 43/43, simulated live 18/18, HA components 45/45 per environment, Node 10/10, Chromium interaction and cache checks passed. No CI or hardware credit.",
     "automated_suites": {
       "repository": [
-        42,
-        42
+        43,
+        43
       ],
       "live": [
         18,
@@ -828,8 +828,8 @@
         1
       ],
       "tg2_session": [
-        7,
-        7
+        10,
+        10
       ],
       "tg2_cache": [
         1,
@@ -1285,6 +1285,28 @@
       "No-anchor read bounded to 60",
       "Device retention and fresh per-bike acceptance",
       "Physical history time anchors"
+    ]
+  },
+  "rc74": {
+    "commit": "0fedf0ed2bc498ff8f59859f8d5e7fb6e748cf73",
+    "version": "1.0.5-rc.7+sync.4",
+    "component_tree": "95cc83417cc2ae9a3f07fda1f0b2e60701a6b9fd",
+    "web_tree": "acafe76ed537af1fd903a1387b976b3cf9daae27",
+    "frontend": "0e7fd1562f6feda9",
+    "physical_passed": 0,
+    "installed": false,
+    "resolved_offline": [
+      "CRANK-ALERT-GATE",
+      "SYNC-MANUAL-CAPACITY",
+      "SYNC-SECOND-TRANSFER",
+      "CHARGE-PASSIVE-FINAL",
+      "CHARGE-TRAILING-HISTORY"
+    ],
+    "evidence": "RC74.md",
+    "pending": [
+      "Active charging disabled, historical download unproven",
+      "Live history follow-up bounded at 60",
+      "Independent timing and event evidence per tracker"
     ]
   }
 }

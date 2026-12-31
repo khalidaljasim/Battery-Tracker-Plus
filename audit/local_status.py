@@ -86,7 +86,7 @@ print(
     "local areas (frozen baseline)",
 )
 
-candidate = coverage["rc73"]
+candidate = coverage["rc74"]
 checks = coverage["phase7"]["checks"]
 assert len(checks) == 10
 assert list(checks.values()).count("passed") == candidate["physical_passed"]

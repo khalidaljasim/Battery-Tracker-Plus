@@ -1,5 +1,7 @@
 # Battery Tracker Plus · TG2 handoff
 
+[RC7 local sync.4](RC74.md) · Preview charging steps is local only. No simulated measurement is saved. Previous install prompts refer to older builds.
+
 [RC7 sync and charging](RC73.md) · Local candidate only. No authorization to install. Earlier prompts reference prior builds.
 
 [RC7 automatic synchronization](RC72.md) · Use the [maintenance build paired handoff](RC72_OPENCODE.md) for the new automatic sync mode. Earlier installation guides are historical.
