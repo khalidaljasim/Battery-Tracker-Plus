@@ -651,7 +651,7 @@
   "local_release": {
     "ready": false,
     "scope": "APK_HA_MATRIX.md#approved-comprehensive-local-release",
-    "next_task": "Owner-controlled RC7 paired installation after CI and backup checks. Use RC7_INSTALL_PROMPT.md. Observe normal polls independently.",
+    "next_task": "Verify RC7 sync CI before owner-controlled installation using RC72_OPENCODE.md. Physical acceptance remains separate.",
     "protocol-0": "Read action, per-entry retention and diagnostic sensor linked.",
     "existing_configuration_catalog-40": "U06 excluded from local release. Full APK review partial.",
     "protocol-8": "LIVE-01/02 passed offline. Physical timing and motion units pending.",
@@ -1243,6 +1243,26 @@
       "Tracker retention and session dependency",
       "Physical checks for both bikes",
       "Active charging remains disabled"
+    ]
+  },
+  "rc72": {
+    "commit": "0e7f6559ef8f983930f679c5443de18f092e0831",
+    "version": "1.0.5-rc.7+sync.2",
+    "component_tree": "99c212974ec9b0db02df6dbfd4ddbb6cdc1eef0f",
+    "web_tree": "3a1f8aa1f997dc8429e9c58ce2e3283840c2bf0d",
+    "frontend": "4f686f2c2364e51b",
+    "physical_passed": 0,
+    "installed": false,
+    "resolved_offline": [
+      "CRANK-ALERT-GATE",
+      "SYNC-MANUAL-CAPACITY"
+    ],
+    "evidence": "RC72.md",
+    "pending": [
+      "Physical results per tracker",
+      "Tracker retention and session dependency",
+      "Trusted calendar anchors",
+      "Active charging disabled"
     ]
   }
 }
