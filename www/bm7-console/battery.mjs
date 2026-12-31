@@ -6,7 +6,7 @@ import {
   identity,
   navigate,
   viewPath,
-} from "./session.mjs?v=4f686f2c2364e51b";
+} from "./session.mjs?v=d4cacae8ee9baa11";
 const $ = (id) => document.getElementById(id);
 const query = new URLSearchParams(location.search);
 const detail = document.body.dataset.page === "detail";
@@ -691,6 +691,8 @@ function eventCard(root,record,type,revision) {
   const crank=type==="cranking";
   const d=record.decoded_summary;
   card.append(el("small","Received "+stamp(record.received_at)));
+  if (record.source === "passive_notification") note(card, "Received during a Bluetooth connection. Test time and completion are unverified.");
+  if (record.source === "imported_response") note(card, "Imported final response. The date shown is the receipt time.");
   const verdict={voltage_ok:"OK",voltage_low:"low",voltage_high:"high"}[record.status_label_candidate];
   const headline=el("h3",(crank?"Cranking":"Charging")+(verdict?" voltage "+verdict:" result"));
   headline.dataset.verdict=verdict || "unknown";
@@ -760,6 +762,7 @@ function emptyTest(root, crank) {
     meter(card, "Cranking voltage", null, "V");
     card.append(el("div", "No saved waveform", "empty-wave"));
   } else {
+    note(card, "Home Assistant can save a final response received while connected. It cannot start a charging test or retrieve tests saved on your phone.");
     for (const title of ["Idle charging voltage", "High-speed charging voltage", "Diode ripple voltage"])
       meter(card, title, null, title.startsWith("Diode") ? "mV" : "V");
   }
@@ -924,6 +927,7 @@ function inbox() {
       const r = result.pending.find((it) => it.pending_id === pick.value);
       if (!r) return;
       row(pane, "Reported count", r.advertised_count);
+      if (r.newest_candidate_utc) note(pane, "Estimated sample range · " + stamp(r.oldest_candidate_utc) + " – " + stamp(r.newest_candidate_utc) + ". Verify independently before import.");
       if (r.samples_only)
         note(
           pane,
@@ -1089,6 +1093,11 @@ function controls() {
     if (typeof data.crank_alerts_enabled === "boolean")
       row(out, "Abnormal crank alerts", data.crank_alerts_enabled ? "On" : "Off");
     if (data.last_result) row(out, "Last history outcome", data.last_result);
+    if (data.last_history_plan) {
+      const plan = data.last_history_plan;
+      row(out, "Follow-up history request", plan.requested_count + " records" + (plan.limited_by_cap ? " · limited" : ""));
+    }
+    if (data.last_passive_charge) row(out, "Last charging response", display(data.last_passive_charge));
     if (data.last_scheduled_crank) row(out, "Schedule outcome", data.last_scheduled_crank);
     const last = data.latest_scheduled_attempt;
     if (last) row(out, "Scheduled read · " + stamp(last.crank_attempt),

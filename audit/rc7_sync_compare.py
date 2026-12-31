@@ -6,11 +6,13 @@ The projection ends at the crank request, skip or trip handoff.
 """
 import asyncio
 import sys
+from unittest.mock import patch
 from datetime import timedelta
 from itertools import product
 from pathlib import Path
 
 from event_sequence_probe import Device
+from event_parser_probe import CHARGE, parse
 from vendor_dispatch_probe import Code
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tests"))
@@ -38,6 +40,19 @@ async def compare(root):
     d = Code(root, "classes.dex")
     check_operands(d)
     device = Device(d, None, "fixture")
+    for status, idle, load, ripple in [(1, 1383, 1350, 3), (2, 1520, 1580, 42), (3, 1199, 1240, 201)]:
+        packet = f"D1550403{status:02X}{idle:04X}{load:04X}{ripple:04X}"
+        android = parse(d, CHARGE, packet)
+        link = Link(("d1550401", "d1550402", packet, *ZERO))
+        await link.cycle()
+        assert link.commands == [10, "crank"]
+        saved, = link.manager.test_archive.values()
+        decoded = saved["decoded"]
+        assert decoded["status_raw"] == android["status"]
+        assert decoded["no_load_v"] == round(android["noloadVolt"], 2)
+        assert decoded["load_v"] == round(android["loadVolt"], 2)
+        assert decoded["ripple_mv"] == android["rippleVolt"]
+    print("PASS three DEX final-response comparisons, zero charging requests")
     # No real BLE. Compare only the ordinary initialized background path.
     # HA has no chart/trip state inputs to its scheduler.
     for frames, minutes, expected in [
@@ -67,19 +82,23 @@ async def compare(root):
             )
             link.manager.history_candidate = result["records"]
             assert max(link.manager.history_candidate) == latest.isoformat()
-        await link.cycle()
-        assert link.commands == [10, "crank"]
-        print("MATCH" if apk == link.commands else "GAP", "model", apk, "HA", link.commands)
+        with patch("advanced_toolkit.manager.datetime", wraps=type(NOW)) as clock:
+            clock.now.return_value = NOW
+            await link.cycle()
+        bounded = [10, 60, "crank"] if apk == [10, 51840, "crank"] else apk
+        assert link.commands == bounded, (link.commands, bounded)
+        print("MATCH" if apk == link.commands else "BOUNDED", "model", apk, "HA", link.commands)
     for count, chart, trip in product((0, 2), (False, True), (False, True)):
         device.connect()
         result = device.synchronize(0, True, count, chart, trip)
+        assert sync.after_preflight(count, NOW, chart=chart, trip=trip)[1] == result
         assert result == ("skip" if count and chart else "trip" if trip else "crank")
     # Prior v takes precedence even on the direct empty branch, where e
     # was never copied. Exercise the existing exit model with retained flags.
-    assert device.history_exit(True, True) == "skip"
-    assert device.history_exit(True, False) == "skip"
+    assert sync.after_preflight(0, NOW, suppress=True, trip=True)[1] == device.history_exit(True, True) == "skip"
+    assert sync.after_preflight(0, NOW, suppress=True)[1] == device.history_exit(True, False) == "skip"
     print("8 fresh-state and 2 retained-state Android model outcomes checked")
-    print("HA scheduler has no chart or trip predicates. No parity credit for these cases.")
+    print("Chart and trip states tested in the planner only. HA calendar browsing stays local.")
 
 
 if __name__ == "__main__":

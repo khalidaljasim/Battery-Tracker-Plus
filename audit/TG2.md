@@ -1,5 +1,7 @@
 # Battery Tracker Plus · TG2 handoff
 
+[RC7 sync and charging](RC73.md) · Local candidate only. No authorization to install. Earlier prompts reference prior builds.
+
 [RC7 automatic synchronization](RC72.md) · Use the [maintenance build paired handoff](RC72_OPENCODE.md) for the new automatic sync mode. Earlier installation guides are historical.
 
 [Separate TG2 test views](RC71_TG2.md) · Use this frontend-only handoff for an existing RC7 backend. Earlier paired installation instructions below are historical.

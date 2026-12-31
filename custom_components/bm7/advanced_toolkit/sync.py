@@ -342,3 +342,22 @@ def recent_recovery_plan(now, timestamps, *, cap=10):
         if missing
         else "no_reachable_missing_slots",
     }
+
+
+def after_preflight(count, now, latest=None, *, busy=False, chart=False,
+                    suppress=False, trip=False, cap=60):
+    """Android mode 1, after a clean ten-point preflight (EVENT_ROUTES.md).
+
+    Caller owns the entry lock. A chart request sets suppression only via
+    the second transfer. An empty preflight consults the previous flags.
+    HA has no concurrent Android chart or trip requests in rolling mode.
+    """
+    if type(count) is not int or not 0 <= count <= 10:
+        raise ValueError("Invalid preflight count")
+    if count and busy:
+        return None, "busy"
+    plan = None
+    if count:
+        plan = plan_history(now, latest, cap=cap)
+        suppress = chart
+    return plan, "skip" if suppress else "trip" if trip else "crank"

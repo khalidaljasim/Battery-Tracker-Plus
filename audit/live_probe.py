@@ -313,6 +313,26 @@ class LiveTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(failed.events[-2:], [("stop", "FFF4"), "disconnect"])
         self.assertEqual(result[ha.KEY_VOLTAGE_DEVICE], 12.5)
 
+    async def test_unsolicited_charge_final_keeps_telemetry_independent(self):
+        sys.path.insert(0, str(ROOT / "custom_components/bm7"))
+        from advanced_toolkit.manager import AdvancedManager
+
+        m = AdvancedManager(self.a.operation_lock, AsyncMock(), AsyncMock())
+        self.a.advanced_manager = m
+        final = encrypt(bytes.fromhex("d155040301056705460003"))
+        client = Client(final, valid, final)
+        result = await self.poll(self.a, client)
+        self.assertEqual(result[ha.KEY_VOLTAGE_DEVICE], 13.30)
+        self.assertEqual(len(m.test_archive), 1)
+        self.assertEqual(m.last_passive_charge, "archived_candidate")
+        await client.callback(None, final)
+        await self.poll(self.a, Client(valid, startup=(final,)))
+        self.assertEqual(len(m.test_archive), 1)
+        with self.assertRaises(UpdateFailed):
+            await self.poll(self.a, Client(final))
+        self.assertEqual(len(m.test_archive), 2)
+        self.assertFalse(self.a.operation_lock.locked())
+
     async def test_readings(self):
         for sign, state, soc in [(0, 0, 0), (1, 1, 100), (0, 2, 50)]:
             raw = bytearray.fromhex(fixture["PACKET"])

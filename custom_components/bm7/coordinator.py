@@ -262,6 +262,10 @@ class BM7DataUpdateCoordinator(DataUpdateCoordinator):
                 f"BM7 poll failed during {primary['stage']}: {primary['error']}"
             ) from exc
         finally:
+            manager = getattr(self, "advanced_manager", None)
+            finals = getattr(connector, "charge_finals", None)
+            if manager is not None and isinstance(finals, dict) and finals:
+                await manager.receive_charge_locked(finals)
             self.poll_delay()
             await self.async_save_poll_stats()
 

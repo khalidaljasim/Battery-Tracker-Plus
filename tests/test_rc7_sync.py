@@ -1,4 +1,4 @@
-"""RC7.2 scheduled sync at the notification boundary. No HA or radio."""
+"""RC7 scheduled sync at the notification boundary. No HA or radio."""
 import asyncio
 import sys
 import unittest
@@ -25,6 +25,7 @@ class Link:
     def __init__(self, history, crank=("d15503ff",), fail=None):
         self.services = self
         self.history, self.crank, self.fail = history, crank, fail
+        self.followup = history
         self.trace = []
         self.commands = []
         self.callbacks = []
@@ -60,7 +61,7 @@ class Link:
         raw = protocol.decrypt_notification(data)
         if raw.startswith(bytes.fromhex("d15505")):
             cmd = int.from_bytes(raw[6:9], "big")
-            frames = self.history
+            frames = self.history if self.trace[-2] == "open" else self.followup
         elif raw.startswith(bytes.fromhex("d15503")):
             cmd, frames = "crank", self.crank
             # Delayed callback from previous subscription must be inert.
@@ -97,21 +98,97 @@ class SyncTests(unittest.IsolatedAsyncioTestCase):
                 link = Link(history)
                 await link.cycle()
                 self.assertEqual(link.trace, [
-                    "open", "subscribe", 10, "unsubscribe", "subscribe",
+                    "open", "subscribe", 10, "unsubscribe",
+                    *(["subscribe", 60, "unsubscribe"] if history == POSITIVE else []),
+                    "subscribe",
                     "crank", "unsubscribe", "close",
                 ])
                 self.assertFalse(link.manager.test_archive)
                 self.assertEqual(link.manager.history_schedule_status()["last_scheduled_crank"],
                                  "no_data_candidate")
 
+    async def test_passive_final_isolated_and_persisted(self):
+        final = "d155040301056705460003"
+        link = Link(("d1550401", "d1550402", final, final, *ZERO), CRANK)
+        await link.cycle()
+        self.assertEqual(link.commands, [10, "crank"])
+        m = link.manager
+        self.assertEqual(len(m.test_archive), 2)
+        restored = Link(ZERO).manager
+        restored.storage.async_load.return_value = m.storage.async_save.call_args.args[0]
+        await restored.load()
+        result = await restored.read_test_archive(kind="charging_stage_3")
+        charge, = result["records"]
+        self.assertEqual(charge["source"], "passive_notification")
+        data = charge["decoded_summary"]
+        self.assertEqual((data["no_load_v"], data["load_v"], data["ripple_mv"]), (13.83, 13.5, 3))
+        self.assertIsNone(charge["device_timestamp_candidate_utc"])
+        link.callbacks[0](None, protocol.encrypt_command(bytes.fromhex(final)))
+        self.assertEqual(len(m.test_archive), 2)
+        for stage in (1, 2, 3):
+            with self.assertRaises(PermissionError):
+                await m.run(f"charging_stage_{stage}", enable=True)
+        self.assertEqual(link.commands, [10, "crank"])
+
+    async def test_reject_stage_noise_and_embedded_header(self):
+        for frames in [
+            ("d1550401", "d1550402", "d1550403ff", *ZERO),
+            ("d155050001", "d155040301056705460003", "fffefe"),
+        ]:
+            link = Link(frames)
+            await link.cycle()
+            self.assertFalse(link.manager.test_archive)
+
+    async def test_passive_archive_save_failure_rolls_back(self):
+        m = Link(ZERO).manager
+        m.storage.async_save.side_effect = OSError
+        raw = protocol.encrypt_command(bytes.fromhex("d155040301056705460003"))
+        with self.assertLogs("advanced_toolkit.manager", level="WARNING"):
+            async with m.lock:
+                await m.receive_charge_locked({raw: NOW.isoformat()})
+        self.assertFalse(m.test_archive)
+        self.assertEqual(m.last_passive_charge, "save_failed")
+
+    async def test_interrupted_second_transfer_then_recovery(self):
+        link = Link(POSITIVE)
+        write = link.write_gatt_char
+
+        async def interrupt(char, data, *, response):
+            if link.commands == [10]:
+                link.fail = "write"
+            await write(char, data, response=response)
+
+        with patch.object(link, "write_gatt_char", interrupt):
+            await link.cycle()
+        self.assertEqual(link.commands, [10, 60])
+        self.assertEqual(link.trace[-2:], ["unsubscribe", "close"])
+        self.assertFalse(link.manager.pending_history)
+        self.assertEqual(link.manager.history_schedule_status()["last_scheduled_crank"],
+                         "history_not_clean_skipped")
+        link.fail = None
+        await link.cycle()
+        self.assertEqual(link.commands, [10, 60, 10, 60, "crank"])
+
+    async def test_second_transfer_gates_crank(self):
+        for reply in (ZERO, ("d15505003d",), ("d155050002", "50032140fffefe")):
+            link = Link(POSITIVE)
+            link.followup = reply
+            await link.cycle()
+            self.assertEqual(link.commands, [10, 60] + (["crank"] if reply == ZERO else []))
+            self.assertFalse(link.manager.pending_history)
+
     async def test_persistence_duplicate_and_timestamps(self):
         link = Link(POSITIVE, CRANK)
         await link.cycle(repeat=2)
         m = link.manager
-        self.assertEqual(link.commands, [10, "crank"] * 2)
+        self.assertEqual(link.commands, [10, 60, "crank"] * 2)
         self.assertEqual(len(m.test_archive), 1)
         self.assertEqual(m.latest["cranking"]["test_archive_outcome"], "duplicate")
         self.assertFalse(m.history_candidate)
+        self.assertEqual(len(m.pending_history), 2)
+        for item in m.pending_history.values():
+            self.assertEqual(datetime.fromisoformat(item["newest_candidate_utc"]) -
+                             datetime.fromisoformat(item["oldest_candidate_utc"]), timedelta(minutes=2))
         capture = m.latest["history"]["capture"]
         rows = sync.ordinary_timestamp_candidate(capture, REFERENCE)
         self.assertEqual([row.timestamp for row in rows], [REFERENCE, REFERENCE - timedelta(minutes=2)])
@@ -161,6 +238,21 @@ class SyncTests(unittest.IsolatedAsyncioTestCase):
         await link.cycle()
         self.assertEqual(link.commands, [10, 10, "crank"])
         self.assertEqual(len(link.manager.test_archive), 1)
+
+    def test_mode_one_decisions(self):
+        for count in (0, 2):
+            for chart in (True, False):
+                for trip in (True, False):
+                    plan, route = sync.after_preflight(count, NOW, chart=chart, trip=trip)
+                    self.assertEqual(bool(plan), bool(count))
+                    self.assertEqual(route, "skip" if count and chart else "trip" if trip else "crank")
+        self.assertEqual(sync.after_preflight(0, NOW, suppress=True, trip=True), (None, "skip"))
+        self.assertEqual(sync.after_preflight(2, NOW, busy=True), (None, "busy"))
+        for count in (-1, 11, None):
+            with self.assertRaises(ValueError):
+                sync.after_preflight(count, NOW)
+        plan, _ = sync.after_preflight(1, NOW)
+        self.assertEqual((plan["desired_count_candidate"], plan["requested_count"]), (51840, 60))
 
     def test_planner_boundary_counts(self):
         for minutes, expected in [(None, 51840), (0, 10), (1, 10), (2, 11), (30, 25), (110000, 51840)]:

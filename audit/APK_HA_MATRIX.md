@@ -1,5 +1,7 @@
 # APK and Home Assistant reconciliation
 
+[RC7 sync and charging](RC73.md) · Positive preflight continues to bounded ordinary history. Independent charging finals can reach the local archive. No verified command for downloading past charges.
+
 [RC7 offline comparison](RC7_SYNC_COMPARE.md) · RC7 rolling sync omits the second transfer and has no chart or trip inputs. No device conclusion follows.
 
 [RC7 automatic synchronization](RC72.md) · Single-session periodic history and conditional D15503 with rolling storage. Android chart, trip and second history transfers differ. Unanchored dates remain excluded.

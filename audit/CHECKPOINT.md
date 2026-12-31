@@ -1,5 +1,7 @@
 # Battery Tracker Plus checkpoint
 
+[RC7 sync and charging](RC73.md) · Local only. Verify packages and both upgrade baselines. Hold push and installation. Active charging remains disabled. See scope limits.
+
 [RC7 offline comparison](RC7_SYNC_COMPARE.md) · Hold parity sign-off. Next exercise a distinct second history transfer offline, including busy, interrupted and suppression branches. No HA changes.
 
 [RC7 automatic synchronization](RC72.md) · Offline sync checks passed on both HA versions (45 each), repository 30, mock live 17, frontend 9 and Chromium. See [paired handoff](RC72_OPENCODE.md). Require successful CI and a verified backup before owner installation. No live action. P10-PAINT remains separate.

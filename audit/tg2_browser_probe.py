@@ -57,7 +57,7 @@ window.hass=document.querySelector("home-assistant").hass={
         if(data.kind==="charging_stage_3"){
           const ripple_mv={percent:6,band:"normal"};
           if(data.record_id)return {response:{record:{id:"charge",display:{profile:{source:"comparison",nominal_voltage:data.nominal_voltage,battery_type:data.battery_type},gauges:{ripple_mv,no_load_v:{band:"normal",percent:69,limits_v:[13,14.7]},load_v:{band:"normal",percent:65,limits_v:[13,14.7]}}}}}};
-          return {response:{records:[{id:"charge",status_label_candidate:"voltage_ok",display:{profile:null,gauges:{ripple_mv}},decoded_summary:{no_load_v:13.83,load_v:13.5,ripple_mv:3}}],next_offset:null}};
+          return {response:{records:[{id:"charge",source:"passive_notification",status_label_candidate:"voltage_ok",display:{profile:null,gauges:{ripple_mv}},decoded_summary:{no_load_v:13.83,load_v:13.5,ripple_mv:3}}],next_offset:null}};
         }
         if(data.record_id)return {response:{record:{id:"saved",decoded:{curve_samples_raw:[1290,1073,0,1100,1230],apk_curve_voltage_candidate_v:[12.9,10.73,11,12.3]}}}};
         return {response:{revision:"r1",records:[{id:"saved",display:{profile:{nominal_voltage:12,battery_type:2,source:"capture"},gauges:{voltage_v:{percent:69,limits_v:[8,16],band:"normal"}}},decoded_summary:{voltage_v:11.6,duration_ms:200,curve_raw_sample_count:5},conflicting_event_candidate:true}],next_offset:1}};
@@ -236,6 +236,7 @@ with sync_playwright() as pw:
     click("Charging test")
     page.evaluate("releaseArchive({response:{records:[]}})")
     f.get_by_text("Charging voltage OK").wait_for()
+    f.get_by_text("Received during a Bluetooth connection.", exact=False).wait_for()
     assert f.locator(".meter-track").count()==1
     assert f.locator(".voltage-scale").count()==2
     click("Compare with historical profile")

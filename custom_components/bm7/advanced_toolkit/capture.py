@@ -274,9 +274,18 @@ async def capture_session(
     acquisition_ms = None
     cleanup_ms = None
 
+    charge_finals = {}
+
     def callback(_sender, data):
         if not armed:
             return
+        # Never peel a header-like byte sequence from an open history
+        # or waveform payload. Only accept independent notifications.
+        if (kind in ("history", "cranking") and len(data) == 16
+                and (not capture._started or capture.outcome != "pending")
+                and len(charge_finals) < 4
+                and decrypt_notification(data).startswith(REQUESTS["charging_stage_3"])):
+            charge_finals.setdefault(bytes(data).hex(), datetime.now(UTC).isoformat())
         capture.feed(bytes(data), round((time.monotonic() - started) * 1000))
         if progress is not None:
             count = capture.advertised_count
@@ -367,6 +376,8 @@ async def capture_session(
         "acquisition_ms": acquisition_ms,
         "notification_cleanup_ms": cleanup_ms,
     }
+    if charge_finals:
+        result["charge_finals"] = charge_finals
     if cancelled:
         raise CaptureCancelled(result)
     return result

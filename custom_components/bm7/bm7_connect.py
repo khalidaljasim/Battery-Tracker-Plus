@@ -5,6 +5,7 @@ from __future__ import annotations
 import asyncio
 from contextlib import asynccontextmanager
 from dataclasses import dataclass
+from datetime import UTC, datetime
 import logging
 from enum import Enum
 from typing import Optional
@@ -165,6 +166,7 @@ class BM7Connector:
         address: str
     ):
         """Initialize the BM7Connector with either a HASS or a BLE Device."""
+        self.charge_finals = {}
         self.errors = []
         self.stage = "discovery"
         self.rank = 0
@@ -321,6 +323,13 @@ class BM7Connector:
         def notify(sender, data):
             nonlocal rejected
             # Check at delivery, before any task scheduling can shift the window.
+            if accepting and not lost.is_set() and len(data) == 16:
+                # A final charging notification is independent of D15507.
+                # Never let it wake the poll or count as failed telemetry.
+                if self._decrypt(data).startswith(bytes.fromhex("d1550403")):
+                    if len(self.charge_finals) < 4:
+                        self.charge_finals.setdefault(bytes(data), datetime.now(UTC).isoformat())
+                    return completed
             if accepting and not received.is_set():
                 if not lost.is_set():
                     self._decode_notification(target, data)
