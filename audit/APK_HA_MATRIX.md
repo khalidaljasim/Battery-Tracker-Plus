@@ -6,6 +6,8 @@ The owner excludes phone GPS tracking, parked-vehicle finding, parking maps and 
 
 ## Implementation history
 
+[RC7 saved bikes](RC7_AUTHORIZATION.md#enrollment-and-saved-bikes) · HA duplicate prevention covers local enrollment. Reconnecting in Android can separately invoke a vendor decision. HA lacks a supported provider. No need to remove or re-add either HA entry to check scheduled reads.
+
 [RC7 supported diagnostics](RC7_DIAGNOSTICS.md) · Authorization and profile observations are passive. Each sync attempt reports only its own outcomes.
 
 [RC7 authorization](RC7_AUTHORIZATION.md) · Startup is conditional. Neither event handler repeats the vendor decision. Firmware dependencies remain unverified.

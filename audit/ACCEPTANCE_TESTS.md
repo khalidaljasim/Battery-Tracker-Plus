@@ -1,5 +1,7 @@
 # Offline baseline
 
+[RC7 saved bikes](RC7_AUTHORIZATION.md#enrollment-and-saved-bikes) · `python -B audit/rc7_authorization_probe.py <artifact-root>` passed the three call sites, opposite duplicate branches, restored-device task, version dispatch and response gates. All 10 simulated startup tests passed. No live or vendor test.
+
 [RC7 supported diagnostics](RC7_DIAGNOSTICS.md) · 64/64 repository, 50/50 packaged per HA version, 18/18 polling. Synthetic sync.2 replay passed. Physical 0/10.
 
 [RC7 authorization](RC7_AUTHORIZATION.md) · 61/61 repository, 49/49 packaged per HA version, 18/18 polling and 10/10 Node. Physical 0/10.

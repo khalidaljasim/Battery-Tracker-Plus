@@ -2,7 +2,19 @@
 
 [RC7 supported diagnostics](RC7_DIAGNOSTICS.md) · Use HA diagnostics for saved replies. The direct file approach below is superseded for this installation.
 
-Source `fcab35354cc93fda578432cf6670c53afc2c03f5` and TG2 `95074d22d9912ec9` supersede 710e42e. Hold publication and installation. The earlier candidate accepted an unrequested status after a clock write. Do not use it for profile setup.
+The supplied installation report identifies sync.4 on both entries. The earlier 710e42e candidate accepted an unrequested status after a clock write. Do not use it for profile setup.
+
+## Enrollment and saved bikes
+
+Android 1.4.4 build 29 calls the same vendor method in two contexts. The three sites below resolve to method 25124 in classes.dex. The vendor web check and the tracker's Bluetooth status D15502 are separate events.
+
+| Trigger | Predicate and path | Decision |
+|---|---|---|
+| Tap a scanned device | 193e58:0021 checks local existence. A duplicate returns at 0031. A new address can reach checkMac at 0042. | The add callback 1948e4:00af–00b9 rejects the literal valid string `0`. |
+| Enter a serial number | 41986c:0070 checks local existence. A duplicate returns at 0080. A new address can reach checkMac at 0090. | Same add callback. See [error handling](VENDOR_WORKFLOWS.md#checkmac-api-0). |
+| Reconnect a saved bike | The service restores saved devices at 409370:000a–0012. Lrx.h 1f7a44:0021–0025 adds eligible addresses to Lrx.c. 408ec4:002d–004d schedules tag 9, which calls BleService.b at 19a258:00d1. The scan route also takes the **existing** address branch at 194118:0083 to 0094 and can reach the same connector at 018b. | After successful setup, 1c1024:03aa–03ad requests the version. With normal dispatch, D15501 enters 19a258:02d3. After version storage at 037b, both flag paths reach the network check at 03bb. Online execution can call checkMac at 03d6. The callback 1c3804 tests application code zero, independently of the enrollment field. |
+
+This establishes a reachable saved-device path without an Add Device action. It cannot establish how often it executes on a phone, iOS behavior, or a firmware requirement. BleService.onBind (408e34) returns null, so that service exposes no Binder handoff for HA. The startup callback can change the tracker lock state. An enrollment success, a version flag or an unsolicited status cannot stand in for a supported authorization provider.
 
 ## What the Android code establishes
 
@@ -23,6 +35,6 @@ Repository 61/61, simulated polling 18/18, Node 10/10 and packaged component 49/
 
 ## Next evidence
 
-Use [the read-only checker](rc7_saved_reply_check.py) from this repository against existing copies of each bike's HA advanced store. Run from a Python environment with the component dependencies using `python -B audit/rc7_saved_reply_check.py <one-store-copy>`. It replays saved frames and outputs fixed labels only. A version flag is a branch input, never a lock verdict. The records can come from different sessions.
+The supplied sync.4 report already replayed both retained records. Use [fresh per-entry diagnostics](RC7_DIAGNOSTICS.md) for the next observation. Repeating the saved replay cannot identify a new session.
 
 The decisive comparison requires a fresh recorded start, HA first with the vendor app closed, and a time-matched official-app observation. Log the preflight count, crank response, archive and live return. A later phone result can be cached. A confirmed authorization dependency requires evidence of how the same tracker handles equivalent retained events with and without the supported vendor transaction. Do not infer this from an old screen or a synthetic response.

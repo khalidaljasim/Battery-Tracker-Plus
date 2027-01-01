@@ -1,5 +1,7 @@
 # Primary-source audit in progress
 
+[RC7 saved bikes](RC7_AUTHORIZATION.md#enrollment-and-saved-bikes) · Cross-checked api-0 against protocol-1. Three call sites, two distinct callback decisions. Existing verified rows retain their prior scores.
+
 [RC7 supported diagnostics](RC7_DIAGNOSTICS.md) · Separate saved reply replay and same-attempt sync evidence. No new Android audit credit.
 
 [RC7 authorization](RC7_AUTHORIZATION.md) · Authorization branch checks add no Android audit credit.

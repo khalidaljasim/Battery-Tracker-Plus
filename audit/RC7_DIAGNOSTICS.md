@@ -1,14 +1,16 @@
 # RC7 supported diagnostics
 
-Component source `c2dc4ab1b5f9418031cbb3751a2aeb036ad9c59f`, version `1.0.5-rc.7+sync.4`, frontend `95074d22d9912ec9`. The frontend is unchanged from fcab353. The installed sync.2 version in the screenshots predates both builds. The backend is shared across dashboards and entries. The feature branch carries the candidate for both motorcycles. HA installation and hardware validation are pending. No change to the MiCasa route adaptation is proposed.
+Component source `c2dc4ab1b5f9418031cbb3751a2aeb036ad9c59f`, version `1.0.5-rc.7+sync.4`, frontend `95074d22d9912ec9`. The supplied OpenCode reports show sync.4 on both entries and the frontend on TG2 and MiCasa. The backend is shared across dashboards and entries. No independent live inspection was performed here.
 
-## Decision from the OpenCode report
+The 07:50 Riyadh snapshot predates the first restored cycle. Each entry had a cached zero version flag, two retained frames classified as `empty_header_ff`, no stored crank or charging event and no fresh sync trace. Both rolling schedules were enabled at 900 seconds. The retained replies predate the restart. Check the first fresh post-start cycle separately for each bike. See [saved-device authorization](RC7_AUTHORIZATION.md#enrollment-and-saved-bikes).
+
+## Earlier sync.2 report
 
 The report confirms persistent 900-second rolling history schedules with automatic crank reads on both bikes. The Ducati reached an empty-candidate crank response. Honda's latest history attempt failed and its latest cycle skipped cranking. The previously reported empty result for Honda belongs to a different attempt. Both archives were empty. Two retained frames do not imply two crank results. The original classifier did not independently replay those frames. Firmware candidate 2.1 on each entry is unrelated to the number of available events.
 
 Direct access to HA internal storage was unavailable. Retire the earlier direct-file prompt. No repeat inspection of the old diagnostic interface can recover the omitted data. The [authorization decision](RC7_AUTHORIZATION.md) still applies. No observed authorization requirement, lock state, retention policy or charging failure can be inferred from an empty crank result.
 
-## Supported evidence after a separately approved upgrade
+## Supported evidence on sync.4
 
 Download diagnostics from the BM7 integration entry for each motorcycle. No separate service call, raw file access, tracker request, setup action or dashboard change is required to generate the report.
 

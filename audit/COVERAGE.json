@@ -651,7 +651,7 @@
   "local_release": {
     "ready": false,
     "scope": "APK_HA_MATRIX.md#approved-comprehensive-local-release",
-    "next_task": "Evaluate Ducati and Honda independently through supported HA entry diagnostics after separate deployment approval. See RC7_DIAGNOSTICS.md.",
+    "next_task": "Evaluate each first fresh post-start sync.4 attempt using supported HA entry diagnostics for Ducati and Honda. See RC7_DIAGNOSTICS.md.",
     "protocol-0": "Read action, per-entry retention and diagnostic sensor linked.",
     "existing_configuration_catalog-40": "U06 excluded from local release. Full APK review partial.",
     "protocol-8": "LIVE-01/02 passed offline. Physical timing and motion units pending.",
@@ -1318,7 +1318,9 @@
     "web_tree": "d2432d8ab9b01c23e29480eac7d50a09f22613d9",
     "frontend": "95074d22d9912ec9",
     "physical_passed": 0,
-    "installed": false,
+    "installed": true,
+    "installation_evidence": "User-supplied OpenCode reports only. See RC7_DIAGNOSTICS.md.",
+    "authorization_contexts": "RC7_AUTHORIZATION.md#enrollment-and-saved-bikes",
     "resolved_offline": [
       "CRANK-ALERT-GATE",
       "SYNC-MANUAL-CAPACITY",

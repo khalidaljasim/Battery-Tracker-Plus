@@ -12,6 +12,8 @@ establishes what a tracker returned or whether it retained the event.
 
 ## P1-01 · Device lifecycle
 
+[RC7 saved bikes](RC7_AUTHORIZATION.md#enrollment-and-saved-bikes) links the restored list and scan paths to the connected version check. Enrollment and reconnect use separate callback decisions.
+
 BleService 409370 restores saved addresses via Lrx.h. 408ec4 schedules Lo7
 tag 9 attempts 2 s apart. 40a000:0028–005c starts a periodic scan opportunity
 immediately and every 12 s, with a 6 s stop timer in 1c6988. A known sighting
