@@ -2,6 +2,8 @@
 
 [RC7 saved bikes](RC7_AUTHORIZATION.md#enrollment-and-saved-bikes) · Both enrollment and reconnect can call checkMac. Supplied reports show sync.4 installed and both cached replies replayed. Next inspect the first fresh scheduled cycle following a known start on each bike. Earlier installation holds and saved-replay requests below are historical.
 
+[RC7 paired authorization tests](RC7_AUTHORIZATION.md#paired-authorization-tests) · Offline paired startup tests passed. No release change. Next inspect each fresh post-start sync.4 trace. Firmware enforcement and vendor acceptance remain unknown.
+
 [Standing scope for future HA builds](APK_HA_MATRIX.md#standing-ha-scope) · Exclude GPS tracking and parking location features. Retain non-GPS trip functionality and APK evidence.
 
 [RC7 supported diagnostics](RC7_DIAGNOSTICS.md) · c2dc4ab adds HA entry diagnostics. Direct file access unavailable. Feature-branch publication authorized for Ducati and Honda. No deployment. Validate each entry independently.

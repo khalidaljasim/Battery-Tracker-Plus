@@ -1,4 +1,5 @@
-"""Offline setup using synthetic notifications on a single connection."""
+"""Offline setup using independent synthetic notification streams."""
+import asyncio
 import unittest
 from unittest.mock import patch
 
@@ -34,6 +35,95 @@ class SetupLink(Link):
             return False
         elif self.respond or len(self.changes) == 2:
             self.emit("d15508ff")
+
+
+class PairedStartupTests(unittest.IsolatedAsyncioTestCase):
+    """Simulate the provider boundary. No network, radio or lock commands."""
+
+    async def bike(self, flag):
+        radio = SetupLink()
+        radio.version_reply = f"d155010201{flag:02x}"
+        await radio.manager.save_named_profile(
+            nominal_voltage=12, profile="lifepo4", scene=1, commit=True
+        )
+        return radio
+
+    async def apply(self, radio, provider):
+        setup = radio.manager.startup
+        setup._provider = provider
+        review = await setup.request("owner", "review", "profile")
+        return await setup.request("owner", "apply", "profile", review["token"])
+
+    async def test_pending_decision_cannot_release_profile_or_block_other_bike(self):
+        # Android can attempt an action before the online decision. Model an
+        # early tracker reply independently of the later vendor outcome.
+        for name, peer in (("Ducati", "Honda"), ("Honda", "Ducati")):
+            with self.subTest(refused=name):
+                # Exercise both flag values on each outcome. These flags are
+                # test inputs, not observations of either bike.
+                bikes = {"Ducati": await self.bike(0), "Honda": await self.bike(1)}
+                waiting, other = bikes[name], bikes[peer]
+                pending = asyncio.Event()
+                release = asyncio.Event()
+
+                async def decline(session):
+                    self.assertIs(session.client, waiting)
+                    waiting.emit("d1550200")
+                    pending.set()
+                    await release.wait()
+                    return False
+
+                async def approve(session):
+                    self.assertIs(session.client, other)
+                    other.emit("d1550200")
+                    return True
+
+                async with asyncio.timeout(3), asyncio.TaskGroup() as group:
+                    refused = group.create_task(self.apply(waiting, decline))
+                    await pending.wait()
+                    result = await self.apply(other, approve)
+                    self.assertEqual(result["outcome"], "profile_response_sync_finished")
+                    self.assertEqual(result["live_return"], "measurement_received")
+                    self.assertEqual(len(other.manager.test_archive), 1)
+                    self.assertEqual(waiting.trace, ["open", "subscribe", "d15501", "d15509"])
+                    release.set()
+
+                self.assertEqual(refused.result()["outcome"], "authorization_denied")
+                self.assertNotIn("d15508", waiting.trace)
+                self.assertFalse(waiting.commands)
+                self.assertFalse(waiting.manager.test_archive)
+                for radio, flag in ((bikes["Ducati"], "zero"), (bikes["Honda"], "nonzero")):
+                    self.assertEqual(radio.manager.startup.last_session["version_byte_5"], flag)
+                    self.assertEqual(radio.trace[-2:], ["unsubscribe", "close"])
+                    self.assertFalse(radio.manager.lock.locked())
+
+    async def test_identical_crank_reply_with_and_without_setup(self):
+        # Hold the synthetic tracker reply fixed. This tests HA classification,
+        # never whether a real tracker would return the same data.
+        for flag in (0, 1):
+            for frames in (("d15503ff",), CRANK):
+                with self.subTest(flag=flag, empty=frames != CRANK):
+                    normal, reviewed = await self.bike(flag), await self.bike(flag)
+                    normal.crank = reviewed.crank = frames
+
+                    async def approve(session):
+                        self.assertIs(session.client, reviewed)
+                        reviewed.emit("d1550200")
+                        return True
+
+                    await normal.cycle()
+                    result = await self.apply(reviewed, approve)
+                    self.assertEqual(result["outcome"], "profile_response_sync_finished")
+                    self.assertEqual(result["crank_outcome"],
+                                     normal.manager.history_schedule_status()["last_scheduled_crank"])
+                    if frames != CRANK:
+                        self.assertEqual(result["crank_outcome"], "no_data_candidate")
+                    for radio in (normal, reviewed):
+                        self.assertEqual(len(radio.manager.test_archive), int(frames == CRANK))
+                        self.assertEqual(radio.manager.last_live_return, "measurement_received")
+                        self.assertEqual(radio.commands, [10, "crank"])
+                    self.assertFalse(normal.changes)
+                    self.assertEqual(reviewed.trace[3:5], ["d15509", "d15508"])
 
 
 class StartupTests(unittest.IsolatedAsyncioTestCase):

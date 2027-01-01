@@ -770,7 +770,7 @@
     ],
     "open_defects": [],
     "hardware": "0/10 candidate checks, two trackers",
-    "acceptance": "Local RC7 c2dc4ab. Repository 64/64, polling 18/18, packaged HA 50/50 per environment. No CI or hardware credit.",
+    "acceptance": "RC7 c2dc4ab component. Repository 66/66 with paired startup tests. Prior polling 18/18, packaged HA 50/50 per environment. No hardware credit.",
     "automated_suites": {
       "repository": [
         64,
@@ -1321,6 +1321,7 @@
     "installed": true,
     "installation_evidence": "User-supplied OpenCode reports only. See RC7_DIAGNOSTICS.md.",
     "authorization_contexts": "RC7_AUTHORIZATION.md#enrollment-and-saved-bikes",
+    "paired_startup_tests": "RC7_AUTHORIZATION.md#paired-authorization-tests",
     "resolved_offline": [
       "CRANK-ALERT-GATE",
       "SYNC-MANUAL-CAPACITY",

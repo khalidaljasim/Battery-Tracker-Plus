@@ -1,4 +1,5 @@
 """Offline control-flow audit. No device payloads, accounts, endpoints or radio."""
+import json
 from pathlib import Path
 import sys
 
@@ -65,6 +66,23 @@ def check_contexts(d):
     print("PASS two enrollment sites use valid, saved-device startup reaches the code-based check")
 
 
+def check_refusal_notice(d, resources):
+    """Confirm the app's warning on the nonzero path, independent of firmware."""
+    callback = 0x1C3804
+    assert d.ins(callback, 0x19)[0] == 0x0E  # zero path returns before warning
+    for pc, read, key in ((0x2A, 0x2D, "device_notify"), (0x3F, 0x42, "device_error_s")):
+        op, resource = d.ins(callback, pc, "HI")
+        assert op & 255 == 0x14
+        d.call(callback, read, "android/content/Context", "getString")
+        entry = resources[hex(resource)]
+        assert entry["type"] == "string" and entry["name"] == key
+        if key == "device_error_s":
+            assert "piracy" in entry["text"].casefold()
+    d.call(callback, 0x37, DAO + "BatteryInfoDao", "getDeviceName")
+    d.call(callback, 0x4F, "r11", "c")
+    print("PASS nonzero response selects the anti-piracy notice, firmware effect unknown")
+
+
 def check(d):
     check_contexts(d)
     item, callback, error = 0x19A258, 0x1C3804, 0x1C37C4
@@ -126,4 +144,7 @@ def check(d):
 if __name__ == "__main__":
     if not __debug__:
         raise SystemExit("Assertions required")
-    check(Code(Path(sys.argv[1]), "classes.dex"))
+    root = Path(sys.argv[1])
+    dex = Code(root, "classes.dex")
+    check(dex)
+    check_refusal_notice(dex, json.loads((root / "apk-audit/resource_inventory.json").read_text()))

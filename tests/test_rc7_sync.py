@@ -21,6 +21,7 @@ CRANK = ("d1550302044c012c6553f100fffffe38", "438efffefe")
 class Link:
     properties = ("write",)
     is_connected = True
+    version_reply = "d155010201"
 
     def __init__(self, history, crank=("d15503ff",), fail=None):
         self.services = self
@@ -61,7 +62,7 @@ class Link:
         raw = protocol.decrypt_notification(data)
         if raw[:3].hex() in ("d15501", "d15507"):
             self.trace.append(raw[:3].hex())
-            reply = "d155010201" if raw[2] == 1 else "d155070015005e053200000000000000"
+            reply = self.version_reply if raw[2] == 1 else "d155070015005e053200000000000000"
             self.callbacks[-1](None, protocol.encrypt_command(bytes.fromhex(reply)))
             return
         if raw.startswith(bytes.fromhex("d15505")):

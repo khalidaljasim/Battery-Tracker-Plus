@@ -14,7 +14,7 @@ Android 1.4.4 build 29 calls the same vendor method in two contexts. The three s
 | Enter a serial number | 41986c:0070 checks local existence. A duplicate returns at 0080. A new address can reach checkMac at 0090. | Same add callback. See [error handling](VENDOR_WORKFLOWS.md#checkmac-api-0). |
 | Reconnect a saved bike | The service restores saved devices at 409370:000a–0012. Lrx.h 1f7a44:0021–0025 adds eligible addresses to Lrx.c. 408ec4:002d–004d schedules tag 9, which calls BleService.b at 19a258:00d1. The scan route also takes the **existing** address branch at 194118:0083 to 0094 and can reach the same connector at 018b. | After successful setup, 1c1024:03aa–03ad requests the version. With normal dispatch, D15501 enters 19a258:02d3. After version storage at 037b, both flag paths reach the network check at 03bb. Online execution can call checkMac at 03d6. The callback 1c3804 tests application code zero, independently of the enrollment field. |
 
-This establishes a reachable saved-device path without an Add Device action. It cannot establish how often it executes on a phone, iOS behavior, or a firmware requirement. BleService.onBind (408e34) returns null, so that service exposes no Binder handoff for HA. The startup callback can change the tracker lock state. An enrollment success, a version flag or an unsolicited status cannot stand in for a supported authorization provider.
+This establishes a reachable saved-device path without an Add Device action. It cannot establish how often it executes on a phone, iOS behavior, or a firmware requirement. BleService.onBind (408e34) returns null, so that service exposes no Binder handoff for HA. The startup callback can attempt to change tracker lock state. Firmware enforcement remains unverified. An enrollment success, a version flag or an unsolicited status cannot stand in for a supported authorization provider.
 
 ## What the Android code establishes
 
@@ -32,6 +32,19 @@ The offline [branch probe](rc7_authorization_probe.py) checks the hash-pinned An
 Without a supported vendor authorization provider, profile review is local and apply fails before Bluetooth or clock changes. A separate confirmed clock-only operation remains available. Normal sync and guided charging do not depend on setup. The dashboard and diagnostics separate the cached version flag from a session observation. Neither value grants permission. Offline simulated authorization covered success, refusal, missing reply, stale status and revocation between segments. No live account, radio, lock or unlock operations were performed.
 
 Repository 61/61, simulated polling 18/18, Node 10/10 and packaged component 49/49 each on HA 2025.1.4 and 2026.12.2. Browser interactions and warm-cache isolation passed. Hardware 0/10. Legacy 155/176 and static 52.621% unchanged across all six categories.
+
+## Paired authorization tests
+
+The [offline DEX probe](rc7_authorization_probe.py) checks the refusal path against the saved Android resources. In 1c3804 the zero path returns at 0019. The nonzero path passes CMD_LOCK to the Bluetooth sender and loads device_notify and device_error_s at 002a and 003f. The latter is an anti-piracy warning. This establishes the Android action and message. It cannot establish successful delivery, lock duration, affected operations or recovery.
+
+The [two-entry tests](../tests/test_rc7_startup.py) run the RC7 manager, setup, notification, archive and schedule code with synthetic transport and a simulated provider. Run with `python -B -m unittest discover -s tests -p test_rc7_startup.py`. The GitHub workflow discovers them without an APK.
+
+| Controlled input | Observed offline |
+|---|---|
+| Early zero status, delayed provider refusal, simultaneous approval on the peer. Swap roles and cover both version flags. | The pending entry waits, then closes without profile, history or crank. The peer archives one synthetic event and receives live telemetry. Both release their connections and operation locks. |
+| Same empty or positive crank reply with and without approved setup, for each flag | Both paths classify the supplied reply identically. Empty yields no archive, positive yields one record. Both receive live telemetry. |
+
+The test holds the reply constant by design. Whether authorization changes the reply on real hardware is still open. There is no vendor client, lock command or network call in these fixtures. They neither install a provider nor assert that a status arriving during a request belongs to that request.
 
 ## Next evidence
 
