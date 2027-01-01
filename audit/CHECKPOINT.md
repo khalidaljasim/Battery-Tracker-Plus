@@ -1,5 +1,7 @@
 # Battery Tracker Plus checkpoint
 
+[Standing scope for future HA builds](APK_HA_MATRIX.md#standing-ha-scope) · Exclude GPS tracking and parking location features. Retain non-GPS trip functionality and APK evidence.
+
 [RC7 supported diagnostics](RC7_DIAGNOSTICS.md) · c2dc4ab adds HA entry diagnostics. Direct file access unavailable. Feature-branch publication authorized for Ducati and Honda. No deployment. Validate each entry independently.
 
 [RC7 authorization](RC7_AUTHORIZATION.md) · fcab353 supersedes 710e42e. Next check existing per-entry saved replies. Hold publication.

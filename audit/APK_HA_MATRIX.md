@@ -1,5 +1,11 @@
 # APK and Home Assistant reconciliation
 
+## Standing HA scope
+
+The owner excludes phone GPS tracking, parked-vehicle finding, parking maps and navigation, and GPS-dependent trip tracking from future HA builds for all trackers. These features serve the phone's parking locator. Leave them out of HA parity gaps and release blockers. Preserve non-GPS trip data and assess its functionality separately. Keep the Android evidence and audit counts independent of this scope decision. Earlier location-related proposals are historical.
+
+## Implementation history
+
 [RC7 supported diagnostics](RC7_DIAGNOSTICS.md) · Authorization and profile observations are passive. Each sync attempt reports only its own outcomes.
 
 [RC7 authorization](RC7_AUTHORIZATION.md) · Startup is conditional. Neither event handler repeats the vendor decision. Firmware dependencies remain unverified.
