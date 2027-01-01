@@ -651,7 +651,7 @@
   "local_release": {
     "ready": false,
     "scope": "APK_HA_MATRIX.md#approved-comprehensive-local-release",
-    "next_task": "Use supported HA entry diagnostics in a separately authorized evaluation. See RC7_DIAGNOSTICS.md. Hold publication.",
+    "next_task": "Evaluate Ducati and Honda independently through supported HA entry diagnostics after separate deployment approval. See RC7_DIAGNOSTICS.md.",
     "protocol-0": "Read action, per-entry retention and diagnostic sensor linked.",
     "existing_configuration_catalog-40": "U06 excluded from local release. Full APK review partial.",
     "protocol-8": "LIVE-01/02 passed offline. Physical timing and motion units pending.",

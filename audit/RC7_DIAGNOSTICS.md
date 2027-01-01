@@ -1,6 +1,6 @@
 # RC7 supported diagnostics
 
-Local source `c2dc4ab1b5f9418031cbb3751a2aeb036ad9c59f`, version `1.0.5-rc.7+sync.4`, frontend `95074d22d9912ec9`. The frontend is unchanged from fcab353. The installed sync.2 version in the screenshots predates both builds. The backend is shared across dashboards and entries. Publication and production installation remain on hold. No change to the MiCasa route adaptation is proposed.
+Component source `c2dc4ab1b5f9418031cbb3751a2aeb036ad9c59f`, version `1.0.5-rc.7+sync.4`, frontend `95074d22d9912ec9`. The frontend is unchanged from fcab353. The installed sync.2 version in the screenshots predates both builds. The backend is shared across dashboards and entries. The feature branch carries the candidate for both motorcycles. HA installation and hardware validation are pending. No change to the MiCasa route adaptation is proposed.
 
 ## Decision from the OpenCode report
 
@@ -20,6 +20,13 @@ Download diagnostics from the BM7 integration entry for each motorcycle. No sepa
 
 The [compatibility probe](rc7_sync2_diagnostics_probe.py) generated synthetic records using the actual sync.2 tree and replayed them with this candidate. The same two-frame empty pattern, failed subscription, independent entries, redaction and bounded retention passed offline. Repository tests 64/64, polling simulations 18/18, packaged HA component 50/50 on each of 2025.1.4 and 2026.12.2. Legacy workflow count 155/176 unchanged. Static checklist 52.621%, zero change in each category. Physical acceptance 0/10.
 
-For a separately authorized observation use Ducati first. Record the time of the next normal start, keep the official app closed on all devices and let one complete scheduled cycle run in reliable range. Check the time, history result, crank classification and archive. A time-matched positive result establishes success on that bike without a new HA authorization transaction. A failed history cycle gives no crank verdict. An empty response alone cannot isolate authorization. Opening the app afterwards can alter several variables and display a cached event. Check charging separately using a supervised test only if authorized.
+Apply the following checks independently to both entries after a separately authorized installation. Each entry owns its own history cursor, eight most recent sync attempts and saved results. No shared success criterion can establish that both bikes passed.
+
+| Motorcycle | Detail route | Verify on its own next scheduled cycle |
+|---|---|---|
+| Ducati Panigale V4 Speciale | `battery-motorcycle-ducati` | Check whether the saved empty result replays as FF. Match a fresh start to its own crank receipt and archive outcome. |
+| Honda CBR600RR | `battery-motorcycle-honda` | Check the history stage and exception first. If history failed, record the skipped crank separately from any older empty reply. Repeat on a clean cycle. |
+
+For each bike, use its own diagnostic export. Record the time of the next normal start, keep the official app closed on all devices and let one complete scheduled cycle run in reliable range. Check the time, history result, crank classification and archive. A time-matched positive result establishes success on that bike without a new HA authorization transaction. A failed history cycle gives no crank verdict. An empty response alone cannot isolate authorization. Opening the app afterwards can alter several variables and display a cached event. Check charging separately using a supervised test only if authorized.
 
 Packaged rehearsals passed for both RC7 and sync.2 upgrade paths on both HA versions. Source-only downgrade remains unsafe. Keep matching configuration, storage and backend backups together.

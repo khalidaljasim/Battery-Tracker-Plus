@@ -1,5 +1,7 @@
 # Battery Tracker Plus · TG2 handoff
 
+[RC7 diagnostics for both motorcycles](RC7_DIAGNOSTICS.md) · Component c2dc4ab pairs with frontend 95074d22d9912ec9. Use the paired inventory for the workspace, Ducati Panigale V4 Speciale and Honda CBR600RR routes. Preserve each route's own poll sensor and existing MiCasa adaptations. Hardware validation remains pending.
+
 [RC7 authorization](RC7_AUTHORIZATION.md) · Build 95074d22d9912ec9 pairs with fcab353. Profile review stays local. Standalone clock changes require confirmation.
 
 [RC7 startup](RC7_STARTUP.md) · Build eb83e38db41bd1ea requires the nine-action backend at 710e42e. Tracker setup is optional and can change device settings. Installation held.
