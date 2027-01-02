@@ -1,5 +1,7 @@
 # Battery Tracker Plus checkpoint
 
+[Android identity](ACTION_PATHS.md#identity-evidence-for-the-connected-check) · The shared request path reads the locally initialized identifier. No separate manufacturer credential requirement was established. A vendor client is a sync.5 implementation dependency. Hold installation. Future claims must distinguish APK facts, HA decisions, observed hardware and unresolved server behavior.
+
 [RC7 sync.5](RC7_VENDOR_CLIENT.md) · 0e4c3c0 implements the connected check with an external vendor client. No client is bundled. Hold installation. Next obtain manufacturer authorization support for HA. Last reported install is sync.4.
 
 [RC7 saved bikes](RC7_AUTHORIZATION.md#enrollment-and-saved-bikes) · Both enrollment and reconnect can call checkMac. Supplied reports show sync.4 installed and both cached replies replayed. Next inspect the first fresh scheduled cycle following a known start on each bike. Earlier installation holds and saved-replay requests below are historical.

@@ -6,7 +6,7 @@ import sys
 from collections import Counter, defaultdict
 from pathlib import Path
 
-from action_path_probe import packed
+from action_path_probe import identity, identity_reads, packed
 import event_routes_probe
 import event_scope_probe
 import event_lifecycle_probe
@@ -74,6 +74,7 @@ WORK.update(event_routes_probe.BODIES)
 WORK.update(event_scope_probe.BODIES)
 WORK.update(event_lifecycle_probe.BODIES)
 WORK.update(address_render_probe.BODIES)
+WORK[0x4071B0] = "application"
 WORK[0x407518] = "application"
 
 WORK.update(dict.fromkeys([0x427238, 0x4271C0, 0x427D10, 0x427DF4, 0x427E0C], "curve"))
@@ -332,6 +333,8 @@ def check(root):
     model(dex["classes.dex"])
     curve(dex["classes.dex"])
     application(dex["classes.dex"])
+    identity(dex["classes.dex"])
+    identity_reads(dex["classes.dex"], dex["classes2.dex"])
     lookups = 0
     documents = {}
     rows = {}

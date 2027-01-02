@@ -6,6 +6,8 @@ The owner excludes phone GPS tracking, parked-vehicle finding, parking maps and 
 
 ## Implementation history
 
+[Android identity](ACTION_PATHS.md#identity-evidence-for-the-connected-check) · The official app initializes its identifier locally. RC7 requires an externally bound adapter by design. The server’s requirements for an independent integration remain unknown.
+
 [RC7 sync.5](RC7_VENDOR_CLIENT.md) · api-0 and protocol-1 have a conditional HA implementation. Authorization on reconnect, early and offline actions and lock commands remain outside this implementation. No vendor client is bundled.
 
 [RC7 paired authorization tests](RC7_AUTHORIZATION.md#paired-authorization-tests) · The Android refusal path attempts a lock and prepares an anti-piracy warning. HA simulations isolate provider refusal from tracker status. Live vendor integration remains absent.

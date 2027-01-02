@@ -1,5 +1,7 @@
 # Offline baseline
 
+[Android identity](ACTION_PATHS.md#identity-evidence-for-the-connected-check) · Pinned startup branches, shared storage result, five other direct readers and both network preference reads verified offline. No inference about server decisions or tracker state.
+
 [RC7 sync.5](RC7_VENDOR_CLIENT.md) · 71 repository tests including 17 startup tests, 10 Node tests and nine browser actions passed offline. No vendor or physical checks.
 
 [RC7 paired authorization tests](RC7_AUTHORIZATION.md#paired-authorization-tests) · Repository 66/66 including 12 startup tests. Two concurrent refusal cases and four controlled reply comparisons. The local DEX probe verified the refusal notice separately. Physical 0/10.

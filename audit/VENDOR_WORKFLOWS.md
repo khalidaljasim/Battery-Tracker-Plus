@@ -36,6 +36,8 @@ The ApiStores annotation directory in classes.dex at decimal offset 8536920 has 
 
 ## checkMac (api-0)
 
+[Android identity](ACTION_PATHS.md#identity-evidence-for-the-connected-check) · The connected and enrollment paths share a client with a locally initialized preference. Its provenance does not establish server acceptance rules.
+
 Method 25124 in classes.dex has three String parameters. The ApiStores annotation directory at 8536920 decimal declares POST and Query(mac), Query(method), Query(typeCode), in that order. Each has only its value element. In classes2.dex the Query annotation default for encoded is false (VALUE_BOOLEAN 0x1f). ParameterHandler.Query.apply 17414c skips null inputs and null conversions. RequestBuilder.addQueryParam 1749a0:0028–002e uses addQueryParameter for false. Thus these are URL query parameters on POST, not fields in a JSON body. All three callers pass the method label and a fixed type identifier. Do not copy credentials, identifiers, URLs or header values.
 
 - 193e58:0033–004f supplies the scan object's raw MAC field. 41986c:0031–009d uses trimmed uppercase 12-character input. Colon formatting is for validation and DAO lookup, with the original normalized input passed to the interface. Both use Lfd.c from 1b2fac and selector zero of 1947ac. 1b300c schedules IO and observes on main. 1948e4:00af–00bd compares the literal string 0 to valid and negates the result. Only that exact value blocks. 419c0c opens AddNo2Activity on true and displays a message on false. 1947fc:0009–0017 invokes base error handling then passes true before separate diagnostic handling.

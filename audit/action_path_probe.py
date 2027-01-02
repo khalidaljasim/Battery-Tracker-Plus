@@ -127,12 +127,29 @@ def registration(dex):
 
 def identity(dex):
     prefs = "com/blankj/utilcode/util/SPUtils"
+    # MyApp.a: verify both empty checks, all branch exits and the shared
+    # result register. Do not construct identifiers or inspect user values.
+    item = 0x4071B0
+    assert dex.ins(0x263734, 0x21E) == (0x38, 0x16)
     dex.call(0x263734, 0x220, APP + "app/MyApp", "a")
-    assert string(dex, 0x4071B0, 4) == "app_unique"
-    assert dex.ins(0x4071B0, 14) == (0x38, 0x3E)
-    dex.call(0x4071B0, 0x10, "tv0", "g")
-    dex.call(0x4071B0, 0x3F, prefs, "put")
-    dex.call(0x4071B0, 0x49, prefs, "put")
+    assert dex.word(item + 12) == 0x4D and dex.ins(item, 0x4C, "H") == (0x0E,)
+    for pc in (0, 0x3B, 0x42):
+        dex.call(item, pc, prefs, "getInstance")
+    assert string(dex, item, 4) == "app_unique"
+    dex.call(item, 6, prefs, "getString")
+    for pc, target in ((0xA, 0x4C), (0x14, 0x37)):
+        dex.call(item, pc, "android/text/TextUtils", "isEmpty")
+        assert dex.ins(item, pc + 3, "HHH") == (0xA, 0x38, target - pc - 4)
+    for pc in (0x10, 0x37):
+        dex.call(item, pc, "tv0", "g")
+    dex.call(item, 0x1F, "java/lang/System", "currentTimeMillis")
+    dex.call(item, 0x2B, "java/lang/Math", "random")
+    dex.call(item, 0x32, "java/lang/StringBuilder", "toString")
+    assert dex.ins(item, 0x35) == (0x40C, 0x528)  # fallback joins at 003b
+    assert dex.ins(item, 0x3A)[0] == 0x40C
+    for pc in (0x3F, 0x49):
+        dex.call(item, pc, prefs, "put")
+        assert dex.ins(item, pc + 2)[0] & 0xFFF == 0x410
     for item, pc in ((0x4071B0, 0x46), (0x411538, 0x85), (0x1B2C54, 0x18)):
         assert string(dex, item, pc) == "user_ssid"
     assert dex.ins(0x1B2C54, 7)[1] == 401
@@ -146,6 +163,41 @@ def identity(dex):
     print(
         "PASS local identity initialization, registration gate and application error cleanup"
     )
+
+
+def identity_reads(dex, secondary):
+    """Reconcile seven saved literal sites. Check only preference key provenance."""
+    prefs = "com/blankj/utilcode/util/SPUtils"
+    key = string(dex, 0x4071B0, 4)
+    for item, pc, read in (
+        (0x23825C, 0x1BA, 0x1BC), (0x263734, 0x1D9, 0x1DB),
+        (0x247B50, 4, 8), (0x247BCC, 4, 8), (0x247D84, 4, 8),
+    ):
+        assert string(dex, item, pc) == key
+        dex.call(item, read, prefs, "getString")
+        assert dex.ins(item, pc)[0] >> 8 == (dex.ins(item, read + 2)[0] >> 4) & 15
+
+    # A second getString uses the original key register. Reject unhandled
+    # opcodes, branches or overwrites in this straight-line interval.
+    item = 0x8D768
+    assert string(secondary, item, 8) == key
+    reg = secondary.ins(item, 8)[0] >> 8
+    for pc in (0xA, 0xA5):
+        secondary.call(item, pc, prefs, "getString")
+        assert (secondary.ins(item, pc + 2)[0] >> 4) & 15 == reg
+    pc = 0xA
+    while pc < 0xA5:
+        word = secondary.ins(item, pc)[0]
+        op = word & 255
+        if op in (0x24, 0x6E, 0x70, 0x71):
+            pc += 3
+            continue
+        assert op in (0xA, 0xB, 0xC, 0x14, 0x1A, 0x22, 0x62, 0xD3, 0xDB)
+        dest = (word >> 8) & (15 if op == 0xD3 else 255)
+        assert reg != dest and (op != 0xB or reg != dest + 1)
+        pc += 1 if op <= 0xC else 3 if op == 0x14 else 2
+    assert pc == 0xA5
+    print("PASS network preference reads reference the locally initialized identity key")
 
 
 def wrappers(dex):
@@ -217,4 +269,5 @@ if __name__ == "__main__":
     )
     registration(code)
     identity(code)
+    identity_reads(code, Code(source, "classes2.dex"))
     wrappers(code)

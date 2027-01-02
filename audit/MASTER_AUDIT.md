@@ -1,5 +1,7 @@
 # Primary-source audit in progress
 
+[Android identity](ACTION_PATHS.md#identity-evidence-for-the-connected-check) · INIT and api-0 share local preference provenance. Named bodies 705 → 706 of 1,394, citations 292 → 291. Static 52.621% → 52.635% (+0.014 named-method points, zero in all five other categories). Legacy 155/176 unchanged.
+
 [RC7 sync.5](RC7_VENDOR_CLIENT.md) · Connected application code and enrollment validity remain separate. The HA client update does not change any Android audit score.
 
 [RC7 paired authorization tests](RC7_AUTHORIZATION.md#paired-authorization-tests) · The refusal notice matches the existing api-0 branch. No new Android workflow or static audit credit.

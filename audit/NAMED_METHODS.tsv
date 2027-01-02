@@ -5,7 +5,7 @@ M-classes.dex-24075	0x406ea8	open
 M-classes.dex-24076	0x406ec0	open
 M-classes.dex-24077	0x406ed8	ref:MASTER_AUDIT.md
 M-classes.dex-24078	0x406f10	ref:MASTER_AUDIT.md
-M-classes.dex-24079	0x4071b0	ref:ACTION_PATHS.md
+M-classes.dex-24079	0x4071b0	application
 M-classes.dex-24080	0x406f38	ref:MASTER_AUDIT.md
 M-classes.dex-24081	0x406f58	ref:MASTER_AUDIT.md
 M-classes.dex-24082	0x406f7c	ref:MASTER_AUDIT.md
@@ -129,8 +129,8 @@ M-classes.dex-24197	0x409198	application
 M-classes.dex-24200	0x409f3c	application
 M-classes.dex-24201	0x40a000	application
 M-classes.dex-24202	0x40a0f8	ref:MASTER_AUDIT.md
-M-classes.dex-24203	0x40a1b8	ref:CHECKPOINT.md
-M-classes.dex-24204	0x40a360	ref:CHECKPOINT.md
+M-classes.dex-24203	0x40a1b8	ref:VENDOR_WORKFLOWS.md
+M-classes.dex-24204	0x40a360	ref:VENDOR_WORKFLOWS.md
 M-classes.dex-24205	0x40a554	ref:ALGORITHM_REFERENCE.md
 M-classes.dex-24206	0x40a800	ref:MASTER_AUDIT.md
 M-classes.dex-24207	0x40a9c0	ref:MASTER_AUDIT.md

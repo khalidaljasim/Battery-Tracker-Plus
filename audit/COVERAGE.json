@@ -1204,8 +1204,8 @@
   "named_methods": {
     "total": 1394,
     "direct": 588,
-    "workflow_bodies": 117,
-    "citation_only": 292,
+    "workflow_bodies": 118,
+    "citation_only": 291,
     "open": 397
   },
   "rc6": {
@@ -1320,6 +1320,7 @@
     "physical_passed": 0,
     "installed": false,
     "installation_evidence": "Last reported installation was sync.4 per user-supplied OpenCode reports. See RC7_DIAGNOSTICS.md.",
+    "identity_provenance": "ACTION_PATHS.md#identity-evidence-for-the-connected-check",
     "authorization_contexts": "RC7_AUTHORIZATION.md#enrollment-and-saved-bikes",
     "paired_startup_tests": "RC7_AUTHORIZATION.md#paired-authorization-tests",
     "resolved_offline": [

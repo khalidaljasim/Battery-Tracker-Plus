@@ -106,12 +106,22 @@ restart regardless of Android account, display order or enrollment source.
 
 ## PATH-IDENTITY · First run and application errors
 
+### Identity evidence for the connected check
+
+Android 1.4.4 build 29. The [identity checks](action_path_probe.py) reconcile INIT and api-0 using the saved method index and both pinned DEX files. No phone state, signing keys, request signatures or service responses were collected.
+
 The existing privacy-approved startup worker at 263734:0220 calls 4071b0.
 It exits when app_unique already exists. Otherwise it obtains a local value
 from 252374 (platform inputs with UUID fallback) or a time/random fallback
 and writes both app_unique and user_ssid. A nonempty preference can therefore
 open the registration gate without an observed login response. No user data
 was collected.
+
+The named body M-classes.dex-24079 checks the preference at entry. A nonempty value branches to the return at 004c. With no value, the first local helper call tests availability. The nonempty branch calls that helper again at 0037, so the first and second results cannot be assumed identical. The fallback at 001a and second call at 0037 converge at 003b. Both preference writes receive the same result register. This method contains no server request. The helper references platform data and a UUID fallback. Neither the actual value nor the selected path on a particular phone is established.
+
+The saved index contains seven methods with a direct installation-key literal. MyApp.a is the only writer among those seven. Five other methods in classes.dex read it (23825c, 263734, 247b50, 247bcc, 247d84). The seventh is the shared request interceptor in classes2.dex. The two preference reads there use the same key. The offline probe checks register continuity between them. No direct replacement by a vendor response was observed in these sites. This does not cover indirect keys, platform restore or data clearing outside these methods.
+
+**Conclusion.** The client can initialize this identifier locally. This evidence does not establish that a separate API key, developer account, or third-party SDK is required. It also does not establish that this identifier alone authorizes a client, that the server accepts a different client or that firmware requires authorization to return a crank event. RC7 sync.5's external provider is a design choice in HA. It does not describe a proven Android dependency.
 
 1b2c08 calls the specific response consumer before the generic failure
 handler. An application response code 401 reaches 1b2c54, which removes
