@@ -1,5 +1,7 @@
 # Battery Tracker Plus checkpoint
 
+[Saved-bike callback order](RC7_RECONNECT.md#reconnect-ordering) · Verified both callback inputs and the asynchronous observer handoff in Android 1.4.4. Moving the only synthetic tracker status changed the sync.6 result for both flags. No runtime changes or live evidence.
+
 [RC7 sync.6](RC7_RECONNECT.md) · Backend a93c188 adds reconnect with a scoped provider for scheduled and manual cranking sync. Simulated server decisions and tracker replies only. No bundled client, deployment or hardware evidence. Last reported install sync.4.
 
 [Independent connected check](RC7_VENDOR_CHECK.md) · Standalone diagnostic for both saved bikes. Pinned package preview and simulated responses passed. Next obtain separate consented server observations for Ducati and Honda. Hold installation.

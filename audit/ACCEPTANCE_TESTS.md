@@ -1,6 +1,6 @@
 # Offline baseline
 
-[RC7 sync.6](RC7_RECONNECT.md) · 87 repository tests passed, including 27 startup tests. The HA action simulation checks an empty response, a positive event and a subsequent refusal without archive loss.
+[RC7 sync.6](RC7_RECONNECT.md) · 88 repository tests passed, including 28 startup tests. The [single-status timing test](RC7_RECONNECT.md#reconnect-ordering) separates an early-only reply from a reply after submission. The HA action simulation checks an empty response, a positive event and a subsequent refusal without archive loss.
 
 [Independent connected check](RC7_VENDOR_CHECK.md) · Repository 77/77 including six independent check tests. No live server or hardware evidence.
 

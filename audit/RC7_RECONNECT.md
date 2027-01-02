@@ -18,6 +18,21 @@ The Android column describes static paths in Android 1.4.4 build 29. The HA exam
 | Offline or terminal error | The app takes conditional fallback branches based on earlier state. A transport error differs from an application refusal. | Two simulated network errors yield authorization_unavailable. The session stops before profile and history. No offline grant or refusal side effects are reproduced. |
 | Profile and sync | A profile response with the continuation flag leads to history on this path. | For a saved 12 V LiFePO4 profile, the response releases history, cranking and live telemetry on the same subscription. A profile response cannot establish readback. |
 
+## Reconnect ordering
+
+The [Android probe](rc7_authorization_probe.py) traces the version comparison into the connected callback and checks both of its readers. The address captured by the callback is also the address sent to the service. The observable at 19a258 +03d6 and that callback reach the same subscription through 1c3e18, which schedules work and delivery on IO and allows one upstream retry. The saved Boolean and the returned application code are distinct inputs. Enrollment uses a different callback.
+
+Android can initiate a device action before the web result. The notification handler processes a device status separately. There is no single guaranteed arrival order across the network and Bluetooth. Static control flow does not establish that either tracker sent an early response. Sync.6 deliberately opens the device reply window after the web decision. Unsolicited statuses cannot authorize a profile write.
+
+[One controlled regression](../tests/test_rc7_startup.py) runs both version cases with a scoped simulated provider. It suppresses all default status fixtures, holds the web approval and synthetic crank constant, and moves exactly one device reply. Each run starts with an empty archive.
+
+| Reply arrival in HA simulation | Status observed | Setup result | Stored crank events |
+|---|---|---|---|
+| During the pending web request | zero | authorization_missing | 0 |
+| After web approval and adapter submission | zero | profile_response | 1 |
+
+The first row stops before a crank request. It cannot directly explain the earlier sync.4 reports of empty crank headers, which required a crank response. The second row demonstrates the synthetic success path. It does not establish server acceptance. To compare a physical session, correlate the order of the version, web decision, device request and response, profile response and crank read on the same connection. Raw identifiers and credentials are unnecessary.
+
 ## Simulated HA action results
 
 The packaged [component test](ha_component_probe.py) calls the registered read_tracker action three times in sequence with a fake authenticated session, simulated adapter and Bluetooth replies. The first two attempts use the same approval and profile response.
@@ -38,4 +53,4 @@ See the [saved-bike path](RC7_AUTHORIZATION.md#enrollment-and-saved-bikes), [ins
 
 ## Offline validation
 
-Repository tests passed 87/87, including 27 startup cases. The packaged component passed 52/52 in each of HA 2025.1.4 and 2026.12.2. The Android static score remains 52.664% with zero change in all six categories. The separate legacy workflow ledger remains 155/176. Physical acceptance remains 0/10.
+Repository tests passed 88/88, including 28 startup cases. The packaged component passed 52/52 in each of HA 2025.1.4 and 2026.12.2. The Android static score remains 52.664% with zero change in all six categories. The separate legacy workflow ledger remains 155/176. Physical acceptance remains 0/10.

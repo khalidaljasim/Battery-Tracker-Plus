@@ -12,7 +12,7 @@ The owner excludes phone GPS tracking, parked-vehicle finding, parking maps and 
 
 [Android identity](ACTION_PATHS.md#identity-evidence-for-the-connected-check) · The official app initializes its identifier locally. RC7 requires an externally bound adapter by design. The server’s requirements for an independent integration remain unknown.
 
-[RC7 sync.6](RC7_RECONNECT.md) · api-0 and protocol-1 now run before preflight on both sync paths with explicit provider permission. Existing read-only behavior is unchanged without it. Android identity, refusal actions and offline grants remain separate.
+[RC7 sync.6](RC7_RECONNECT.md) · The [callback timing comparison](RC7_RECONNECT.md#reconnect-ordering) distinguishes an early observation from a post-submission reply. api-0 and protocol-1 now run before preflight on both sync paths with explicit provider permission. Existing read-only behavior is unchanged without it. Android identity, refusal actions and offline grants remain separate.
 
 [Earlier RC7 sync.5](RC7_VENDOR_CLIENT.md) · api-0 and protocol-1 have a conditional HA implementation. Authorization on reconnect, early and offline actions and lock commands were outside sync.5. No vendor client is bundled.
 

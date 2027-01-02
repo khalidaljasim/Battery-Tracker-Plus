@@ -466,3 +466,53 @@ class ReconnectTests(unittest.IsolatedAsyncioTestCase):
         self.assertNotIn("private", repr(bike.manager.recent_syncs))
         self.assertEqual(bike.manager.recent_syncs[-1]["startup"], "authorization_unavailable")
         self.assertFalse(bike.commands)
+
+    async def test_saved_reconnect_device_reply_order_relative_to_server(self):
+        """Move the same single status across the web decision, keeping all else fixed."""
+        for flag in (0, 1):
+            for early in (True, False):
+                with self.subTest(version_flag=flag, before_server=early):
+                    bike = await self.saved(flag=flag, auth=())
+                    # Suppress SetupLink's unsolicited fixtures. Exactly one status
+                    # arrives, during the HTTP wait or after adapter submission.
+                    original = bike.emit
+                    delivered = []
+
+                    def deliver():
+                        delivered.append("status")
+                        bike.trace.append("status")
+                        original("d1550200")
+
+                    def emit(frame):
+                        if not frame.startswith("d15502"):
+                            original(frame)
+
+                    async def server():
+                        bike.trace.append("web_start")
+                        if early:
+                            deliver()
+                            await asyncio.sleep(0)
+                            self.assertNotIn("d15508", bike.trace)
+                        bike.trace.append("web_approved")
+                        return {"code": 0}
+
+                    async def adapter(client, observed):
+                        bike.trace.append("adapter")
+                        if not early:
+                            asyncio.get_running_loop().call_soon(deliver)
+                        return True
+
+                    bike.response.json.side_effect = server
+                    bike.device.side_effect = adapter
+                    with patch.object(bike, "emit", emit), patch.object(startup, "RESPONSE_SECONDS", .1):
+                        await bike.cycle()
+                    trace = bike.manager.recent_syncs[-1]
+                    self.assertEqual(delivered, ["status"])
+                    self.assertEqual(trace["vendor_check"], "approved")
+                    self.assertEqual(trace["authorization_status_seen"], "zero")
+                    self.assertEqual(bike.trace[4:8], ["web_start", "status", "web_approved", "adapter"]
+                                     if early else ["web_start", "web_approved", "adapter", "status"])
+                    self.assertEqual(trace["startup"], "authorization_missing" if early else "profile_response")
+                    self.assertEqual(bike.commands, [] if early else [10, "crank"])
+                    self.assertEqual(len(bike.manager.test_archive), 0 if early else 1)
+                    self.assertEqual(bike.trace[-2:], ["unsubscribe", "close"])

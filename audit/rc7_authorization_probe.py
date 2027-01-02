@@ -83,8 +83,52 @@ def check_refusal_notice(d, resources):
     print("PASS nonzero response selects the anti-piracy notice, firmware effect unknown")
 
 
+def check_connected_handoff(d):
+    """Check the actual captured inputs across the asynchronous boundary."""
+    from subscriber_probe import OBS, registers, result
+
+    run, init, web = 0x19A258, 0x1C37A0, 0x1C3E18
+    # The comparison feeds both the immediate branch and the callback constructor.
+    assert d.ins(run, 0x3AC) == (0x0A, 0x38)
+    assert d.ins(run, 0x3B2)[0] == 0x10C
+    assert d.ins(run, 0x3BE)[0] == 0x10A
+    assert d.ins(run, 0x3C4)[0] == 0x10C
+    assert d.ins(run, 0x3C5)[0] == 0x21C
+    assert d.ins(run, 0x3CA)[0] == 0x10C
+    assert d.ins(run, 0x3CD)[0] == 0x222
+    assert registers(d, run, 0x3CF) == [2, 0, 7]
+    assert d.read(init, "HH") == (3, 3)
+    store, flag = d.ins(init, 0)
+    assert store == 0x015C and d.field(flag) == ("Lxf;", "Z", "b")
+    store, address = d.ins(init, 2)
+    assert store == 0x025B and d.field(address) == ("Lxf;", "Ljava/lang/String;", "c")
+    assert registers(d, run, 0x3D6)[1] == 7
+    d.call(run, 0x3DA, "bg", "a")
+    assert registers(d, run, 0x3DA) == [4, result(d, run, 0x3D6), 2]
+
+    # Follow this observable and observer together, not just the method names.
+    assert d.read(web, "HH") == (5, 3)
+    assert d.ins(web, 0) == (0x16, 1)
+    for pc, name, args in ((2, "retry", [3, 0, 1]), (10, "subscribeOn", [3, 0]),
+                           (18, "observeOn", [3, 0]), (22, "subscribe", [3, 4])):
+        d.call(web, pc, OBS, name)
+        assert registers(d, web, pc) == args
+        if pc != 22:
+            assert result(d, web, pc) == 3
+    for pc in (6, 14):
+        d.call(web, pc, "io/reactivex/schedulers/Schedulers", "io")
+        assert result(d, web, pc) == 0
+    # The callbacks use the captured Boolean, independent of the returned code.
+    assert d.ins(0x1C3804, 3)[0] == 0x90A
+    assert d.ins(0x1C3804, 7)[0] == 0x939
+    assert d.ins(0x1C3804, 9, "HHH") == (0x8855, flag, 0x839)
+    assert d.ins(0x1C37C4, 3, "HHH") == (0x1255, flag, 0x239)
+    print("PASS same address, captured comparison, retry and IO observer handoff")
+
+
 def check(d):
     check_contexts(d)
+    check_connected_handoff(d)
     item, callback, error = 0x19A258, 0x1C3804, 0x1C37C4
     # Follow only the saved conditional branches; no command contents are read.
     def branch(body, pc, value):

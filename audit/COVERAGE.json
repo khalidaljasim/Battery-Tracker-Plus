@@ -770,11 +770,11 @@
     ],
     "open_defects": [],
     "hardware": "0/10 candidate checks, two trackers",
-    "acceptance": "RC7 sync.6 a93c188. Repository 87/87 including 27 startup tests and six standalone diagnostic tests. Live authorization unavailable. No hardware credit.",
+    "acceptance": "RC7 sync.6 a93c188. Repository 88/88 including 28 startup tests and six standalone diagnostic tests. Live authorization unavailable. No hardware credit.",
     "automated_suites": {
       "repository": [
-        87,
-        87
+        88,
+        88
       ],
       "live": [
         18,
@@ -1345,6 +1345,7 @@
       "SETUP-PREDECISION-REPLY"
     ],
     "evidence": "RC7_RECONNECT.md",
+    "callback_order": "RC7_RECONNECT.md#reconnect-ordering",
     "vendor_binding": "RC7_VENDOR_CLIENT.md",
     "pending": [
       "Vendor authorization, real D15502 origin, tracker readback and app-only triggers",
