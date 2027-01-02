@@ -1,5 +1,7 @@
 # Battery Tracker Plus checkpoint
 
+[RC7 sync.5](RC7_VENDOR_CLIENT.md) · 0e4c3c0 implements the connected check with an external vendor client. No client is bundled. Hold installation. Next obtain manufacturer authorization support for HA. Last reported install is sync.4.
+
 [RC7 saved bikes](RC7_AUTHORIZATION.md#enrollment-and-saved-bikes) · Both enrollment and reconnect can call checkMac. Supplied reports show sync.4 installed and both cached replies replayed. Next inspect the first fresh scheduled cycle following a known start on each bike. Earlier installation holds and saved-replay requests below are historical.
 
 [RC7 paired authorization tests](RC7_AUTHORIZATION.md#paired-authorization-tests) · Offline paired startup tests passed. No release change. Next inspect each fresh post-start sync.4 trace. Firmware enforcement and vendor acceptance remain unknown.

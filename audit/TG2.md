@@ -1,5 +1,7 @@
 # Battery Tracker Plus · TG2 handoff
 
+[RC7 sync.5](RC7_VENDOR_CLIENT.md) · Build bb2d32383031fa6d discloses the vendor check before confirmed profile apply. Unbound profiles remain preview only.
+
 [RC7 diagnostics for both motorcycles](RC7_DIAGNOSTICS.md) · Component c2dc4ab pairs with frontend 95074d22d9912ec9. Use the paired inventory for the workspace, Ducati Panigale V4 Speciale and Honda CBR600RR routes. Preserve each route's own poll sensor and existing MiCasa adaptations. Hardware validation remains pending.
 
 [RC7 authorization](RC7_AUTHORIZATION.md) · Build 95074d22d9912ec9 pairs with fcab353. Profile review stays local. Standalone clock changes require confirmation.

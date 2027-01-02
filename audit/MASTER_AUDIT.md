@@ -1,5 +1,7 @@
 # Primary-source audit in progress
 
+[RC7 sync.5](RC7_VENDOR_CLIENT.md) · Connected application code and enrollment validity remain separate. The HA client update does not change any Android audit score.
+
 [RC7 paired authorization tests](RC7_AUTHORIZATION.md#paired-authorization-tests) · The refusal notice matches the existing api-0 branch. No new Android workflow or static audit credit.
 
 [RC7 saved bikes](RC7_AUTHORIZATION.md#enrollment-and-saved-bikes) · Cross-checked api-0 against protocol-1. Three call sites, two distinct callback decisions. Existing verified rows retain their prior scores.

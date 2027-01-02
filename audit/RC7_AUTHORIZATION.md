@@ -1,5 +1,7 @@
 # RC7 authorization decision
 
+[RC7 sync.5](RC7_VENDOR_CLIENT.md) · The new optional client binding supersedes the old internal approval callback. Without an external provider profile setup stays local.
+
 [RC7 supported diagnostics](RC7_DIAGNOSTICS.md) · Use HA diagnostics for saved replies. The direct file approach below is superseded for this installation.
 
 The supplied installation report identifies sync.4 on both entries. The earlier 710e42e candidate accepted an unrequested status after a clock write. Do not use it for profile setup.

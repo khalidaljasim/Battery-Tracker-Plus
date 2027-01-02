@@ -6,6 +6,8 @@ The owner excludes phone GPS tracking, parked-vehicle finding, parking maps and 
 
 ## Implementation history
 
+[RC7 sync.5](RC7_VENDOR_CLIENT.md) · api-0 and protocol-1 have a conditional HA implementation. Authorization on reconnect, early and offline actions and lock commands remain outside this implementation. No vendor client is bundled.
+
 [RC7 paired authorization tests](RC7_AUTHORIZATION.md#paired-authorization-tests) · The Android refusal path attempts a lock and prepares an anti-piracy warning. HA simulations isolate provider refusal from tracker status. Live vendor integration remains absent.
 
 [RC7 saved bikes](RC7_AUTHORIZATION.md#enrollment-and-saved-bikes) · HA duplicate prevention covers local enrollment. Reconnecting in Android can separately invoke a vendor decision. HA lacks a supported provider. No need to remove or re-add either HA entry to check scheduled reads.

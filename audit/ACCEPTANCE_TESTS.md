@@ -1,5 +1,7 @@
 # Offline baseline
 
+[RC7 sync.5](RC7_VENDOR_CLIENT.md) · 71 repository tests including 17 startup tests, 10 Node tests and nine browser actions passed offline. No vendor or physical checks.
+
 [RC7 paired authorization tests](RC7_AUTHORIZATION.md#paired-authorization-tests) · Repository 66/66 including 12 startup tests. Two concurrent refusal cases and four controlled reply comparisons. The local DEX probe verified the refusal notice separately. Physical 0/10.
 
 [RC7 saved bikes](RC7_AUTHORIZATION.md#enrollment-and-saved-bikes) · `python -B audit/rc7_authorization_probe.py <artifact-root>` passed the three call sites, opposite duplicate branches, restored-device task, version dispatch and response gates. All 10 simulated startup tests passed. No live or vendor test.
