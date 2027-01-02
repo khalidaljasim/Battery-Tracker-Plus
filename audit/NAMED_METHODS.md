@@ -3,11 +3,12 @@
 The [queue](NAMED_METHODS.tsv) joins 1,394 saved P4 named records by DEX,
 method ID and code item. Run named_methods_probe.py with the private files
 root to replay. Keep this snapshot and update only the affected lines.
-The 291 remaining ref entries are candidate offset citations in the pre-batch reports.
+The 289 remaining ref entries are candidate offset citations in the pre-batch reports.
 Check their context before granting semantic credit. A hex match alone can
 be incidental. Of the 1,055 without such citations, 588 exact instruction
 patterns and 70 targeted bodies were reviewed. 397 still need inspection.
-48 former citations now have direct body review as well.
+50 former citations now have direct body review as well.
+[Client dependencies](VENDOR_WORKFLOWS.md#connected-client-dependencies) adds the two startup bodies 407024 and 406f7c.
 [Identity initialization](ACTION_PATHS.md#identity-evidence-for-the-connected-check) adds 4071b0. The 40a1b8 and 40a360 offsets now point to their existing VENDOR_WORKFLOWS.md citations. Both remain citation-only.
 See [local event body accounting](EVENT_REVIEW.md#method-accounting-and-local-storage)
 for 37 additions and [service and version checks](EVENT_FOLLOWUP.md) for 15 more. [History display](ADDRESS_RENDER.md) adds eight.

@@ -7,6 +7,7 @@ from collections import Counter, defaultdict
 from pathlib import Path
 
 from action_path_probe import identity, identity_reads, packed
+import client_dependencies_probe
 import event_routes_probe
 import event_scope_probe
 import event_lifecycle_probe
@@ -70,6 +71,7 @@ LAYOUTS = {
     0x41F9B4,
 }
 WORK.update(dict.fromkeys(LAYOUTS, "layout"))
+WORK.update(client_dependencies_probe.BODIES)
 WORK.update(event_routes_probe.BODIES)
 WORK.update(event_scope_probe.BODIES)
 WORK.update(event_lifecycle_probe.BODIES)
@@ -333,6 +335,8 @@ def check(root):
     model(dex["classes.dex"])
     curve(dex["classes.dex"])
     application(dex["classes.dex"])
+    client_dependencies_probe.startup(dex["classes.dex"])
+    client_dependencies_probe.client(dex["classes.dex"], dex["classes2.dex"], root)
     identity(dex["classes.dex"])
     identity_reads(dex["classes.dex"], dex["classes2.dex"])
     lookups = 0

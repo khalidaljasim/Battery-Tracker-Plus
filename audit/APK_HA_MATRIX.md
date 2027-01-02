@@ -6,6 +6,8 @@ The owner excludes phone GPS tracking, parked-vehicle finding, parking maps and 
 
 ## Implementation history
 
+[Connected client dependencies](VENDOR_WORKFLOWS.md#connected-client-dependencies) · Android uses bundled configuration and a local preference on beacon entry. The HA client registration interface is a design choice. No change to Android account row status or hardware acceptance.
+
 [Android identity](ACTION_PATHS.md#identity-evidence-for-the-connected-check) · The official app initializes its identifier locally. RC7 requires an externally bound adapter by design. The server’s requirements for an independent integration remain unknown.
 
 [RC7 sync.5](RC7_VENDOR_CLIENT.md) · api-0 and protocol-1 have a conditional HA implementation. Authorization on reconnect, early and offline actions and lock commands remain outside this implementation. No vendor client is bundled.

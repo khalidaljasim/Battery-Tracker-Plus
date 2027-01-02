@@ -1,5 +1,7 @@
 # RC7 sync.5 vendor client support
 
+[Connected client dependencies](VENDOR_WORKFLOWS.md#connected-client-dependencies) · The Android service location is bundled. The region-entry session check does not prove a separate account requirement. This build still needs a registered client to perform authorization.
+
 Source `0e4c3c024f8dc77c190bbe514bdf37eb95f539bd`, dashboard `bb2d32383031fa6d`. This is an offline candidate. The last reported installation remains sync.4. Installing this branch alone cannot authorize either tracker.
 
 [Android identity](ACTION_PATHS.md#identity-evidence-for-the-connected-check) · The vendor binding described below is a requirement of the HA implementation. The APK does not establish that the manufacturer requires a separate client registration, developer account or API key.
