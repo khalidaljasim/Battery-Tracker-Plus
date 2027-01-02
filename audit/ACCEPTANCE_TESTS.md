@@ -1,5 +1,7 @@
 # Offline baseline
 
+[RC7 sync.6](RC7_RECONNECT.md) · 87 repository tests passed, including 27 startup tests. The HA action simulation checks an empty response, a positive event and a subsequent refusal without archive loss.
+
 [Independent connected check](RC7_VENDOR_CHECK.md) · Repository 77/77 including six independent check tests. No live server or hardware evidence.
 
 [Connected client dependencies](VENDOR_WORKFLOWS.md#connected-client-dependencies) · Pinned startup and region callbacks, connected caller, client construction and bundled property passed offline. No live acceptance credit.

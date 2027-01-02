@@ -651,7 +651,7 @@
   "local_release": {
     "ready": false,
     "scope": "APK_HA_MATRIX.md#approved-comprehensive-local-release",
-    "next_task": "Record independent connected results per bike with user consent. Device adapter and sync.4 trace checks remain separate. See RC7_VENDOR_CHECK.md.",
+    "next_task": "Verify an authorized session and device adapter for the saved-bike path independently of the simulated approvals. See RC7_RECONNECT.md.",
     "protocol-0": "Read action, per-entry retention and diagnostic sensor linked.",
     "existing_configuration_catalog-40": "U06 excluded from local release. Full APK review partial.",
     "protocol-8": "LIVE-01/02 passed offline. Physical timing and motion units pending.",
@@ -770,19 +770,19 @@
     ],
     "open_defects": [],
     "hardware": "0/10 candidate checks, two trackers",
-    "acceptance": "RC7 sync.5 0e4c3c0. Repository 77/77 including 17 startup tests and six standalone diagnostic tests. Live authorization unavailable. No hardware credit.",
+    "acceptance": "RC7 sync.6 a93c188. Repository 87/87 including 27 startup tests and six standalone diagnostic tests. Live authorization unavailable. No hardware credit.",
     "automated_suites": {
       "repository": [
-        77,
-        77
+        87,
+        87
       ],
       "live": [
         18,
         18
       ],
       "component": [
-        51,
-        51
+        52,
+        52
       ],
       "staged_08": [
         84,
@@ -1312,9 +1312,9 @@
   },
   "rc7_events": {
     "implemented_since_phase5": {"charging": "CHARGE-GUIDED-STAGES"},
-    "commit": "0e4c3c024f8dc77c190bbe514bdf37eb95f539bd",
-    "version": "1.0.5-rc.7+sync.5",
-    "component_tree": "ec091f662b67740721cef32bb6bae83e6c3ecc31",
+    "commit": "a93c188fd60a21c84b3553ff430e0adaaca9e3a9",
+    "version": "1.0.5-rc.7+sync.6",
+    "component_tree": "2388b1613cd314627f56d77d07b3b76a9d056673",
     "web_tree": "cbd572081646e9fe8c65f422e0540639350d32e3",
     "frontend": "bb2d32383031fa6d",
     "physical_passed": 0,
@@ -1344,7 +1344,8 @@
       "DIAGNOSTICS-SYNC-ISOLATION",
       "SETUP-PREDECISION-REPLY"
     ],
-    "evidence": "RC7_VENDOR_CLIENT.md",
+    "evidence": "RC7_RECONNECT.md",
+    "vendor_binding": "RC7_VENDOR_CLIENT.md",
     "pending": [
       "Vendor authorization, real D15502 origin, tracker readback and app-only triggers",
       "Per-bike delivery, timing and independent event matches",

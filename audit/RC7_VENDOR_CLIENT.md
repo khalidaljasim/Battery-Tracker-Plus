@@ -1,5 +1,7 @@
 # RC7 sync.5 vendor client support
 
+[RC7 sync.6](RC7_RECONNECT.md) · The following sync.5 account is historical. A provider can now explicitly authorize reconnects for a saved profile. Without that scope the one-time behavior below remains unchanged.
+
 [Independent connected check](RC7_VENDOR_CHECK.md) · The independent checker can record a server response without a provider binding. Device authorization remains separate.
 
 [Connected client dependencies](VENDOR_WORKFLOWS.md#connected-client-dependencies) · The Android service location is bundled. The region-entry session check does not prove a separate account requirement. This build still needs a registered client to perform authorization.

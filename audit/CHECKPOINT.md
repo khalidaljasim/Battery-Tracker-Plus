@@ -1,5 +1,7 @@
 # Battery Tracker Plus checkpoint
 
+[RC7 sync.6](RC7_RECONNECT.md) · Backend a93c188 adds reconnect with a scoped provider for scheduled and manual cranking sync. Simulated server decisions and tracker replies only. No bundled client, deployment or hardware evidence. Last reported install sync.4.
+
 [Independent connected check](RC7_VENDOR_CHECK.md) · Standalone diagnostic for both saved bikes. Pinned package preview and simulated responses passed. Next obtain separate consented server observations for Ducati and Honda. Hold installation.
 
 [Connected client dependencies](VENDOR_WORKFLOWS.md#connected-client-dependencies) · The bundled service property and beacon startup gate are verified. No separate login call was found in the scoped connected path. Next evaluate vendor acceptance only against independent evidence. No install.
