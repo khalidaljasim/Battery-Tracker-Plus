@@ -19,7 +19,7 @@ from .capture import (
 from .protocol import MAX_HISTORY_RECORDS
 from .session import connected
 from .charging import Charging
-from .startup import Startup
+from .startup import ReconnectStopped, Startup
 from .sync_diagnostics import history_step, timestamp
 from .reconcile import attributed, attributed_view, merge_ordinary
 from .report import replay
@@ -1930,6 +1930,8 @@ class AdvancedManager:
                  "crank": "not_reached", "live_return": "not_requested"}
         try:
             async with self.lock, self.radio_session("history_sync", 1100), connected(self, trace=trace) as client:
+                self.last_live_return = None
+                await self.startup.reconnect(client)
                 result = await self._sync_on_link(client, scheduled=scheduled)
                 trace["stage"] = "cleanup"
             trace["stage"] = "finished"
@@ -2063,6 +2065,9 @@ class AdvancedManager:
                         )
                         else record["capture"]["outcome"]
                     )
+            except ReconnectStopped as exc:
+                count = None
+                self._history_result = self._scheduled_crank_result = str(exc)
             except asyncio.CancelledError:
                 self._history_result = "cancelled"
                 self._append_history_attempt(

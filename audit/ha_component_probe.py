@@ -743,6 +743,67 @@ class Component(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(record["source"], "guided_notification")
         self.assertFalse(result["hardware_validated"])
 
+    async def test_reconnect_binding_uses_current_entry_and_existing_subscription(self):
+        coordinator = self.a.runtime_data.coordinator
+        m = coordinator.advanced_manager
+        await m.save_named_profile(nominal_voltage=12, profile="lifepo4", scene=1, commit=True)
+        self.client.handshake = True
+        self.client.address = coordinator.device_address
+        original = self.client.write_gatt_char
+        crank = "d15503ff"
+
+        async def respond(char, data, *, response):
+            opcode = protocol.decrypt_notification(data)[2]
+            payload = bytes.fromhex({8: "d15508ff", 5: "d155050000", 3: crank}.get(opcode, ""))
+            self.client.frames = [
+                protocol.encrypt_command(payload[i:i+16]) for i in range(0, len(payload), 16)
+            ]
+            await original(char, data, response=response)
+
+        async def adapter(link, flag):
+            self.assertIs(link, self.client)
+            self.assertEqual(flag, "zero")
+            link.callback(None, protocol.encrypt_command(bytes.fromhex("d1550200")))
+            return True
+
+        session = MagicMock()
+        response = session.post.return_value.__aenter__.return_value
+        response.status = 200
+        response.json = AsyncMock(return_value={"code": 0})
+        remove = advanced.register_vendor_client(
+            self.a, session=session, endpoint="https://vendor.invalid/check",
+            type_code="test", authorize_device=adapter,
+            reconnect_profile_sha256=m.app_profile_settings["confirmation_sha256"],
+        )
+        from homeassistant.exceptions import HomeAssistantError
+
+        with patch.object(self.client, "write_gatt_char", respond):
+            result = await self.action("read_tracker", kind="cranking")
+            self.assertEqual([x[2] for x in self.client.sent], [1, 9, 8, 5, 3, 7])
+            self.assertEqual(result["outcome"], "no_data_candidate")
+            self.assertEqual(m.recent_syncs[-1]["vendor_check"], "approved")
+            self.assertFalse(m.test_archive)
+
+            self.client.sent.clear()
+            crank = "d1550302044c012c6553f100fffffe38438efffefe"
+            result = await self.action("read_tracker", kind="cranking")
+            self.assertEqual([x[2] for x in self.client.sent], [1, 9, 8, 5, 3, 7])
+            self.assertEqual(result["outcome"], "end_marker_candidate")
+            self.assertEqual(m.recent_syncs[-1]["live_return"], "measurement_received")
+            self.assertEqual(len(m.test_archive), 1)
+
+            self.client.sent.clear()
+            response.json.return_value = {"code": 1, "valid": "1"}
+            with self.assertRaisesRegex(HomeAssistantError, "authorization_denied"):
+                await self.action("read_tracker", kind="cranking")
+            self.assertEqual([x[2] for x in self.client.sent], [1, 9])
+            self.assertEqual(m.recent_syncs[-1]["vendor_check"], "denied")
+            self.assertEqual(session.post.call_count, 3)
+            self.assertEqual(len(m.test_archive), 1)
+        remove()
+        self.assertFalse(m.startup.observations()["reconnect_bound"])
+        self.assertNotIn("vendor.invalid", repr(self.hass.stores))
+
     async def test_manual_crank_sync_no_schedule(self):
         self.client.handshake = True
         original = self.client.write_gatt_char

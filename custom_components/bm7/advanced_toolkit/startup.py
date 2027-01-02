@@ -28,18 +28,28 @@ def _profile(manager):
     return result
 
 
+class ReconnectStopped(RuntimeError):
+    """A scoped reconnect stopped before the history request."""
+
+
 class Startup:
     def __init__(self, manager):
         self.manager = manager
         self.last_session = None
         self._provider: VendorAuthorization | None = None
+        self._reconnect_digest = None
         self.review = None
 
-    def bind_vendor(self, provider: VendorAuthorization):
+    def bind_vendor(self, provider: VendorAuthorization, *, reconnect_profile_sha256=None):
         """Bind only at runtime. A new binding requires a new user review."""
         if self.manager._closed or self._provider is not None:
             raise RuntimeError("Tracker unavailable or already bound")
+        if reconnect_profile_sha256 is not None:
+            if (self.manager.lock.locked() or self.manager.crank_profile() != "eligible"
+                    or _profile(self.manager)["confirmation_sha256"] != reconnect_profile_sha256):
+                raise ValueError("Reconnect requires the approved saved profile")
         self.review = None
+        self._reconnect_digest = reconnect_profile_sha256
         self._provider = provider
 
         def remove():
@@ -51,6 +61,7 @@ class Startup:
     def unbind_vendor(self):
         self.review = None
         self._provider = None
+        self._reconnect_digest = None
 
     def observations(self):
         """Report a branch input separately from the most recent session."""
@@ -64,7 +75,46 @@ class Startup:
         except (TypeError, ValueError):
             pass
         return {"cached_version_byte_5": flag, "last_session": self.last_session,
-                "provider_available": self._provider is not None}
+                "provider_available": self._provider is not None,
+                "reconnect_bound": self._reconnect_digest is not None}
+
+    async def reconnect(self, link):
+        """Use the current subscription and version for this saved bike only."""
+        trace = link.trace
+        digest = self._reconnect_digest
+        if digest is None:
+            trace["startup"] = "read_only"
+            return
+        provider = self._provider
+        m = self.manager
+        trace["stage"] = "startup"
+        try:
+            profile = _profile(m)
+        except (KeyError, TypeError, ValueError):
+            profile = None
+        if not profile or profile["confirmation_sha256"] != digest or m.crank_profile() != "eligible":
+            trace["startup"] = "profile_review_required"
+            raise ReconnectStopped(trace["startup"])
+        self.review = None
+        attempt = m.configuration_attempt = {
+            "mode": "reconnect", "started_at": datetime.now(UTC).isoformat(),
+            "outcome": "in_progress", "configuration_verified": False,
+        }
+        await m._save()
+        outcome = "interrupted_state_unknown"
+        try:
+            outcome = await self._submit(link, profile, provider)
+        finally:
+            link.setup_active = False
+            trace["startup"] = attempt["outcome"] = outcome
+            if "vendor_check" in attempt:
+                trace["vendor_check"] = attempt["vendor_check"]
+            await m._save()
+        if outcome != "profile_response":
+            raise ReconnectStopped(outcome)
+        if self._provider is not provider or m._closed or not link.is_connected:
+            trace["startup"] = "authorization_lost"
+            raise ReconnectStopped(trace["startup"])
 
     async def request(self, owner, action, mode, token=None):
         m = self.manager
@@ -136,6 +186,8 @@ class Startup:
 
         if profile is not None and not current():
             return "authorization_unavailable"
+        if link.trace is not None:
+            link.trace["stage"] = "clock"
         await link.send(bytes.fromhex("d15509") + int(time.time()).to_bytes(4, "big"))
         if profile is None:
             return "clock_sent_unverified"
@@ -143,7 +195,9 @@ class Startup:
             return "authorization_lost"
         try:
             async with asyncio.timeout(RESPONSE_SECONDS):
-                decision = await provider.check_mac()
+                if link.trace is not None:
+                    link.trace["stage"] = "vendor_check"
+                decision = await provider.check_mac(current=current)
         except TimeoutError:
             decision = "unavailable"
         self.manager.configuration_attempt["vendor_check"] = decision
@@ -154,6 +208,8 @@ class Startup:
         try:
             async with asyncio.timeout(RESPONSE_SECONDS):
                 # Start the reply window only after the connected check succeeds.
+                if link.trace is not None:
+                    link.trace["stage"] = "device_authorization"
                 link.auth_status = None
                 link.auth_ready.clear()
                 link.setup_active = True
@@ -162,8 +218,13 @@ class Startup:
                 await link.auth_ready.wait()
         except TimeoutError:
             return "authorization_missing"
+        except Exception:
+            # Adapter exceptions may include private service or device details.
+            return "authorization_unavailable"
         if link.auth_status != 0 or not current():
             return "authorization_denied"
+        if link.trace is not None:
+            link.trace["stage"] = "profile"
         packets = [bytes.fromhex(value) for value in profile["payload_preview_hex"]]
         if len(packets) == 2:
             await link.send(packets[0])

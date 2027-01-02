@@ -15,8 +15,13 @@ from .const import DOMAIN
 _LOGGER = logging.getLogger(__name__)
 
 
-def register_vendor_client(entry, *, session, endpoint, type_code, authorize_device):
+def register_vendor_client(entry, *, session, endpoint, type_code, authorize_device,
+                           reconnect_profile_sha256=None):
     """Bind an authenticated client to one loaded entry. Call removal on unload.
+
+    Supply reconnect_profile_sha256 only with explicit permission for repeated
+    address disclosure, clock and profile submission on this entry's syncs.
+    Omitting it preserves one-time manual setup only.
 
     Only trusted integration code can supply this client. No URL, token or
     Bluetooth command is accepted through a dashboard, service or stored option.
@@ -25,7 +30,9 @@ def register_vendor_client(entry, *, session, endpoint, type_code, authorize_dev
     provider = VendorAuthorization(
         coordinator.device_address, session, endpoint, type_code, authorize_device
     )
-    return coordinator.advanced_manager.startup.bind_vendor(provider)
+    return coordinator.advanced_manager.startup.bind_vendor(
+        provider, reconnect_profile_sha256=reconnect_profile_sha256
+    )
 
 
 @asynccontextmanager

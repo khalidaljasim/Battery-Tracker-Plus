@@ -18,7 +18,7 @@ class SetupLink(Link):
         super().__init__(ZERO, CRANK)
         self.changes = []
 
-    def bind(self, device):
+    def bind(self, device, *, reconnect_profile_sha256=None):
         self.http = MagicMock()
         self.response = self.http.post.return_value.__aenter__.return_value
         self.response.status = 200
@@ -26,7 +26,7 @@ class SetupLink(Link):
         self.device = AsyncMock(side_effect=device)
         return self.manager.startup.bind_vendor(VendorAuthorization(
             self.address, self.http, "https://vendor.invalid/check", "test", self.device
-        ))
+        ), reconnect_profile_sha256=reconnect_profile_sha256)
 
     def emit(self, frame):
         self.callbacks[-1](None, protocol.encrypt_command(bytes.fromhex(frame)))
@@ -320,3 +320,149 @@ class StartupTests(unittest.IsolatedAsyncioTestCase):
             self.assertEqual((await self.apply())["outcome"], "authorization_lost")
         self.assertEqual(self.link.trace.count("d15508"), 1)
         self.assertFalse(self.link.commands)
+
+
+class ReconnectTests(unittest.IsolatedAsyncioTestCase):
+    async def saved(self, name="Ducati", flag=0, *, reconnect=True, auth=("d1550200",)):
+        bike = SetupLink()
+        bike.address = name
+        bike.version_reply = f"d155010201{flag:02x}"
+        m = bike.manager
+        await m.save_named_profile(nominal_voltage=12, profile="lifepo4", scene=1, commit=True)
+
+        async def adapter(client, observed):
+            self.assertIs(client, bike)
+            self.assertEqual(observed, "nonzero" if flag else "zero")
+            bike.trace.append("adapter")
+            for frame in auth:
+                bike.emit(frame)
+            return True
+
+        digest = m.app_profile_settings["confirmation_sha256"] if reconnect else None
+        bike.remove = bike.bind(adapter, reconnect_profile_sha256=digest)
+        return bike
+
+    async def test_reconnect_every_cycle_for_both_version_flags(self):
+        for name, flag in (("Ducati", 0), ("Honda", 1)):
+            bike = await self.saved(name, flag)
+
+            async def approve():
+                bike.trace.append("check")
+                return {"code": 0, "valid": "0"}
+
+            bike.response.json.side_effect = approve
+            await bike.cycle(repeat=2)
+            self.assertEqual(bike.trace, [
+                "open", "subscribe", "d15501", "d15509", "check", "adapter", "d15508",
+                10, "crank", "d15507", "unsubscribe", "close",
+            ] * 2)
+            self.assertEqual(bike.http.post.call_count, 2)
+            self.assertEqual(bike.device.await_count, 2)
+            m = bike.manager
+            self.assertEqual(m.recent_syncs[-1]["startup"], "profile_response")
+            self.assertEqual(m.recent_syncs[-1]["vendor_check"], "approved")
+            self.assertNotIn(name, repr(m.recent_syncs))
+            self.assertFalse(m.configuration_attempt["configuration_verified"])
+
+    async def test_manual_sync_retries_http_error_once_without_repeating_clock(self):
+        bike = await self.saved()
+        bike.response.status = 503
+
+        async def enter():
+            if bike.http.post.call_count == 2:
+                bike.response.status = 200
+            return bike.response
+
+        bike.http.post.return_value.__aenter__.side_effect = enter
+        await bike.manager.synchronize_crank()
+        self.assertEqual(bike.http.post.call_count, 2)
+        self.assertEqual(bike.trace.count("d15509"), 1)
+        self.assertEqual(bike.trace.count("adapter"), 1)
+        self.assertEqual(bike.commands, [10, "crank"])
+
+    async def test_refusal_is_terminal_while_peer_completes(self):
+        refused, peer = await self.saved(), await self.saved("Honda", 1)
+        refused.response.json.return_value = {"code": 1, "valid": "1"}
+        await asyncio.gather(refused.cycle(), peer.cycle())
+        self.assertEqual(refused.http.post.call_count, 1)
+        refused.device.assert_not_awaited()
+        self.assertFalse(refused.commands)
+        self.assertNotIn("d15508", refused.trace)
+        m = refused.manager
+        self.assertEqual(m.recent_syncs[-1]["startup"], "authorization_denied")
+        self.assertEqual(m.scheduled_attempts[-1]["outcome"], "authorization_denied")
+        self.assertIsNone(m.scheduled_attempts[-1]["requested_count"])
+        self.assertEqual(peer.commands, [10, "crank"])
+
+    async def test_no_implicit_device_changes_for_manual_only_provider(self):
+        bike = await self.saved(reconnect=False)
+        await bike.cycle()
+        self.assertEqual(bike.commands, [10, "crank"])
+        self.assertEqual(bike.manager.recent_syncs[-1]["startup"], "read_only")
+        bike.http.post.assert_not_called()
+        self.assertFalse(bike.changes)
+
+    async def test_disconnect_or_revocation_prevents_retry(self):
+        for revoke in (False, True):
+            bike = await self.saved()
+
+            async def offline():
+                if revoke:
+                    bike.remove()
+                else:
+                    bike.is_connected = False
+                raise OSError("private")
+
+            bike.response.json.side_effect = offline
+            await bike.cycle()
+            self.assertEqual(bike.http.post.call_count, 1)
+            self.assertFalse(bike.commands)
+            bike.device.assert_not_awaited()
+
+    async def test_changed_profile_stops_before_clock_and_address_disclosure(self):
+        bike = await self.saved()
+        m = bike.manager
+        await m.save_named_profile(nominal_voltage=12, profile="agm", scene=1, commit=True)
+        await bike.cycle()
+        self.assertEqual(m.recent_syncs[-1]["startup"], "profile_review_required")
+        self.assertFalse(bike.changes)
+        self.assertFalse(bike.commands)
+        bike.http.post.assert_not_called()
+
+    async def test_terminal_network_error_cannot_advance(self):
+        bike = await self.saved()
+        bike.response.json.side_effect = OSError("private")
+        await bike.cycle()
+        self.assertEqual(bike.http.post.call_count, 2)
+        self.assertEqual(bike.manager.recent_syncs[-1]["vendor_check"], "unavailable")
+        self.assertNotIn("private", repr(bike.manager.recent_syncs))
+        self.assertFalse(bike.commands)
+        bike.device.assert_not_awaited()
+
+    async def test_missing_or_refused_device_reply_blocks_history(self):
+        for responses, outcome in (((), "authorization_missing"),
+                                   (("d1550201",), "authorization_denied")):
+            bike = await self.saved(auth=responses)
+            with patch.object(startup, "RESPONSE_SECONDS", .05):
+                await bike.cycle()
+            self.assertEqual(bike.manager.recent_syncs[-1]["startup"], outcome)
+            self.assertNotIn("d15508", bike.trace)
+            self.assertFalse(bike.commands)
+
+    async def test_invalid_binding_and_removal_do_not_arm_next_cycle(self):
+        bike = await self.saved()
+        bike.remove()
+        with self.assertRaises(ValueError):
+            bike.bind(AsyncMock(), reconnect_profile_sha256="0" * 64)
+        self.assertFalse(bike.manager.startup.observations()["reconnect_bound"])
+        await bike.cycle()
+        self.assertFalse(bike.changes)
+        bike.http.post.assert_not_called()
+
+    async def test_adapter_error_does_not_disclose_its_message(self):
+        bike = await self.saved()
+        bike.device.side_effect = OSError("private")
+        await bike.cycle()
+        self.assertNotIn("private", repr(bike.manager.recent_syncs))
+        self.assertEqual(bike.manager.recent_syncs[-1]["startup"], "authorization_unavailable")
+        self.assertFalse(bike.commands)
