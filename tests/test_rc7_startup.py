@@ -1,13 +1,15 @@
 """Offline setup using independent synthetic notification streams."""
 import asyncio
 import unittest
-from unittest.mock import patch
+from unittest.mock import AsyncMock, MagicMock, patch
 
 from test_rc7_sync import Link, ZERO, CRANK, protocol
 from advanced_toolkit import startup
+from advanced_toolkit.authorization import VendorAuthorization
 
 
 class SetupLink(Link):
+    address = "test-entry"
     auth = ("d1550200",)
     respond = True
     reject = False
@@ -15,6 +17,16 @@ class SetupLink(Link):
     def __init__(self):
         super().__init__(ZERO, CRANK)
         self.changes = []
+
+    def bind(self, device):
+        self.http = MagicMock()
+        self.response = self.http.post.return_value.__aenter__.return_value
+        self.response.status = 200
+        self.response.json = AsyncMock(return_value={"code": 0})
+        self.device = AsyncMock(side_effect=device)
+        return self.manager.startup.bind_vendor(VendorAuthorization(
+            self.address, self.http, "https://vendor.invalid/check", "test", self.device
+        ))
 
     def emit(self, frame):
         self.callbacks[-1](None, protocol.encrypt_command(bytes.fromhex(frame)))
@@ -48,9 +60,11 @@ class PairedStartupTests(unittest.IsolatedAsyncioTestCase):
         )
         return radio
 
-    async def apply(self, radio, provider):
+    async def apply(self, radio, provider, decision=None):
         setup = radio.manager.startup
-        setup._provider = provider
+        radio.bind(provider)
+        if decision:
+            radio.response.json.side_effect = decision
         review = await setup.request("owner", "review", "profile")
         return await setup.request("owner", "apply", "profile", review["token"])
 
@@ -63,23 +77,23 @@ class PairedStartupTests(unittest.IsolatedAsyncioTestCase):
                 # test inputs, not observations of either bike.
                 bikes = {"Ducati": await self.bike(0), "Honda": await self.bike(1)}
                 waiting, other = bikes[name], bikes[peer]
+                waiting.address, other.address = name, peer
                 pending = asyncio.Event()
                 release = asyncio.Event()
 
-                async def decline(session):
-                    self.assertIs(session.client, waiting)
+                async def decline():
                     waiting.emit("d1550200")
                     pending.set()
                     await release.wait()
-                    return False
+                    return {"code": 1, "valid": "1"}
 
-                async def approve(session):
-                    self.assertIs(session.client, other)
+                async def approve(client, flag):
+                    self.assertIs(client, other)
                     other.emit("d1550200")
                     return True
 
                 async with asyncio.timeout(3), asyncio.TaskGroup() as group:
-                    refused = group.create_task(self.apply(waiting, decline))
+                    refused = group.create_task(self.apply(waiting, approve, decline))
                     await pending.wait()
                     result = await self.apply(other, approve)
                     self.assertEqual(result["outcome"], "profile_response_sync_finished")
@@ -89,6 +103,9 @@ class PairedStartupTests(unittest.IsolatedAsyncioTestCase):
                     release.set()
 
                 self.assertEqual(refused.result()["outcome"], "authorization_denied")
+                waiting.device.assert_not_awaited()
+                self.assertEqual(waiting.http.post.call_args.kwargs["params"]["mac"], name)
+                self.assertEqual(other.http.post.call_args.kwargs["params"]["mac"], peer)
                 self.assertNotIn("d15508", waiting.trace)
                 self.assertFalse(waiting.commands)
                 self.assertFalse(waiting.manager.test_archive)
@@ -106,8 +123,8 @@ class PairedStartupTests(unittest.IsolatedAsyncioTestCase):
                     normal, reviewed = await self.bike(flag), await self.bike(flag)
                     normal.crank = reviewed.crank = frames
 
-                    async def approve(session):
-                        self.assertIs(session.client, reviewed)
+                    async def approve(client, flag):
+                        self.assertIs(client, reviewed)
                         reviewed.emit("d1550200")
                         return True
 
@@ -132,14 +149,14 @@ class StartupTests(unittest.IsolatedAsyncioTestCase):
         self.m = self.link.manager
         self.request = self.m.startup.request
 
-        async def simulated_provider(link):
-            self.assertIs(link.client, self.link)
+        async def simulated_provider(client, flag):
+            self.assertIs(client, self.link)
             self.link.trace.append("authorization")
             for frame in self.link.auth:
                 self.link.emit(frame)
             return True
 
-        self.m.startup._provider = simulated_provider
+        self.remove = self.link.bind(simulated_provider)
         await self.save("lifepo4")
         for attr, value in (("RESPONSE_SECONDS", .03), ("SEGMENT_DELAY", .01)):
             replacement = patch.object(startup, attr, value)
@@ -152,6 +169,61 @@ class StartupTests(unittest.IsolatedAsyncioTestCase):
     async def apply(self, mode="profile"):
         review = await self.request("a", "review", mode)
         return await self.request("a", "apply", mode, review["token"])
+
+    async def test_connected_check_not_enrollment_and_one_transport_retry(self):
+        self.link.response.json.side_effect = [OSError(), {"code": 0, "valid": "0"}]
+        result = await self.apply()
+        self.assertEqual(result["vendor_check"], "approved")
+        self.assertEqual(result["outcome"], "profile_response_sync_finished")
+        self.assertEqual(self.link.http.post.call_count, 2)
+        self.link.http.post.assert_called_with(
+            "https://vendor.invalid/check", allow_redirects=False,
+            params={"mac": self.link.address, "method": "checkMac", "typeCode": "test"},
+        )
+        self.link.device.assert_awaited_once_with(self.link, "zero")
+        self.assertEqual(self.link.trace.count("d15509"), 1)
+
+    async def test_invalid_responses_do_not_reach_device_adapter(self):
+        for status, body in ((200, {}), (200, {"code": False}), (200, {"code": "0"}),
+                             (302, {"code": 0}), (401, {"code": 0}), (500, {})):
+            self.link.response.status = status
+            self.link.response.json.return_value = body
+            self.assertEqual((await self.apply())["outcome"], "authorization_unavailable")
+        self.link.response.status = 200
+        self.link.response.json.side_effect = OSError("private")
+        self.link.http.post.reset_mock()
+        result = await self.apply()
+        self.assertEqual(result["outcome"], "authorization_unavailable")
+        self.assertEqual(self.link.http.post.call_count, 2)
+        self.assertNotIn("private", repr(result))
+        self.link.device.assert_not_awaited()
+        self.assertNotIn("d15508", self.link.trace)
+
+    async def test_early_status_cannot_satisfy_post_decision_wait(self):
+        async def decision():
+            self.link.emit("d1550200")
+            return {"code": 0}
+
+        self.link.response.json.side_effect = decision
+        self.link.auth = ()
+        self.assertEqual((await self.apply())["outcome"], "authorization_missing")
+        self.assertNotIn("d15508", self.link.trace)
+
+    async def test_wrong_tracker_stops_before_clock_and_http(self):
+        self.link.address = "other-entry"
+        self.assertEqual((await self.apply())["outcome"], "authorization_unavailable")
+        self.assertFalse(self.link.changes)
+        self.link.http.post.assert_not_called()
+
+    async def test_provider_removal_during_check(self):
+        async def decision():
+            self.remove()
+            return {"code": 0}
+
+        self.link.response.json.side_effect = decision
+        self.assertEqual((await self.apply())["outcome"], "authorization_lost")
+        self.link.device.assert_not_awaited()
+        self.assertFalse(self.m.startup.observations()["provider_available"])
 
     async def test_clock_only_once(self):
         review = await self.request("a", "review", "clock")
@@ -210,7 +282,7 @@ class StartupTests(unittest.IsolatedAsyncioTestCase):
         self.assertFalse(self.link.commands)
 
     async def test_unavailable_provider_never_changes_clock_or_profile(self):
-        self.m.startup._provider = None
+        self.remove()
         review = await self.request("a", "review", "profile")
         self.assertFalse(review["can_apply"])
         self.assertIsNone(review["token"])
@@ -219,16 +291,16 @@ class StartupTests(unittest.IsolatedAsyncioTestCase):
         self.assertFalse(self.link.trace)
 
     async def test_provider_refusal_wins_over_zero_reply(self):
-        async def refuse(link):
+        async def refuse(client, flag):
             self.link.emit("d1550200")
             return False
-        self.m.startup._provider = refuse
+        self.link.device.side_effect = refuse
         self.assertEqual((await self.apply())["outcome"], "authorization_denied")
         self.assertNotIn("d15508", self.link.trace)
         self.assertFalse(self.link.commands)
 
     async def test_observations_never_grant_permission(self):
-        self.m.startup._provider = None
+        self.remove()
         await self.apply("clock")
         raw = "d15501020101" + "00" * 10
         self.m.last_candidate["version"] = {"report":{"decoded":{"version_response_raw_hex":raw}}}

@@ -658,6 +658,35 @@ class Component(unittest.IsolatedAsyncioTestCase):
         self.assertFalse(self.client.sent)
         self.assertIsNone(manager.configuration_attempt)
 
+    async def test_vendor_binding_is_local_to_one_entry(self):
+        other = await self.setup_entry("b")
+        startup = other.runtime_data.coordinator.advanced_manager.startup
+        manager = self.a.runtime_data.coordinator.advanced_manager
+        await manager.save_named_profile(nominal_voltage=12, profile="lifepo4", scene=1, commit=True)
+        self.client.handshake = True
+        self.client.address = self.a.runtime_data.coordinator.device_address
+        session, adapter = MagicMock(), AsyncMock()
+        response = session.post.return_value.__aenter__.return_value
+        response.status = 200
+        response.json = AsyncMock(return_value={"code": 1, "valid": "1"})
+        remove = advanced.register_vendor_client(
+            self.a, session=session, endpoint="https://vendor.invalid/check",
+            type_code="test", authorize_device=adapter,
+        )
+        self.assertFalse(startup.observations()["provider_available"])
+        review = await self.action("tracker_setup", action="review", mode="profile")
+        self.assertTrue(review["can_apply"])
+        session.post.assert_not_called()
+        self.assertFalse(self.client.sent)
+        result = await self.action("tracker_setup", action="apply", mode="profile", token=review["token"])
+        self.assertEqual(result["outcome"], "authorization_denied")
+        self.assertEqual(result["vendor_check"], "denied")
+        adapter.assert_not_awaited()
+        self.assertEqual([v[:3].hex() for v in self.client.sent], ["d15501", "d15509"])
+        self.assertNotIn("vendor.invalid", repr(self.hass.stores))
+        remove()
+        self.assertFalse(manager.startup.observations()["provider_available"])
+
     async def test_setup_admin_review_once(self):
         from homeassistant.exceptions import HomeAssistantError
 

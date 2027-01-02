@@ -371,7 +371,7 @@ class AdvancedManager:
                     self._history_auto_import,
                     self._history_zone,
                 )
-        self.startup.review = None
+        self.startup.unbind_vendor()
         await self.charging.close()
         self._closed = True
 

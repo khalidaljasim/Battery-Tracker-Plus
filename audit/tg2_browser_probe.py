@@ -65,7 +65,7 @@ window.hass=document.querySelector("home-assistant").hass={
       case "charging_test":if(data.action==="step_3")window.guided=true;return {response:{token:"a".repeat(32),next_stage:({connect:1,step_1:2,step_2:3})[data.action],state:data.action==="step_3"?"archived_candidate":"ready"}};
       case "read_tracker":return {response:{outcome:"no_data_candidate"}};
       case "history_schedule":return {response:{running:true,interval_seconds:900}};
-      case "tracker_setup":return {response:data.action==="review"?{mode:data.mode,can_apply:data.mode==="clock",token:data.mode==="clock"?"a".repeat(32):null,profile:data.mode==="clock"?null:{nominal_voltage:12,profile_label:"Lithium",application_label:"MotorCycle"}}:{outcome:"clock_sent_unverified"}};
+      case "tracker_setup":return {response:data.action==="review"?{mode:data.mode,observations:{provider_available:!!window.vendor},can_apply:data.mode==="clock"||!!window.vendor,token:data.mode==="clock"||window.vendor?"a".repeat(32):null,profile:data.mode==="clock"?null:{nominal_voltage:12,profile_label:"Lithium",application_label:"MotorCycle"}}:{outcome:"clock_sent_unverified"}};
       case "import_charge":return {response:{outcome:"duplicate"}};
       default:throw Error("Unexpected service");
     }
@@ -366,6 +366,12 @@ with sync_playwright() as pw:
     f.get_by_text("Profile preview only. No supported vendor authorization. Tracker unchanged.", exact=True).wait_for()
     assert not f.get_by_role("button", name="Confirm", exact=True).count()
     assert page.evaluate("calls.at(-1).service_data.action") == "review"
+    page.evaluate("window.vendor=true")
+    click("Review tracker setup")
+    f.get_by_text("This sends the tracker address to the vendor", exact=False).first.wait_for()
+    click("Cancel")
+    assert page.evaluate("calls.at(-1).service_data.action") == "review"
+    page.evaluate("window.vendor=false")
     f.get_by_label("Device change").select_option("clock")
     click("Review tracker setup")
     click("Cancel")

@@ -1,4 +1,4 @@
-"""Local Bluetooth sessions and per-entry storage. No vendor API."""
+"""Bluetooth sessions, per-entry storage and optional vendor client binding."""
 
 import asyncio
 from contextlib import asynccontextmanager
@@ -8,10 +8,24 @@ from homeassistant.components import persistent_notification
 from homeassistant.components.bluetooth import async_scanner_devices_by_address
 from homeassistant.exceptions import HomeAssistantError, ConfigEntryNotReady
 from homeassistant.helpers.storage import Store
+from .advanced_toolkit.authorization import VendorAuthorization
 from .advanced_toolkit.manager import AdvancedManager
 from .const import DOMAIN
 
 _LOGGER = logging.getLogger(__name__)
+
+
+def register_vendor_client(entry, *, session, endpoint, type_code, authorize_device):
+    """Bind an authenticated client to one loaded entry. Call removal on unload.
+
+    Only trusted integration code can supply this client. No URL, token or
+    Bluetooth command is accepted through a dashboard, service or stored option.
+    """
+    coordinator = entry.runtime_data.coordinator
+    provider = VendorAuthorization(
+        coordinator.device_address, session, endpoint, type_code, authorize_device
+    )
+    return coordinator.advanced_manager.startup.bind_vendor(provider)
 
 
 @asynccontextmanager

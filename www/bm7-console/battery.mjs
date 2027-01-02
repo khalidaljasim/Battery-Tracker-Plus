@@ -6,7 +6,7 @@ import {
   identity,
   navigate,
   viewPath,
-} from "./session.mjs?v=95074d22d9912ec9";
+} from "./session.mjs?v=bb2d32383031fa6d";
 const $ = (id) => document.getElementById(id);
 const query = new URLSearchParams(location.search);
 const detail = document.body.dataset.page === "detail";
@@ -1375,7 +1375,8 @@ function controls() {
       return "Profile review finished.";
     }
     if (review.can_apply !== true || !review.token) throw Error("Setup unavailable.");
-    const detail = p ? " Apply " + p.nominal_voltage + " V · " + p.profile_label +
+    if (p && review.observations?.provider_available !== true) throw Error("Authorization unavailable.");
+    const detail = p ? " This sends the tracker address to the vendor for authorization. Apply " + p.nominal_voltage + " V · " + p.profile_label +
       " · " + p.application_label + (p.custom_curve_payload_branch ?
       " · curve in volts " + p.effective_curve_v.join(", ") : "") +
       " if authorized, then request history and cranking? This may change battery percentage readings." : "";
@@ -1387,6 +1388,8 @@ function controls() {
     const result = await call("tracker_setup", {action:"apply", mode, token:review.token});
     const message = ({
       clock_sent_unverified: "Clock sent. Tracker time unverified.",
+      authorization_unavailable: "Vendor check unavailable. Profile withheld. The clock may have changed.",
+      authorization_lost: "Authorization interrupted. Check the tracker before retrying.",
       authorization_missing: "Clock sent. No authorization reply. Profile withheld.",
       authorization_denied: "Clock sent. Authorization refused. Profile withheld.",
       profile_response_sync_finished: "Profile response received. Settings unverified. Cranking · " + display(result.crank_outcome),
