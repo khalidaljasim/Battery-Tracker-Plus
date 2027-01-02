@@ -1,5 +1,7 @@
 # Android account and synchronization workflows
 
+[Independent connected check](RC7_VENDOR_CHECK.md) · The diagnostic reuses the connected request fields and distinguishes HTTP errors from the connected application decision. Android identity and device actions are absent.
+
 [Response-side trace](SUBSCRIBER_PATHS.md) distinguishes upload subscriptions from unresolved retrieval. The diagnostic zipper returning null triggers an error before success delivery.
 
 All references are classes.dex code items. Calls were traced offline. Neither the availability of a remote service nor its implementation follows from these observations.

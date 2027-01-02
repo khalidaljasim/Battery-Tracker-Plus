@@ -1,5 +1,7 @@
 # APK and Home Assistant reconciliation
 
+[Independent connected check](RC7_VENDOR_CHECK.md) · The standalone api-0 diagnostic tests a server response. It leaves the integration and protocol-1 acceptance unchanged.
+
 ## Standing HA scope
 
 The owner excludes phone GPS tracking, parked-vehicle finding, parking maps and navigation, and GPS-dependent trip tracking from future HA builds for all trackers. These features serve the phone's parking locator. Leave them out of HA parity gaps and release blockers. Preserve non-GPS trip data and assess its functionality separately. Keep the Android evidence and audit counts independent of this scope decision. Earlier location-related proposals are historical.

@@ -1,5 +1,7 @@
 # Battery Tracker Plus checkpoint
 
+[Independent connected check](RC7_VENDOR_CHECK.md) · Standalone diagnostic for both saved bikes. Pinned package preview and simulated responses passed. Next obtain separate consented server observations for Ducati and Honda. Hold installation.
+
 [Connected client dependencies](VENDOR_WORKFLOWS.md#connected-client-dependencies) · The bundled service property and beacon startup gate are verified. No separate login call was found in the scoped connected path. Next evaluate vendor acceptance only against independent evidence. No install.
 
 [Android identity](ACTION_PATHS.md#identity-evidence-for-the-connected-check) · The shared request path reads the locally initialized identifier. No separate manufacturer credential requirement was established. A vendor client is a sync.5 implementation dependency. Hold installation. Future claims must distinguish APK facts, HA decisions, observed hardware and unresolved server behavior.

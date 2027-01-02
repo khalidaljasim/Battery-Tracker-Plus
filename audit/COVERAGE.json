@@ -651,7 +651,7 @@
   "local_release": {
     "ready": false,
     "scope": "APK_HA_MATRIX.md#approved-comprehensive-local-release",
-    "next_task": "Obtain a vendor-authorized HTTP client and device adapter. Check existing sync.4 per-bike traces separately. See RC7_VENDOR_CLIENT.md.",
+    "next_task": "Record independent connected results per bike with user consent. Device adapter and sync.4 trace checks remain separate. See RC7_VENDOR_CHECK.md.",
     "protocol-0": "Read action, per-entry retention and diagnostic sensor linked.",
     "existing_configuration_catalog-40": "U06 excluded from local release. Full APK review partial.",
     "protocol-8": "LIVE-01/02 passed offline. Physical timing and motion units pending.",
@@ -770,11 +770,11 @@
     ],
     "open_defects": [],
     "hardware": "0/10 candidate checks, two trackers",
-    "acceptance": "RC7 sync.5 0e4c3c0. Repository 71/71, 17 startup tests included. Live authorization unavailable. No hardware credit.",
+    "acceptance": "RC7 sync.5 0e4c3c0. Repository 77/77 including 17 startup tests and six standalone diagnostic tests. Live authorization unavailable. No hardware credit.",
     "automated_suites": {
       "repository": [
-        71,
-        71
+        77,
+        77
       ],
       "live": [
         18,
@@ -1320,6 +1320,7 @@
     "physical_passed": 0,
     "installed": false,
     "installation_evidence": "Last reported installation was sync.4 per user-supplied OpenCode reports. See RC7_DIAGNOSTICS.md.",
+    "independent_check": "RC7_VENDOR_CHECK.md",
     "client_dependencies": "VENDOR_WORKFLOWS.md#connected-client-dependencies",
     "identity_provenance": "ACTION_PATHS.md#identity-evidence-for-the-connected-check",
     "authorization_contexts": "RC7_AUTHORIZATION.md#enrollment-and-saved-bikes",
